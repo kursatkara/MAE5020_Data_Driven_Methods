@@ -1,25 +1,8 @@
-/* The figures and the numbers of the bridges (heat, averages, matrices), drawn and computed once by build.js. FIG: the drawing functions of fig.js.
+/* The figures and the numbers of the bridges (averages, matrices), drawn and computed once by build.js. FIG: the drawing functions of fig.js.
    Random records come from a generator with a fixed start, so every build draws the same ones. tools/numbers/bridges.js compares the numbers. */
 module.exports = ({ FIG }) => {
   const { f, range, line, poly, area, text, dot, arrow, frame, DASHED } = FIG, { PI, sin, cos, exp, log, sqrt, atan2, hypot, floor } = Math, v = {}, fig = {}, put = (k, x, d) => { v[k] = f(x, d); };
   const add = (k, w, h, label, s) => { fig[k] = `<figure><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg></figure>`; };
-
-  /* ---------- heat, work and entropy ---------- */
-  const R = 287, G = 1.4, cp = G * R / (G - 1), cv = R / (G - 1);
-  put('h.rho', 101325 / (R * 288.15), 3); put('h.cv', cv, 1); put('h.cp', cp, 1); put('h.e', cv * 288.15 / 1000, 0); put('h.h', cp * 288.15 / 1000, 0); put('h.pv', R * 288.15 / 1000, 0);
-  put('h.rise', 250 ** 2 / (2 * cp), 1); put('h.T0', 220 + 250 ** 2 / (2 * cp), 0); put('h.r30', 30 ** 2 / (2 * cp), 2);
-  put('h.valve', R * log(3), 0); put('h.two', 2 ** (1 / 3.5), 3); put('h.T2', 288.15 * 2 ** (1 / 3.5), 0); put('h.r2', 2 ** (1 / G), 2);
-  const pS = M => 1 + 2 * G / (G + 1) * (M * M - 1), rS = M => (G + 1) * M * M / (2 + (G - 1) * M * M), tS = M => pS(M) / rS(M), ds = M => cp * log(tS(M)) - R * log(pS(M));
-  put('h.p', pS(2), 1); put('h.Ts', tS(2), 2); put('h.Ti', pS(2) ** (1 / 3.5), 2); put('h.ds', ds(2), 0); put('h.p0', exp(-ds(2) / R), 2); put('h.lost', 100 * (1 - exp(-ds(2) / R)), 0);
-  { const A = frame({ x0: 60, y0: 16, w: 560, h: 200, xmin: 0, xmax: 700, ymin: 0, ymax: 340, xt: [0, 100, 200, 300, 400, 500, 600, 700], yt: [0, 100, 200, 300], xlab: 'speed V, m/s', ylab: 'temperature, K', dx: 42 }), T = V => 300 - V * V / (2 * cp), xs = range(0, 700, 10), at = l => l.map(q => [A.X(q[0]), A.Y(q[1])]);
-    const s = area(at([[0, 0], ...xs.map(x => [x, T(x)]), [700, 0]]), 'soft', '', 0) + A.svg + A.curve(xs.map(x => [x, 300]), 'ink') + A.curve(xs.map(x => [x, T(x)]), 'accent', 2.8) + arrow([A.X(500), A.Y(T(500))], [A.X(500), A.Y(300)], 'mach', 1.6) + arrow([A.X(500), A.Y(300)], [A.X(500), A.Y(T(500))], 'mach', 1.6)
-      + text([A.X(12), A.Y(312)], 'total temperature T₀, constant') + text([A.X(130), A.Y(150)], 'temperature T', { c: 'accent' }) + text([A.X(512), A.Y(228)], 'V²/2cₚ') + dot([A.X(sqrt(2 * cp * 50)), A.Y(250)], 'accent', 5) + text([A.X(300), A.Y(218)], 'speed of sound', { cls: 'axlab', at: 'end' });
-    add('energy', 660, 262, 'Air that starts from rest at 300 K and speeds up without heat or shaft work. The temperature falls with the square of the speed, to 250 K at the speed of sound. The sum of the temperature and of the speed squared over twice the specific heat stays 300 K.', s); }
-  { const A = frame({ x0: 52, y0: 18, w: 250, h: 180, xmin: 1, xmax: 7, ymin: 1, ymax: 2.6, xt: [1, 2, 3, 4, 5, 6, 7], yt: [1, 1.5, 2, 2.5], xlab: 'pressure ratio p₂/p₁', ylab: 'temperature ratio T₂/T₁', dx: 36 }), B = frame({ x0: 396, y0: 18, w: 250, h: 180, xmin: 0.6, xmax: 2.6, ymin: -100, ymax: 250, xt: [0.6, 1, 1.4, 1.8, 2.2, 2.6], yt: [-100, 0, 100, 200], fy: y => String(y).replace('-', '−'), xlab: 'Mach number M₁ ahead', ylab: 's₂ − s₁, J/(kg·K)', dx: 40 });
-    const M = range(1, 2.5, 0.02), low = range(0.6, 1, 0.01), up = range(1, 2.6, 0.02);
-    const s = A.svg + A.curve(range(1, 7, 0.05).map(p => [p, p ** (1 / 3.5)]), 'exp') + A.curve(M.map(m => [pS(m), tS(m)]).filter(q => q[0] <= 7), 'accent', 2.8) + dot([A.X(4.5), A.Y(tS(2))], 'accent', 4.5) + dot([A.X(4.5), A.Y(4.5 ** (1 / 3.5))], 'exp', 4.5) + text([A.X(4.3), A.Y(1.84)], 'shock', { c: 'accent', at: 'end' }) + text([A.X(4.4), A.Y(1.34)], 'isentropic', { c: 'exp' })
-      + B.svg + B.curve(low.map(m => [m, ds(m)]), 'comp', 2.4, DASHED) + B.curve(up.map(m => [m, ds(m)]), 'accent', 2.8) + dot([B.X(2), B.Y(ds(2))], 'accent', 4.5) + text([B.X(1.95), B.Y(118)], 'shock', { c: 'accent', at: 'end' }) + text([B.X(1.02), B.Y(-58)], 'not possible:', { c: 'comp' }) + text([B.X(1.02), B.Y(-88)], 'entropy would fall', { c: 'comp' });
-    add('shock', 660, 242, 'Left: temperature ratio over pressure ratio. A shock heats the air more than an isentropic compression to the same pressure, 1.69 against 1.54 at a pressure ratio of 4.5. Right: the entropy change of a normal shock over the Mach number ahead of it. It is positive above Mach 1. Below Mach 1 the formula gives a negative value, so such a jump does not exist.', s); }
 
   /* ---------- averages and scatter ---------- */
   const five = [9.8, 10.4, 10.1, 9.7, 10.5], m5 = five.reduce((a, b) => a + b) / 5, v5 = five.reduce((a, b) => a + (b - m5) ** 2, 0) / 4; put('a.m', m5, 1); put('a.sum', 4 * v5, 2); put('a.var', v5, 3); put('a.sd', sqrt(v5), 2);

@@ -7,7 +7,7 @@
     <h1>Neural Operators and Transformers</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>Graduate.</dd></div>
-      <div><dt>Before you start</dt><dd>Neural Networks, surrogate models, Fourier series.</dd></div>
+      <div><dt>Before you start</dt><dd>Neural Networks, Fourier series.</dd></div>
       <div><dt>Afterwards you can</dt><dd>explain a Fourier layer and attention, test an operator outside of its training data, build a symmetry into it, and compare its cost with a solver.</dd></div>
     </dl>
   </div>
@@ -130,7 +130,7 @@
 <section class="page" id="n-cost" data-title="Is it faster?">
   <h2>Is it faster?</h2>
   <div class="r"><div>
-    <p>Operators are often called a thousand times faster than a solver. We follow the rule of the section on surrogate models: compare at equal accuracy, with an efficient method. The simple solver has central differences on 128 points and 32 steps of a Runge–Kutta method.</p>
+    <p>Operators are often called a thousand times faster than a solver. A fair comparison is made at equal accuracy and with an efficient method. The simple solver has central differences on 128 points and 32 steps of a Runge–Kutta method.</p>
     <table><tr><th></th><th>Operator</th><th>Simple solver</th></tr>
       <tr><td>Error</td><td>{{v:t.n32}}%</td><td>{{v:c.fd}}%</td></tr>
       <tr><td>Multiplications, about</td><td>\({{v:c.no}}\)</td><td>\({{v:c.fdo}}\)</td></tr>

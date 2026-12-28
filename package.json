@@ -1,7 +1,7 @@
 {
-  "name": "open-aerodynamics",
+  "name": "mae5020-data-driven-methods",
   "private": true,
-  "description": "Open Aerodynamics: interactive lessons from fundamentals to research",
+  "description": "MAE 5020: website of the course Data-Driven Methods in Aerospace Engineering",
   "scripts": {
     "build": "node tools/build.js && node tools/print.js",
     "pages": "node tools/build.js",

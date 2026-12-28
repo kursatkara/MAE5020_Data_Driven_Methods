@@ -190,7 +190,7 @@
     <div class="eq">\[ x_4=1+p+p^2+p^3=1.875,\qquad\frac{dx_4}{dp}=1+2p+3p^2=2.75 \]</div>
     <p>The exact values are 2 and 4. The solution is 6% wrong, its derivative 31%.</p>
     <h2>Training a network inside the solver</h2>
-    <p>In the last section a network learned a closure from given stresses. With a differentiable solver it can learn from the <b>flow</b> that the solver computes with it:</p>
+    <p>In the section on learned closures a network learned a closure from given stresses. With a differentiable solver it can learn from the <b>flow</b> that the solver computes with it:</p>
     {{eq:nets}}
     <p>List, Chen and Thuerey (2022) trained subgrid models for turbulent flows in two dimensions in this way. In their isotropic turbulence, training through one step gave an error eight times smaller <b>at late times</b> than training on given stresses. Part of this is no praise: the network trained on given stresses was then far worse than no model at all, and at early times one step brought no gain. Longer windows helped up to the integral time scale of the flow. Gradients through 60 steps made the training of one flow unstable, and pieces of 30 steps repaired it: this is the chaos of the last page.</p>
     <p>Must the solver be differentiable? List et al. (2025) compared both. Letting the network run together with the solver brings much of the gain, even if no gradient passes through the solver. With the gradient the result is best.</p>

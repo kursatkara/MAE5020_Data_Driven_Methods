@@ -7,7 +7,7 @@
     <h1>Patterns in Data: SVD and PCA</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
-      <div><dt>Before you start</dt><dd>Matrix multiplication and least squares. Eigenvalues are repeated here.</dd></div>
+      <div><dt>Before you start</dt><dd>Matrix multiplication. Eigenvalues are repeated here.</dd></div>
       <div><dt>Afterwards you can</dt><dd>split a table of data into patterns ordered by their importance, keep the few that matter, and say how large the error is.</dd></div>
     </dl>
   </div>
@@ -200,13 +200,13 @@
 </section>
 
 <!-- ===================================================== least squares ===================================================== -->
-<section class="page" id="n-lsq" data-title="Least squares again">
-  <h2>Least squares again, and the condition number</h2>
+<section class="page" id="n-lsq" data-title="Linear systems and the condition number">
+  <h2>Linear systems and the condition number</h2>
   <div class="r"><div>
-    <p>With \(\mathbf A=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) the solution of the least-squares problem \(\mathbf A\boldsymbol c\approx\boldsymbol y\) can be read off term by term:</p>
+    <p>A system \(\mathbf A\boldsymbol c\approx\boldsymbol y\) with more equations than unknowns has in general no exact solution. We take the \(\boldsymbol c\) with the smallest error \(\|\mathbf A\boldsymbol c-\boldsymbol y\|_2\). This is <b>least squares</b>, the subject of the next section. With \(\mathbf A=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) the solution can be read off term by term:</p>
     {{eq:pinv}}
     <p>The data are projected on \(\boldsymbol u_j\), divided by \(\sigma_j\), and turned into coefficients along \(\boldsymbol v_j\). A small \(\sigma_j\) amplifies every error in \(\boldsymbol y\). This is why the condition number \(\kappa=\sigma_1/\sigma_n\) matters. If some \(\sigma_j\) is zero, leave its term out. The result is the shortest of all solutions, and the matrix that produces it is the <b>pseudoinverse</b>.</p>
-  </div><aside>Ridge regression multiplies each term by \(\sigma_j^2/(\sigma_j^2+\lambda)\). Leaving out small \(\sigma_j\) is the same idea with a sharp limit.</aside></div>
+  </div><aside>Ridge regression, in the next section, multiplies each term by \(\sigma_j^2/(\sigma_j^2+\lambda)\). Leaving out small \(\sigma_j\) is the same idea with a sharp limit.</aside></div>
   <div class="key"><b>To remember.</b>
     <ol><li>The SVD writes a matrix as \(\sum\sigma_j\boldsymbol u_j\boldsymbol v_j^{\mathsf T}\), the largest pattern first.</li><li>The first \(r\) terms are the best approximation of rank \(r\), and the error is \(\sqrt{\sum_{j&gt;r}\sigma_j^2}\).</li><li>PCA is the SVD after the mean has been subtracted. The variances are \(\sigma_j^2/(n-1)\).</li><li>The patterns are directions of large variance. They need not be separate physical mechanisms.</li></ol></div>
   <h3>What the patterns are not</h3>
@@ -216,7 +216,7 @@
   <div class="lines"><span>Notes</span></div>
 </section>
 
-<section class="slide" id="s-lsq" data-title="Least squares again">
+<section class="slide" id="s-lsq" data-title="Small singular values">
   <h2>Small singular values amplify errors</h2>
   <div class="c2 w"><div>
     {{eq:pinv}}
@@ -273,7 +273,7 @@
     <ul>
       <li><b>Align first.</b> Shift each snapshot so that the fronts coincide, then apply the SVD. The position becomes a separate variable.</li>
       <li><b>Split the domain.</b> Use separate modes near the shock and away from it.</li>
-      <li><b>Leave linear spaces.</b> An autoencoder maps the data to a curved surface of few dimensions. The last section of this topic does this.</li>
+      <li><b>Leave linear spaces.</b> An autoencoder maps the data to a curved surface of few dimensions. The section on autoencoders does this.</li>
     </ul>
   </div><aside>A wave that repeats, such as \(\sin(kx-\omega t)\), is an exception: two modes are enough, since it equals \(\sin kx\cos\omega t-\cos kx\sin\omega t\).</aside></div>
 </section>

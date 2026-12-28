@@ -1,5 +1,10 @@
 # Parts by others
 
+## Open Aerodynamics
+
+The engine and 16 sections are a copy of [Open Aerodynamics](https://github.com/kursatkara/open-aerodynamics) by Kursat Kara, version 1.0.0 (text and
+figures CC BY 4.0, code MIT).
+
 ## Pen: ml-to-genai by Sabit Ekin
 
 `src/shared/ink-shapes.js` is taken unchanged from [ml-to-genai](https://github.com/sabit-ekin/ml-to-genai) (`js/ink-shapes.js`).
@@ -50,12 +55,3 @@ files of NASA's [Turbulence Modeling Resource](https://tmbwg.github.io/turbmodel
 `src/shared/osu-logo.png`, in the top bar of every page, is a registered mark of Oklahoma State University. It is the official file (`osu-primary-logo.png`), made
 smaller and without its empty margin, and is used with permission. Neither the MIT License nor the CC BY 4.0 license of the site covers it: a copy or a changed version of this site has to leave it out,
 unless the university permits its use. Rules: [brand.okstate.edu](https://brand.okstate.edu/branding-guidelines/logos-and-marks/logo-usage-specifications).
-
-## Photos
-The files in `src/photos/` are from the NASA Image and Video Library (images.nasa.gov). NASA material is generally not protected by copyright in the
-United States. It is used here with credit, and its use does not mean that NASA endorses this site. The CC BY 4.0 license of the site does not cover it.
-
-- `conservation-laws.jpg`: STS100-710-182, cropped.
-- `airfoil-shapes-and-forces.jpg`: GRC-2015-C-03761.
-- `lifting-line-theory.jpg`: EC01-0328-3, NASA/Carla Thomas, cropped.
-- `airplane-performance.jpg`: EC87-0029-02.

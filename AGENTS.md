@@ -1,10 +1,22 @@
-# Open Aerodynamics: how the site is made
+# MAE 5020: how the site is made
 
 For people and AI agents who edit this repository.
 
+This repository is a full copy of the engine of Open Aerodynamics with 16 of its sections, chosen by Kursat Kara on December 28, 2026.
+Some notes below still describe parts that only Open Aerodynamics has.
+
+## The course
+- Methods come first, from classic to recent. Applications follow, from all of aerospace engineering and not only from aerodynamics. Every section opens with the
+  general problem and its method.
+- `src/schedule.json`: the weeks of the term. `sections` are the sections of the week, `soon` says what is still in preparation, `theme` gives the color of a week
+  without a section, `note` and `due` are shown in the table, and `optional` lists the sections outside of the 15 weeks. The table on the home page, the week of today and the
+  path `mae-5020` are made from it. The build stops when a section comes before one that it needs.
+- `oa:<slug>#<page>` in `src/prerequisites.json` is a section of Open Aerodynamics.
+- Never put grades, student data or solutions of graded work into this repository.
+
 ## Layout
-- `src/` is the source, `docs/` is built. Never edit `docs/` by hand. Commit both together. GitHub Pages serves `docs/` on `master`.
-- `src/site.json`: name, menu, the 17 parts of the topic map with their sections, playgrounds, tools. A part without sections appears
+- `src/` is the source, `docs/` is built. Never edit `docs/` by hand. Commit both together. GitHub Pages serves `docs/` on `main`.
+- `src/site.json`: name, menu, the parts of the topic map with their sections, playgrounds, tools. A part without sections appears
   only as a planned topic.
 - `paths` in `site.json`: courses as an order of sections (`docs/paths/<slug>.html`, from `src/templates/path.html`). Published sections that a
   path does not name are not added to it by themselves.
@@ -32,25 +44,14 @@ For people and AI agents who edit this repository.
   `tools/make-porous.js`), `quiet.js` (cooled and porous strips),
   `walls.js` (wall models, a pipe on a square grid), `schemes.js` (difference schemes for waves, cost of a run), `trust.js` (error bars of a
   record, grid studies with noise).
-- Flow models of the part on wind, also in `src/shared/`: `wind.js` (wind profiles, gusts, statistics), `windles.js` (results of our LES of the
-  open wind),
-  `bluff.js` (loads, sway and comfort at buildings), `urban.js` (streets, building density, heat, nesting), `inles.js`, `streets.js`, `blockles.js` and
-  `town.js` (results of our LES of turbulent inflow, street canyons, a cube, a tower and a small town, see `tools/les/README.md`).
 - `scripts` in an entry of `site.json` names the models that a section or playground needs beyond `airfoil.js` (and `core.js`). A new model
   also needs its global name in `LIBS` in `build.js`. `cover` is the section whose picture stands for a path in link previews.
-- Models of parts 16 and 17: `mlp.js` (small neural networks), `pinn.js` (networks trained on an equation), `surrogates.js` (runs of the viscous
-  solver and networks trained on them, written by `tools/make-surrogates.js` in about five minutes), `operator.js` (Burgers’ equation and a neural operator;
-  `operator-data.js` holds its weights, written by `tools/make-operator.py`), `closure.js` (channel flow with learned eddy viscosities), `adjoint.js` (derivatives of the panel method and of a marching solver),
-  `assim.js` (Kalman filters, a drone wing with ice), `agent.js` (setups of a plate with typical mistakes, and the checks that find them),
-  `qubits.js` (small quantum computers, linearized flow equations, a lattice Boltzmann method as a circuit).
 - `tools/`: `build.js`, `print.js` (PDFs), `icons.js` (icons and link previews), `make-notebook.py`, `serve.js` and the checks.
   `tools/numbers/<slug>.js` holds the independent calculations of a section, `tools/notebooks/<slug>.py` the cells of its notebook.
 
 ## Home page and finding the way
-- `themes` in `site.json`: the four themes of the topic map, in order. A part belongs to the theme that its `group` names. The colors are
-  `--t1` to `--t4` in `style.css` (light and dark), used through the classes `t1` to `t4`; `check-tools.js` tests their contrast.
-- The figure at the top is a table of contents: each theme a streamline, each part a stop. `flowmap.js` computes the flow (ideal flow around a
-  Joukowski airfoil). A part needs `short` (its name there; `|` breaks the line) and `picture` (a playground whose picture stands for it).
+- `themes` in `site.json`: the five themes of the topic map, in order. A part belongs to the theme that its `group` names. The colors are
+  `--t1` to `--t5` in `style.css` (light and dark), used through the classes `t1` to `t5`; `check-tools.js` tests their contrast.
 - Every playground needs `src/playgrounds/<slug>/thumb.svg` (400 x 210) and a line in `PLAN` of `thumbs.js` that says how it moves. It is
   listed under the part of its `section`, or under `part` if it has that. All movement stops with one button and with reduced motion.
 - `src/shared/osu-logo.png` is the official logo of Oklahoma State University, at the right end of the bar. It is not covered by the licenses of the site
@@ -67,7 +68,7 @@ For people and AI agents who edit this repository.
 - `find.js` ranks the pages for a question. When no page has all the words, the pages with the rarest of them come next, and the reader is told so; an unknown
   word is replaced by the nearest known one. "A plane" is read as "an airplane", "plane flow" is not. `tools/check-search.js` tests it with the questions in `tools/search-questions.json`: add a question there when a
   reader does not find something. Symbols (γ, ρ) are names in `terms.json`; other spellings are in `ALSO` in `find.js`.
-- The line "In the … path" on a section (`inPath` in `build.js`) comes from `paths`. Single letters that act on a page have to respect `keys` in `oa-look`, the
+- The line "In the … path" on a section (`inPath` in `build.js`) comes from `paths`. Single letters that act on a page have to respect `keys` in `mae5020-look`, the
   switch in Appearance.
 - A page is kept on the device when it is opened, the whole site only on request (`about.html#offline`, `src/offline/sw.js`). `CORE` in `sw.js` is what every
   device gets at the first visit: keep it small. `check-pages.js` tests both.
@@ -88,35 +89,17 @@ For people and AI agents who edit this repository.
 - Every page holds a hash of itself (`<meta name="build">`), and `docs/pages.json` has them all. A page that stays open compares the two (`theme.js`: after 4 s, every 15 minutes, and when the
   reader comes back to it) and offers to reload. It never reloads by itself. `fresh` in `check-finding.js` tests it.
 - `version` in `site.json` and `CITATION.cff` name the same release. Change both.
-- `progress.js` keeps solved problems and finished sections under `oa-progress`, the page read last under `oa-last` (the line “Continue” on the home page) and the path opened last under `oa-path`.
+- `progress.js` keeps solved problems and finished sections under `mae5020-progress`, the page read last under `mae5020-last` (the line “Continue” on the home page) and the path opened last under `mae5020-path`.
   The links before and after a section follow that path (`ways` in `build.js`, `data-ways` on the page). Without it they follow the first path that has the section, or else the topic. The study time is an estimate (`hours` in `build.js`).
 - On a phone the figure of a playground fits the screen, and `enlarge` in `playground.js` draws its labels larger where there is room.
 - On a phone a figure in the notes fits the screen as well. `Phone` in `reader.js` draws its labels up to 12 px high where there is room, one size along an axis and in a table, and adds the button "Larger figure".
 - `Phone.wide` does it for equations and tables: the number of a long equation goes below it, its letters get smaller (down to 0.7), and what is still too wide
   fades at the end and says that it moves sideways. `check-pages.js` tests that nothing is cut off without this sign.
-- `src/templates/what-now.html` is the page after "Start here". `{{f:playground|name=value|result}}` is a result that `build.js` computes with the playground: never type one.
-- `review` of a path in `site.json`: a page after its last section, `docs/paths/<slug>.html`, from `src/reviews/<slug>/`. `build.js` makes it like a section
-  "Start here" (`S.review`), so pen, progress, backup and PDF work, and what readers do is kept under its slug. `practice.json` is that of a section, with
-  `uses` in each problem: the pages it needs, which the build names only in the solution. The problems stand in no order of topics, and no title or text may
-  name the section; the first hint is about the choice of the method, the second about the equations. A new problem goes to the end, on a new page.
-  `sheet.json` is the equation sheet, three pages of two columns: `["section:equation", "condition"]`. The TeX comes from `equations.json` of the section and is
-  never typed again. `tools/numbers/<slug>.js` checks the numbers as in a section, `review` in `check-finding.js` the rules above.
-- `src/start/`: the five sections "Start here" (`start` in `site.json`), for readers without any aerodynamics. They are built like the other sections
-  (`S.begin` in `build.js`) on the same paper, with pen, side notes and a PDF, but have no slides, problems, notebook or playground. Their pages have ids that
-  must stay, and marks are kept under `start-<slug>`. `equations.json` holds their numbered equations. `start.js` draws their figures and computes their
-  numbers, `tools/numbers/start.js` checks them, `questions.json` holds the questions of the last page.
 - `bridges` in `site.json`: three sections on thermodynamics, statistics and linear algebra. They are made like "Start here" (`begins` in `build.js`
   holds both, `S.bridge` tells them apart) and live in `src/start/` too, but `bridges.js` and `tools/numbers/bridges.js` hold their figures and numbers. They are listed on the
   home page under Paths and on the pages "Start here", and are not counted among the five. "Used by" is made from `prerequisites.json`.
-- `src/shared/tables.js` computes the page "Gas Tables" (`docs/tables.html`, `gasTables` in `build.js`); `node tools/print.js tables` makes `docs/gas-tables.pdf`, one page for each sheet.
-  `tools/numbers/gas-tables.js` calculates every cell again and tests the sentence on interpolation (`node tools/check-numbers.js models`).
 - "Save practice pages to hand in" (`handIn` in `reader.js`, `some` in `export.js`) saves the pages with problems alone, with a name and the day. The name is never stored. `handIn` in `check-keep.js` tests it.
 - The PDFs are not tagged for screen readers. The web page is the accessible version, and the page "For Instructors" says so.
-- `src/teach.json` and `src/templates/teach.html`: the page "For Instructors" (`docs/teach.html`). The weeks of a plan are the sections of a path in its order, and the problems are sorted by their level. The build stops when
-  a section is missing, or when a section that the page names for leaving out is needed by another one. After a change to a path, change the weeks too.
-- `src/models/`: the page "Which Model May I Use?" (`docs/models.html`). In `rows.json` a number is `{{v:slug/name}}` from `numbers.js` of that section, or it stands in a sentence
-  that the row quotes under `from`. The build stops when a quoted sentence is no longer on its page, or when a number has no source: then change the row as well.
-  `units.js` holds the table of units, `tools/numbers/models.js` tests it. `node tools/build.js models` makes only this page and the pages without a section.
 - `concepts.json` in a section (all sections of the MAE 3293 and the data-driven path; the data-driven ones have only `questions`): `questions` for the page `n-questions`, asked before the explanation, with a reply to every
   choice and one that is right, `photo` (a picture of a real flow for the page `n-photo`; the file is `src/photos/<slug>.jpg`, the credit names the
   source, and `THIRD-PARTY.md` lists it), and `try`, one answer to each prompt of "Try this" (a list of lists when a section has two such pages; the build compares the numbers). `{{questions}}` puts them on the page.
@@ -161,8 +144,6 @@ For people and AI agents who edit this repository.
   (`#AR=12&taper=0.1`), under the names of the parameters. **Do not rename a parameter or a choice after it is published**, or links to cases lose it.
 - A typed number is used on Enter or when the field is left, and a message says when it was out of range.
 - `tools/numbers/questions.js` calculates the numbers typed in the questions before reading. A question asks for a trend that can be guessed before reading, not for a sum, and does not repeat one of `judge`.
-- `tools/numbers/playgrounds.js` calculates results of playgrounds with formulas of their own a second time, without the code of the site, and compares them with the
-  table that the reader sees. A new playground with its own formulas gets two or three cases there.
 - Tables written by `tools/make-*.js` (`polars.js`, `growth.js`, `modes.js`, `porous.js`, `surrogates.js`) end with a seal (`tools/seal.js`), so a cell changed by hand is
   found. `node tools/check-numbers.js tables [seed]` tests the seals and calculates some points again (about 10 s). After a change to a solver, run the script again.
 - `tools/check-finding.js` tests all of this.
@@ -174,7 +155,7 @@ For people and AI agents who edit this repository.
 2. For a notebook, edit `tools/notebooks/<slug>.py` and run `python3 tools/make-notebook.py <slug>`. It executes every cell and stops at an error.
 3. `.github/workflows/check.yml` runs the build and every check on each pull request, in parts at the same time (`node tools/check-part.js <part>`). The part
    "built" fails when `docs/` does not belong to `src/`. The version of Playwright is fixed in `package.json`.
-4. Work on a branch and open a pull request. Merging to `master` publishes.
+4. Work on a branch and open a pull request. Merging to `main` publishes.
 
 ## Pages and marks: what must stay as it is
 - A page of the notes is 816 x 1056 units, a slide 1600 x 900. They are scaled, never reflowed (on phones the notes reflow, and the pen
@@ -193,7 +174,7 @@ For people and AI agents who edit this repository.
   sliders no longer open. Drawing one on the page is in `ink.js`, in the PDF in `export.js`: change both.
 - `aero.js`, `eq.js` and `mathjax.js` are files of their own in `docs/assets/`, loaded when a reader opens a dialog, not with the page.
   `aero.js` and the list in `eq.js` come from Slide Writer (kursatkara/slide-writer); a fix may be needed in both.
-- The toolbox stands at one of the four edges of the window (`body[data-dock]`, kept as `oa-dock`). A new button must fit at 740 px of height on the left and
+- The toolbox stands at one of the four edges of the window (`body[data-dock]`, kept as `mae5020-dock`). A new button must fit at 740 px of height on the left and
   on the right too. `check-toolbox.js` tests this, and all of what the toolbox puts on a page.
 - What a tool writes with (color, thickness, line) opens beside the tool as soon as it is taken up (`choose`, `lookPop` and `place` in `reader.js`) and closes when
   the writing begins. There is no separate button for it: a new setting of a tool goes into this strip. No button may come or go with a tool, or the slide moves.
@@ -202,7 +183,7 @@ For people and AI agents who edit this repository.
   This holds as long as `InkShapes.path` gives the same number of points for them.
 - What is kept beside marks (`+values`, `+pages`) comes together entry by entry with what another tab or a backup holds: the later change of each
   answer, figure or page counts (`Ink.merges` in `reader.js`). A new thing to keep needs its time in `at`. `check-keep.js` tests this.
-- Names in storage begin with `oa-` or `open-aerodynamics`: other sites share the address github.io.
+- Names in storage begin with `mae5020-` or `open-aerodynamics`: other sites share the address github.io.
 - The PDFs are made at build time. `docs/assets/<slug>.map.json` says where each block is in them, and `export.js` lays marks over them.
 - Leave at least 22 units free at the bottom of a page, because Safari breaks some lines elsewhere (`check-pages.js` tests this).
 

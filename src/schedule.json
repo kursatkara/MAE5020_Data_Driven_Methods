@@ -10,7 +10,8 @@
    "title": "Data, matrices and norms",
    "about": "Python and Colab, data as a matrix, and how to measure the size of an error.",
    "sections": [],
-   "soon": true
+   "soon": "data matrices and norms",
+   "theme": "Foundations"
   },
   {
    "week": 2,
@@ -18,8 +19,9 @@
    "title": "Eigenvalues and orthogonal matrices",
    "about": "Directions that a matrix only stretches, with the vibration of a structure and the motion of an aircraft.",
    "sections": [],
-   "soon": true,
-   "note": "No class on Monday, January 18: university holiday."
+   "soon": "eigenvalues and eigenvectors",
+   "note": "No class on Monday, January 18: university holiday.",
+   "theme": "Foundations"
   },
   {
    "week": 3,
@@ -45,7 +47,8 @@
    "title": "Optimization",
    "about": "Gradient descent, conditioning, stochastic gradients, momentum and Adam.",
    "sections": [],
-   "soon": true
+   "soon": "gradient descent and stochastic optimization",
+   "theme": "Learning from data"
   },
   {
    "week": 6,
@@ -53,7 +56,8 @@
    "title": "Classification and clustering",
    "about": "Logistic regression, support vectors, trees, k-means and Gaussian mixtures, with faults and anomalies.",
    "sections": [],
-   "soon": true
+   "soon": "classification, clustering and anomaly detection",
+   "theme": "Learning from data"
   },
   {
    "week": 7,
@@ -71,7 +75,8 @@
    "title": "Signals and dynamical systems",
    "about": "Fourier analysis, spectra, state space, stability and chaos.",
    "sections": [],
-   "soon": true
+   "soon": "Fourier analysis, state space and chaos",
+   "theme": "Dynamics and time"
   },
   {
    "week": 9,
@@ -98,7 +103,8 @@
    "about": "Sparse regression on a library of terms (SINDy), and the Kalman filter.",
    "sections": [
     "governing-equations"
-   ]
+   ],
+   "soon": "the Kalman filter"
   },
   {
    "week": 11,
@@ -107,7 +113,8 @@
    "about": "Neurons, layers, backpropagation by hand, and a clean training workflow in PyTorch.",
    "sections": [
     "neural-networks"
-   ]
+   ],
+   "soon": "training in PyTorch"
   },
   {
    "week": 12,
@@ -117,7 +124,7 @@
    "sections": [
     "autoencoders"
    ],
-   "soon": true
+   "soon": "convolutional networks and generative models"
   },
   {
    "week": 13,
@@ -125,7 +132,8 @@
    "title": "Sequences and transformers",
    "about": "Recurrent networks, attention and transformers for sensor records and trajectories.",
    "sections": [],
-   "soon": true
+   "soon": "recurrent networks, attention and transformers",
+   "theme": "Neural networks"
   },
   {
    "week": 14,

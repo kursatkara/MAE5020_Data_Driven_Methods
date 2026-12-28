@@ -234,7 +234,7 @@
 <section class="page" id="n-qr" data-title="On the computer">
   <h2>On the computer: do not form \(\boldsymbol{\mathbf A^{\mathsf T}\mathbf A}\)</h2>
   <div class="r"><div>
-    <p>The normal equations are right, but they lose accuracy. How much a solution suffers from rounding is measured by the <b>condition number</b>, the ratio of the largest to the smallest singular value (next section). Forming \(\mathbf A^{\mathsf T}\mathbf A\) squares it:</p>
+    <p>The normal equations are right, but they lose accuracy. How much a solution suffers from rounding is measured by the <b>condition number</b>, the ratio of the largest to the smallest singular value. Forming \(\mathbf A^{\mathsf T}\mathbf A\) squares it:</p>
     {{eq:kappa}}
     <p>With numbers of 16 digits, about \(\log_{10}\kappa\) of them are lost. For the drag polar, the matrix for degree 7 in powers of \(c_l\) has \(\kappa={{v:k7}}\), and its square is \({{v:k7s}}\times10^7\). Higher degrees soon leave nothing.</p>
     <p>A <b>QR factorization</b> avoids the square. \(\mathbf Q\) has perpendicular columns of length one, and \(\mathbf R\) is upper triangular:</p>

@@ -1,15 +1,15 @@
 cff-version: 1.2.0
-message: If you use Open Aerodynamics, please cite it as below.
+message: If you use these course materials, please cite them as below.
 type: software
-title: "Open Aerodynamics: Interactive lessons from fundamentals to research"
+title: "MAE 5020: Data-Driven Methods in Aerospace Engineering"
 authors:
   - family-names: Kara
     given-names: Kursat
     affiliation: Oklahoma State University
-version: 1.0.0
-date-released: "2026-12-26"
-url: https://kursatkara.github.io/open-aerodynamics/
-repository-code: https://github.com/kursatkara/open-aerodynamics
+version: 0.1.0
+date-released: "2026-12-28"
+url: https://kursatkara.github.io/MAE5020_Data_Driven_Methods/
+repository-code: https://github.com/kursatkara/MAE5020_Data_Driven_Methods
 license:
   - CC-BY-4.0
   - MIT

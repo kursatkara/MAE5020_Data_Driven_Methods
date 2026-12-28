@@ -21,7 +21,7 @@
   {{fig:flow}}
   <div class="r"><div>
     <p>As the reference we need the same flow at many Reynolds numbers. We use the eddy viscosity of Cess (1958), a formula that follows measurements and simulations well. So we know the truth, and can test each idea.</p>
-  </div><aside>Constants of Reynolds and Tiederman (1967). At \(Re_\tau=180\) the formula lies within 0.4 wall units (root mean square) of our own simulation, which is not a measurement. <a href="rans-les-dns.html#n-anisotropy">How it was computed</a>.</aside></div>
+  </div><aside>Constants of Reynolds and Tiederman (1967). At \(Re_\tau=180\) the formula lies within 0.4 wall units (root mean square) of our own simulation, which is not a measurement. <a href="https://kursatkara.github.io/open-aerodynamics/learn/rans-les-dns.html#n-anisotropy">How it was computed</a>.</aside></div>
 </section>
 
 <section class="slide title" id="s-title" data-title="Learned turbulence closures">
@@ -150,7 +150,7 @@
     <p>The error of the velocity falls from {{v:i.base}} to {{v:i.rms}} wall units. And \(\beta\) is not only a fit: we can compute it from the stress of the simulation, which the inversion never saw, and both agree up to \(y^+\approx120\). Near the center the slope of \(U\) goes to zero, and the velocity hardly depends on \(\beta\). There a weaker prior gives {{v:w.160}} in place of {{v:b.160}}. The data <b>cannot decide</b>.</p>
     <h3>Does the correction travel?</h3>
     <p>We use the same \(\beta(y/h)\) at higher Reynolds numbers. The simple model alone has an error of {{v:t.b1000}}% at \(Re_\tau=1000\), and with the correction {{v:t.o1000}}%. What helped at 180 <b>does harm</b> elsewhere. A factor found for one flow is a diagnosis, not yet a model. The next step would be to find \(\beta\) for many flows, and to learn it from local, dimensionless inputs.</p>
-  </div><aside>Errors against the reference of Cess, which itself is uncertain by one or two percent.<br><br>For a real RANS solver the gradient of \(J\) comes from an adjoint solution: see the next section.</aside></div>
+  </div><aside>Errors against the reference of Cess, which itself is uncertain by one or two percent.<br><br>For a real RANS solver the gradient of \(J\) comes from an adjoint solution: see the section on differentiable solvers.</aside></div>
 </section>
 
 <section class="slide" id="s-inversion" data-title="A correction from velocities">

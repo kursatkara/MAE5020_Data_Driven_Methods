@@ -10,5 +10,6 @@ function serve(dir, port = 0) {
 }
 // how Chromium starts for the PDFs and the checks: without hinting, letters are as wide as on a Mac or an iPad. With it the text is up to 1% wider
 // on some computers, for example those of GitHub, and lines break elsewhere
-const LETTERS = { args: ['--font-render-hinting=none'] };
+// CHROME=/usr/bin/google-chrome uses a browser of this computer in place of the one that Playwright installs
+const LETTERS = { args: ['--font-render-hinting=none'], ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) };
 module.exports = { serve, LETTERS }; if (require.main === module) serve(path.join(__dirname, '../docs'), +process.argv[2] || 8000).then(x => console.log(x.url));

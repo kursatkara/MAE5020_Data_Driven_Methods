@@ -2,9 +2,9 @@
 /* Checks what the figures say and draw where a formula, a limit or a scale decides it: the states at the limits of a nozzle, results that hold only in
    level flight or for long records, the ground in an entry, and drawings in proportion. Then, for every playground: the text under the figure without
    scripts, the warnings at a limit, the address of a case, typed values, and that nothing can be changed by dragging alone. The formulas are compared
-   with separate calculations in tools/numbers/playgrounds.js.   node tools/check-playgrounds.js [slug ...] */
+     node tools/check-playgrounds.js [slug ...] */
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { OUT, site, sections, load, loadPlay, CASES, caseOf } = require('./build.js'), { serve, LETTERS } = require('./serve.js');
-const bad = [], only = process.argv.slice(2), take = s => !only.length || only.includes(s); let done = 0; const ok = (c, t) => { done++; if (!c) bad.push(t); }, near = (a, b, tol, t) => ok(Math.abs(a - b) <= tol, `${t}: ${a}, expected ${b}`);
+const bad = [], only = process.argv.slice(2), take = s => site.playgrounds.some(P => P.slug === s) && (!only.length || only.includes(s)); let done = 0; const ok = (c, t) => { done++; if (!c) bad.push(t); }, near = (a, b, tol, t) => ok(Math.abs(a - b) <= tol, `${t}: ${a}, expected ${b}`);
 
 /* ---------- playgrounds: say(v) = all words of the figure and the note, marks(v) = what is drawn ---------- */
 const TESTS = {
@@ -40,12 +40,6 @@ const TESTS = {
       ok(l.length === 2, `two circles: ${l.length}`); if (l.length === 2) { near(Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y) / (l[0].w / 2), Math.hypot(x, y), 0.03, `rotors at ${x}, ${y}`); ok(l.every(q => q.y - q.h / 2 > 570 && q.y + q.h / 2 < 850), `the rotors at ${x}, ${y} leave their place`); } } }
 };
 
-/* ---------- the formulas of the playgrounds against separate calculations ---------- */
-{ const made = {}, get = slug => made[slug] || (made[slug] = loadPlay(site.playgrounds.find(P => P.slug === slug))), facts = (slug, v) => { const L = get(slug); return L.build(L.list[0].id, v, null, []).facts; }, number = t => parseFloat(String(t).replace(/−/g, '-').replace(/[^\d.eE-]/g, m => (m === '-' ? m : ' ')).replace(/(\d) (?=\d{3}\b)/g, '$1').trim().split(/\s+/)[0]);
-  const find = (slug, v, name, k = 0) => { const l = facts(slug, v).filter(q => q[0].trim() === name); if (!l[k]) throw new Error(`${slug}: no result "${name}"`); return l[k][1]; };
-  if (!only.length || only.some(s => site.playgrounds.some(P => P.slug === s))) require('./numbers/playgrounds.js')({ setup: (slug, f) => f(get(slug).list[0].theory), value: (slug, v, name) => number(find(slug, v, name)),
-    shown: (slug, v, name, x, tol, k) => { if (!take(slug)) return; const t = find(slug, v, name, k), y = number(t), d = (/\.(\d+)/.exec(t) || ['', ''])[1].length; near(y, x, tol === undefined ? 0.501 * 10 ** -d : tol, `${slug} at ${JSON.stringify(v).slice(0, 90)}, ${name}`); } }); }
-
 /* ---------- challenges: not solved at the beginning, solved by the solution, which leaves what is given ---------- */
 for (const P of site.playgrounds.filter(P => take(P.slug))) {
   const L = loadPlay(P), g = L.list[0], c = g.play.challenge; if (!c) continue; let v = { ...Object.fromEntries(g.params.map(p => [p.name, p.v])), ...c.from }; const met = v => L.build(g.id, v, null, []).goals, say = t => `the challenge of ${P.slug}: ${t}`, names = new Set(g.params.map(p => p.name));
@@ -78,14 +72,6 @@ for (const P of site.playgrounds.filter(P => take(P.slug))) { const seen = new S
   // every challenge is reached from the notes
   if (!only.length) for (const P of site.playgrounds) if (loadPlay(P).list[0].play.challenge) ok([...asked].some(k => k.startsWith(P.slug + '#challenge')), `no page of the notes leads to the challenge of ${P.slug}`);
 }
-
-/* ---------- figures in sections ---------- */
-const lib = s => load(sections.find(S => S.slug === s)).FIG, points = d => [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map(m => [+m[1], +m[2]]);
-{ const F = lib('normal-shock-waves'); for (let p = 2; p <= 100; p += 7) for (let T = 1; T <= 6; T += 0.5) { const s = F.svg('tube', { p, T }), l = [...s.matchAll(/<(?:path|polyline)[^>]*(?:d|points)="([^"]+)"[^>]*>/g)].filter(m => /--accent/.test(m[0])).map(m => points(m[1])).filter(q => q.length > 10)[0]; ok(l && l.every((q, i) => q[0] <= 460.01 && (!i || q[0] >= l[i - 1][0] - 0.02)), `shock tube at p4/p1 = ${p}, T4/T1 = ${T}: the pressure line leaves the tube or turns back`); } }
-
-// a shock never stands higher than the zone of supersonic flow that it ends
-{ const F = lib('transonic-flow'), s = F.svg('pockets', {}), all = [...s.matchAll(/<(?:path|polyline|polygon)[^>]*(?:d|points)="([^"]+)"[^>]*>/g)].map(m => ({ t: m[0], p: points(m[1]) })), zones = all.filter(m => /fill:var\(--line\)/.test(m.t)), reds = all.filter(m => /--comp/.test(m.t)); ok(zones.length === 4 && reds.length === 4, `transonic zones ${zones.length}, shocks ${reds.length}`);
-  reds.forEach(r => { const y0 = r.p[0][1], up = Math.sign(r.p[r.p.length - 1][1] - y0), z = zones.find(q => Math.sign(q.p[5][1] - q.p[0][1]) === up && Math.min(...q.p.map(a => a[0])) < r.p[0][0] && Math.max(...q.p.map(a => a[0])) > r.p[0][0] - 12); ok(z && r.p.slice(1).every(a => { let h = 0; for (let i = 1; i < z.p.length; i++) { const [b, c] = [z.p[i - 1], z.p[i]]; if (Math.min(b[0], c[0]) <= a[0] + 1.5 && Math.max(b[0], c[0]) >= a[0] - 1.5) h = Math.max(h, Math.abs(b[1] - y0) , Math.abs(c[1] - y0)); } return Math.abs(a[1] - y0) <= h + 1; }), 'a shock stands outside the supersonic zone'); }); }
 
 /* ---------- every playground: text, warnings, addresses, typed values, handles ---------- */
 // [slug, values, words of the warning, or null where none may stand]. The first six are the cases of finding PG-01.
@@ -189,7 +175,6 @@ async function everyPage(url, b) {
     await p.goto('about:blank'); await p.goto(`${url}playgrounds/${s}.html${hash(v)}`); const kinds = await p.evaluate(() => { const q = Play.list[0].params.find(q => q.of); return q ? q.of.map(x => [q.name, x]) : []; });
     for (const [k, x] of [[], ...(Object.keys(v).length ? [] : kinds)]) { if (k) { await p.goto('about:blank'); await p.goto(`${url}playgrounds/${s}.html${hash({ [k]: x })}`); } const t = await p.evaluate(() => { const w = e => e.textContent.replace(/\s/g, ''), q = document.createElement('p'), as = t => { q.innerHTML = Play.words(t); return w(q); }; return { want: PlayPage.now.facts.map(f => as(f[0].trim()) + '=' + as(f[1])).sort(), is: [...document.getElementById('pg_out').rows].map(r => w(r.cells[0]) + '=' + w(r.cells[2])) }; }), miss = t.want.filter(x => !t.is.includes(x)); ok(t.want.length && !miss.length, `${s} ${k ? x : JSON.stringify(v)}: not in the table of results: ${miss}`); }
   }
-  { const L = loadPlay(site.playgrounds.find(P => P.slug === 'oblique-shocks-expansion-fans')), say = v => L.build(L.list[0].id, v, null, []).note; [[{ M: 5, t1: -30, t2: -25 }, 'lower the Mach number'], [{ M: 2, t1: 25, t2: 0 }, 'at most 23.0°'], [{ M: 1.1, t1: 1.5, t2: -5 }, 'subsonic']].forEach(([v, w]) => ok(say(v).includes(w), `oblique shocks at ${JSON.stringify(v)}: ${say(v)}`)); }
   if (take('finite-wing')) {      // the result is said once, after a pause, and the address follows; a wrong address does no harm
     await p.goto('about:blank'); await p.goto(url + 'playgrounds/finite-wing.html'); await p.waitForTimeout(900); const said = await p.evaluate(async () => { const e = document.getElementById('pg_said'), r = document.querySelector('#pg_controls input[type=range]'); let n = 0; new MutationObserver(() => n++).observe(e, { childList: true, subtree: true, characterData: true }); for (let i = 0; i < 12; i++) { r.value = 6 + i / 2; r.dispatchEvent(new Event('input')); await new Promise(q => setTimeout(q, 60)); } const early = n; await new Promise(q => setTimeout(q, 1100)); return { early, n, t: e.textContent, h: location.hash, role: e.getAttribute('role'), note: document.getElementById('pg_note').textContent }; });
     ok(said.early === 0 && said.n === 1 && said.role === 'status' && said.t === said.note && said.h === '#AR=11.5', `the result is said ${said.n} times, ${said.early} of them while the slider moves; address ${said.h}`);
@@ -259,7 +244,7 @@ async function scales(c, url) {
     const no = (f, t) => { const q = r.find(f); ok(!q, `${s}: ${t} ${q && q.v}`); };
     no(q => q.field >= 5 && q.labels < 3, 'a field of colors without a key at'); if (!DIRECTION.includes(s)) no(q => q.arrows >= 8 && !q.arrow, 'a set of arrows without a key arrow at'); if (HEADS.includes(s)) no(q => q.heads < 2, 'a loop without heads at');
   } }));
-  await Promise.all(LEAVE.map(async ([s, v, must]) => { const p = await open(s), q = await p.evaluate(v => { const g = Play.list[0], d = Object.fromEntries(g.params.map(q => [q.name, q.v])), m = Play.build(g.id, { ...d, ...v }, (t, z) => t.length * z / 2, []).marks;
+  await Promise.all(LEAVE.filter(q => take(q[0])).map(async ([s, v, must]) => { const p = await open(s), q = await p.evaluate(v => { const g = Play.list[0], d = Object.fromEntries(g.params.map(q => [q.name, q.v])), m = Play.build(g.id, { ...d, ...v }, (t, z) => t.length * z / 2, []).marks;
       // the longest run of equal heights at the upper edge of a curve that also has other heights
       const flat = m.filter(q => q.pts && !q.area && q.pts.length > 20).map(q => { const y = q.pts.map(a => a[1]), top = Math.min(...y); let n = 0, best = 0; y.forEach(a => { n = Math.abs(a - top) < 0.01 ? n + 1 : 0; best = Math.max(best, n); }); return Math.max(...y) - top > 20 ? best : 0; });
       return { marks: m.filter(q => q.key === 'limit').length, inside: m.filter(q => q.pts && !q.area && q.pts.length > 20 && q.pts.every(a => a[1] > 0 && a[1] < 900)).length, flat: Math.max(0, ...flat) }; }, v); await p.close();
@@ -278,15 +263,8 @@ async function scales(c, url) {
     ok(!l.length, `${s}: ${l.slice(0, 3).join('; ')}`); await p.close();
   };
   const still = slugs.slice(); await Promise.all([0, 1, 2].map(async () => { while (still.length) await calm(c, still.shift()); }));
-  // Parts that the reader adds: by a click, by dragging from the button, with the bar beside the part, with the list and with the keyboard
-  { const p = await open('potential-flow-builder'), E = () => p.evaluate(() => { const v = PlayPage.now.v; return [1, 2, 3, 4, 5, 6].filter(i => v['k' + i] !== 'None').map(i => [v['k' + i], v['x' + i], v['y' + i], v['s' + i], v.pick === 'Element ' + i].join()).join(' | '); }), is = async (want, t) => { await p.waitForTimeout(80); const q = await E(); ok(q === want, `potential-flow-builder, ${t}: ${q}, expected ${want}`); };
-    const box = await p.locator('#pg_svg').boundingBox(), at = (x, y) => [box.x + (550 + 100 * x) * box.width / 1600, box.y + (420 - 100 * y) * box.width / 1600], S = 'Source or sink,-1.5,0,4', add = t => p.locator('#pg_add button', { hasText: t }), bar = p.locator('.partbar'), rows = p.locator('.partlist .part');
-    await add('Vortex').click(); await is(`${S},false | Vortex,0,0,4,true`, 'a click on Vortex'); ok(await bar.isVisible(), 'potential-flow-builder: no bar beside a new element'); await bar.locator('text="+"').click(); await is(`${S},false | Vortex,0,0,4.5,true`, 'stronger');
-    const b = await add('Sink').boundingBox(); await p.mouse.move(b.x + 9, b.y + 9); await p.mouse.down(); await p.mouse.move(b.x + 9, b.y + 40); await p.mouse.move(...at(1, 1), { steps: 4 }); await p.mouse.move(...at(2, -1), { steps: 4 }); await p.waitForTimeout(60); await p.mouse.up(); await is(`${S},false | Vortex,0,0,4.5,false | Source or sink,2,-1,-4,true`, 'a sink dragged into the figure');
-    await p.mouse.click(...at(-1.5, 0)); await is(`${S},true | Vortex,0,0,4.5,false | Source or sink,2,-1,-4,false`, 'a click on an element'); ok(await bar.isVisible(), 'potential-flow-builder: no bar after a click on an element'); await p.keyboard.press('Delete'); await is('Vortex,0,0,4.5,true | Source or sink,2,-1,-4,false', 'the key Delete');
-    await rows.nth(1).locator('button').nth(1).click(); await is('Vortex,0,0,4.5,true', 'the list, delete'); await rows.nth(0).locator('button').nth(0).press('Enter'); await bar.locator('text="Delete"').click(); await is('', 'the last one deleted'); ok(await p.locator('.partlist p').isVisible() && !(await p.locator('#pg_s').isVisible()), 'potential-flow-builder: an empty flow still has a strength');
-    for (let i = 0; i < 6; i++) await add('Source').click(); await p.waitForTimeout(80); ok(await add('Doublet').isDisabled() && await rows.count() === 6 && new Set((await E()).split(' | ').map(q => q.split(',').slice(1, 3).join())).size === 6, `potential-flow-builder: six sources: ${await E()}`); await p.close(); }
   // the fields in sections
-  for (const [s, l] of [['mack-modes', 'field'], ['subgrid-models', 'field'], ['flow-over-a-flight-deck', 'deck top'], ['wind-over-the-deck', 'maps lift modes'], ['blade-element-theory', 'forward'], ['proper-orthogonal-decomposition', 'split modes rebuild'],
+  const lib = s => load(sections.find(S => S.slug === s)).FIG;
+  for (const [s, l] of [['proper-orthogonal-decomposition', 'split modes rebuild'],
     ['dynamic-mode-decomposition', 'modes'], ['flow-from-sensors', 'rebuilt places live'], ['autoencoders', 'fields']]) { const F = lib(s); l.split(' ').forEach(k => ok((F.svg(k, {}).match(/height="[67]" style="fill:color-mix/g) || []).length >= 4, `${s}, ${k}: a field without a key`)); }
 }

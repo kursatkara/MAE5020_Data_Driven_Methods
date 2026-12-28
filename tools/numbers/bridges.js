@@ -1,15 +1,6 @@
-/* The bridges (heat, averages, matrices): their numbers, calculated in another way than in src/start/bridges.js. */
+/* The bridges (averages, matrices): their numbers, calculated in another way than in src/start/bridges.js. */
 module.exports = ({ near, shown, mid, spread }) => {
-  const { PI, sqrt, exp, log, cos, sin, abs } = Math, M = 0.0289647, Ru = 8.314463, R = 287;
-  // the gas: density from the molar mass, energies from degrees of freedom (5/2 and 7/2)
-  shown('h.rho', 101325 * M / (Ru * 288.15)); shown('h.cv', 2.5 * R); shown('h.cp', 3.5 * R); shown('h.e', 2.5 * R * 0.28815); shown('h.h', 3.5 * R * 0.28815); shown('h.pv', 101.325 / 1.2252);
-  shown('h.rise', 31250 / 1004.5); shown('h.T0', 220 + 31.11); shown('h.r30', 450 / 1004.5);
-  shown('h.valve', mid(p => R / p, 100, 300));      // ds = -R dp/p at constant temperature
-  // isentropic compression in small steps, dT = v dp / cp
-  { let T = 1, p = 1; const n = 200000, step = (to) => { const d = (to - p) / n; for (let i = 0; i < n; i++) { const T1 = T + 0.5 * d * T / (3.5 * p); T += d * T1 / (3.5 * (p + d / 2)); p += d; } }; step(2); shown('h.two', T); shown('h.T2', 288.15 * T); shown('h.r2', 2 / T); step(4.5); shown('h.Ti', T); }
-  // the shock at Mach 2 from mass, momentum and energy, by bisection for the speed behind it (p1 = rho1 = 1, so u1 = 2 sqrt 1.4)
-  { const u1 = 2 * sqrt(1.4), H = 3.5 + u1 * u1 / 2, g = u => 3.5 * (1 + u1 * u1 - u1 * u) * u / u1 + u * u / 2 - H; let a = 0.1, b = 0.9 * u1; for (let i = 0; i < 80; i++) { const m = (a + b) / 2; if (g(a) * g(m) <= 0) b = m; else a = m; }
-    const p = 1 + u1 * u1 - u1 * a, T = p * a / u1, ds = 3.5 * log(T) - log(p); shown('h.p', p); shown('h.Ts', T); shown('h.ds', R * ds); shown('h.p0', exp(-ds)); shown('h.lost', 100 * (1 - exp(-ds))); }
+  const { PI, sqrt, exp, log, cos, sin, abs } = Math;
   // averages
   { const u = [9.8, 10.4, 10.1, 9.7, 10.5]; let pairs = 0; for (const a of u) for (const b of u) pairs += (a - b) ** 2 / 2; shown('a.m', 50.5 / 5); shown('a.sum', pairs / 5); shown('a.var', pairs / 20); shown('a.sd', sqrt(pairs / 20)); }
   { const n = 1000; let s = 0; for (let i = 0; i < n; i++) s += (10 + 2 * sqrt(2) * cos(2 * PI * i / n)) ** 2 / n; shown('a.sq', s); shown('a.sq%', s - 100); }

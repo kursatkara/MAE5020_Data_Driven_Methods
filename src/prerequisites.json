@@ -4,7 +4,6 @@
   "Matrix multiplication": "start/matrices-and-oscillations"
  },
  "svd-and-pca": {
-  "least squares": "least-squares",
   "Matrix multiplication": "start/matrices-and-oscillations"
  },
  "proper-orthogonal-decomposition": {
@@ -49,8 +48,7 @@
   "Neural Networks": "neural-networks"
  },
  "neural-operators": {
-  "Neural Networks": "neural-networks",
-  "surrogate models": "surrogate-models"
+  "Neural Networks": "neural-networks"
  },
  "learned-closures": {
   "Neural Networks": "neural-networks",

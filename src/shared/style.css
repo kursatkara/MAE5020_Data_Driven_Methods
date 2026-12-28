@@ -4,7 +4,7 @@
 :root,.lightscope{
   --paper:#ffffff; --desk:#e9edf1; --bg:#fcfcfb; --panel:#fcfcfb; --ink:#152029; --muted:#55616e; --line:#d3d9e0; --soft:#f3f6f8;
   --accent:#c9450c; --fig-accent:#c9450c; --bar-bg:#fcfcfb; --bar-ink:#152029; --rule:#8fa6bd; --comp:#c0262d; --exp:#1f5fae; --mach:#7d8894; --body:#24313d; --stream:#3f6f5a;
-  --ok:#2f7d4f; --bad:#b3261e; --t1:#0b6b74; --t2:#6b3fa0; --t3:#805508; --t4:#a3286a;
+  --ok:#2f7d4f; --bad:#b3261e; --t1:#0b6b74; --t2:#6b3fa0; --t3:#805508; --t4:#a3286a; --t5:#2456a6;
   --pen-black:#152029; --pen-blue:#1f5fbf; --pen-red:#d1202f; --pen-green:#1e7a34; --pen-orange:#c9450c; --pen-purple:#6d28d9; --pen-gray:#5c6670; --pen-teal:#0b7285; --pen-brown:#7a4a21; --pen-pink:#c2187a;
   --hl-yellow:#ffe45c; --hl-green:#a5efb0; --hl-blue:#a9dcff; --hl-pink:#ffc0da; --hl-orange:#ffcf9b; --hl-purple:#dcc6ff;
   --flow-slow:#bcd5fa; --flow-sub:#f4f8ff; --flow-super:#fff0d6; --flow-fast:#f7966e; --water:#8db9f0; --laminar:#cfe1fb; --turbulent:#ffdcbc; --turbulent-ink:#b85500;
@@ -15,13 +15,13 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --paper:#161c23; --desk:#0c1014; --bg:#12171d; --panel:#12171d; --ink:#e4e9ef; --muted:#9aa6b3; --line:#2f3a48; --soft:#1e2731;
-  --accent:#ff7d3b; --fig-accent:#ff7d3b; --bar-bg:#12171d; --bar-ink:#e4e9ef; --rule:#5b7187; --comp:#ff6a60; --exp:#6aa9ff; --mach:#7f8b98; --body:#c9d3dd; --stream:#7cc4a1; --ok:#5cc28a; --bad:#ff7b72; --t1:#5fc9d3; --t2:#c0a2f5; --t3:#e0b45c; --t4:#f08cbd;
+  --accent:#ff7d3b; --fig-accent:#ff7d3b; --bar-bg:#12171d; --bar-ink:#e4e9ef; --rule:#5b7187; --comp:#ff6a60; --exp:#6aa9ff; --mach:#7f8b98; --body:#c9d3dd; --stream:#7cc4a1; --ok:#5cc28a; --bad:#ff7b72; --t1:#5fc9d3; --t2:#c0a2f5; --t3:#e0b45c; --t4:#f08cbd; --t5:#8fb4f5;
   --pen-black:#f2f5f8; --pen-blue:#8cc2ff; --pen-red:#ff6a6a; --pen-green:#7ed492; --pen-orange:#ff9a5c; --pen-purple:#c3a6ff; --pen-gray:#aab4bf; --pen-teal:#5fd0df; --pen-brown:#d9a878; --pen-pink:#ff8fcb;
   --flow-slow:#274a7d; --flow-sub:#1a2430; --flow-super:#33281c; --flow-fast:#a3482a; --water:#3b6fae; --laminar:#24446f; --turbulent:#643c1d; --turbulent-ink:#ffa05c;
   --hlmix:normal; --hlop:.32; color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#161c23; --desk:#0c1014; --bg:#12171d; --panel:#12171d; --ink:#e4e9ef; --muted:#9aa6b3; --line:#2f3a48; --soft:#1e2731;
-  --accent:#ff7d3b; --fig-accent:#ff7d3b; --bar-bg:#12171d; --bar-ink:#e4e9ef; --rule:#5b7187; --comp:#ff6a60; --exp:#6aa9ff; --mach:#7f8b98; --body:#c9d3dd; --stream:#7cc4a1; --ok:#5cc28a; --bad:#ff7b72; --t1:#5fc9d3; --t2:#c0a2f5; --t3:#e0b45c; --t4:#f08cbd;
+  --accent:#ff7d3b; --fig-accent:#ff7d3b; --bar-bg:#12171d; --bar-ink:#e4e9ef; --rule:#5b7187; --comp:#ff6a60; --exp:#6aa9ff; --mach:#7f8b98; --body:#c9d3dd; --stream:#7cc4a1; --ok:#5cc28a; --bad:#ff7b72; --t1:#5fc9d3; --t2:#c0a2f5; --t3:#e0b45c; --t4:#f08cbd; --t5:#8fb4f5;
   --pen-black:#f2f5f8; --pen-blue:#8cc2ff; --pen-red:#ff6a6a; --pen-green:#7ed492; --pen-orange:#ff9a5c; --pen-purple:#c3a6ff; --pen-gray:#aab4bf; --pen-teal:#5fd0df; --pen-brown:#d9a878; --pen-pink:#ff8fcb;
   --flow-slow:#274a7d; --flow-sub:#1a2430; --flow-super:#33281c; --flow-fast:#a3482a; --water:#3b6fae; --laminar:#24446f; --turbulent:#643c1d; --turbulent-ink:#ffa05c;
   --hlmix:normal; --hlop:.32; color-scheme:dark}
@@ -29,7 +29,7 @@
 /* a figure keeps its own orange, which marks the main result, in every design */
 figure,.pic,.tile svg,.fig{--accent:var(--fig-accent)}
 /* the four themes of the topic map, in the order of "themes" in site.json: --t is the color of the one a thing belongs to */
-.t1{--t:var(--t1)}.t2{--t:var(--t2)}.t3{--t:var(--t3)}.t4{--t:var(--t4)}
+.t1{--t:var(--t1)}.t2{--t:var(--t2)}.t3{--t:var(--t3)}.t4{--t:var(--t4)}.t5{--t:var(--t5)}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + 12px)}
@@ -349,3 +349,4 @@ body[data-dock=t] .tune{top:calc(var(--bar) + var(--th,54px) + 20px)}body[data-d
   .case,.r>aside.made{display:none!important}.rail{background:none;border-color:transparent;padding:0}.rail .ctl{display:none}.online{display:block}.ans .btn,.fb{visibility:hidden}[id^=bTry]{display:none}.rep{visibility:hidden}.picks button{border-color:transparent;padding-left:0}.picks button::before{content:"○  "}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+.about p{overflow-wrap:anywhere}
