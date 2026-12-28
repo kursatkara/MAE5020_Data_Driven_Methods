@@ -1,0 +1,43 @@
+<svg viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M34 20V180H384" fill="none" style="stroke:var(--line)" stroke-width="2"/>
+<polyline points="55.1,88.5 77.1,92.1 99.1,89.4 123.4,83.5 145.3,83.9 167.3,90.7 190.1,92.1 213.6,99.8 235.5,106.1 258.3,112.5 281.8,121.1 303.8,127.4 325.7,138.7 350,151.4" fill="none" style="stroke:var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="55.1,86.3 77.1,79 99.1,73.6 123.4,68.6 145.3,67.3 167.3,65.5 190.1,67.8 213.6,71.4 235.5,71.9 258.3,77 281.8,91.1 303.8,98.9 325.7,113.1" fill="none" style="stroke:var(--comp)" stroke-width="2.6" stroke-linejoin="round"/>
+<polyline points="167.3,61.5 190.1,49.6 213.6,44 235.5,50.2 258.3,56.8 281.8,75.3 303.8,72 325.7,63.3 350,73.1 372,99.2" fill="none" style="stroke:var(--accent)" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="55.1" cy="88.5" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="77.1" cy="92.1" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="99.1" cy="89.4" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="123.4" cy="83.5" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="145.3" cy="83.9" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="167.3" cy="90.7" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="190.1" cy="92.1" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="213.6" cy="99.8" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="235.5" cy="106.1" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="258.3" cy="112.5" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="281.8" cy="121.1" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="303.8" cy="127.4" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="325.7" cy="138.7" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="350" cy="151.4" r="3.4" style="fill:var(--paper);stroke:var(--ink)" stroke-width="1.8"/>
+<circle cx="55.1" cy="86.3" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="77.1" cy="79" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="99.1" cy="73.6" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="123.4" cy="68.6" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="145.3" cy="67.3" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="167.3" cy="65.5" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="190.1" cy="67.8" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="213.6" cy="71.4" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="235.5" cy="71.9" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="258.3" cy="77" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="281.8" cy="91.1" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="303.8" cy="98.9" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="325.7" cy="113.1" r="3.4" style="fill:var(--paper);stroke:var(--comp)" stroke-width="1.8"/>
+<circle cx="167.3" cy="61.5" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="190.1" cy="49.6" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="213.6" cy="44" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="235.5" cy="50.2" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="258.3" cy="56.8" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="281.8" cy="75.3" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="303.8" cy="72" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="325.7" cy="63.3" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="350" cy="73.1" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+<circle cx="372" cy="99.2" r="3.4" style="fill:var(--paper);stroke:var(--accent)" stroke-width="1.8"/>
+</svg>

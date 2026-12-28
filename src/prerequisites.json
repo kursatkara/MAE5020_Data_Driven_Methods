@@ -1,4 +1,11 @@
 {
+ "data-as-a-matrix": {
+  "starting check": "start/starting-check",
+  "Python": "start/python-primer"
+ },
+ "dimensionless-groups": {
+  "rows and columns of a data matrix": "data-as-a-matrix"
+ },
  "least-squares": {
   "the lift and drag coefficients of an airfoil": "oa:airfoil-shapes-and-forces#n-coefficients",
   "Matrix multiplication": "start/matrices-and-oscillations"

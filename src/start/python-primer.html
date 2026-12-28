@@ -1,0 +1,108 @@
+<section class="page" id="n-idea" data-title="A notebook">
+  <div class="first">
+  <p class="eyebrow">Module 1 of the primer</p>
+  <h1>Python and NumPy in Colab</h1>
+  <dl class="facts"><div><dt>For</dt><dd>Readers who have programmed little, or only in another language.</dd></div><div><dt>Before you start</dt><dd>A Google account. Nothing has to be installed.</dd></div><div><dt>Afterwards you can</dt><dd>load a table, choose rows and columns, write a function, and draw a plot.</dd></div></dl>
+  </div>
+  <div class="r"><div>
+    <h2>A notebook</h2>
+    <p>A notebook is a page with text cells and code cells. Google Colab runs it on a computer of Google and shows it in your browser. Open the <a class="inl" href="{{notebook}}">notebook of this module</a> beside this page, choose <b>File, Save a copy in Drive</b>, and run each cell with Shift and Enter.</p>
+    <p>Three things surprise nearly everyone:</p>
+    <ul>
+      <li><b>The order of running counts,</b> not the order on the page. Variables stay in the memory until you restart. Before you hand in a notebook, choose <b>Restart session and run all</b>.</li>
+      <li><b>Files disappear.</b> When the session ends, Colab deletes what you uploaded or saved on its disk. Load data in the first cell, or keep them in your Drive.</li>
+      <li><b>Python counts from 0,</b> and the end of a range is not included.</li>
+    </ul>
+    <h2>Names, lists and arrays</h2>
+<pre class="code">import numpy as np
+speed = 31.7                              # m/s, a number
+chords = [0.0254, 0.1524, 0.3048]         # m, a list
+c = np.array(chords)                      # an array
+print(c / 0.0254)                         # all three in inches
+print(c[0], c[-1], c[0:2])                # first, last, first two</pre>
+    <p>A list is a row of boxes with any content. An <b>array</b> holds numbers of one type and calculates with all of them at once.</p>
+  </div><aside><code>[1, 2] + [3]</code> joins two lists and gives <code>[1, 2, 3]</code>. For arrays, <code>+</code> adds the numbers.<br><br>The text after <code>#</code> is a comment. Use it for units.</aside></div>
+</section>
+
+<section class="page" id="n-table" data-title="A table as an array">
+  <h2>A table as an array</h2>
+  <div class="r"><div>
+    <p>The file of the airfoil noise has {{v:y.rows}} rows and {{v:y.cols}} columns. One line reads it:</p>
+<pre class="code">D = np.loadtxt("airfoil_self_noise.dat")
+D.shape          # (1503, 6): rows, columns
+D[0]             # the first row
+D[:, 3]          # all rows of the speed column
+D[0:3, 5]        # the levels in the first three rows</pre>
+    <h3>Choose rows with a question</h3>
+    <p>A comparison gives True or False for each entry. This <b>mask</b> then selects the rows:</p>
+<pre class="code">fast = D[:, 3] &gt; 50       # True or False for each row
+fast.sum()                 # how many are True
+D[fast, 5].mean()          # mean level of these rows
+D[fast &amp; (D[:, 1] == 0)]   # and at zero angle</pre>
+    <p>The inner brackets in the last line are needed. The speed is above 50 m/s in {{v:y.fast}} rows, and their mean level is {{v:y.mf}} dB. In the other rows it is {{v:y.ms}} dB.</p>
+    <h3>One number for each column</h3>
+<pre class="code">D.mean(axis=0)     # 6 numbers: the rows are averaged away
+D.mean(axis=1)     # 1503 numbers. Do they mean anything?</pre>
+    <p>The axis that you name is the one that disappears. The second line adds hertz, degrees, meters and decibels. NumPy does not know units, so it does not complain.</p>
+  </div><aside><b>View or copy.</b> <code>D[0:3]</code> is a view: if you change it, you change <code>D</code>. A mask gives a copy. Write <code>.copy()</code> if you are not sure.</aside></div>
+</section>
+
+<section class="page" id="n-functions" data-title="Functions and loops">
+  <h2>Functions and loops</h2>
+  <div class="r"><div>
+    <p>If you need a formula twice, write a function. The text in the first line says what goes in and what comes out, with units:</p>
+<pre class="code">def reynolds(speed, length, nu=1.5e-5):
+    """Reynolds number. speed in m/s, length in m, nu in m^2/s."""
+    return speed * length / nu
+
+print(f"{reynolds(31.7, 0.3048):.3g}")
+Re = reynolds(D[:, 3], D[:, 2])      # one call for all rows</pre>
+    <p>The first call prints <code>{{v:y.Re}}e+05</code>, which means \({{v:y.Re}}\times10^5\). The second one gives {{v:y.rows}} values without a loop, because each operation inside works on whole arrays.</p>
+    <p>Loops are for things that differ from step to step, such as one curve for each chord. The lines that belong to the loop are indented:</p>
+<pre class="code">for chord in np.unique(D[:, 2]):
+    rows = D[:, 2] == chord
+    print(f"{chord:.4f} m: {rows.sum()} rows")</pre>
+    <h2>A plot that can be read</h2>
+<pre class="code">import matplotlib.pyplot as plt
+one = (D[:, 1] == 0) &amp; (D[:, 2] == 0.3048) &amp; (D[:, 3] == 71.3)
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.semilogx(D[one, 0], D[one, 5], "o-", label="71.3 m/s")
+ax.set(xlabel="Frequency (Hz)", ylabel="Scaled level (dB)")
+ax.legend()
+plt.show()</pre>
+    <p>Quantity and unit belong on both axes. A figure without them cannot be graded.</p>
+  </div><aside><code>f"{x:.3g}"</code> prints three digits that count. <code>:.2f</code> prints two decimals, and <code>:.2e</code> uses a power of ten.</aside></div>
+</section>
+
+<section class="page" id="n-errors" data-title="Errors, and help from an AI tool">
+  <h2>Reading an error</h2>
+  <div class="r"><div>
+    <p>Read the <b>last</b> line first. It names the kind of error. Then look for the arrow that points to your line.</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">The last line says</th><th scope="col">Usual reason</th></tr></thead><tbody>
+    <tr><th scope="row"><code>NameError: name 'D' is not defined</code></th><td>The cell that makes <code>D</code> has not run since the restart.</td></tr>
+    <tr><th scope="row"><code>IndexError: … out of bounds</code></th><td>You counted from 1, or mixed up rows and columns.</td></tr>
+    <tr><th scope="row"><code>ValueError: operands could not be broadcast …</code></th><td>The shapes do not fit. Print <code>x.shape</code> of both arrays.</td></tr>
+    <tr><th scope="row"><code>FileNotFoundError</code></th><td>The file is not in this session. Load it again.</td></tr>
+    <tr><th scope="row"><code>IndentationError</code></th><td>The spaces at the beginning of a line do not agree.</td></tr></tbody></table>
+  <h2>Help from an AI tool</h2>
+  <div class="r"><div>
+    <p>Claude, Gemini and ChatGPT explain errors well, and Gemini is built into Colab. You are welcome to use them. Give the tool the error, your line and the shapes of the arrays, and ask <b>why</b> it fails. Then do three things:</p>
+    <ol>
+      <li><b>Predict</b> what the new code will print before you run it.</li>
+      <li><b>Test</b> it on a case that you know, such as three rows that you can check by hand.</li>
+      <li><b>Explain</b> each line in your own words. If you cannot, ask again.</li>
+    </ol>
+    <p>Add the statement “How I used AI” to your homework, as described in <a class="inl" href="../learn/data-as-a-matrix.html#n-tools">Data as a Matrix</a>. For this module, write the first version of each exercise yourself. The aim is that you can read code, and reading comes from writing.</p>
+    <div class="key"><b>To remember.</b> A program that runs is not a program that is right. The worst errors give no message: a wrong unit, a wrong axis, a wrong column.</div>
+  </div></div>
+</section>
+
+<section class="page" id="n-check" data-title="Check yourself">
+  <h2>Check yourself</h2>
+  <p class="intro">Choose an answer to each question. The reply says why it is right or wrong.</p>
+  {{questions}}
+  <h3>Go on with</h3>
+  <p><a class="inl" href="{{notebook}}">The notebook of this module</a> has five exercises with tests. {{more}}</p>
+  <div class="lines"><span>My notes</span></div>
+</section>

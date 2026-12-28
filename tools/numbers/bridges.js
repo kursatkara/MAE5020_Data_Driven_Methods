@@ -1,6 +1,8 @@
 /* The bridges (averages, matrices): their numbers, calculated in another way than in src/start/bridges.js. */
 module.exports = ({ near, shown, mid, spread }) => {
   const { PI, sqrt, exp, log, cos, sin, abs } = Math;
+  // the Python primer: the noise table, by its four speeds
+  { const by = {}; require('fs').readFileSync(require('path').join(__dirname, '../../notebooks/data/airfoil_self_noise.dat'), 'utf8').split(/\r?\n/).filter(l => l.trim()).forEach(l => { const w = l.trim().split('\t').map(Number), g = by[w[3]] = by[w[3]] || [0, 0]; g[0]++; g[1] += w[5]; }); const g = Object.values(by), n = k => g.reduce((a, x) => a + x[k], 0), s = u => [by[u[0]][0] + by[u[1]][0], by[u[0]][1] + by[u[1]][1]], hi = s(['55.5', '71.3']), lo = s(['31.7', '39.6']); shown('y.Re', 317 * 3048 / 15e4);shown('y.rows', n(0)); shown('y.cols', 6); shown('y.fast', hi[0]); shown('y.mf', hi[1] / hi[0]); shown('y.ms', lo[1] / lo[0]); }
   // averages
   { const u = [9.8, 10.4, 10.1, 9.7, 10.5]; let pairs = 0; for (const a of u) for (const b of u) pairs += (a - b) ** 2 / 2; shown('a.m', 50.5 / 5); shown('a.sum', pairs / 5); shown('a.var', pairs / 20); shown('a.sd', sqrt(pairs / 20)); }
   { const n = 1000; let s = 0; for (let i = 0; i < n; i++) s += (10 + 2 * sqrt(2) * cos(2 * PI * i / n)) ** 2 / n; shown('a.sq', s); shown('a.sq%', s - 100); }

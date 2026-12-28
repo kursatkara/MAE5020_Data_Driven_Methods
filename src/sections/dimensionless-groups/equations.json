@@ -1,0 +1,12 @@
+{
+  "relation": "F_D=f(\\rho,U,D,\\mu)",
+  "pi": "\\begin{gathered}q_1=f(q_2,\\dots,q_k)\\ \\Longrightarrow\\ \\Pi_1=g(\\Pi_2,\\dots,\\Pi_{k-r}),\\\\ r=\\operatorname{rank}\\mathbf A\\end{gathered}",
+  "drag": "C_D=\\frac{F_D}{\\tfrac12\\rho U^2S}=g(\\mathrm{Re}),\\qquad\\mathrm{Re}=\\frac{\\rho UD}{\\mu}",
+  "power": "\\Pi=F_D\\,\\rho^{a}U^{b}D^{c}",
+  "similar": "\\mathrm{Re}_{\\text{model}}=\\mathrm{Re}_{\\text{flight}}\\quad\\text{and}\\quad M_{\\text{model}}=M_{\\text{flight}}",
+  "qdyn": "\\tfrac12\\rho U^2=\\frac\\gamma2\\,p\\,M^2",
+  "logs": "\\log\\mathrm{St}=\\log f+\\log\\delta^*-\\log U",
+  "dimmat": "\\mathbf A=\\begin{array}{c|ccccc}&F_D&\\rho&U&D&\\mu\\\\\\hline \\mathrm M&1&1&0&0&1\\\\\\mathrm L&1&-3&1&1&-1\\\\\\mathrm T&-2&0&-1&0&-1\\end{array}",
+  "null": "\\Pi=\\prod_{j=1}^kq_j^{w_j}\\ \\text{has no unit}\\quad\\Longleftrightarrow\\quad\\mathbf A\\boldsymbol w=\\boldsymbol 0",
+  "basis": "\\boldsymbol w_1=\\begin{bmatrix}1\\\\-1\\\\-2\\\\-2\\\\0\\end{bmatrix}\\ \\Rightarrow\\ \\frac{F_D}{\\rho U^2D^2},\\qquad\\boldsymbol w_2=\\begin{bmatrix}0\\\\1\\\\1\\\\1\\\\-1\\end{bmatrix}\\ \\Rightarrow\\ \\frac{\\rho UD}\\mu"
+}

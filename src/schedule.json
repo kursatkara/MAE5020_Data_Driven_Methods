@@ -2,92 +2,212 @@
  "term": "Spring 2027",
  "first": "2027-01-11",
  "last": "2027-04-30",
- "finals": "Final examinations: May 3 to 7, 2027.",
+ "finals": "The class meets on Mondays and Wednesdays, 2:30 to 3:45 PM. The final report and the recorded talk are due on Wednesday, May 5, in finals week.",
  "weeks": [
   {
    "week": 1,
    "starts": "2027-01-11",
-   "title": "Data, matrices and norms",
-   "about": "Python and Colab, data as a matrix, and how to measure the size of an error.",
-   "sections": [],
-   "soon": "data matrices and norms",
-   "theme": "Foundations"
+   "title": "Data as a matrix, units and groups",
+   "about": "What a table of data is, which numbers in it can be compared, and where to find more of them.",
+   "classes": [
+    [
+     "2027-01-11",
+     "Course and project, a map of the methods, Colab and AI tools, data as a matrix"
+    ],
+    [
+     "2027-01-13",
+     "Units, dimensional analysis and dimensionless groups; public data sources"
+    ]
+   ],
+   "sections": [
+    "data-as-a-matrix",
+    "dimensionless-groups"
+   ],
+   "pages": [
+    "starting-check",
+    "python-primer"
+   ],
+   "theme": "Foundations",
+   "homework": "Build the data matrix of the airfoil noise set, with units; find the dimensionless groups of a drag problem",
+   "paper": "Harris et al. 2020, Array programming with NumPy",
+   "due": "Starting check"
   },
   {
    "week": 2,
    "starts": "2027-01-18",
-   "title": "Eigenvalues and orthogonal matrices",
-   "about": "Directions that a matrix only stretches, with the vibration of a structure and the motion of an aircraft.",
+   "title": "Averages, scatter and noise",
+   "about": "Mean, variance and covariance, how sure an average is, and why correlated samples count for less.",
+   "classes": [
+    [
+     "2027-01-20",
+     "Mean, variance, covariance and noise"
+    ]
+   ],
    "sections": [],
-   "soon": "eigenvalues and eigenvectors",
+   "pages": [
+    "averages-and-scatter"
+   ],
+   "theme": "Foundations",
    "note": "No class on Monday, January 18: university holiday.",
-   "theme": "Foundations"
+   "homework": "Average, scatter and covariance of repeated measurements",
+   "paper": "Brunton et al. 2021, Data-driven aerospace engineering",
+   "project": "Choose an area"
   },
   {
    "week": 3,
    "starts": "2027-01-25",
-   "title": "SVD and principal components",
-   "about": "Any matrix as a sum of simple patterns, the best approximation of low rank, and randomized algorithms.",
+   "title": "Least squares and fair tests",
+   "about": "A fit derived, coded and checked, then tested on whole groups of data that it has not seen.",
+   "classes": [
+    [
+     "2027-01-25",
+     "Size of an error; least squares"
+    ],
+    [
+     "2027-01-27",
+     "Training, tuning and sealed test groups; leakage, baselines and ridge"
+    ]
+   ],
    "sections": [
-    "svd-and-pca"
-   ]
+    "least-squares"
+   ],
+   "homework": "Fit airfoil noise by least squares; compare random rows with whole configurations held out",
+   "paper": "Tibshirani 1996, the lasso, selected pages",
+   "project": "Find the data"
   },
   {
    "week": 4,
    "starts": "2027-02-01",
-   "title": "Regression",
-   "about": "Least squares, ridge, lasso and cross-validation.",
+   "title": "Eigenvalues and the SVD",
+   "about": "Directions that a matrix only stretches, and any matrix as a sum of simple patterns.",
+   "classes": [
+    [
+     "2027-02-01",
+     "Eigenvalues and symmetric matrices"
+    ],
+    [
+     "2027-02-03",
+     "SVD and low-rank approximation"
+    ]
+   ],
    "sections": [
-    "least-squares"
-   ]
+    "svd-and-pca"
+   ],
+   "pages": [
+    "matrices-and-oscillations"
+   ],
+   "soon": "eigenvalues and eigenvectors",
+   "homework": "Short: one 2 × 2 eigenvalue problem and an image compressed by SVD",
+   "due": "Project proposal, Feb 3"
   },
   {
    "week": 5,
    "starts": "2027-02-08",
-   "title": "Optimization",
-   "about": "Gradient descent, conditioning, stochastic gradients, momentum and Adam.",
-   "sections": [],
-   "soon": "gradient descent and stochastic optimization",
-   "theme": "Learning from data"
+   "title": "PCA and POD",
+   "about": "The main patterns of snapshots, and how many of them to keep.",
+   "classes": [
+    [
+     "2027-02-08",
+     "Principal components and proper orthogonal decomposition"
+    ],
+    [
+     "2027-02-10",
+     "Clinic 1: project data and a classmate’s proposal; first short check"
+    ]
+   ],
+   "sections": [
+    "proper-orthogonal-decomposition"
+   ],
+   "homework": "POD of the cylinder wake and the number of modes",
+   "paper": "Turk and Pentland 1991, Eigenfaces for recognition",
+   "project": "Load and plot the data"
   },
   {
    "week": 6,
    "starts": "2027-02-15",
-   "title": "Classification and clustering",
-   "about": "Logistic regression, support vectors, trees, k-means and Gaussian mixtures, with faults and anomalies.",
-   "sections": [],
-   "soon": "classification, clustering and anomaly detection",
-   "theme": "Learning from data"
+   "title": "Optimization and neural networks",
+   "about": "Gradient descent, mini-batches, and one training step by hand.",
+   "classes": [
+    [
+     "2027-02-15",
+     "Gradient descent and mini-batches"
+    ],
+    [
+     "2027-02-17",
+     "Neural networks and backpropagation"
+    ]
+   ],
+   "sections": [
+    "neural-networks"
+   ],
+   "soon": "gradient descent and stochastic optimization",
+   "homework": "Short: gradient descent with three learning rates",
+   "due": "Proposal, revision 1, Feb 17"
   },
   {
    "week": 7,
    "starts": "2027-02-22",
-   "title": "Learning with uncertainty",
-   "about": "Bayesian estimation, Gaussian processes, and the choice of the next experiment.",
-   "sections": [
-    "bayesian-estimation",
-    "gaussian-processes"
-   ]
+   "title": "PyTorch and classification",
+   "about": "A clean training workflow, and decisions between classes when a missed fault is costly.",
+   "classes": [
+    [
+     "2027-02-22",
+     "Training in PyTorch"
+    ],
+    [
+     "2027-02-24",
+     "Logistic regression and measures of error"
+    ]
+   ],
+   "sections": [],
+   "theme": "Neural networks",
+   "soon": "training in PyTorch; logistic regression",
+   "homework": "Backpropagation by hand, then a network in PyTorch for airfoil noise",
+   "project": "Improve the baseline"
   },
   {
    "week": 8,
    "starts": "2027-03-01",
-   "title": "Signals and dynamical systems",
-   "about": "Fourier analysis, spectra, state space, stability and chaos.",
-   "sections": [],
-   "soon": "Fourier analysis, state space and chaos",
-   "theme": "Dynamics and time"
+   "title": "Trees, clusters and Bayesian estimation",
+   "about": "Forests that cannot extrapolate, groups without labels, and an estimate that changes with each reading.",
+   "classes": [
+    [
+     "2027-03-01",
+     "Trees, forests and k-means"
+    ],
+    [
+     "2027-03-03",
+     "Bayesian estimation"
+    ]
+   ],
+   "sections": [
+    "bayesian-estimation"
+   ],
+   "soon": "trees, forests and clustering",
+   "homework": "Short: a forest on airfoil noise, tested on a chord length not used in training",
+   "due": "Final proposal, Mar 3"
   },
   {
    "week": 9,
    "starts": "2027-03-08",
-   "title": "Modes of data in time",
-   "about": "Proper orthogonal decomposition, dynamic mode decomposition and the Koopman view.",
-   "sections": [
-    "proper-orthogonal-decomposition",
-    "dynamic-mode-decomposition"
+   "title": "Gaussian processes",
+   "about": "Predictions with error bars, and a check that the bars hold.",
+   "classes": [
+    [
+     "2027-03-08",
+     "Gaussian processes"
+    ],
+    [
+     "2027-03-10",
+     "Clinic 2: run a classmate’s baseline; second short check"
+    ]
    ],
-   "due": "Project proposal"
+   "sections": [
+    "gaussian-processes"
+   ],
+   "homework": "A Gaussian process on airfoil noise with a check of its error bars; then open the sealed test once and score all models",
+   "paper": "Jones et al. 1998, Efficient global optimization, selected pages",
+   "project": "First run of the method"
   },
   {
    "week": 0,
@@ -99,62 +219,138 @@
   {
    "week": 10,
    "starts": "2027-03-22",
-   "title": "Equations and states from data",
-   "about": "Sparse regression on a library of terms (SINDy), and the Kalman filter.",
-   "sections": [
-    "governing-equations"
+   "title": "Signals and state space",
+   "about": "Spectra without aliasing, and driven systems with their stability.",
+   "classes": [
+    [
+     "2027-03-22",
+     "Fourier analysis and spectra"
+    ],
+    [
+     "2027-03-24",
+     "State space with inputs; stability"
+    ]
    ],
-   "soon": "the Kalman filter"
+   "sections": [],
+   "theme": "Dynamics and time",
+   "soon": "spectra and state space",
+   "homework": "Short: the spectrum of one vibration signal",
+   "due": "Progress report 1, Mar 24"
   },
   {
    "week": 11,
    "starts": "2027-03-29",
-   "title": "Neural networks",
-   "about": "Neurons, layers, backpropagation by hand, and a clean training workflow in PyTorch.",
-   "sections": [
-    "neural-networks"
+   "title": "DMD and the Kalman filter",
+   "about": "Frequencies and growth rates from snapshots, and a model combined with noisy readings.",
+   "classes": [
+    [
+     "2027-03-29",
+     "Dynamic mode decomposition"
+    ],
+    [
+     "2027-03-31",
+     "The Kalman filter"
+    ]
    ],
-   "soon": "training in PyTorch"
+   "sections": [
+    "dynamic-mode-decomposition"
+   ],
+   "soon": "the Kalman filter",
+   "homework": "DMD of the cylinder wake with added noise",
+   "paper": "Brunton et al. 2016, Discovering governing equations from data, before the class on April 5",
+   "project": "Compare with the baseline"
   },
   {
    "week": 12,
    "starts": "2027-04-05",
-   "title": "Images, compression and generation",
-   "about": "Convolutional networks, autoencoders, variational autoencoders and diffusion models.",
-   "sections": [
-    "autoencoders"
+   "title": "Equations from data",
+   "about": "Sparse regression on a library of terms (SINDy), and time to catch up.",
+   "classes": [
+    [
+     "2027-04-05",
+     "SINDy"
+    ],
+    [
+     "2027-04-07",
+     "Catch-up clinic: the weakest topic of weeks 10 to 12, and the project"
+    ]
    ],
-   "soon": "convolutional networks and generative models"
+   "sections": [
+    "governing-equations"
+   ],
+   "homework": "Short: SINDy on a pendulum, with a check of units and energy",
+   "project": "First full run of the method",
+   "note": "Friday, April 9 is the withdrawal deadline."
   },
   {
    "week": 13,
    "starts": "2027-04-12",
-   "title": "Sequences and transformers",
-   "about": "Recurrent networks, attention and transformers for sensor records and trajectories.",
-   "sections": [],
-   "soon": "recurrent networks, attention and transformers",
-   "theme": "Neural networks"
+   "title": "Convolutional networks and autoencoders",
+   "about": "Filters for images, and fields in a few numbers.",
+   "classes": [
+    [
+     "2027-04-12",
+     "Convolutional networks"
+    ],
+    [
+     "2027-04-14",
+     "Autoencoders"
+    ]
+   ],
+   "sections": [
+    "autoencoders"
+   ],
+   "soon": "convolutional networks",
+   "homework": "Short: a small convolutional network from a starter notebook",
+   "paper": "Vaswani et al. 2017, Attention is all you need, selected pages",
+   "due": "Progress report 2, Apr 14"
   },
   {
    "week": 14,
    "starts": "2027-04-19",
-   "title": "Physics and networks",
-   "about": "Physics-informed networks and neural operators.",
+   "title": "Sequences, physics and networks",
+   "about": "Attention for sensor records, networks trained on an equation, and operators.",
+   "classes": [
+    [
+     "2027-04-19",
+     "Sequences, attention and transformers"
+    ],
+    [
+     "2027-04-21",
+     "Physics-informed networks and neural operators"
+    ]
+   ],
    "sections": [
     "physics-informed-networks",
     "neural-operators"
-   ]
+   ],
+   "soon": "sequences, attention and transformers",
+   "homework": "Remaining life of a turbofan with whole engines held out",
+   "paper": "Raissi et al. 2019, Physics-informed neural networks, selected pages",
+   "project": "Write the report"
   },
   {
    "week": 15,
    "starts": "2027-04-26",
-   "title": "Applications and projects",
-   "about": "Surrogate models for design, digital twins, and project talks.",
+   "title": "Surrogates, digital twins and trust",
+   "about": "The range in which a model is valid, and what the projects show.",
+   "classes": [
+    [
+     "2027-04-26",
+     "Surrogate models, digital twins and trust"
+    ],
+    [
+     "2027-04-28",
+     "Clinic 3 and wrap-up"
+    ]
+   ],
    "sections": [
     "surrogate-models",
     "data-assimilation"
    ],
-   "due": "Project talks"
+   "paper": "McGreivy and Hakim 2024, on weak baselines, discussed in class",
+   "project": "Report and talk",
+   "note": "Final report and recorded talk: Wednesday, May 5."
   }
  ],
  "optional": [

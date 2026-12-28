@@ -72,7 +72,7 @@
   {
    "name": "Foundations",
    "map": "Foundations",
-   "about": "Data as matrices, and the decompositions that every later method uses."
+   "about": "Data as matrices with units, and the decompositions that every later method uses."
   },
   {
    "name": "Learning from data",
@@ -99,6 +99,43 @@
   {
    "n": 1,
    "group": "Foundations",
+   "title": "Data, units and groups",
+   "short": "Data",
+   "picture": "airfoil-noise",
+   "summary": "A table that can be trusted, and the few combinations of its columns that carry the physics.",
+   "sections": [
+    {
+     "slug": "data-as-a-matrix",
+     "title": "Data as a Matrix",
+     "level": "Core, with one extension page",
+     "summary": "What the rows, columns and units of a table mean, which rows belong together, and what to check before any method is used.",
+     "description": "The first class of MAE 5020: a map of data-driven methods, an aerospace data set as a matrix, units and groups of rows, first checks, Colab, and how to work with AI tools and cite them. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "airfoil-noise",
+     "notebook": "notebooks/data-as-a-matrix.ipynb",
+     "scripts": [
+      "noise.js"
+     ]
+    },
+    {
+     "slug": "dimensionless-groups",
+     "title": "Units and Dimensionless Groups",
+     "level": "Core, with one extension page",
+     "summary": "How units reduce the number of variables, what a group keeps the same between a model and the real thing, and where to find public data.",
+     "description": "Dimensional analysis for data-driven methods: units, the Buckingham theorem, drag and the Reynolds number, model tests, the groups of airfoil noise, and public data sources with their licenses. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "match-the-model",
+     "notebook": "notebooks/dimensionless-groups.ipynb",
+     "scripts": [
+      "numerics.js",
+      "noise.js",
+      "sphere.js",
+      "similar.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "group": "Foundations",
    "title": "Matrices and decompositions",
    "short": "Matrices",
    "picture": "pressure-modes",
@@ -120,7 +157,7 @@
    ]
   },
   {
-   "n": 2,
+   "n": 3,
    "group": "Learning from data",
    "title": "Regression",
    "short": "Regression",
@@ -143,7 +180,7 @@
    ]
   },
   {
-   "n": 3,
+   "n": 4,
    "group": "Learning from data",
    "title": "Models with uncertainty",
    "short": "Uncertainty",
@@ -184,7 +221,7 @@
    ]
   },
   {
-   "n": 4,
+   "n": 5,
    "group": "Dynamics and time",
    "title": "Modes",
    "short": "Modes",
@@ -220,7 +257,7 @@
    ]
   },
   {
-   "n": 5,
+   "n": 6,
    "group": "Dynamics and time",
    "title": "Equations from data",
    "short": "Equations",
@@ -244,7 +281,7 @@
    ]
   },
   {
-   "n": 6,
+   "n": 7,
    "group": "Neural networks",
    "title": "Networks and compression",
    "short": "Networks",
@@ -283,7 +320,7 @@
    ]
   },
   {
-   "n": 7,
+   "n": 8,
    "group": "Neural networks",
    "title": "Networks and physics",
    "short": "Physics",
@@ -321,7 +358,7 @@
    ]
   },
   {
-   "n": 8,
+   "n": 9,
    "group": "Applications",
    "title": "Design and digital twins",
    "short": "Design",
@@ -358,7 +395,7 @@
    ]
   },
   {
-   "n": 9,
+   "n": 10,
    "group": "Applications",
    "title": "Sensing and simulation",
    "short": "Simulation",
@@ -419,11 +456,33 @@
    "short": "MAE 5020",
    "summary": "The sections of the course in the order of the weeks.",
    "description": "The sections of MAE 5020 Data-Driven Methods in Aerospace Engineering in the order of the weeks: matrices, regression, POD, DMD, SINDy, neural networks, PINNs and surrogate models.",
-   "before": "<b>What you need:</b> linear algebra, calculus, differential equations and some programming. Two short sections repeat <a class=\"inl\" href=\"../start/matrices-and-oscillations.html\">matrices</a> and <a class=\"inl\" href=\"../start/averages-and-scatter.html\">statistics</a>.",
+   "before": "<b>What you need:</b> calculus and the will to program. The <a class=\"inl\" href=\"../start/starting-check.html\">starting check</a> shows which of three modules to take first: <a class=\"inl\" href=\"../start/python-primer.html\">Python</a>, <a class=\"inl\" href=\"../start/matrices-and-oscillations.html\">matrices</a> or <a class=\"inl\" href=\"../start/averages-and-scatter.html\">statistics</a>.",
    "further": []
   }
  ],
  "playgrounds": [
+  {
+   "slug": "airfoil-noise",
+   "title": "Airfoil Noise",
+   "summary": "Choose tests from a real table of 1,503 rows, see which rows belong together, and turn frequencies into Strouhal numbers.",
+   "description": "Interactive view of the NASA airfoil self-noise data: choose the chord, the speed and the angle of attack, compare measured spectra, and see how the Strouhal number brings their peaks together.",
+   "image_alt": "A few rows of the airfoil noise table and the measured spectrum that they form, with the spectra of other tests in gray",
+   "section": "data-as-a-matrix",
+   "scripts": [
+    "noise.js"
+   ]
+  },
+  {
+   "slug": "match-the-model",
+   "title": "Match the Model",
+   "summary": "Test a small model of a wing in a tunnel. Choose its size, the pressure and the temperature so that both groups agree with flight.",
+   "description": "Interactive similarity of a wind-tunnel model: choose the size, Mach number, pressure and temperature, and compare the Reynolds number and the Mach number with those of the aircraft in flight.",
+   "image_alt": "The Reynolds number and the Mach number of a model and of the aircraft in one plane, and the loads on the model",
+   "section": "dimensionless-groups",
+   "scripts": [
+    "similar.js"
+   ]
+  },
   {
    "slug": "curve-fitting",
    "title": "Curve Fitting",
@@ -652,6 +711,23 @@
   "2026-12-28"
  ],
  "bridges": [
+  {
+   "slug": "starting-check",
+   "title": "Starting Check",
+   "summary": "Sixteen questions on Python, linear algebra, statistics and calculus, about 25 minutes. They show which modules to repeat first.",
+   "more": [
+    "data-as-a-matrix"
+   ]
+  },
+  {
+   "slug": "python-primer",
+   "title": "Python and NumPy in Colab",
+   "summary": "A notebook, arrays, masks, functions and a first plot, with the table that the course uses.",
+   "more": [
+    "data-as-a-matrix"
+   ],
+   "notebook": "notebooks/python-primer.ipynb"
+  },
   {
    "slug": "averages-and-scatter",
    "title": "Averages and Scatter",

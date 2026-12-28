@@ -1,0 +1,37 @@
+[
+ {
+  "title": "How many groups?", "level": "warm-up",
+  "text": "<p>The thrust \\(T\\) of a propeller depends on the density \\(\\rho\\), the diameter \\(D\\), the rotational speed \\(n\\) in 1/s and the flight speed \\(V\\). We neglect viscosity and compressibility. How many quantities are there, and how many dimensionless groups?</p>",
+  "parts": [ { "label": "Quantities \\(k\\)", "unit": "", "ans": 5, "tol": 0.001 }, { "label": "Groups", "unit": "", "ans": 2, "tol": 0.001 } ],
+  "hints": [ "Count the thrust too.", "The dimensions mass, length and time all appear, and the rank is three." ],
+  "solution": "<p>\\(T,\\rho,D,n,V\\): \\(k=\\mathbf 5\\). With rank three, \\(5-3=\\mathbf 2\\) groups. The usual ones are the thrust coefficient \\(C_T=T/(\\rho n^2D^4)\\) and the advance ratio \\(J=V/(nD)\\). So one curve \\(C_T(J)\\) describes propellers of one shape at every size and speed, as long as viscosity and compressibility do not matter.</p>"
+ },
+ {
+  "title": "The coefficients of a small wing", "level": "warm-up",
+  "text": "<p>A wing of a drone has the chord 0.25 m and the area 0.05 m². At 30 m/s in air with \\(\\rho=1.225\\) kg/m³ and \\(\\mu=1.8\\times10^{-5}\\) Pa s its drag is 1.1 N. Find the Reynolds number in units of \\(10^5\\) and the drag coefficient.</p>",
+  "parts": [ { "label": "\\(\\mathrm{Re}/10^5\\)", "unit": "", "ans": 5.1042, "tol": 0.01 }, { "label": "\\(C_D\\)", "unit": "", "ans": 0.03991, "tol": 0.01 } ],
+  "hints": [ "\\(\\mathrm{Re}=\\rho Uc/\\mu\\)", "The dynamic pressure is \\(\\tfrac12(1.225)(30)^2=551\\) Pa." ],
+  "solution": "<div class=\"eq\">\\[ \\mathrm{Re}=\\frac{1.225\\cdot30\\cdot0.25}{1.8\\times10^{-5}}=\\mathbf{{{v:p2.Re}}}\\times10^5,\\qquad C_D=\\frac{1.1}{551\\cdot0.05}=\\mathbf{{{v:p2.C}}} \\]</div><p>Check the units: Pa times m² is N, so \\(C_D\\) has none.</p>"
+ },
+ {
+  "title": "A test in water", "level": "standard",
+  "text": "<p>A small submarine drone will move at 3.2 m/s in water. Its shape is tested in a wind tunnel with a model four times as large as the drone. The kinematic viscosity is \\(1.0\\times10^{-6}\\) m²/s for water and \\(1.5\\times10^{-5}\\) m²/s for air. Which speed in the tunnel gives the same Reynolds number? How large is the drag in water, divided by the drag in the tunnel, for \\(\\rho=1000\\) and 1.2 kg/m³?</p>",
+  "parts": [ { "label": "\\(U\\) in the tunnel", "unit": "m/s", "ans": 12, "tol": 0.005 }, { "label": "Ratio of the drags", "unit": "", "ans": 3.7037, "tol": 0.01 } ],
+  "hints": [ "\\(U_{\\text{air}}\\cdot4D/\\nu_{\\text{air}}=3.2\\,D/\\nu_{\\text{water}}\\)", "The same Reynolds number gives the same \\(C_D\\). The drag is then proportional to \\(\\rho U^2D^2\\)." ],
+  "solution": "<p>\\(U=3.2\\cdot15/4=\\mathbf{12}\\) m/s. The Mach number is 0.04, so the air behaves like an incompressible fluid, and one group is enough.</p><div class=\"eq\">\\[ \\frac{F_{\\text{water}}}{F_{\\text{tunnel}}}=\\frac{1000\\cdot3.2^2\\cdot1^2}{1.2\\cdot12^2\\cdot4^2}=\\mathbf{{{v:p3.F}}} \\]</div>"
+ },
+ {
+  "title": "Vortex shedding", "level": "standard",
+  "text": "<p>Vortices leave a cylinder with a Strouhal number \\(fD/U\\) of about 0.2 over a wide range of the Reynolds number. An antenna with a diameter of 5 cm stands in a wind of 15 m/s. Find the frequency. Someone uses this result for a second antenna with a diameter of 10 cm. What is the right frequency there?</p>",
+  "parts": [ { "label": "\\(f\\), 5 cm", "unit": "Hz", "ans": 60, "tol": 0.005 }, { "label": "\\(f\\), 10 cm", "unit": "Hz", "ans": 30, "tol": 0.005 } ],
+  "hints": [ "\\(f=\\mathrm{St}\\,U/D\\)", "The group stays the same, not the frequency." ],
+  "solution": "<p>\\(f=0.2\\cdot15/0.05=\\mathbf{60}\\) Hz and \\(0.2\\cdot15/0.1=\\mathbf{30}\\) Hz. A model that has learned \\(f=60\\) Hz from the first antenna is wrong by a factor of two for the second. A model that has learned \\(\\mathrm{St}=0.2\\) is right for both.</p>"
+ },
+ {
+  "title": "A group from the null space", "level": "challenge",
+  "text": "<p>Extension. For the propeller of problem 1, order the quantities as \\(T,\\rho,D,n,V\\). A group \\(T^1\\rho^{a}D^{b}n^{c}V^0\\) must have no unit. Find \\(b\\) and \\(c\\). Then use \\(C_T=0.1\\) to find the thrust for \\(\\rho=1.2\\) kg/m³, \\(D=0.3\\) m and \\(n=100\\) 1/s.</p>",
+  "parts": [ { "label": "\\(b\\)", "unit": "", "ans": -4, "tol": 0.001 }, { "label": "\\(c\\)", "unit": "", "ans": -2, "tol": 0.001 }, { "label": "\\(T\\)", "unit": "N", "ans": 9.72, "tol": 0.01 } ],
+  "hints": [ "Mass: \\(1+a=0\\). Time: \\(-2-c=0\\).", "Length: \\(1-3a+b=0\\)" ],
+  "solution": "<p>Mass gives \\(a=-1\\), time gives \\(c=\\mathbf{-2}\\), and length gives \\(b=3a-1=\\mathbf{-4}\\). So \\(C_T=T/(\\rho n^2D^4)\\) and</p><div class=\"eq\">\\[ T=0.1\\cdot1.2\\cdot100^2\\cdot0.3^4=\\mathbf{{{v:p5.T}}}\\ \\text{N} \\]</div><p>At a flight speed of 20 m/s the second group is \\(J=20/(100\\cdot0.3)={{v:p5.J}}\\).</p>"
+ }
+]

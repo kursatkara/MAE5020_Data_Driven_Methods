@@ -209,5 +209,52 @@
   ],
   "says": "A model corrected by each new measurement, weighted by the errors of both.",
   "at": "data-assimilation"
+ },
+ {
+  "term": "Data matrix",
+  "also": [
+   "design matrix",
+   "table of data",
+   "samples",
+   "features"
+  ],
+  "says": "A table of numbers with one sample in each row and one quantity, with one unit, in each column.",
+  "at": "data-as-a-matrix#n-table"
+ },
+ {
+  "term": "Baseline",
+  "also": [
+   "trivial model"
+  ],
+  "says": "The simplest answer to a question, such as the mean. A model has to do better than its baseline.",
+  "at": "data-as-a-matrix#n-map"
+ },
+ {
+  "term": "Dimensionless group",
+  "also": [
+   "pi group",
+   "nondimensional number",
+   "dimensionless number"
+  ],
+  "says": "A product of powers of quantities without any unit, such as the Reynolds number.",
+  "at": "dimensionless-groups#n-pi"
+ },
+ {
+  "term": "Buckingham theorem",
+  "also": [
+   "buckingham pi",
+   "dimensional analysis"
+  ],
+  "says": "A complete relation among k quantities can be written with k minus r dimensionless groups, where r is the rank of the table of their dimensions.",
+  "at": "dimensionless-groups#n-pi"
+ },
+ {
+  "term": "Similarity",
+  "also": [
+   "dynamic similarity",
+   "scale model"
+  ],
+  "says": "Two flows of the same shape are similar if all their dimensionless groups agree. Then all their coefficients agree too.",
+  "at": "dimensionless-groups#n-meaning"
  }
 ]

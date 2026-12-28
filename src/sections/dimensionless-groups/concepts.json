@@ -1,0 +1,28 @@
+{
+ "questions": [
+  {
+   "ask": "The drag of a sphere depends on four quantities: density, speed, diameter and viscosity. You want to know it for all of them. How many numbers does the drag coefficient depend on, if the flow is slow compared with sound?",
+   "choices": [
+    { "text": "Four, one for each quantity.", "reply": "This would be so if meters, seconds and kilograms meant something to the flow. The flow does not know our units." },
+    { "text": "One.", "reply": "The Reynolds number. Three independent units, of mass, length and time, take three quantities away.", "right": true },
+    { "text": "None, it is a constant.", "reply": "It is nearly constant over some range of the Reynolds number, but not in general." }
+   ]
+  },
+  {
+   "ask": "A model of an airplane at one fifth of the size is tested in ordinary air. Which speed gives the Reynolds number of the flight?",
+   "choices": [
+    { "text": "One fifth of the speed of the flight.", "reply": "The model is smaller, and a lower speed would make the Reynolds number smaller still." },
+    { "text": "The same speed.", "reply": "Then the Reynolds number is five times too small, because the chord is." },
+    { "text": "Five times the speed of the flight.", "reply": "The product of speed and chord has to stay the same. But look at what this does to the Mach number.", "right": true }
+   ]
+  },
+  {
+   "ask": "You fit a quadratic function to the logarithms of all measured quantities. Then you replace them by the same number of independent dimensionless groups and fit again. What happens to the error?",
+   "choices": [
+    { "text": "It gets smaller, because groups contain physics.", "reply": "The logarithm of a group is a sum of the logarithms that you already had. The fit has the same freedom as before." },
+    { "text": "It stays the same.", "reply": "The groups help when there are fewer of them than quantities, or when the result has to hold for another size or fluid.", "right": true },
+    { "text": "It gets larger, because information is lost.", "reply": "Nothing is lost as long as the groups are as many as the quantities that vary, and independent." }
+   ]
+  }
+ ]
+}

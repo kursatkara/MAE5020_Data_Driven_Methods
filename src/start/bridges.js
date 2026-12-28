@@ -4,6 +4,9 @@ module.exports = ({ FIG }) => {
   const { f, range, line, poly, area, text, dot, arrow, frame, DASHED } = FIG, { PI, sin, cos, exp, log, sqrt, atan2, hypot, floor } = Math, v = {}, fig = {}, put = (k, x, d) => { v[k] = f(x, d); };
   const add = (k, w, h, label, s) => { fig[k] = `<figure><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${s}</svg></figure>`; };
 
+  /* ---------- the Python primer: numbers of the noise table ---------- */
+  { const D = require('fs').readFileSync(require('path').join(__dirname, '../../notebooks/data/airfoil_self_noise.dat'), 'utf8').trim().split('\n').map(l => l.trim().split(/\s+/).map(Number)), mean = l => l.reduce((a, r) => a + r[5], 0) / l.length, fast = D.filter(r => r[3] > 50); put('y.rows', D.length, 0); put('y.cols', D[0].length, 0); put('y.fast', fast.length, 0); put('y.mf', mean(fast), 1); put('y.ms', mean(D.filter(r => r[3] <= 50)), 1); put('y.Re', 31.7 * 0.3048 / 1.5, 2); }
+
   /* ---------- averages and scatter ---------- */
   const five = [9.8, 10.4, 10.1, 9.7, 10.5], m5 = five.reduce((a, b) => a + b) / 5, v5 = five.reduce((a, b) => a + (b - m5) ** 2, 0) / 4; put('a.m', m5, 1); put('a.sum', 4 * v5, 2); put('a.var', v5, 3); put('a.sd', sqrt(v5), 2);
   put('a.sq', 100 + 4, 0); put('a.sq%', 4, 0); put('a.ind', hypot(0.6, 0.8), 1); put('a.same', 1.4, 1);

@@ -1,0 +1,28 @@
+{
+ "questions": [
+  {
+   "ask": "A wind-tunnel test gives a noise spectrum with 14 frequency bands. You repeat the test at another speed. How many independent tests does your table of 28 rows contain?",
+   "choices": [
+    { "text": "28, one for each row.", "reply": "The rows of one spectrum were measured in the same minute with the same model. They share every error of that test." },
+    { "text": "Two.", "reply": "The number of rows says how long the table is. The number of tests says how much was really tried.", "right": true },
+    { "text": "14, one for each band.", "reply": "The bands are the same in both tests. What changes between the tests is the speed." }
+   ]
+  },
+  {
+   "ask": "A column with a chord in meters is changed to millimeters. For which of these does the result change?",
+   "choices": [
+    { "text": "For nothing, the airfoil is the same.", "reply": "The airfoil is the same, but a computer sees only the numbers, and they are now 1000 times larger." },
+    { "text": "For the distance between two rows of the table.", "reply": "A distance adds up differences of all columns. The column with the largest numbers then decides alone.", "right": true },
+    { "text": "For the order of the rows by chord.", "reply": "All values grow by the same factor, so the order stays." }
+   ]
+  },
+  {
+   "ask": "An AI tool writes a program that reads your data and prints an average. The program runs without an error. What do you know?",
+   "choices": [
+    { "text": "The average is right.", "reply": "A program can read a wrong column or count a code for a missing value, and still run." },
+    { "text": "The program is worthless, because an AI wrote it.", "reply": "Who wrote it does not decide. A test with a known answer does." },
+    { "text": "Only that the program runs.", "reply": "Test it with a small table whose average you know. Then look at the units and at the number of rows that it read.", "right": true }
+   ]
+  }
+ ]
+}

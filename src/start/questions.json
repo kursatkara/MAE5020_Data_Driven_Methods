@@ -110,5 +110,399 @@
     }
    ]
   }
+ ],
+ "starting-check": [
+  {
+   "route": "python",
+   "say": [
+    "Python",
+    "python-primer.html",
+    "Python and NumPy in Colab"
+   ]
+  },
+  {
+   "route": "algebra",
+   "say": [
+    "Linear algebra",
+    "matrices-and-oscillations.html",
+    "Matrices and Oscillations"
+   ]
+  },
+  {
+   "route": "statistics",
+   "say": [
+    "Statistics",
+    "averages-and-scatter.html",
+    "Averages and Scatter"
+   ]
+  },
+  {
+   "route": "calculus",
+   "say": [
+    "Calculus",
+    "https://kursatkara.github.io/open-aerodynamics/start/mathematics.html",
+    "The Mathematics You Need"
+   ]
+  },
+  {
+   "ask": "The list is <code>a = [3, 5, 7, 9]</code>. What is <code>a[1]</code>?",
+   "choices": [
+    {
+     "text": "3",
+     "reply": "Python counts from 0, so 3 is a[0]. The number in the brackets says how many entries to skip."
+    },
+    {
+     "text": "5",
+     "reply": "Python counts from 0. The index 1 skips one entry and gives the second one.",
+     "right": true
+    },
+    {
+     "text": "[3]",
+     "reply": "A single index gives the entry itself, not a list. A slice such as a[0:1] would give the list [3]."
+    }
+   ],
+   "part": "python"
+  },
+  {
+   "ask": "With the NumPy array <code>x = np.array([1, 2, 3])</code>, what is <code>x * x</code>?",
+   "choices": [
+    {
+     "text": "14",
+     "reply": "This is the dot product, written x @ x. The star multiplies entry by entry."
+    },
+    {
+     "text": "An error",
+     "reply": "Two arrays of the same shape can be multiplied. For two plain Python lists it would be an error."
+    },
+    {
+     "text": "[1 4 9]",
+     "reply": "The star works entry by entry on arrays. The dot product is x @ x.",
+     "right": true
+    }
+   ],
+   "part": "python"
+  },
+  {
+   "ask": "The array <code>X</code> has 100 rows and 5 columns. What is the shape of <code>X.mean(axis=0)</code>?",
+   "choices": [
+    {
+     "text": "(5,)",
+     "reply": "The axis that is named disappears. Axis 0 counts the rows, so one mean is left for each column.",
+     "right": true
+    },
+    {
+     "text": "(100,)",
+     "reply": "This is the result of axis=1, one mean for each row. The named axis is the one that disappears."
+    },
+    {
+     "text": "One number",
+     "reply": "This is the result without the word axis. It averages all 500 entries, whatever their units are."
+    }
+   ],
+   "part": "python"
+  },
+  {
+   "ask": "What does <code>x[x &gt; 0]</code> do for an array <code>x</code>?",
+   "choices": [
+    {
+     "text": "It gives True or False for each entry.",
+     "reply": "This is what the expression inside the brackets does. The brackets then use this mask to choose."
+    },
+    {
+     "text": "It keeps the positive entries.",
+     "reply": "The comparison gives a mask of True and False, and the brackets keep the entries that are True.",
+     "right": true
+    },
+    {
+     "text": "It replaces the negative entries by 0.",
+     "reply": "This would be np.where(x > 0, x, 0), and the length would stay the same. Here entries are left out."
+    }
+   ],
+   "part": "python"
+  },
+  {
+   "ask": "\\(\\mathbf A\\) has 4 rows and 3 columns, \\(\\mathbf B\\) has 3 rows and 2 columns. What is the size of \\(\\mathbf A\\mathbf B\\)?",
+   "choices": [
+    {
+     "text": "\\(4\\times2\\)",
+     "reply": "The inner numbers, 3 and 3, must agree and disappear. The outer numbers stay.",
+     "right": true
+    },
+    {
+     "text": "\\(3\\times3\\)",
+     "reply": "The inner numbers must agree, but they disappear from the result. The outer ones are left."
+    },
+    {
+     "text": "The product does not exist",
+     "reply": "It exists because A has as many columns as B has rows. The product in the other order does not exist."
+    }
+   ],
+   "part": "algebra"
+  },
+  {
+   "ask": "Two vectors of length 1 have the dot product 0. What follows?",
+   "choices": [
+    {
+     "text": "They are at right angles.",
+     "reply": "The dot product is the cosine of the angle between two vectors of length 1.",
+     "right": true
+    },
+    {
+     "text": "They are equal.",
+     "reply": "Then the dot product would be 1, the square of the length."
+    },
+    {
+     "text": "They point in opposite directions.",
+     "reply": "Then the dot product would be \\(-1\\), the cosine of 180 degrees."
+    }
+   ],
+   "part": "algebra"
+  },
+  {
+   "ask": "\\(\\mathbf A\\boldsymbol v=3\\boldsymbol v\\) for a vector \\(\\boldsymbol v\\) that is not zero. What is \\(\\mathbf A\\mathbf A\\boldsymbol v\\)?",
+   "choices": [
+    {
+     "text": "\\(6\\boldsymbol v\\)",
+     "reply": "The factors multiply and do not add. The second product acts on a vector that is already three times as long."
+    },
+    {
+     "text": "\\(9\\boldsymbol v\\)",
+     "reply": "\\(\\boldsymbol v\\) is an eigenvector with the eigenvalue 3. Each product stretches it by 3 again.",
+     "right": true
+    },
+    {
+     "text": "It depends on the other entries of \\(\\mathbf A\\).",
+     "reply": "For this vector the entries do not matter any more. The equation says all that \\(\\mathbf A\\) does to it."
+    }
+   ],
+   "part": "algebra"
+  },
+  {
+   "ask": "Three equations have two unknowns. What is true in general?",
+   "choices": [
+    {
+     "text": "There is exactly one solution.",
+     "reply": "This happens only if one equation follows from the other two. With measured numbers it does not."
+    },
+    {
+     "text": "There are infinitely many solutions.",
+     "reply": "This is typical for fewer equations than unknowns. Here there are more conditions than freedom."
+    },
+    {
+     "text": "There is no exact solution, but a best one.",
+     "reply": "Each equation is one condition too many or an error. Least squares, in week 3, finds the best compromise.",
+     "right": true
+    }
+   ],
+   "part": "algebra"
+  },
+  {
+   "ask": "Five readings are 2, 4, 4, 4 and 11. Which is larger, the mean or the median?",
+   "choices": [
+    {
+     "text": "The mean",
+     "reply": "The mean is 5 and the median is 4. One large value pulls the mean and hardly moves the median.",
+     "right": true
+    },
+    {
+     "text": "The median",
+     "reply": "The median is the value in the middle of the sorted list, 4. The sum is 25, so compare it with 25/5."
+    },
+    {
+     "text": "They are equal",
+     "reply": "This is true for symmetric values. Here the 11 lies far away on one side."
+    }
+   ],
+   "part": "statistics"
+  },
+  {
+   "ask": "Every value of a record is multiplied by 2. What happens to its standard deviation?",
+   "choices": [
+    {
+     "text": "It stays the same.",
+     "reply": "This is true if we add 2 to every value. A factor also stretches the distances from the mean."
+    },
+    {
+     "text": "It becomes 2 times as large.",
+     "reply": "All distances from the mean double, and so does their typical size.",
+     "right": true
+    },
+    {
+     "text": "It becomes 4 times as large.",
+     "reply": "This is the variance, the square of the standard deviation."
+    }
+   ],
+   "part": "statistics"
+  },
+  {
+   "ask": "One independent reading has a random error of 1 N. What is the error of the mean of 25 such readings?",
+   "choices": [
+    {
+     "text": "1 N",
+     "reply": "This is the scatter of a single reading. In the mean the random errors partly cancel."
+    },
+    {
+     "text": "0.04 N",
+     "reply": "The error falls with the square root of the number, not with the number itself."
+    },
+    {
+     "text": "0.2 N",
+     "reply": "Independent errors partly cancel, and the error falls by \\(\\sqrt{25}=5\\).",
+     "right": true
+    }
+   ],
+   "part": "statistics"
+  },
+  {
+   "ask": "Two quantities have a correlation of 0.95. What do we know?",
+   "choices": [
+    {
+     "text": "One of them causes the other.",
+     "reply": "A third quantity can move both. The numbers alone cannot tell cause and effect."
+    },
+    {
+     "text": "They are nearly on a straight line.",
+     "reply": "The correlation measures how close the points are to a line. It says nothing about the cause.",
+     "right": true
+    },
+    {
+     "text": "One of them is 95% of the other.",
+     "reply": "The correlation has no information about the size or the slope, only about the scatter around a line."
+    }
+   ],
+   "part": "statistics"
+  },
+  {
+   "ask": "What is the derivative of \\((3x-1)^2\\) with respect to \\(x\\)?",
+   "choices": [
+    {
+     "text": "\\(2(3x-1)\\)",
+     "reply": "The inner function also changes with x. By the chain rule its derivative, 3, is a factor."
+    },
+    {
+     "text": "\\(6(3x-1)\\)",
+     "reply": "The chain rule: the outer derivative times the inner one, 3. All networks learn in this way.",
+     "right": true
+    },
+    {
+     "text": "\\(9x^2\\)",
+     "reply": "This is not a derivative of the expression. Use the outer derivative times the inner one."
+    }
+   ],
+   "part": "calculus"
+  },
+  {
+   "ask": "\\(f(x,y)=x^2y\\). What is \\(\\partial f/\\partial y\\)?",
+   "choices": [
+    {
+     "text": "\\(x^2\\)",
+     "reply": "We keep x constant, and f is then a constant times y.",
+     "right": true
+    },
+    {
+     "text": "\\(2xy\\)",
+     "reply": "This is the derivative with respect to x, with y constant."
+    },
+    {
+     "text": "\\(2xy+x^2\\)",
+     "reply": "This is the sum of both partial derivatives. For the partial derivative by y, x stays constant."
+    }
+   ],
+   "part": "calculus"
+  },
+  {
+   "ask": "The gradient of a function at a point is \\((2,-1)\\). In which direction does the function fall fastest?",
+   "choices": [
+    {
+     "text": "\\((2,-1)\\)",
+     "reply": "The gradient points to where the function rises fastest."
+    },
+    {
+     "text": "\\((1,2)\\)",
+     "reply": "This direction is at right angles to the gradient. Along it the function does not change at first."
+    },
+    {
+     "text": "\\((-2,1)\\)",
+     "reply": "It falls fastest against the gradient. This is the rule of gradient descent in week 6.",
+     "right": true
+    }
+   ],
+   "part": "calculus"
+  },
+  {
+   "ask": "\\(dx/dt=-0.5\\,x\\) and \\(x(0)=4\\). What does \\(x\\) do?",
+   "choices": [
+    {
+     "text": "It falls along a straight line to zero.",
+     "reply": "The rate gets smaller as x gets smaller. A straight line needs a constant rate."
+    },
+    {
+     "text": "It decays and comes ever closer to zero.",
+     "reply": "The solution is \\(4e^{-0.5t}\\). It falls by the same percentage in every second.",
+     "right": true
+    },
+    {
+     "text": "It oscillates around zero.",
+     "reply": "An oscillation needs two states, such as position and speed. Here the rate always points to zero."
+    }
+   ],
+   "part": "calculus"
+  }
+ ],
+ "python-primer": [
+  {
+   "ask": "You change a number in the first cell of a notebook and run only the last cell. Which number does the last cell use?",
+   "choices": [
+    {
+     "text": "The new one",
+     "reply": "The change is only text until you run the first cell again."
+    },
+    {
+     "text": "The old one",
+     "reply": "A cell changes the memory only when it runs. Choose “Restart and run all” before you trust a result.",
+     "right": true
+    },
+    {
+     "text": "It gives an error",
+     "reply": "There is no error, and this makes it dangerous. The old value is still in the memory."
+    }
+   ]
+  },
+  {
+   "ask": "<code>b = a[0:3]</code> for a NumPy array <code>a</code>, and then <code>b[0] = 99</code>. What is <code>a[0]</code> now?",
+   "choices": [
+    {
+     "text": "99",
+     "reply": "A slice of an array is a view of the same memory. Write a[0:3].copy() for your own copy.",
+     "right": true
+    },
+    {
+     "text": "The old value",
+     "reply": "This would be true for a Python list. A slice of an array shares the memory with the array."
+    },
+    {
+     "text": "Nothing, a is gone",
+     "reply": "The array a still exists. Its first entry is the same place in the memory as b[0]."
+    }
+   ]
+  },
+  {
+   "ask": "<code>X</code> has the shape (1503, 6) and <code>w</code> has the shape (1503,). What does <code>X * w</code> do?",
+   "choices": [
+    {
+     "text": "It multiplies each row by its weight.",
+     "reply": "NumPy compares the shapes from the right, so 6 meets 1503. Write w[:, None] to get this result."
+    },
+    {
+     "text": "It gives an error.",
+     "reply": "The shapes are compared from the right, and 6 does not fit to 1503. X * w[:, None] multiplies each row by its weight.",
+     "right": true
+    },
+    {
+     "text": "It multiplies each column by its weight.",
+     "reply": "For this w would need 6 entries, one for each column."
+    }
+   ]
+  }
  ]
 }

@@ -1,0 +1,10 @@
+{
+  "matrix": "\\mathbf X=\\begin{bmatrix}\\boldsymbol x_1^{\\mathsf T}\\\\\\boldsymbol x_2^{\\mathsf T}\\\\\\vdots\\\\\\boldsymbol x_m^{\\mathsf T}\\end{bmatrix}\\in\\mathbb R^{m\\times n},\\qquad\\boldsymbol y=\\begin{bmatrix}y_1\\\\y_2\\\\\\vdots\\\\y_m\\end{bmatrix}\\in\\mathbb R^{m}",
+  "model": "y_i=f(\\boldsymbol x_i)+\\varepsilon_i,\\qquad i=1,\\dots,m",
+  "mean": "\\bar{\\boldsymbol x}=\\frac1m\\,\\mathbf X^{\\mathsf T}\\boldsymbol 1,\\qquad\\bar x_j=\\frac1m\\sum_{i=1}^mX_{ij}",
+  "scale": "\\begin{aligned}Z_{ij}&=\\frac{X_{ij}-\\bar x_j}{s_j},\\\\ s_j^2&=\\frac1{m-1}\\sum_{i=1}^m\\left(X_{ij}-\\bar x_j\\right)^2\\end{aligned}",
+  "snap": "\\begin{gathered}\\mathbf S=\\begin{bmatrix}|&|&&|\\\\\\boldsymbol s_1&\\boldsymbol s_2&\\cdots&\\boldsymbol s_K\\\\|&|&&|\\end{bmatrix}\\in\\mathbb R^{N\\times K},\\\\ N=N_{\\text{points}}\\,N_{\\text{components}}\\end{gathered}",
+  "bytes": "\\text{bytes}=\\text{rows}\\times\\text{columns}\\times\\text{bytes per number}",
+  "dist": "D_{ij}^2=\\lVert\\boldsymbol z_i-\\boldsymbol z_j\\rVert^2=\\boldsymbol z_i^{\\mathsf T}\\boldsymbol z_i+\\boldsymbol z_j^{\\mathsf T}\\boldsymbol z_j-2\\,\\boldsymbol z_i^{\\mathsf T}\\boldsymbol z_j",
+  "gram": "\\mathbf D^{\\circ2}=\\boldsymbol g\\boldsymbol 1^{\\mathsf T}+\\boldsymbol 1\\boldsymbol g^{\\mathsf T}-2\\,\\mathbf Z\\mathbf Z^{\\mathsf T},\\qquad g_i=\\boldsymbol z_i^{\\mathsf T}\\boldsymbol z_i"
+}

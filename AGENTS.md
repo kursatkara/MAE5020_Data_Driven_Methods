@@ -213,3 +213,11 @@ Some notes below still describe parts that only Open Aerodynamics has.
 - Red is higher pressure, blue is lower pressure or a clockwise vortex, orange is the main result. Colors are tokens in `style.css`,
   repeated in both dark blocks.
 - Accessibility: every figure has a description, every input a label, headings go down one level at a time.
+
+## Added for this course
+
+- `src/schedule.json`: one entry per week. `classes` holds `[date, topic]` pairs, `pages` the slugs from "Basics", `soon` what is not written yet; also `homework`, `paper`, `project`, `due`, `note`.
+- `notebooks/data/airfoil_self_noise.dat` is the running example. After a change run `node tools/make-noise.js`, which writes `src/shared/noise.js`.
+- The starting check: questions with a `part` in `src/start/questions.json`, set by `{{questions:part}}`. One entry with `route` names the module to repeat.
+- Pages with the eyebrow "Extension" are optional and are left out of the reading time.
+- Notebooks: `python tools/make-notebook.py <slug>` runs them from top to bottom before it writes them. No solutions of homework in this repository.

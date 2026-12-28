@@ -1,0 +1,340 @@
+<!-- One source for the notes and the slides. Class 2 of the course (Wednesday, January 13, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Foundations</p>
+    <h1>Units and Dimensionless Groups</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>Core. One page near the end is an extension.</dd></div>
+      <div><dt>Before you start</dt><dd>The rows and columns of a data matrix.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>find the dimensionless groups of a problem, say what they keep the same, and choose a public data set for your project.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Nature does not know what a meter is. A law of nature must hold in every system of units, and this alone removes variables. No data and no training are needed.</p>
+    <p>Four spheres are held in air or in water, and their drag is recorded at different speeds. In newtons and meters per second these are four curves. With two groups, the drag coefficient and the Reynolds number, all points fall on <b>one</b> curve.</p>
+  </div><aside><b>Synthetic data.</b> The curve is a fit to 480 measured values by Brown and Lawler, 2003. We added random errors of 3%, with a fixed start.</aside></div>
+  {{fig:collapse}}
+  <div class="r"><div>
+    <p>For a data-driven method this is worth a lot. To try 10 values of each of four inputs takes 10,000 experiments. To try 10 values of the Reynolds number takes 10. And the curve also holds for a sphere and a fluid that nobody has tested.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Units and dimensionless groups">
+  <p class="eyebrow">MAE 5020, class 2</p>
+  <h2>Units and Dimensionless Groups</h2>
+  <p class="big">Which variables can we remove before we look at any data?</p>
+  {{fig:collapse}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== units ===================================================== -->
+<section class="page" id="n-units" data-title="Units and dimensions">
+  <h2>Units and dimensions</h2>
+  <div class="r"><div>
+    <p>A <b>dimension</b> is the kind of a quantity, such as a length. A <b>unit</b> is the measure that we use for it, such as a meter or an inch. In mechanics three dimensions are enough: mass M, length L and time T. Problems with heat also need the temperature \(\Theta\).</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Quantity</th><th scope="col">SI unit</th><th scope="col">Dimension</th></tr></thead><tbody>
+    <tr><th scope="row">speed \(U\)</th><td>m/s</td><td>\(\mathrm{L\,T^{-1}}\)</td></tr>
+    <tr><th scope="row">density \(\rho\)</th><td>kg/m³</td><td>\(\mathrm{M\,L^{-3}}\)</td></tr>
+    <tr><th scope="row">force \(F\)</th><td>N = kg m/s²</td><td>\(\mathrm{M\,L\,T^{-2}}\)</td></tr>
+    <tr><th scope="row">pressure \(p\), stress</th><td>Pa = N/m²</td><td>\(\mathrm{M\,L^{-1}\,T^{-2}}\)</td></tr>
+    <tr><th scope="row">viscosity \(\mu\)</th><td>Pa s</td><td>\(\mathrm{M\,L^{-1}\,T^{-1}}\)</td></tr>
+    <tr><th scope="row">angle, strain, Mach number</th><td>none</td><td>1</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>Two terms can only be added if they have the same dimension. This is the cheapest test of an equation, of a program, and of the answer of an AI tool. The argument of a logarithm, an exponential function or a sine must have no unit at all.</p>
+    <h3>Example 1: a speed in knots</h3>
+    <p class="problem">An airplane flies at 120 knots near sea level. What is the dynamic pressure? What does a program give that takes the 120 as m/s?</p>
+    <p>One knot is 1852 m per hour, so \(U=120\cdot1852/3600={{v:kt.U}}\) m/s and \(\tfrac12(1.225)U^2=\mathbf{{{v:kt.q}}}\) Pa. The program gives {{v:kt.w}} Pa, {{v:kt.r}} times too much. It runs without an error. Convert every column to SI units when you read the file, and write the unit into its name: <code>speed_m_s</code>.</p>
+  </div><aside><code>np.sin</code> takes radians. Many tables give degrees. This is the most frequent error in the notebooks of this course.</aside></div>
+</section>
+
+<section class="slide" id="s-units" data-title="Units and dimensions">
+  <h2>Add only what has the same dimension</h2>
+  <div class="c2 w"><div>
+    <table class="words"><tbody><tr><td>speed</td><td>\(\mathrm{L\,T^{-1}}\)</td></tr><tr><td>density</td><td>\(\mathrm{M\,L^{-3}}\)</td></tr><tr><td>force</td><td>\(\mathrm{M\,L\,T^{-2}}\)</td></tr><tr><td>pressure</td><td>\(\mathrm{M\,L^{-1}\,T^{-2}}\)</td></tr><tr><td>viscosity</td><td>\(\mathrm{M\,L^{-1}\,T^{-1}}\)</td></tr></tbody></table>
+  </div><div class="space"><span>Example 1: the dynamic pressure at 120 knots, \(\rho=1.225\) kg/m³. And if a program takes 120 m/s?</span></div></div>
+  <p class="foot">Answers: {{v:kt.q}} Pa and {{v:kt.w}} Pa</p>
+</section>
+
+<!-- ===================================================== the theorem ===================================================== -->
+<section class="page" id="n-pi" data-title="How many groups?">
+  <h2>How many groups are there?</h2>
+  <div class="r"><div>
+    <p>Suppose one quantity depends on others, and the list is complete. There are \(k\) quantities in total. The <b>Buckingham theorem</b> says that the relation can be written with fewer groups \(\Pi\) that have no unit:</p>
+    {{eq:pi}}
+    <p>\(\mathbf A\) is the table of the dimensions of all quantities, and \(r\) is its rank. In most problems \(r\) is simply the number of dimensions that appear, 3 in mechanics.</p>
+  </div><aside>E. Buckingham, 1914. The theorem says how many groups there are. It does not say which ones to take, and it does not say what \(g\) looks like. For this we need data or theory.</aside></div>
+  <h3>Example 2: the drag of a sphere</h3>
+  <div class="r"><div>
+    {{eq:relation}}
+    <p>These are \(k=5\) quantities with M, L and T, so there are \(5-3=\mathbf2\) groups.</p>
+    <ol>
+      <li><b>Choose three quantities</b> that contain all three dimensions and do not form a group among themselves: \(\rho\), \(U\) and \(D\).</li>
+      <li><b>Multiply</b> each of the others by powers of these three. For the force: {{tex:power}}</li>
+      <li><b>Make each dimension vanish.</b> M: \(1+a=0\). T: \(-2-b=0\). L: \(1-3a+b+c=0\). So \(a=-1\), \(b=-2\), \(c=-2\), and the group is \(F_D/(\rho U^2D^2)\).</li>
+      <li><b>The same for the viscosity</b> gives \(\mu/(\rho UD)\), one over the Reynolds number.</li>
+    </ol>
+    <p>By custom one uses the frontal area \(S=\pi D^2/4\) and a factor \(\tfrac12\). This changes the numbers but not the content:</p>
+    {{eq:drag}}
+  </div><aside>If you forget a quantity, the theorem gives a clean and wrong answer. At high speed the drag also depends on the speed of sound. Then \(k=6\), and the Mach number is a third group.</aside></div>
+</section>
+
+<section class="slide" id="s-pi" data-title="How many groups?">
+  <h2>\(\boldsymbol k\) quantities, rank \(\boldsymbol r\): \(\boldsymbol{k-r}\) groups</h2>
+  {{eq:pi}}
+  <div class="space tall"><span>Example 2: \(F_D=f(\rho,U,D,\mu)\). Use \(\rho\), \(U\), \(D\) to remove M, L and T</span></div>
+  <p class="foot">Answer: \(F_D/(\rho U^2D^2)\) and \(\rho UD/\mu\)</p>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change: find the exponents from the data</h2>
+  <p>The same tests of four spheres. Divide the force by \(\rho\,U^bD^c\), and choose \(b\) and \(c\) so that the four series become one curve.</p>
+  {{fig:exponents}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Change only \(b\). Can you bring the series together with \(c=1\)?</li>
+      <li>Set \(b=c=2\). How large is the scatter, and where does it come from?</li>
+      <li>Try \(b=c=1\). Which unit does the result have? Why can this never give one curve?</li>
+    </ol>
+    <p>With \(b=c=1\) the points scatter by {{v:s.11}}% about one curve, with \(b=c=2\) by {{v:s.22}}%. This is the random error of the data, so nothing is left to explain. The units knew the answer before the data did.</p>
+  </div><aside>One can also search for the exponents with an algorithm. Bakarji and others, 2022, and Xie and others, 2022, find groups from data in this way, with the units as a constraint.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-live" data-title="Live: find the exponents">
+  <h2>Which powers bring the four spheres together?</h2>
+  {{fig:exponents}}
+</section>
+
+<!-- ===================================================== meaning ===================================================== -->
+<section class="page" id="n-meaning" data-title="What a group says">
+  <h2>What a group says</h2>
+  <div class="r"><div>
+    <p>Most groups compare two effects of the same kind: two forces, two times or two speeds. If the group is far from one, one of the two effects can often be neglected.</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Group</th><th scope="col">Compares</th><th scope="col">Used for</th></tr></thead><tbody>
+    <tr><th scope="row">Reynolds \(\rho UL/\mu\)</th><td>inertia and friction in a fluid</td><td>boundary layers, transition, drag</td></tr>
+    <tr><th scope="row">Mach \(U/a\)</th><td>speed and speed of sound</td><td>compressibility, shocks</td></tr>
+    <tr><th scope="row">Strouhal \(fL/U\)</th><td>time of passage and period</td><td>vortex shedding, noise, flapping</td></tr>
+    <tr><th scope="row">Advance ratio \(V/(nD)\)</th><td>flight speed and speed of the blade</td><td>propellers</td></tr>
+    <tr><th scope="row">Biot \(hL/k_s\)</th><td>resistance to heat inside and outside</td><td>cooling of parts, thermal protection</td></tr>
+    <tr><th scope="row">Damping ratio \(\zeta\)</th><td>damping and critical damping</td><td>structures, attitude control</td></tr>
+    <tr><th scope="row">\(C_L\), \(C_D\), \(C_p\)</th><td>force or pressure and dynamic pressure</td><td>aircraft of any size</td></tr></tbody></table>
+  <div class="r"><div>
+    <h2>Model and flight</h2>
+    <p>Two flows of the same shape are <b>similar</b> if all groups agree. Then every coefficient agrees too, and a test of a small model tells us about the aircraft. For a wing in cruise two groups matter:</p>
+    {{eq:similar}}
+    <h3>Example 3: a small model in ordinary air</h3>
+    <p class="problem">A light airplane flies at 50 m/s with a chord of 1.6 m. A model of one fifth of the size stands in air of the same state, with \(\nu=1.5\times10^{-5}\) m²/s and \(a=340\) m/s. Which speed gives the same Reynolds number? What is wrong with this test?</p>
+    <p>The product \(Uc\) must stay the same, so \(U=5\cdot50=\mathbf{ {{v:t.U}} }\) m/s, and \(\mathrm{Re}={{v:t.Re}}\times10^6\). But the Mach number is now {{v:t.M}} instead of {{v:t.M0}}. The model feels compressed air, and the airplane does not. In the same air one cannot match both groups with a small model.</p>
+  </div><aside>In water the model would need only {{v:t.w}} m/s, because the kinematic viscosity of water is 15 times smaller.</aside></div>
+</section>
+
+<section class="slide" id="s-meaning" data-title="Model and flight">
+  <h2>A small model in the same air: Re or Mach, not both</h2>
+  <div class="c2 w"><div>
+    {{eq:similar}}
+    <p>Similar flows have the same groups, and then the same coefficients.</p>
+    <p class="ask">What else could we change in the tunnel?</p>
+  </div><div class="space"><span>Example 3: 50 m/s, chord 1.6 m, model 1:5, \(a=340\) m/s. Which speed? Which Mach number?</span></div></div>
+  <p class="foot">Answers: {{v:t.U}} m/s, \(M={{v:t.M}}\)</p>
+</section>
+
+<section class="page" id="n-tunnel" data-title="Pressure and cold gas">
+  <h2>Pressure and cold gas</h2>
+  <div class="r"><div>
+    <p>An airliner in cruise has a Reynolds number of about {{v:c.Re}} million at Mach 0.8. A model of 3% of its size, at the same Mach number, 1 bar and 300 K, reaches only {{v:c.1}}% of it. The speed is fixed by the Mach number. What is left is the gas.</p>
+    <p><b>More pressure</b> makes the gas denser. But for an ideal gas the dynamic pressure at a given Mach number is</p>
+    {{eq:qdyn}}
+    <p>so the load on the model grows with the pressure. <b>Cold gas</b> is denser, less viscous, and slower at the same Mach number. At 110 K the Reynolds number is {{v:c.k}} times that at 300 K, {{v:c.2}}% of the flight, and the load is still {{v:c.q}} kPa. Large cryogenic tunnels combine both.</p>
+  </div><aside>\(p\) and \(T\) are static values in the stream. We use Sutherland’s law for the viscosity.</aside></div>
+  <h2>What this means for a model from data</h2>
+  <div class="r"><div>
+    <ul>
+      <li><b>Fewer inputs.</b> The same data cover the space of two groups much better than that of four quantities.</li>
+      <li><b>Other sizes and fluids.</b> A function of groups can be used for a size that is not in the data, as long as the groups stay inside their range.</li>
+      <li><b>An honest range.</b> Give the range of your data in groups. A test at a new chord may lie inside, and a test at the old chord may lie outside.</li>
+    </ul>
+    <div class="key"><b>To remember.</b> A group is not a better number. It says what may change without any effect.</div>
+  </div></div>
+  <div class="lines"><span>Which groups belong to my own problem?</span></div>
+</section>
+
+<section class="slide" id="s-tunnel" data-title="Pressure and cold gas">
+  <h2>How to raise Re at a fixed Mach number</h2>
+  <div class="c2 w"><div>
+    {{eq:qdyn}}
+    <ul><li>Larger model: a larger tunnel</li><li>More pressure: more load on the model</li><li>Cold gas: {{v:c.k}} times the Re at 110 K, same load</li></ul>
+  </div><div class="space"><span>Open the playground “Match the Model” and solve its challenge in pairs</span></div></div>
+</section>
+
+<!-- ===================================================== the noise data ===================================================== -->
+<section class="page" id="n-noise" data-title="The groups of airfoil noise">
+  <h2>The groups of airfoil noise</h2>
+  <div class="r"><div>
+    <p>Back to our table. The level depends on \(f\), \(\alpha\), \(c\), \(U\) and \(\delta^*\), and on the viscosity and the speed of sound, which hardly changed in the tests. Four groups and the angle describe the same conditions: \(\mathrm{St}=f\delta^*/U\), \(\mathrm{Re}=Uc/\nu\), \(M=U/a\), \(\delta^*/c\) and \(\alpha\). The Reynolds number goes from {{v:n.R1}} thousand to {{v:n.R2}} million, and the Mach number from {{v:n.M1}} to {{v:n.M2}}.</p>
+    <p>Does the Strouhal number help? Look at the loudest band of the tests at \(\alpha=0^\circ\):</p>
+  </div><aside>We took \(\nu=1.5\times10^{-5}\) m²/s and \(a=340\) m/s. The table does not give them.</aside></div>
+  {{fig:peaks}}
+  <div class="r"><div>
+    <p>At 31.7 m/s the peak frequencies of the six chords lie a factor of {{v:n.f1}} apart, and their Strouhal numbers only {{v:n.s1}}. One group explains nearly all. At 71.3 m/s the factors are {{v:n.f2}} and {{v:n.s2}}. The group does not help there. Something else changes from chord to chord, and the Reynolds number is a candidate. <b>A group is a hypothesis, and the data test it.</b></p>
+    <h3>What groups cannot do</h3>
+    <p>Take the logarithm of a group:</p>
+    {{eq:logs}}
+    <p>It is a sum of logarithms that we already have. In our table there are five inputs, and five independent groups with the angle. So a fit with all quadratic terms of the logarithms has exactly the same error in both forms. The groups pay off only if we can <b>leave one out</b>, or if the result has to hold for <b>another size or fluid</b>. We test this in week 3.</p>
+  </div><aside>With \(\nu\) and \(a\) constant, the data cannot separate an effect of the Mach number from one of the speed. Only another gas or another temperature could.</aside></div>
+</section>
+
+<section class="slide" id="s-noise" data-title="The groups of airfoil noise">
+  <h2>One group explains the peaks at 31.7 m/s, but not at 71.3 m/s</h2>
+  {{fig:peaks}}
+  <p class="ask">What would you look at next?</p>
+</section>
+
+<!-- ===================================================== data sources ===================================================== -->
+<section class="page" id="n-sources" data-title="Public data sources">
+  <h2>Where to find data</h2>
+  <div class="r"><div>
+    <p>If your research gives you data that you may use, take them. If not, start here. For each source there is one example with an aerospace use and a size that fits a class project.</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Source</th><th scope="col">Example</th><th scope="col">Size</th><th scope="col">License</th></tr></thead><tbody>
+    <tr><td><a class="inl" href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI repository</a></td><td>airfoil self-noise, measured, a table</td><td>59 KB</td><td>CC BY 4.0</td></tr>
+    <tr><td><a class="inl" href="https://huggingface.co/datasets/PINNeAPPle-Labs/airfoil-rans-cst-re4e6">Hugging Face</a></td><td>lift and drag of airfoils from RANS, a table</td><td>86 KB</td><td>CC BY 4.0</td></tr>
+    <tr><td><a class="inl" href="https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data">NASA Open Data Portal</a></td><td>C-MAPSS: turbofan engines until failure, simulated, time series</td><td>45 MB</td><td>“not specified”</td></tr>
+    <tr><td><a class="inl" href="https://zenodo.org/records/7711810">Zenodo</a></td><td>EuroSAT: land cover from Sentinel-2, 27,000 images</td><td>95 MB</td><td>MIT</td></tr>
+    <tr><td><a class="inl" href="https://doi.org/10.4121/12954911">4TU.ResearchData</a></td><td>ground vibration test of an F-16, measured signals</td><td>148 MB</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td><a class="inl" href="https://doi.org/10.18419/darus-451">Dataverse</a> (DaRUS)</td><td>telemetry of the satellite Flying Laptop, one month</td><td>29 to 63 MB</td><td>CC BY 4.0</td></tr></tbody></table>
+  <p class="note">Sizes and licenses were read on the data pages on December 28, 2026. The size of C-MAPSS comes from a public code repository.</p>
+  <div class="r"><div>
+    <h3>Smaller is better</h3>
+    <p>The aim of the project is to test an algorithm or an idea that is meant for large, realistic problems. A small set lets you run it many times. Stay below about 100 MB. From a larger set, take a named part: one satellite month, 20 engines, every fourth snapshot.</p>
+    <h3>Papers with code and data</h3>
+    <p>A good start is a paper that publishes both. Reproduce one of its results first. Then change one thing: the data, the baseline or the question.</p>
+  </div><aside><b>Synthetic data</b> are allowed too. They have a known answer, which is good for a test of a method. Label them as synthetic, fix the random start, and say which physics is missing.</aside></div>
+</section>
+
+<section class="slide" id="s-sources" data-title="Public data sources">
+  <h2>Where to find data</h2>
+  <table class="words"><tbody><tr><td>UCI</td><td>airfoil noise, 59 KB</td></tr><tr><td>Hugging Face</td><td>airfoil lift and drag from RANS, 86 KB</td></tr><tr><td>NASA Open Data</td><td>turbofan engines until failure, 45 MB</td></tr><tr><td>Zenodo</td><td>satellite images of land, 95 MB</td></tr><tr><td>4TU</td><td>F-16 ground vibration test, 148 MB</td></tr><tr><td>Dataverse</td><td>satellite telemetry, about 50 MB a month</td></tr></tbody></table>
+  <p class="ask">Open one of them. What is a row? Which rows belong together? May we use it?</p>
+</section>
+
+<section class="page" id="n-license" data-title="Before you download">
+  <h2>Before you download: six questions</h2>
+  <div class="r"><div>
+    <ol>
+      <li><b>Source.</b> Who made the data, with which instrument or solver, and is there a paper?</li>
+      <li><b>Type.</b> Table, time series, images or fields? Measured or simulated?</li>
+      <li><b>Size.</b> How many samples and variables, how many MB? Does it fit into memory?</li>
+      <li><b>Units.</b> Is there a data table with the unit of each column?</li>
+      <li><b>Groups.</b> Which rows were measured together, so that they must stay together in a test?</li>
+      <li><b>Permission.</b> Which license, or whose written release?</li>
+    </ol>
+    <p>The one-page proposal of February 3 asks the same questions.</p>
+  </div></div>
+  <h3>Read the license</h3>
+  <table class="words"><thead><tr><th scope="col">It says</th><th scope="col">You may</th><th scope="col">You must</th></tr></thead><tbody>
+    <tr><td>CC BY 4.0</td><td>use, change and share</td><td>name the authors, link the license, say what you changed</td></tr>
+    <tr><td>CC BY-SA 4.0</td><td>the same</td><td>and share a changed version under the same license</td></tr>
+    <tr><td>MIT</td><td>use, change and share</td><td>keep the notice of the license</td></tr>
+    <tr><td>Nothing, or “not specified”</td><td>read it. Do not assume more</td><td>look for the terms of the publisher, or ask, before you share a copy</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>Public does not always mean open. A data set can be free to download and still forbid sharing. Its code can have another license than its data.</p>
+    <h3>Data that stay out of the course</h3>
+    <p>Controlled, export-restricted or proprietary data are not used anywhere in the course. This includes Colab, AI tools, the clinics and the recorded talk. For unpublished data of a research group you need a written release from the owner or the sponsor before February 3. If it does not come in time, use a public or a synthetic set for the same method.</p>
+  </div><aside>This is a summary for students and no legal advice. The text of the license counts.</aside></div>
+  <div class="lines"><span>A data set for my project: source, type, size, units, groups, permission</span></div>
+</section>
+
+<section class="slide" id="s-license" data-title="Before you download">
+  <h2>Six questions before you download</h2>
+  <div class="c2"><div>
+    <ol><li>Source: who, how, which paper?</li><li>Type: measured or simulated?</li><li>Size: does it fit?</li><li>Units: is there a data table?</li><li>Groups: what belongs together?</li><li>Permission: which license?</li></ol>
+  </div><div class="space"><span>Answer them for one data set, in pairs</span></div></div>
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-null" data-title="Extension: groups from the null space">
+  <p class="eyebrow">Extension</p>
+  <h2>Groups from the null space</h2>
+  <div class="r"><div>
+    <p>The search for groups is linear algebra. Write the exponents of M, L and T of each quantity into one column of the <b>dimension matrix</b>. For the sphere:</p>
+    {{eq:dimmat}}
+    <p>A product of powers with the exponents \(w_j\) has the dimensions \(\mathbf A\boldsymbol w\). It is a group exactly when all of them vanish:</p>
+    {{eq:null}}
+    <p>The solutions form the null space of \(\mathbf A\). Its dimension is \(k-r\), the number of columns minus the rank. This is the Buckingham theorem. One basis is</p>
+    {{eq:basis}}
+  </div><aside>Choose another basis, and you get other groups. With \(\boldsymbol w_1+\boldsymbol w_2\) it is \(F_D/(\mu UD)\), which is constant for very slow flow. Every choice is correct. Good ones have a meaning.</aside></div>
+  <div class="r"><div>
+    <h3>Why this must be so</h3>
+    <p>Change the units of mass, length and time by the factors \(e^{s_1}\), \(e^{s_2}\), \(e^{s_3}\). The logarithms of all quantities then move by \(\mathbf A^{\mathsf T}\boldsymbol s\). A law of nature cannot depend on \(\boldsymbol s\). So in the space of the logarithms the function is constant along the \(r\) directions of the row space of \(\mathbf A\). Only the \(k-r\) directions at right angles to them are left, and these span the null space.</p>
+    <h3>On the computer</h3>
+    <p>The SVD gives an orthonormal basis of the null space, and the SVD of week 4 explains how. Its entries are not whole numbers, so it is useful for a check of the rank but not to read. For exponents that one can read, solve with exact fractions, as in the notebook.</p>
+    <p>For data the same idea is a tool: transform the logarithms of the inputs with a basis of the null space, and every model that you train on them is free of units by construction.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-null" data-title="Extension: the null space">
+  <p class="eyebrow">Extension</p>
+  <h2>Groups are the null space of the dimension matrix</h2>
+  <div class="c2 w"><div>
+    {{eq:dimmat}}
+    {{eq:null}}
+  </div><div class="space"><span>Find a basis. Which group belongs to \(\boldsymbol w_1+\boldsymbol w_2\)?</span></div></div>
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <ul><li>Convert to SI units when you read the file. Test the units of every equation.</li><li>\(k\) quantities with rank \(r\) give \(k-r\) groups.</li><li>Same groups, same coefficients. In the same air a small model cannot match both Re and Mach.</li><li>A group helps if it lets you leave one out, or go to another size or fluid.</li><li>Source, type, size, units, groups, permission.</li></ul>
+  <p class="ask">For next Wednesday: homework 1, the paper by Harris and others, and an area for your project.</p>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: counting groups and coefficients">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: a test in water and vortex shedding">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: extension">
+  {{prob:5}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Groups</h3>{{tex:pi}}{{tex:drag}}</div>
+    <div><h3>Similarity</h3>{{tex:similar}}{{tex:qdyn}}{{tex:null}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(q_j\), \(\Pi_i\)</td><td>quantities with units, dimensionless groups</td><td>\(k\), \(r\)</td><td>number of quantities, rank of \(\mathbf A\)</td></tr>
+    <tr><td>\(\mathbf A\), \(\boldsymbol w\)</td><td>dimension matrix, exponents of a group</td><td>\(\delta^*\)</td><td>displacement thickness</td></tr>
+    <tr><td>\(\mathrm{Re}\), \(M\), \(\mathrm{St}\)</td><td>Reynolds, Mach and Strouhal number</td><td>\(\gamma\)</td><td>ratio of the specific heats, 1.4 for air</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/match-the-model.html">match a wind-tunnel model to the flight</a>.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">units, groups and public data in Python</a>.</li>
+    <li>E. Buckingham, “On physically similar systems; illustrations of the use of dimensional equations,” <i>Physical Review</i> 4, 1914.</li>
+    <li>P. P. Brown and D. F. Lawler, “Sphere drag and settling velocity revisited,” <i>Journal of Environmental Engineering</i> 129, 2003.</li>
+    <li>J. Bakarji, J. Callaham, S. L. Brunton and J. N. Kutz, “Dimensionally consistent learning with Buckingham Pi,” <i>Nature Computational Science</i> 2, 2022.</li>
+    <li>X. Xie, A. Samaei, J. Guo, W. K. Liu and Z. Gan, “Data-driven discovery of dimensionless numbers and governing laws from scarce measurements,” <i>Nature Communications</i> 13, 2022.</li>
+  </ul>
+</section>

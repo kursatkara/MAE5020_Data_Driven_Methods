@@ -1,4 +1,12 @@
 {
+ "airfoil-noise": {
+  "missing": "The levels are scaled values in one-third octave bands. The table does not contain the errors of the measurement, and not every chord was tested at every angle.",
+  "compared": "All points are measured values of a wind-tunnel test. Nothing is fitted."
+ },
+ "match-the-model": {
+  "missing": "Walls, supports, the roughness of the model and the turbulence of the tunnel are left out. They matter in a real test, also when both groups agree.",
+  "compared": "Not compared with a measurement. The page compares states of a gas, not flows."
+ },
  "curve-fitting": {
   "missing": "Errors of a wind tunnel are not all independent. A shared error, such as that of the balance or the walls, does not show up in these numbers.",
   "compared": "The points are measured values of a wind-tunnel test. The curve is fitted to them, so its error at the points is not an independent test."

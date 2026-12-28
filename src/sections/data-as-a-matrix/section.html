@@ -1,0 +1,361 @@
+<!-- One source for the notes and the slides. Class 1 of the course (Monday, January 11, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Foundations</p>
+    <h1>Data as a Matrix</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>Core. One page near the end is an extension.</dd></div>
+      <div><dt>Before you start</dt><dd>Nothing. The starting check shows which basics to repeat, and one of them is Python.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>load a table, explain its rows, columns and units, say which rows belong together, and find its first errors.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Every method of this course begins with a table of numbers. The method does not know what the numbers mean. You do. So the first question is never “Which network do I use?” It is “What is a row, what is a column, and how was it measured?”</p>
+    <p>This table comes from a wind tunnel. An airfoil makes noise, even in a smooth stream, because the eddies in its boundary layer pass the trailing edge. NASA measured this noise for airfoils of different size. The table has {{v:rows}} rows. We use it in weeks 1, 3, 7, 8 and 9.</p>
+  </div><aside>T. F. Brooks, D. S. Pope and M. A. Marcolini, NASA RP-1218, 1989. NACA 0012 airfoils. The table is in the UCI repository under the license CC BY 4.0.</aside></div>
+  {{fig:table}}
+  <div class="r"><div>
+    <p>We want to predict the last column from the other five. These five are the <b>inputs</b> or features. The last one is the <b>output</b> or target.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Data as a matrix">
+  <p class="eyebrow">MAE 5020, class 1</p>
+  <h2>Data as a Matrix</h2>
+  <p class="big">What is a row, what is a column, and how was it measured?</p>
+  {{fig:table}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== the course ===================================================== -->
+<section class="page" id="n-map" data-title="A map of the methods">
+  <h2>A map of the methods</h2>
+  <div class="r"><div>
+    <p>There are hundreds of methods and only a few questions. Find your question first. Then the list of methods is short.</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Question</th><th scope="col">Methods, classic to recent</th><th scope="col">Weeks</th></tr></thead><tbody>
+    <tr><th scope="row">What does a quantity depend on?</th><td>dimensionless groups, least squares, ridge</td><td>1, 3</td></tr>
+    <tr><th scope="row">What patterns do the data have?</th><td>SVD, PCA, POD, k-means, autoencoders</td><td>4, 5, 8, 13</td></tr>
+    <tr><th scope="row">Which class is it, or is it a fault?</th><td>logistic regression, forests, convolutional networks</td><td>7, 8, 13</td></tr>
+    <tr><th scope="row">What happens between my costly runs, and how sure am I?</th><td>Gaussian processes, networks, surrogate models</td><td>6, 7, 9, 15</td></tr>
+    <tr><th scope="row">How does the system move, and what is its state now?</th><td>spectra, state space, DMD, Kalman filter, SINDy, sequence models</td><td>10 to 12, 14</td></tr>
+    <tr><th scope="row">How do I use an equation that I know?</th><td>Bayesian estimation, physics-informed networks, neural operators, digital twins</td><td>8, 14, 15</td></tr>
+  </tbody></table>
+  <div class="r"><div>
+    <h3>Four habits for every method</h3>
+    <ol>
+      <li><b>A baseline first.</b> A simple method shows what the new one has to beat.</li>
+      <li><b>A fair test.</b> Judge a model with data from tests that it has never seen.</li>
+      <li><b>An error bar.</b> A number without its uncertainty cannot support a decision.</li>
+      <li><b>A limit.</b> Say where the model stops being valid.</li>
+    </ol>
+    <h3>Your project</h3>
+    <p>You work on one problem for the whole term, if possible from your own research. The aim is to test an algorithm or an idea on a small version of a large, realistic problem. The one-page proposal is due on February 3. It asks for the source, the type, the size and the permission of the data. So begin to look for data this week.</p>
+  </div><aside>A recent method is not always the better one. For a table with a few thousand rows, a forest or a Gaussian process is often as good as a deep network, and easier to check.</aside></div>
+</section>
+
+<section class="slide" id="s-map" data-title="A map of the methods">
+  <h2>Find your question first, then the method</h2>
+  <table class="words"><thead><tr><th scope="col">Question</th><th scope="col">Methods</th></tr></thead><tbody>
+    <tr><td>What does it depend on?</td><td>groups, least squares, ridge</td></tr>
+    <tr><td>What patterns are there?</td><td>SVD, PCA, POD, autoencoders</td></tr>
+    <tr><td>Which class, or a fault?</td><td>logistic regression, forests, CNN</td></tr>
+    <tr><td>What is between my runs?</td><td>Gaussian processes, networks</td></tr>
+    <tr><td>How does it move?</td><td>spectra, DMD, Kalman filter, SINDy</td></tr>
+    <tr><td>How do I use my equation?</td><td>Bayes, PINN, neural operators</td></tr>
+  </tbody></table>
+  <p class="ask">Which question does your research ask?</p>
+</section>
+
+<section class="slide" id="s-course" data-title="How the course works">
+  <h2>How the course works</h2>
+  <div class="c2 w"><div>
+    <p class="tag">Every week</p>
+    <ul><li>Two classes: an idea, work in pairs, an aerospace case</li><li>One homework and, in most weeks, one paper</li><li>The core for everyone, an extension if you want more</li></ul>
+    <p class="tag">Four habits</p>
+    <ul><li>Baseline, fair test, error bar, limit</li></ul>
+  </div><div>
+    <p class="tag">Your project</p>
+    <table class="words"><tbody><tr><td>Feb 3</td><td>Proposal, one page</td></tr><tr><td>Feb 17</td><td>Revision 1</td></tr><tr><td>Mar 3</td><td>Final proposal</td></tr><tr><td>Mar 24, Apr 14</td><td>Progress reports</td></tr><tr><td>May 5</td><td>Report and recorded talk</td></tr></tbody></table>
+  </div></div>
+</section>
+
+<!-- ===================================================== rows and columns ===================================================== -->
+<section class="page" id="n-table" data-title="Rows, columns and units">
+  <h2>Rows, columns and units</h2>
+  <div class="r"><div>
+    <p>One <b>row</b> is one sample: one set of conditions with its result. One <b>column</b> is one quantity in one unit. With \(m\) rows and \(n\) inputs we write</p>
+    {{eq:matrix}}
+    <p>The vector \(\boldsymbol x_i\) holds the inputs of row \(i\), and \(X_{ij}\) is the value of input \(j\) in this row. To learn from data means to look for a function \(f\) with</p>
+    {{eq:model}}
+    <p>\(\varepsilon_i\) is what \(f\) does not explain: errors of the measurement, and everything that is not in the table.</p>
+  </div><aside>Statistics, scikit-learn and PyTorch store samples as rows. We do the same in all sections on regression, classification and networks.</aside></div>
+  <h3>A data table belongs to every data set</h3>
+  <table class="words"><thead><tr><th scope="col">Column</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Range</th></tr></thead><tbody>
+    <tr><th scope="row">\(f\)</th><td>middle of a one-third octave band</td><td>Hz</td><td>{{v:f.lo}} to {{v:f.hi}}</td></tr>
+    <tr><th scope="row">\(\alpha\)</th><td>angle of attack</td><td>degrees</td><td>0 to {{v:a.hi}}</td></tr>
+    <tr><th scope="row">\(c\)</th><td>chord, {{v:chords}} different values</td><td>m</td><td>0.0254 to 0.3048</td></tr>
+    <tr><th scope="row">\(U\)</th><td>speed of the stream, {{v:speeds}} different values</td><td>m/s</td><td>{{v:U.lo}} to {{v:U.hi}}</td></tr>
+    <tr><th scope="row">\(\delta^*\)</th><td>displacement thickness, suction side</td><td>m</td><td>0.0004 to 0.058</td></tr>
+    <tr><th scope="row">\(L\)</th><td>scaled sound pressure level, the output</td><td>dB</td><td>{{v:L.lo}} to {{v:L.hi}}</td></tr>
+  </tbody></table>
+  <div class="r"><div>
+    <h3>Read the name of the output</h3>
+    <p>The name says <i>scaled</i> level. This one word matters. Raw noise of this kind grows with about the fifth power of the speed. From {{v:U.lo}} to {{v:U.hi}} m/s this would be \(50\log_{10}(71.3/31.7)={{v:fifth}}\) dB. In the table the peak of a spectrum at \(\alpha=0^\circ\) changes by at most {{v:peak}} dB with the speed. So the authors have already divided out most of the effect of the speed. A model that is trained on \(L\) does not predict what a microphone hears.</p>
+  </div><aside>The data page of the repository does not say how the level was scaled. For that you have to open the report. A gap in the description is normal. Write it into your data table.</aside></div>
+</section>
+
+<section class="slide" id="s-table" data-title="Rows, columns and units">
+  <h2>One row is one sample, one column is one quantity</h2>
+  <div class="c2 w"><div>
+    {{eq:matrix}}
+    {{eq:model}}
+    <p class="ask">What is hidden in \(\varepsilon_i\)?</p>
+  </div><div>
+    <p class="tag">Airfoil noise: {{v:rows}} rows</p>
+    <table class="words"><tbody><tr><td>\(f\)</td><td>frequency, Hz</td></tr><tr><td>\(\alpha\)</td><td>angle of attack, degrees</td></tr><tr><td>\(c\)</td><td>chord, m</td></tr><tr><td>\(U\)</td><td>speed, m/s</td></tr><tr><td>\(\delta^*\)</td><td>displacement thickness, m</td></tr><tr><td>\(L\)</td><td><b>scaled</b> level, dB</td></tr></tbody></table>
+  </div></div>
+</section>
+
+<!-- ===================================================== groups ===================================================== -->
+<section class="page" id="n-groups" data-title="Rows that belong together">
+  <h2>Rows that belong together</h2>
+  <div class="r"><div>
+    <p>{{v:rows}} rows sound like {{v:rows}} experiments. They are not. The microphones record a whole spectrum at once, and each spectrum fills {{v:n.lo}} to {{v:n.hi}} rows. The table holds only <b>{{v:tests}} tests</b>.</p>
+  </div><aside>We call rows with the same chord, speed, angle and thickness one test, or one configuration. The table itself has no column for it. We found the groups by looking for equal values.</aside></div>
+  {{fig:spectra}}
+  <div class="r"><div>
+    <p>The points of one test lie on a smooth curve. If you take one of them away, its neighbors tell you where it was. This is why a model that is tested on random rows looks better than it is: it has seen the neighbors. An honest test leaves out <b>whole tests</b>. We do this in week 3, and again with whole engines, whole flights and whole structures.</p>
+    <table class="words"><thead><tr><th scope="col">Data</th><th scope="col">One row</th><th scope="col">Rows that belong together</th></tr></thead><tbody>
+      <tr><td>Airfoil noise</td><td>one frequency band</td><td>one wind-tunnel test</td></tr>
+      <tr><td>Turbofan engines</td><td>one flight</td><td>one engine</td></tr>
+      <tr><td>Satellite images</td><td>one small picture</td><td>one scene on one day</td></tr>
+      <tr><td>Large eddy simulation</td><td>one point at one time</td><td>one simulation</td></tr></tbody></table>
+    <div class="key"><b>To remember.</b> Ask how the rows were made. The number of independent tests counts, not the number of rows.</div>
+  </div></div>
+  <div class="lines"><span>In my own data, one row is … and the rows that belong together are …</span></div>
+</section>
+
+<section class="slide" id="s-groups" data-title="Rows that belong together">
+  <h2>{{v:rows}} rows, but only {{v:tests}} tests</h2>
+  {{fig:spectra}}
+  <p class="ask">Hide one point. Can you guess it? What does this mean for a test with random rows?</p>
+</section>
+
+<!-- ===================================================== first checks ===================================================== -->
+<section class="page" id="n-check" data-title="First checks">
+  <h2>First checks of every table</h2>
+  <div class="r"><div>
+    <ol>
+      <li><b>Shape.</b> As many rows and columns as the source says?</li>
+      <li><b>Units.</b> Is the chord in meters or inches? Is the angle in degrees or radians?</li>
+      <li><b>Range.</b> Are the smallest and the largest value of each column possible?</li>
+      <li><b>Missing values.</b> Empty cells, and codes such as \(-999\), 0 or 9999.</li>
+      <li><b>Copies.</b> Are there rows that appear twice?</li>
+      <li><b>Groups.</b> Which rows belong together?</li>
+      <li><b>A plot</b> of what you know. A spectrum should look like a spectrum.</li>
+    </ol>
+  </div><aside>The noise table has no empty cells and no row twice. This is rare. Data from your own laboratory will not be so clean.</aside></div>
+  <h3>See it change: a code for a missing value</h3>
+  {{fig:bad}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>With two codes of \(-999\), read the mean and the median. Which of them would you have noticed?</li>
+      <li>Change the code to 0. Is the wrong mean easier or harder to see?</li>
+    </ol>
+    <p><b>Example 1.</b> Forty temperatures have the mean {{v:b.m0}} K and the standard deviation {{v:b.s0}} K. Two of them are lost, and the file says \(-999\). The mean falls to {{v:b.m}} K and the standard deviation rises to {{v:b.s}} K. The median is {{v:b.med}} K. It hardly moves, because it depends on the order of the values and not on their size.</p>
+  </div><aside>In Python: read the code as “not a number” with <code>na_values=-999</code>, and count the missing values before you go on.</aside></div>
+</section>
+
+<section class="slide" id="s-check" data-title="First checks">
+  <h2>Two wrong entries in forty</h2>
+  {{fig:bad}}
+  <p class="ask">Shape, units, range, missing values, copies, groups, a plot: which of these checks finds the error?</p>
+</section>
+
+<!-- ===================================================== matrix ===================================================== -->
+<section class="page" id="n-columns" data-title="Working with whole columns">
+  <h2>Working with whole columns</h2>
+  <div class="r"><div>
+    <p>With the table as a matrix, a statement about all rows is one short expression. The means of all columns are a product with \(\boldsymbol 1\), a vector of \(m\) ones:</p>
+    {{eq:mean}}
+    <p>The code is as short as the equation, and NumPy runs through the rows in compiled code:</p>
+    <p><code>X.mean(axis=0)</code> averages over the rows and gives one number for each column.<br><code>X[:, 3]</code> is the column of the speed. <code>X[X[:, 3] &gt; 50]</code> keeps the rows with a speed above 50 m/s.</p>
+  </div><aside>Python counts from 0, so column 3 is the fourth. <code>axis=0</code> is the direction that disappears.</aside></div>
+  <h3>Columns with different units</h3>
+  <div class="r"><div>
+    <p>The frequencies reach 20,000 and the thicknesses 0.06. A method that adds up differences of all columns, such as a distance, then sees only the frequency. A common remedy is to subtract the mean of each column and to divide by its standard deviation \(s_j\):</p>
+    {{eq:scale}}
+    <p>\(\mathbf Z\) has no units. But \(s_j\) comes from the tests that happen to be in the table. If someone adds a test, all of \(\mathbf Z\) changes. The next section finds scales that come from physics.</p>
+    <p><b>Example 2.</b> The levels in the table have the mean {{v:L.m}} dB and the standard deviation {{v:L.s}} dB. A model that always answers {{v:L.m}} dB has a typical error of {{v:L.s}} dB. This is our first baseline. Every model has to do better.</p>
+  </div><aside>Find \(\bar x_j\) and \(s_j\) from the training data only. If the test data enter, the test is no longer independent.</aside></div>
+</section>
+
+<section class="slide" id="s-columns" data-title="Whole columns at once">
+  <h2>One expression for all rows</h2>
+  <div class="c2 w"><div>
+    {{eq:mean}}
+    {{eq:scale}}
+    <p>First baseline: always answer the mean, {{v:L.m}} dB. Typical error: {{v:L.s}} dB.</p>
+  </div><div>
+    <p class="tag">In NumPy</p>
+    <ul><li><code>X.shape</code></li><li><code>X[:, 3]</code> one column</li><li><code>X[X[:, 3] &gt; 50]</code> some rows</li><li><code>X.mean(axis=0)</code></li></ul>
+    <p class="ask">What is the shape of each result?</p>
+  </div></div>
+</section>
+
+<section class="page" id="n-snap" data-title="Fields as columns">
+  <h2>Fields as columns: the other convention</h2>
+  <div class="r"><div>
+    <p>A simulation or a camera gives a whole field at each time. Write all values of the field below each other as one long column, a <b>snapshot</b>. The snapshots at \(K\) times stand side by side:</p>
+    {{eq:snap}}
+    <p>Here one sample is a <b>column</b>. This is the usual convention for modes of flows and structures, and we use it for POD and DMD. It is the transpose of the convention above. Before you call a function, ask what it expects.</p>
+  </div><aside>For two velocity components, the column holds first all \(u\), then all \(v\). To plot a mode, cut the column into its two parts and give them the shape of the grid again.</aside></div>
+  <h3>Example 3: will it fit into memory?</h3>
+  <div class="r"><div>
+    <p class="problem">A wake simulation stores two velocity components at 5000 points for 200 times, with 8 bytes for each number. How large is \(\mathbf S\)?</p>
+    {{eq:bytes}}
+    <p>\(N=2\cdot5000=10{,}000\) rows and 200 columns, so \(10{,}000\cdot200\cdot8\) bytes \(=\mathbf{{{v:snap.MB}}}\) MB. This is easy for any computer. The whole noise table takes only {{v:kB}} kB. Do this calculation before you download anything.</p>
+  </div><aside>Single precision needs 4 bytes, double precision 8. Networks use 4 or fewer. Least squares and eigenvalues are safer with 8.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Data</th><th scope="col">As a matrix</th><th scope="col">One sample is</th></tr></thead><tbody>
+    <tr><td>Table of tests</td><td>tests × quantities</td><td>a row</td></tr>
+    <tr><td>Snapshots of a field</td><td>points × times</td><td>a column</td></tr>
+    <tr><td>Gray image</td><td>pixel rows × pixel columns</td><td>the whole matrix</td></tr>
+    <tr><td>Set of images</td><td>images × pixels</td><td>a row</td></tr></tbody></table>
+  <div class="lines"><span>The shape of my own data</span></div>
+</section>
+
+<section class="slide" id="s-snap" data-title="Fields as columns">
+  <h2>A field at one time is one long column</h2>
+  <div class="c2 w"><div>
+    {{eq:snap}}
+    {{eq:bytes}}
+  </div><div class="space"><span>Example 3: 5000 points, \(u\) and \(v\), 200 times, 8 bytes. How large is \(\mathbf S\)?</span></div></div>
+  <p class="foot">Answer: {{v:snap.MB}} MB</p>
+</section>
+
+<!-- ===================================================== tools ===================================================== -->
+<section class="page" id="n-tools" data-title="Colab and AI tools">
+  <h2>Colab</h2>
+  <div class="r"><div>
+    <p>All examples run in Google Colab, in your browser. A notebook is a list of cells with text or Python. Three rules save most of the trouble:</p>
+    <ol>
+      <li>Run a notebook from top to bottom: <b>Runtime, Restart session and run all</b>. If it only works in another order, it does not work.</li>
+      <li>The machine is deleted after a while. Save the notebook in your Drive, and let the notebook download its data again.</li>
+      <li>Set the start of every random generator, <code>np.random.default_rng(0)</code>, so that others get your numbers.</li>
+    </ol>
+  </div><aside>The free machine is enough for the course. Its limits of time and memory change, so do not plan a project that needs all of it.</aside></div>
+  <h2>AI tools: use them, check them, cite them</h2>
+  <div class="r"><div>
+    <p>You are encouraged to work with Claude, Gemini, ChatGPT or Copilot, for explanations, code, errors and language. They are often right and always confident. So you need checks that do not depend on the tool:</p>
+    <table class="words"><thead><tr><th scope="col">You ask for</th><th scope="col">Check it with</th></tr></thead><tbody>
+      <tr><td>An explanation</td><td>a small example by hand, or the reference</td></tr>
+      <tr><td>Code</td><td>a case with a known answer, the shapes and the units</td></tr>
+      <tr><td>A derivation</td><td>the units of every term, and a limit that you know</td></tr>
+      <tr><td>A paper</td><td>the paper itself. Open it. Tools invent titles and results</td></tr></tbody></table>
+    <h3>“How I used AI” stands in every assignment</h3>
+    <p>Name the tool, say for what you used it, and say what you checked or changed. For example:</p>
+    <p class="problem">I used Gemini in Colab to write the code that groups the rows by test. I checked that it finds {{v:tests}} groups with {{v:rows}} rows in total. It had left out the angle of attack at first, and I corrected this. The text is my own.</p>
+    <p>“Not used” is also a valid answer. Nobody has to pay for a tool or use a certain one. You must be able to explain every line that you hand in. Two short checks in class, without AI, ask only for the core.</p>
+  </div><aside><b>Data.</b> Controlled, export-restricted or proprietary data are not used anywhere in this course, which includes Colab and AI tools. Unpublished data need a written release from their owner or sponsor before February 3.</aside></div>
+</section>
+
+<section class="slide" id="s-tools" data-title="AI tools">
+  <h2>AI tools: use them, check them, cite them</h2>
+  <div class="c2"><div>
+    <p class="tag">Check without the tool</p>
+    <ul><li>Code: a case with a known answer</li><li>Derivation: units and a known limit</li><li>Paper: open it</li></ul>
+    <p class="tag">Data</p>
+    <p>No controlled or proprietary data in Colab, in AI tools or in class.</p>
+  </div><div>
+    <p class="tag">“How I used AI”</p>
+    <p>Which tool, for what, and what I checked or changed.</p>
+    <div class="space"><span>Together: ask a tool to fit a line to five points. Compare with a calculation by hand and with NumPy. Then ask it for a paper on the topic, and look it up.</span></div>
+  </div></div>
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-loops" data-title="Extension: large tables without loops">
+  <p class="eyebrow">Extension</p>
+  <h2>Large tables without loops</h2>
+  <div class="r"><div>
+    <p>How similar are two rows? A natural measure is the distance between their scaled inputs \(\boldsymbol z_i\) and \(\boldsymbol z_j\). For {{v:rows}} rows there are {{v:D.ops}} million pairs. Two loops in Python take seconds. Multiply out the square first:</p>
+    {{eq:dist}}
+    <p>The last term, for all pairs at once, is a matrix product. With \(\boldsymbol g\) for the squared lengths of all rows,</p>
+    {{eq:gram}}
+    <p>\(\mathbf D^{\circ2}\) holds the squares of the distances, entry by entry. In NumPy this is one line, <code>g[:, None] + g[None, :] - 2 * Z @ Z.T</code>. The product runs in a compiled library that uses all levels of memory well. On one computer it is often more than a hundred times faster than the loops.</p>
+  </div><aside><code>g[:, None]</code> turns a vector into a column. NumPy then repeats it to fit the other shape. This is called broadcasting.</aside></div>
+  <div class="r"><div>
+    <h3>Two warnings</h3>
+    <p><b>Memory.</b> The result has \(m^2\) entries. For the noise table these are {{v:D.MB}} MB. For 100,000 rows they are {{v:p5.GB}} GB. Then work through blocks of rows.</p>
+    <p><b>Rounding.</b> For two rows that are almost equal, the formula subtracts large numbers of nearly the same size. The result can even be slightly negative. Set negative values to zero before you take the root, and calculate very small distances directly.</p>
+    <h3>What it shows for our table</h3>
+    <p>Take the logarithm of the frequency, scale the columns, and look for the nearest neighbor of each row. For {{v:nn}}% of the rows it is a row of the same test. This is the leak of the random split, seen in another way.</p>
+  </div></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-loops" data-title="Extension: without loops">
+  <p class="eyebrow">Extension</p>
+  <h2>All distances with one matrix product</h2>
+  <div class="c2 w"><div>
+    {{eq:dist}}
+    {{eq:gram}}
+  </div><div class="space"><span>Memory for \(m={{v:m}}\) and \(m=100{,}000\). What goes wrong for two rows that are almost equal?</span></div></div>
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <ul><li>A row is a sample, a column is a quantity with a unit.</li><li>Ask how the rows were made. {{v:rows}} rows are {{v:tests}} tests.</li><li>Shape, units, range, missing values, copies, groups, a plot.</li><li>For fields, one snapshot is one column.</li><li>Baseline, fair test, error bar, limit.</li></ul>
+  <p class="ask">Before Wednesday: take the starting check, and bring one data set that you would like to use.</p>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: shapes, codes and snapshots">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: snapshots and a fair test">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: extension">
+  {{prob:5}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Tables</h3>{{tex:matrix}}{{tex:mean}}{{tex:scale}}</div>
+    <div><h3>Fields and size</h3>{{tex:snap}}{{tex:bytes}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\mathbf X\), \(\boldsymbol y\)</td><td>inputs and output of all samples</td><td>\(m\), \(n\)</td><td>number of samples, number of inputs</td></tr>
+    <tr><td>\(\mathbf Z\), \(s_j\)</td><td>scaled inputs, standard deviation of column \(j\)</td><td>\(\varepsilon_i\)</td><td>what the model does not explain</td></tr>
+    <tr><td>\(\mathbf S\), \(\boldsymbol s_k\)</td><td>snapshot matrix, snapshot number \(k\)</td><td>\(N\), \(K\)</td><td>values in a snapshot, number of snapshots</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/airfoil-noise.html">see the tests of the noise table as spectra</a>.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">data as a matrix in Python</a>, with the first checks of the noise table.</li>
+    <li>C. R. Harris and others, “Array programming with NumPy,” <i>Nature</i> 585, 2020. The paper of this week.</li>
+    <li>T. F. Brooks, D. S. Pope and M. A. Marcolini, <i>Airfoil Self-Noise and Prediction</i>, NASA RP-1218, 1989. The report behind the table.</li>
+    <li>T. Brooks, D. Pope and M. Marcolini, <i>Airfoil Self-Noise</i>, UCI Machine Learning Repository, doi 10.24432/C5VW2C, CC BY 4.0. The table.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022. The textbook.</li>
+  </ul>
+</section>
