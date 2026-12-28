@@ -1,0 +1,71 @@
+{
+ "least-squares": {
+  "the lift and drag coefficients of an airfoil": "oa:airfoil-shapes-and-forces#n-coefficients",
+  "Matrix multiplication": "start/matrices-and-oscillations"
+ },
+ "svd-and-pca": {
+  "least squares": "least-squares",
+  "Matrix multiplication": "start/matrices-and-oscillations"
+ },
+ "proper-orthogonal-decomposition": {
+  "The SVD and principal components": "svd-and-pca"
+ },
+ "dynamic-mode-decomposition": {
+  "Least squares": "least-squares",
+  "the SVD": "svd-and-pca",
+  "eigenvalues": "start/matrices-and-oscillations",
+  "complex numbers": "start/matrices-and-oscillations#n-complex"
+ },
+ "flow-from-sensors": {
+  "Least squares": "least-squares",
+  "the SVD": "svd-and-pca",
+  "proper orthogonal decomposition": "proper-orthogonal-decomposition"
+ },
+ "gaussian-processes": {
+  "Least squares": "least-squares",
+  "the normal distribution": "start/averages-and-scatter#n-normal",
+  "matrices": "start/matrices-and-oscillations"
+ },
+ "bayesian-estimation": {
+  "Least squares": "least-squares",
+  "the normal distribution": "start/averages-and-scatter#n-normal",
+  "the damped oscillator": "start/matrices-and-oscillations#n-damped"
+ },
+ "governing-equations": {
+  "Least squares": "least-squares"
+ },
+ "neural-networks": {
+  "Least squares": "least-squares"
+ },
+ "autoencoders": {
+  "Proper orthogonal decomposition (POD)": "proper-orthogonal-decomposition",
+  "least squares": "least-squares"
+ },
+ "surrogate-models": {
+  "Neural Networks": "neural-networks",
+  "lift and drag of real airfoils": "oa:real-airfoils"
+ },
+ "physics-informed-networks": {
+  "Neural Networks": "neural-networks"
+ },
+ "neural-operators": {
+  "Neural Networks": "neural-networks",
+  "surrogate models": "surrogate-models"
+ },
+ "learned-closures": {
+  "Neural Networks": "neural-networks",
+  "turbulent boundary layers": "oa:turbulent-boundary-layers",
+  "RANS and the eddy viscosity": "oa:rans-les-dns#n-rans"
+ },
+ "differentiable-solvers": {
+  "Neural networks (the chain rule backward)": "neural-networks",
+  "panel methods": "oa:panel-methods",
+  "thin airfoil theory": "oa:thin-airfoil-theory",
+  "linear algebra": "start/matrices-and-oscillations"
+ },
+ "data-assimilation": {
+  "Flow Fields from a Few Sensors": "flow-from-sensors",
+  "Bayesian Estimation": "bayesian-estimation",
+  "Mean, variance and covariance": "start/averages-and-scatter#n-products"
+ }
+}

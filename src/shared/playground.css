@@ -1,0 +1,78 @@
+/* playground pages: the figure starts high on the page, so that it fits on a projector together with its controls */
+.playlab{border-top:2px solid var(--ink)!important}
+.playlab{grid-template-columns:minmax(0,1fr)}
+.playbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.playbar .seg button{white-space:nowrap;padding:7px 12px}
+.playrun{display:flex;flex-wrap:wrap;gap:6px}
+.playsay{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);padding:8px 14px;font-size:16px;display:flex;flex-direction:column;gap:8px;min-height:58px;justify-content:center}
+.playsay .acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.playsay .acts .nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.playsay .acts .mini{background:var(--bg)}
+.playsay .mini.go{border-color:var(--ink);background:var(--ink);color:var(--panel);font-weight:600}
+.playsay .mini.go:hover{border-color:var(--accent);background:var(--accent)}
+.playsay .mini.yes{border-color:var(--ok);color:var(--ok);font-weight:600;opacity:1}
+.playsay .mini.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through;opacity:1}
+.playsay .mini:disabled{cursor:default}.playsay .mini.go:disabled{opacity:.4;border-color:var(--ink);background:var(--ink)}
+.playsay .mini[aria-current=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* the goals of a challenge */
+:is(.playsay,.told) .goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:15.5px}:is(.playsay,.told) .goals li{display:grid;grid-template-columns:20px minmax(0,auto) auto;justify-content:start;gap:0 8px;align-items:baseline}
+.playsay .goals .is{font-family:var(--f-num);color:var(--muted)}:is(.playsay,.told) .goals .met .mark,.playsay .goals .met .is{color:var(--ok);font-weight:600}.playsay .end:empty{display:none}
+.playctl .given{opacity:.62}.playctl .given label::after{content:" (given)"}
+/* the axes in which a curve is drawn before it is shown */
+.desk{display:flex;flex-direction:column;gap:10px;min-width:0}.desk>div{min-width:0}.sheet-svg{display:block;width:min(100%,max(300px,calc((100vh - 90px)*var(--shape))));margin:0 auto;height:auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.sheet-svg.done{touch-action:auto;cursor:default}.sheet-svg .paper{fill:var(--soft)}.sheet-svg .halo{fill:var(--ink);paint-order:stroke;stroke:var(--soft);stroke-width:8px;stroke-linejoin:round}
+.sheet-svg :is(.mine,.model) polyline{fill:none;stroke-width:6;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.sheet-svg .mine polyline{stroke:var(--exp);stroke-width:3px}.sheet-svg .mine circle{fill:var(--exp)}.sheet-svg .mine .gap{stroke-dasharray:3 7;stroke-width:2px}.sheet-svg .model polyline{stroke:var(--accent);stroke-width:3.5px}
+.sheet-svg .before{fill:none;stroke:var(--mach);stroke-width:2.5px;stroke-dasharray:7 7;vector-effect:non-scaling-stroke}
+.sheet-svg .cursor circle{fill:none;stroke:var(--accent);stroke-width:4}.sheet-svg .cursor path{stroke:var(--accent);stroke-width:1.5}.sheet-svg .model .runs{vector-effect:none;stroke-width:6;stroke-dasharray:1;animation:runs 1.2s ease-in-out}@keyframes runs{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.told{display:flex;flex-direction:column;gap:8px;font-size:16px;scroll-margin-bottom:14px}.told:empty{display:none}.told p{margin:0}.told .acts{display:flex;flex-wrap:wrap;gap:6px}.told .mini.go{border-color:var(--ink);background:var(--ink);color:var(--panel);font-weight:600}
+.stage{position:relative;min-width:0;cursor:crosshair}
+.fig .stage svg{min-width:0}
+.stage svg text{white-space:pre;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage .reach{fill:transparent;cursor:grab;touch-action:none}
+.stage .grip{fill:var(--panel);stroke:var(--accent);stroke-width:4;cursor:grab;touch-action:none}
+.stage .grip.on{fill:var(--accent);cursor:grabbing}
+.playtip{position:absolute;z-index:2;width:max-content;max-width:min(560px,92vw);background:var(--panel);border:1px solid var(--ink);border-top:3px solid var(--accent);padding:10px 14px;display:flex;flex-direction:column;gap:6px;cursor:default;box-shadow:0 4px 18px rgb(0 0 0/.18)}
+.playtip b{font-family:var(--f-display);font-size:16.5px;padding-right:26px}
+.playtip p{font-size:14.5px}
+.playtip .eq{font-size:17px}
+.playtip math{width:fit-content;margin:0;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
+.playtip .shut{position:absolute;right:6px;top:6px;border:0;background:transparent;color:var(--muted);font:600 18px/1 var(--f-body);padding:4px 7px;cursor:pointer}
+.playtip .shut:hover{color:var(--accent)}
+#pg_save{display:flex;flex-wrap:wrap;gap:6px}#pg_save .note{flex-basis:100%;margin:0}#pg_save .mini{flex:1 1 auto}#pg_save[hidden]{display:none}
+.partadd{min-height:36px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.partadd .mini{touch-action:none;cursor:grab;font-weight:600}.partadd .mini:disabled{cursor:default}.partadd .note{margin-right:4px}
+.partlist{display:flex;flex-direction:column;gap:5px}.partlist .head{font-size:14px;font-weight:600}.partlist .part{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:4px}.partlist .part .mini:first-child{text-align:left;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px}.partlist .part .mini[aria-pressed=true]{background:var(--soft);color:var(--ink);border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+.partbar{position:absolute;z-index:2;display:flex;align-items:center;gap:7px;white-space:nowrap;background:var(--panel);border:1px solid var(--ink);border-top:3px solid var(--accent);padding:5px 8px;font-size:15px;box-shadow:0 4px 14px rgb(0 0 0/.14);cursor:default}.partbar[hidden],.partghost[hidden],.playctl .ctl[hidden]{display:none}
+.partbar input{width:110px;accent-color:var(--accent)}.partbar .num{font-family:var(--f-num);min-width:78px;text-align:right}.partghost{position:fixed;z-index:9;transform:translate(-50%,-50%);pointer-events:none;background:var(--panel);border:2px solid var(--accent);padding:3px 9px;font-size:15px;font-weight:600}
+@media (max-width:699px){.partbar input{display:none}.playbar .seg{flex-wrap:wrap}.playbar .seg:has(button:nth-child(5)) button{padding:7px 6px;font-size:13px}}
+.playctl{display:flex;flex-direction:column;gap:14px}
+.playctl .ctl label{display:block}
+.playctl .ctl input[type=text]{width:100%;font-family:var(--f-num);font-size:15px;padding:5px 6px;border:1px solid var(--mach);border-radius:0;background:var(--soft);color:var(--ink)}
+.playbad{color:var(--bad)}.playctl .ctl .playbad:empty,#pg_link:empty{display:none}.playctl .playbad{margin:4px 0 0}
+.playctl .fields{display:flex;flex-direction:column;gap:8px}.playctl .fields:empty{display:none}.playctl .fields .ctl{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:0 8px;align-items:center}.playctl .fields .ctl label{font-size:14px}.playctl .fields .ctl .playbad{grid-column:1/-1}
+.playctl .fields input{width:100%;font-family:var(--f-num);font-size:15px;padding:5px 6px;border:1px solid var(--mach);border-radius:0;background:var(--soft);color:var(--ink)}
+#pg_link{overflow-wrap:anywhere}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* a limit of the theory that the present values pass */
+.playwarn{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,transparent);padding:8px 14px;font-size:15.5px;display:flex;flex-direction:column;gap:6px}.playwarn[hidden]{display:none}.playwarn p{margin:0}
+/* the model, its limits and the values as text */
+.playtext{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 48px;align-items:start}.playtext>div{display:flex;flex-direction:column;gap:10px;min-width:0}.playtext p{margin:0;overflow-wrap:break-word}.playtext h2:not(:first-child){margin-top:14px}
+/* .vals in style.css is a grid of sliders; here it is a table */
+table.vals{display:table}
+.vals caption{text-align:left;font-weight:600;font-size:14px;padding:8px 0 4px}.vals th[scope=row]{font:inherit;color:inherit;font-weight:400}.vals td{font-family:var(--f-num);overflow-wrap:break-word}.vals th[scope=col]{font-size:13px}
+@media (min-width:1000px){.playtext{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+#pg_large{display:none}
+/* a phone: the whole figure fits the screen and stays in view while the controls move below it. One button makes it large, to scroll */
+@media (max-width:699px){
+  .playlab .labmain{display:contents}.playlab .rail{gap:12px}#pg_large{display:inline-block}
+  .fig.large .stage{min-width:1000px}
+  .playctl .ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.playctl .ctl .row input[type=range]{height:32px}
+}
+@media (max-width:699px) and (min-height:560px){.playlab .fig{position:sticky;top:calc(var(--bar) + env(safe-area-inset-top));z-index:9;align-self:start;background:var(--bg);border-bottom:1px solid var(--line)}}
+/* The whole figure is always in view. A tablet held upright has room below it: there the figure has the full width and the controls stand under it. Beside
+   it they stand on a screen that is wider than high, or wide enough for both. */
+@media (max-width:860px),(max-width:1179px) and (orientation:portrait){.playctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}}
+@media (min-width:1180px),(min-width:861px) and (orientation:landscape){
+  .playlab{grid-template-columns:250px minmax(0,1fr)}
+  .playlab .labmain{order:2}
+  .playlab .rail{order:1}
+}

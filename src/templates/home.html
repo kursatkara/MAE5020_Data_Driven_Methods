@@ -1,0 +1,55 @@
+<main id="main" class="wrap home front">
+<div class="hero">
+  <div class="name">
+    <h1>{{name}}</h1>
+    <p class="tag">{{tagline}}</p>
+    <p class="by">{{author}}, {{affiliation}}</p>
+    <p class="begin"><b>New to aerodynamics?</b> <a href="start/forces-on-an-airplane.html">Start here</a>: five short sections, from the forces on an airplane to the plots that describe a wing. Then: <a href="start/what-now.html">What now?</a></p>
+    <p class="begin" id="goOn" hidden></p>
+  </div>
+  <p class="count">{{count}}</p>
+  <div class="inside">
+    <div class="map" id="map">
+      <svg viewBox="{{box}}" role="group" aria-label="Table of contents drawn as the flow around an airfoil. Each theme is a streamline, each topic a stop on it.">{{map}}</svg>
+      <div class="turn"><label for="angle">Turn the airfoil</label><input type="range" id="angle" min="-4" max="12" step="0.5" value="5"><output id="angleSays" for="angle"></output></div>
+      <p class="note">The flow and the lift are computed for air without friction. A real airfoil has a little less lift, and it stalls at large angles.</p>
+      <p class="jump legend">{{jump_topics}}</p>
+    </div>
+    <div class="show t1" id="show">
+      <a class="pic" id="showPic" href="{{first_url}}" tabindex="-1" aria-hidden="true">{{first_pic}}</a>
+      <p class="where" id="showWhere">{{first}}</p>
+      <p class="nm" id="showName">{{first_title}}</p>
+      <p id="showText">{{first_text}}</p>
+      <div class="acts"><a class="btn go" id="showGo" href="#part-1">{{first_go}}</a><button type="button" class="btn" id="showPrev" aria-label="Topic before">‹</button><button type="button" class="btn" id="showNext" aria-label="Next topic">›</button><button type="button" class="btn" id="bMove" data-move aria-pressed="false"><span>Pause</span></button></div>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="themes">{{themes}}</script>
+<section id="learn" aria-labelledby="h-learn">
+  <div class="head"><h2 id="h-learn">Topics</h2><p class="jump">{{jump_topics}}</p></div>
+  {{topics}}
+</section>
+<section id="playgrounds" aria-labelledby="h-play">
+  <div class="head"><h2 id="h-play">Playgrounds</h2><p class="jump">{{jump_plays}}</p><button type="button" class="btn" data-move aria-pressed="false" aria-label="Moving pictures"><span>Pause</span></button></div>
+  <p class="note">Each one is a figure to experiment with: change the values, follow the tutorial, or guess first and check.</p>
+  {{playgrounds}}
+</section>
+<section id="paths" aria-labelledby="h-paths">
+  <h2 id="h-paths">Paths</h2>
+  <ul class="plain">{{paths}}</ul>
+  <h3 id="bridges">Bridges</h3>
+  <p class="note">Three short sections for readers who miss a course in thermodynamics, statistics or linear algebra.</p>
+  <ul class="plain">{{bridges}}</ul>
+</section>
+<section id="tools" aria-labelledby="h-tools">
+  <h2 id="h-tools">Tools</h2>
+  <ul class="plain">{{tools}}<li><a href="#learn">Colab notebooks</a><span>{{notebooks}} notebooks in Python. The notebook of a section is in the list of its topic, under “Slides, practice, notebooks and PDFs”.</span></li></ul>
+</section>
+<section id="reference" aria-labelledby="h-ref">
+  <h2 id="h-ref">Reference</h2>
+  <p class="note">Key equations, symbols and further reading of each section, on one page.</p>
+  <div class="keys">{{keys}}</div>
+</section>
+<p class="note" id="courses">{{courses}}</p>
+{{footer}}
+</main>

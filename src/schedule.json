@@ -1,0 +1,157 @@
+{
+ "term": "Spring 2027",
+ "first": "2027-01-11",
+ "last": "2027-04-30",
+ "finals": "Final examinations: May 3 to 7, 2027.",
+ "weeks": [
+  {
+   "week": 1,
+   "starts": "2027-01-11",
+   "title": "Data, matrices and norms",
+   "about": "Python and Colab, data as a matrix, and how to measure the size of an error.",
+   "sections": [],
+   "soon": true
+  },
+  {
+   "week": 2,
+   "starts": "2027-01-18",
+   "title": "Eigenvalues and orthogonal matrices",
+   "about": "Directions that a matrix only stretches, with the vibration of a structure and the motion of an aircraft.",
+   "sections": [],
+   "soon": true,
+   "note": "No class on Monday, January 18: university holiday."
+  },
+  {
+   "week": 3,
+   "starts": "2027-01-25",
+   "title": "SVD and principal components",
+   "about": "Any matrix as a sum of simple patterns, the best approximation of low rank, and randomized algorithms.",
+   "sections": [
+    "svd-and-pca"
+   ]
+  },
+  {
+   "week": 4,
+   "starts": "2027-02-01",
+   "title": "Regression",
+   "about": "Least squares, ridge, lasso and cross-validation.",
+   "sections": [
+    "least-squares"
+   ]
+  },
+  {
+   "week": 5,
+   "starts": "2027-02-08",
+   "title": "Optimization",
+   "about": "Gradient descent, conditioning, stochastic gradients, momentum and Adam.",
+   "sections": [],
+   "soon": true
+  },
+  {
+   "week": 6,
+   "starts": "2027-02-15",
+   "title": "Classification and clustering",
+   "about": "Logistic regression, support vectors, trees, k-means and Gaussian mixtures, with faults and anomalies.",
+   "sections": [],
+   "soon": true
+  },
+  {
+   "week": 7,
+   "starts": "2027-02-22",
+   "title": "Learning with uncertainty",
+   "about": "Bayesian estimation, Gaussian processes, and the choice of the next experiment.",
+   "sections": [
+    "bayesian-estimation",
+    "gaussian-processes"
+   ]
+  },
+  {
+   "week": 8,
+   "starts": "2027-03-01",
+   "title": "Signals and dynamical systems",
+   "about": "Fourier analysis, spectra, state space, stability and chaos.",
+   "sections": [],
+   "soon": true
+  },
+  {
+   "week": 9,
+   "starts": "2027-03-08",
+   "title": "Modes of data in time",
+   "about": "Proper orthogonal decomposition, dynamic mode decomposition and the Koopman view.",
+   "sections": [
+    "proper-orthogonal-decomposition",
+    "dynamic-mode-decomposition"
+   ],
+   "due": "Project proposal"
+  },
+  {
+   "week": 0,
+   "starts": "2027-03-15",
+   "title": "Spring break",
+   "about": "",
+   "sections": []
+  },
+  {
+   "week": 10,
+   "starts": "2027-03-22",
+   "title": "Equations and states from data",
+   "about": "Sparse regression on a library of terms (SINDy), and the Kalman filter.",
+   "sections": [
+    "governing-equations"
+   ]
+  },
+  {
+   "week": 11,
+   "starts": "2027-03-29",
+   "title": "Neural networks",
+   "about": "Neurons, layers, backpropagation by hand, and a clean training workflow in PyTorch.",
+   "sections": [
+    "neural-networks"
+   ]
+  },
+  {
+   "week": 12,
+   "starts": "2027-04-05",
+   "title": "Images, compression and generation",
+   "about": "Convolutional networks, autoencoders, variational autoencoders and diffusion models.",
+   "sections": [
+    "autoencoders"
+   ],
+   "soon": true
+  },
+  {
+   "week": 13,
+   "starts": "2027-04-12",
+   "title": "Sequences and transformers",
+   "about": "Recurrent networks, attention and transformers for sensor records and trajectories.",
+   "sections": [],
+   "soon": true
+  },
+  {
+   "week": 14,
+   "starts": "2027-04-19",
+   "title": "Physics and networks",
+   "about": "Physics-informed networks and neural operators.",
+   "sections": [
+    "physics-informed-networks",
+    "neural-operators"
+   ]
+  },
+  {
+   "week": 15,
+   "starts": "2027-04-26",
+   "title": "Applications and projects",
+   "about": "Surrogate models for design, digital twins, and project talks.",
+   "sections": [
+    "surrogate-models",
+    "data-assimilation"
+   ],
+   "due": "Project talks"
+  }
+ ],
+ "optional": [
+  "flow-from-sensors",
+  "differentiable-solvers",
+  "learned-closures"
+ ]
+}

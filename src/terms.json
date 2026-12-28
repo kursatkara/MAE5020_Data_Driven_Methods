@@ -1,0 +1,213 @@
+[
+ {
+  "term": "Standard deviation",
+  "also": [
+   "sigma",
+   "rms value",
+   "root mean square",
+   "scatter"
+  ],
+  "says": "The typical distance of the values of a record from their mean. Its square is the variance.",
+  "at": "start/averages-and-scatter#n-idea"
+ },
+ {
+  "term": "Correlation",
+  "also": [
+   "covariance",
+   "correlation coefficient"
+  ],
+  "says": "Says how far two quantities rise and fall together, from −1 to 1.",
+  "at": "start/averages-and-scatter#n-products"
+ },
+ {
+  "term": "Standard error",
+  "also": [
+   "error of a mean",
+   "error of the mean",
+   "independent samples",
+   "effective number of samples"
+  ],
+  "says": "The scatter of a mean if the measurement were repeated. It falls with the length of the record.",
+  "at": "start/averages-and-scatter#n-error"
+ },
+ {
+  "term": "Normal distribution",
+  "also": [
+   "gaussian",
+   "gaussian distribution",
+   "bell curve"
+  ],
+  "says": "The bell curve that a sum of many small independent causes follows.",
+  "at": "start/averages-and-scatter#n-normal"
+ },
+ {
+  "term": "Eigenvalue",
+  "also": [
+   "eigenvector",
+   "eigenvalues",
+   "eigenvectors"
+  ],
+  "says": "The factor by which a matrix stretches a vector whose direction it keeps, the eigenvector.",
+  "at": "start/matrices-and-oscillations#n-idea"
+ },
+ {
+  "term": "Matrix",
+  "also": [
+   "matrices",
+   "linear algebra",
+   "matrix multiplication",
+   "linear system"
+  ],
+  "says": "A rule that takes a vector and gives another one, written as a table of numbers.",
+  "at": "start/matrices-and-oscillations#n-idea"
+ },
+ {
+  "term": "Condition number",
+  "also": [
+   "ill-conditioned"
+  ],
+  "says": "The ratio of the largest to the smallest singular value. It says how much errors can grow in a linear system.",
+  "at": "start/matrices-and-oscillations#n-projection"
+ },
+ {
+  "term": "Complex amplitude",
+  "also": [
+   "complex numbers",
+   "complex number",
+   "phase",
+   "euler formula"
+  ],
+  "says": "One complex number that holds the amplitude and the phase of an oscillation.",
+  "at": "start/matrices-and-oscillations#n-complex"
+ },
+ {
+  "term": "Damping ratio",
+  "also": [
+   "damped oscillator",
+   "damped oscillation"
+  ],
+  "says": "How strongly an oscillator is damped, as a share of the damping at which it no longer swings.",
+  "at": "start/matrices-and-oscillations#n-damped"
+ },
+ {
+  "term": "SVD",
+  "also": [
+   "singular value decomposition",
+   "singular values",
+   "svd"
+  ],
+  "says": "Any matrix as a sum of simple patterns, ordered by size.",
+  "at": "svd-and-pca#n-svd"
+ },
+ {
+  "term": "PCA",
+  "also": [
+   "principal component analysis",
+   "principal components",
+   "eigenfaces"
+  ],
+  "says": "The directions in which data vary most, from the SVD of data without their mean.",
+  "at": "svd-and-pca#n-pca"
+ },
+ {
+  "term": "Low-rank approximation",
+  "also": [
+   "truncation",
+   "eckart young",
+   "rank r"
+  ],
+  "says": "The part of a matrix that its largest singular values carry.",
+  "at": "svd-and-pca#n-trunc"
+ },
+ {
+  "term": "Overfitting",
+  "also": [
+   "cross-validation",
+   "polynomial degree",
+   "train and test"
+  ],
+  "says": "A model that follows the noise of its data and fails on new data.",
+  "at": "least-squares#n-explore"
+ },
+ {
+  "term": "Ridge regression",
+  "also": [
+   "regularization",
+   "tikhonov",
+   "lasso",
+   "l2 penalty"
+  ],
+  "says": "Least squares with a price for large coefficients.",
+  "at": "least-squares#n-ridge"
+ },
+ {
+  "term": "POD",
+  "also": [
+   "proper orthogonal decomposition",
+   "method of snapshots",
+   "reduced-order model",
+   "rom"
+  ],
+  "says": "The few fields that carry most of the kinetic energy of an unsteady flow.",
+  "at": "proper-orthogonal-decomposition"
+ },
+ {
+  "term": "DMD",
+  "also": [
+   "dynamic mode decomposition",
+   "koopman"
+  ],
+  "says": "Patterns that each have one frequency and one growth rate, from a series of snapshots.",
+  "at": "dynamic-mode-decomposition"
+ },
+ {
+  "term": "SINDy",
+  "also": [
+   "sparse regression",
+   "equation discovery",
+   "sparse identification"
+  ],
+  "says": "A short differential equation found from data and a library of terms.",
+  "at": "governing-equations"
+ },
+ {
+  "term": "Backpropagation",
+  "also": [
+   "backprop",
+   "chain rule",
+   "gradient of the loss"
+  ],
+  "says": "The chain rule, applied from the output of a network back to every weight.",
+  "at": "neural-networks"
+ },
+ {
+  "term": "PINN",
+  "also": [
+   "physics-informed neural network",
+   "pinns",
+   "collocation points"
+  ],
+  "says": "A network whose loss contains the residual of a differential equation.",
+  "at": "physics-informed-networks"
+ },
+ {
+  "term": "Gaussian process",
+  "also": [
+   "kriging",
+   "gpr",
+   "kernel"
+  ],
+  "says": "A curve with error bars from a few expensive runs.",
+  "at": "gaussian-processes"
+ },
+ {
+  "term": "Kalman filter",
+  "also": [
+   "data assimilation",
+   "digital twin",
+   "state estimation"
+  ],
+  "says": "A model corrected by each new measurement, weighted by the errors of both.",
+  "at": "data-assimilation"
+ }
+]

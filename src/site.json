@@ -1,0 +1,679 @@
+{
+ "name": "MAE 5020",
+ "tagline": "Data-Driven Methods in Aerospace Engineering",
+ "author": "Kursat Kara",
+ "affiliation": "Oklahoma State University",
+ "who": {
+  "name": "Kursat Kara, Ph.D.",
+  "title": "Associate Professor",
+  "lab": "Director, Kara Aerodynamics Research Laboratory",
+  "unit": "School of Mechanical and Aerospace Engineering",
+  "college": "College of Engineering, Architecture and Technology",
+  "courses": "Made for MAE 5020",
+  "links": [
+   [
+    "Lab website",
+    "https://www.kursatkara.com/"
+   ],
+   [
+    "Faculty profile",
+    "https://experts.okstate.edu/kursat.kara"
+   ],
+   [
+    "Mechanical and Aerospace Engineering",
+    "https://ceat.okstate.edu/mae"
+   ],
+   [
+    "College of Engineering, Architecture and Technology",
+    "https://ceat.okstate.edu/"
+   ],
+   [
+    "Oklahoma State University",
+    "https://go.okstate.edu/"
+   ],
+   [
+    "OSU Library",
+    "https://library.okstate.edu/"
+   ],
+   [
+    "Open Aerodynamics",
+    "https://kursatkara.github.io/open-aerodynamics/"
+   ]
+  ]
+ },
+ "courses": "These materials are for MAE 5020 Data-Driven Methods in Aerospace Engineering, a graduate course at Oklahoma State University. Many sections were first written for <a class=\"inl\" href=\"https://kursatkara.github.io/open-aerodynamics/\">Open Aerodynamics</a>.",
+ "base": "https://kursatkara.github.io/MAE5020_Data_Driven_Methods/",
+ "repo": "https://github.com/kursatkara/MAE5020_Data_Driven_Methods",
+ "branch": "main",
+ "cover": "svd-and-pca",
+ "menu": [
+  [
+   "Schedule",
+   "index.html#schedule"
+  ],
+  [
+   "Topics",
+   "index.html#learn"
+  ],
+  [
+   "Playgrounds",
+   "index.html#playgrounds"
+  ],
+  [
+   "Basics",
+   "index.html#bridges"
+  ],
+  [
+   "Reference",
+   "index.html#reference"
+  ],
+  [
+   "About",
+   "about.html"
+  ]
+ ],
+ "themes": [
+  {
+   "name": "Foundations",
+   "map": "Foundations",
+   "about": "Data as matrices, and the decompositions that every later method uses."
+  },
+  {
+   "name": "Learning from data",
+   "map": "Learning from data",
+   "about": "Regression, classification and models that know their own uncertainty."
+  },
+  {
+   "name": "Dynamics and time",
+   "map": "Dynamics and time",
+   "about": "Patterns, equations and states from data that change in time."
+  },
+  {
+   "name": "Neural networks",
+   "map": "Neural networks",
+   "about": "From one neuron to autoencoders, physics-informed networks and operators."
+  },
+  {
+   "name": "Applications",
+   "map": "Applications",
+   "about": "The methods at work in design, sensing and simulation."
+  }
+ ],
+ "parts": [
+  {
+   "n": 1,
+   "group": "Foundations",
+   "title": "Matrices and decompositions",
+   "short": "Matrices",
+   "picture": "pressure-modes",
+   "summary": "A table of measurements as a matrix, and the few patterns inside it.",
+   "sections": [
+    {
+     "slug": "svd-and-pca",
+     "title": "Patterns in Data: SVD and PCA",
+     "level": "Undergraduate, with two graduate pages",
+     "summary": "How to split a table of data into patterns ordered by size, keep the few that matter, and tell them from noise.",
+     "description": "The singular value decomposition and principal component analysis for aerodynamic data: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Low-rank approximation, airfoil pressures, principal axes, the pseudoinverse, noise thresholds and moving fronts.",
+     "playground": "pressure-modes",
+     "notebook": "notebooks/svd-and-pca.ipynb",
+     "scripts": [
+      "numerics.js",
+      "pressures.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "group": "Learning from data",
+   "title": "Regression",
+   "short": "Regression",
+   "picture": "curve-fitting",
+   "summary": "From measurements to a model, with the uncertainty of every coefficient and a fair test.",
+   "sections": [
+    {
+     "slug": "least-squares",
+     "title": "Fitting Data with Least Squares",
+     "level": "Undergraduate, with two graduate pages",
+     "summary": "From a table of measurements to a lift slope or a drag polar, with the uncertainty of every coefficient and a fair test of the model.",
+     "description": "Least squares for aerodynamic data: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Normal equations, projection, confidence intervals, overfitting and cross-validation, QR factorization and ridge regression, with NACA 0012 wind-tunnel data.",
+     "playground": "curve-fitting",
+     "notebook": "notebooks/least-squares.ipynb",
+     "scripts": [
+      "numerics.js",
+      "ladson.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "group": "Learning from data",
+   "title": "Models with uncertainty",
+   "short": "Uncertainty",
+   "picture": "next-run",
+   "summary": "Predictions that say how far they can be trusted, and the choice of the next experiment.",
+   "sections": [
+    {
+     "slug": "bayesian-estimation",
+     "title": "Bayesian Estimation",
+     "level": "Graduate, with four pages for advanced undergraduates",
+     "summary": "What data say about an unknown such as the pitch damping: a probability for every value instead of one number.",
+     "description": "Bayesian estimation for aerodynamics: notes and slides to write on, live figures with a free-oscillation test, practice problems with worked solutions, a playground and a Colab notebook. Prior, likelihood and posterior, linear models, the Metropolis algorithm, averaging over unknown settings, and models that are wrong.",
+     "playground": "pitch-damping",
+     "notebook": "notebooks/bayesian-estimation.ipynb",
+     "scripts": [
+      "numerics.js",
+      "bayes.js",
+      "gauss.js",
+      "glide.js",
+      "ladson.js"
+     ]
+    },
+    {
+     "slug": "gaussian-processes",
+     "title": "Gaussian Processes and Multifidelity Models",
+     "level": "Graduate, with five pages for advanced undergraduates",
+     "summary": "A curve with error bars from a few expensive runs, a rule for the next run, and help from cheap data.",
+     "description": "Gaussian process regression and multifidelity models for aerodynamics: notes and slides to write on, live figures with the lift-to-drag ratio of an airfoil, practice problems with worked solutions, a playground and a Colab notebook. Covariance, likelihood, expected improvement, two levels of data, leave-one-out checks and the limits at stall.",
+     "playground": "next-run",
+     "notebook": "notebooks/gaussian-processes.ipynb",
+     "scripts": [
+      "numerics.js",
+      "gauss.js",
+      "glide.js",
+      "ladson.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "group": "Dynamics and time",
+   "title": "Modes",
+   "short": "Modes",
+   "picture": "wake-modes",
+   "summary": "Patterns ordered by energy, and patterns with one frequency each.",
+   "sections": [
+    {
+     "slug": "proper-orthogonal-decomposition",
+     "title": "Proper Orthogonal Decomposition",
+     "level": "Graduate, with four pages for advanced undergraduates",
+     "summary": "The few velocity fields that carry most of the kinetic energy of an unsteady flow, how to compute them and what they do not tell.",
+     "description": "Proper orthogonal decomposition of unsteady flows: notes and slides to write on, live figures with a cylinder wake, practice problems with worked solutions, a playground and a Colab notebook. Energy inner product, method of snapshots, pairs of modes, Galerkin projection and spectral POD.",
+     "playground": "wake-modes",
+     "notebook": "notebooks/proper-orthogonal-decomposition.ipynb",
+     "scripts": [
+      "numerics.js",
+      "wake.js"
+     ]
+    },
+    {
+     "slug": "dynamic-mode-decomposition",
+     "title": "Dynamic Mode Decomposition",
+     "level": "Graduate, with five pages for advanced undergraduates",
+     "summary": "Frequencies, growth rates and their patterns from a series of snapshots, a forecast, and what sampling and noise do to them.",
+     "description": "Dynamic mode decomposition of unsteady flows: notes and slides to write on, live figures with a cylinder wake, practice problems with worked solutions, a playground and a Colab notebook. The best linear rule, eigenvalues, aliasing, delay coordinates, noise and total least squares, and Koopman theory.",
+     "playground": "dynamic-modes",
+     "notebook": "notebooks/dynamic-mode-decomposition.ipynb",
+     "scripts": [
+      "numerics.js",
+      "wake.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "group": "Dynamics and time",
+   "title": "Equations from data",
+   "short": "Equations",
+   "picture": "find-the-law",
+   "summary": "A short differential equation found from a measured record.",
+   "sections": [
+    {
+     "slug": "governing-equations",
+     "title": "Discovering Governing Equations",
+     "level": "Graduate, with five pages for advanced undergraduates",
+     "summary": "A short differential equation from measured data: a library of terms, a threshold, and care with noise.",
+     "description": "Sparse identification of nonlinear dynamics (SINDy) for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Libraries, thresholds, derivatives of noisy data, the onset of vortex shedding, the weak form, and the limits of a law found from data.",
+     "playground": "find-the-law",
+     "notebook": "notebooks/governing-equations.ipynb",
+     "scripts": [
+      "numerics.js",
+      "sindy.js",
+      "onset.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "group": "Neural networks",
+   "title": "Networks and compression",
+   "short": "Networks",
+   "picture": "two-neurons",
+   "summary": "Neurons, training by the chain rule, and data in a few numbers.",
+   "sections": [
+    {
+     "slug": "neural-networks",
+     "title": "Neural Networks",
+     "level": "Undergraduate, with two graduate pages",
+     "summary": "Curves made of bends that can move: neurons, layers, training by the chain rule, and tests with data that the network has not seen.",
+     "description": "Neural networks for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. A lift curve with stall from two neurons, gradient descent and the step size, backpropagation by hand, local minima, test data, width and depth, spectral bias.",
+     "playground": "two-neurons",
+     "notebook": "notebooks/neural-networks.ipynb",
+     "scripts": [
+      "numerics.js",
+      "mlp.js",
+      "ladson.js"
+     ]
+    },
+    {
+     "slug": "autoencoders",
+     "title": "Autoencoders",
+     "level": "Graduate, with five pages for advanced undergraduates",
+     "summary": "A flow in a few numbers with a nonlinear map: linear autoencoders and POD, training and testing, and a wake from two numbers.",
+     "description": "Autoencoders for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. The linear case and POD, a drag polar in one number, training and test error, two codes for the wake of a cylinder, the topology of the data, and the limits of a trained network.",
+     "playground": "two-numbers",
+     "notebook": "notebooks/autoencoders.ipynb",
+     "scripts": [
+      "numerics.js",
+      "net.js",
+      "code.js",
+      "ladson.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "group": "Neural networks",
+   "title": "Networks and physics",
+   "short": "Physics",
+   "picture": "place-the-points",
+   "summary": "Networks trained on an equation, and networks that map one field to another.",
+   "sections": [
+    {
+     "slug": "physics-informed-networks",
+     "title": "Physics-Informed Networks",
+     "level": "Graduate. The first five pages are also for advanced undergraduates",
+     "summary": "A network that is trained on the equation itself: how it works, how it can be wrong with a tiny loss, and where it helps.",
+     "description": "Physics-informed neural networks for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. An advection-diffusion layer, collocation points, comparison with finite differences, pitch damping from noisy angles, loss weights and conditioning.",
+     "playground": "place-the-points",
+     "notebook": "notebooks/physics-informed-networks.ipynb",
+     "scripts": [
+      "numerics.js",
+      "pinn.js"
+     ]
+    },
+    {
+     "slug": "neural-operators",
+     "title": "Neural Operators and Transformers",
+     "level": "Graduate",
+     "summary": "Networks that map a whole function to a whole function, such as a flow now to the flow later. What they learn, and what they do not.",
+     "description": "Neural operators for flow equations: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Fourier layers, Burgers' equation, tests outside of the training data, built-in symmetry, cost against a simple solver, DeepONet and attention.",
+     "playground": "leave-the-training-set",
+     "notebook": "notebooks/neural-operators.ipynb",
+     "scripts": [
+      "numerics.js",
+      "operator-data.js",
+      "operator.js"
+     ],
+     "status": "preview"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "group": "Applications",
+   "title": "Design and digital twins",
+   "short": "Design",
+   "picture": "ice-on-the-wing",
+   "summary": "Fast models in place of a solver, and measurements that correct a model.",
+   "sections": [
+    {
+     "slug": "surrogate-models",
+     "title": "Surrogate Models",
+     "level": "Undergraduate, with two graduate pages",
+     "summary": "A cheap function in place of a flow solver: when it pays, what it cannot know, and why an optimizer finds its errors.",
+     "description": "Surrogate models for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Networks and polynomials trained on 317 runs of a flow solver, errors inside and outside the data, the search for the best airfoil, honest tests, and how to read a claim of speed.",
+     "playground": "fool-the-surrogate",
+     "notebook": "notebooks/surrogate-models.ipynb",
+     "scripts": [
+      "numerics.js",
+      "mlp.js",
+      "surrogates.js"
+     ]
+    },
+    {
+     "slug": "data-assimilation",
+     "title": "Digital Twins and Data Assimilation",
+     "level": "Graduate. The first three pages are also for advanced undergraduates",
+     "summary": "A model that keeps learning from the sensors of the real machine: how readings correct a simulation, and how to notice that the twin is wrong.",
+     "description": "Digital twins and data assimilation for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Limits of forecasts in chaotic flow, the ensemble Kalman filter by hand, an aircraft that collects ice, ensemble size, inflation, and tests of consistency.",
+     "playground": "ice-on-the-wing",
+     "notebook": "notebooks/data-assimilation.ipynb",
+     "scripts": [
+      "assim.js"
+     ],
+     "status": "preview"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "group": "Applications",
+   "title": "Sensing and simulation",
+   "short": "Simulation",
+   "picture": "wake-modes",
+   "summary": "A field from a few sensors, gradients through a solver, and learned closures.",
+   "sections": [
+    {
+     "slug": "flow-from-sensors",
+     "title": "Flow Fields from a Few Sensors",
+     "level": "Graduate, with five pages for advanced undergraduates",
+     "summary": "Rebuild a whole flow field from a handful of readings, choose good places for the sensors, and know the error.",
+     "description": "Flow fields from sparse sensors: notes and slides to write on, live figures with a cylinder wake and an airfoil, practice problems with worked solutions, a playground and a Colab notebook. Gappy POD, amplification of noise, sensor placement by QR with pivoting, pressure taps, prior variances and the Kalman filter.",
+     "playground": "few-sensors",
+     "notebook": "notebooks/flow-from-sensors.ipynb",
+     "scripts": [
+      "numerics.js",
+      "wake.js",
+      "sensors.js",
+      "pressures.js"
+     ]
+    },
+    {
+     "slug": "differentiable-solvers",
+     "title": "Differentiable Solvers",
+     "level": "Graduate",
+     "summary": "The derivative of a whole simulation with respect to thousands of inputs for the price of about one more run, and where this derivative is useless.",
+     "description": "Differentiable flow solvers and adjoint methods: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Finite differences, the complex step, the adjoint by hand, design of a camber line from a loading, backward through time, checkpointing, chaos, and training in the loop.",
+     "playground": "design-by-gradient",
+     "notebook": "notebooks/differentiable-solvers.ipynb",
+     "scripts": [
+      "adjoint.js"
+     ],
+     "status": "preview"
+    },
+    {
+     "slug": "learned-closures",
+     "title": "Learned Turbulence Closures",
+     "level": "Graduate",
+     "summary": "What a network should learn about turbulence, from which inputs, and how a good fit can still give a wrong flow.",
+     "description": "Machine-learned turbulence closures: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Channel flow, errors in the stress and in the eddy viscosity, dimensionless inputs, field inversion, invariance, and tests of learned models.",
+     "playground": "train-the-closure",
+     "notebook": "notebooks/learned-closures.ipynb",
+     "scripts": [
+      "numerics.js",
+      "mlp.js",
+      "closure.js",
+      "channel.js"
+     ],
+     "status": "preview"
+    }
+   ]
+  }
+ ],
+ "paths": [
+  {
+   "slug": "mae-5020",
+   "title": "MAE 5020 by Week",
+   "short": "MAE 5020",
+   "summary": "The sections of the course in the order of the weeks.",
+   "description": "The sections of MAE 5020 Data-Driven Methods in Aerospace Engineering in the order of the weeks: matrices, regression, POD, DMD, SINDy, neural networks, PINNs and surrogate models.",
+   "before": "<b>What you need:</b> linear algebra, calculus, differential equations and some programming. Two short sections repeat <a class=\"inl\" href=\"../start/matrices-and-oscillations.html\">matrices</a> and <a class=\"inl\" href=\"../start/averages-and-scatter.html\">statistics</a>.",
+   "further": []
+  }
+ ],
+ "playgrounds": [
+  {
+   "slug": "curve-fitting",
+   "title": "Curve Fitting",
+   "summary": "Fit a polynomial to measured lift or drag, move a point, add a penalty, and see which degree predicts best.",
+   "description": "Interactive least squares with wind-tunnel data of the NACA 0012: choose the degree of the polynomial, the range of the data and a ridge penalty, and compare the error at the points with the leave-one-out error.",
+   "image_alt": "Measured drag polar with a fitted parabola, its residuals and confidence band, the two errors against the degree of the polynomial, and a table of results",
+   "section": "least-squares",
+   "scripts": [
+    "numerics.js",
+    "ladson.js"
+   ]
+  },
+  {
+   "slug": "pressure-modes",
+   "title": "Pressure Modes",
+   "summary": "Rebuild the pressure on an airfoil from a few singular vectors, add noise, and find how many patterns the data contain.",
+   "description": "Interactive singular value decomposition of airfoil pressures: choose the number of modes, the noise, the camber and the thickness, subtract the mean, and compare the rebuilt pressure with the data.",
+   "image_alt": "Pressure on an airfoil rebuilt from singular vectors, the singular values on a logarithmic scale, the first modes along the chord, and a table of results",
+   "section": "svd-and-pca",
+   "scripts": [
+    "numerics.js",
+    "pressures.js"
+   ]
+  },
+  {
+   "slug": "wake-modes",
+   "title": "Wake Modes",
+   "summary": "Take snapshots of a vortex street, find the modes with the most energy, and rebuild the flow from a few of them.",
+   "description": "Interactive proper orthogonal decomposition of the flow behind a cylinder at a Reynolds number of 100: choose the snapshots, the noise and the number of modes, and compare the rebuilt flow with the original.",
+   "image_alt": "Vortex street behind a cylinder, the same flow rebuilt from two modes, the first mode, the energies of the modes and the path of two coefficients",
+   "section": "proper-orthogonal-decomposition",
+   "scripts": [
+    "numerics.js",
+    "wake.js"
+   ]
+  },
+  {
+   "slug": "dynamic-modes",
+   "title": "Dynamic Modes",
+   "summary": "Let dynamic mode decomposition learn a vortex street from a few snapshots, read its eigenvalues, and test its forecast.",
+   "description": "Interactive dynamic mode decomposition of the flow behind a cylinder: choose the rank, the time step, the noise and the sensors, and compare the forecast with the real flow.",
+   "image_alt": "Vortex street behind a cylinder, the forecast of dynamic mode decomposition, a dynamic mode, the eigenvalues at the unit circle and the velocity at one point over time",
+   "section": "dynamic-mode-decomposition",
+   "scripts": [
+    "numerics.js",
+    "wake.js"
+   ]
+  },
+  {
+   "slug": "few-sensors",
+   "title": "Few Sensors",
+   "summary": "Drag sensors in the wake of a cylinder and watch how well the whole flow is rebuilt from their readings.",
+   "description": "Interactive reconstruction of the flow behind a cylinder from up to eight sensors: move them, add noise, change the number of modes, and compare least squares, a weighted estimate and a Kalman filter.",
+   "image_alt": "Vortex street behind a cylinder with four sensors, the flow rebuilt from them, the difference, and the error over time and against the number of modes",
+   "section": "flow-from-sensors",
+   "scripts": [
+    "numerics.js",
+    "wake.js",
+    "sensors.js"
+   ]
+  },
+  {
+   "slug": "next-run",
+   "title": "The Next Run",
+   "summary": "Spend a few expensive runs well: choose the next angle of attack by hand or by a rule, and watch the uncertainty.",
+   "description": "Interactive Gaussian process for the lift-to-drag ratio of an airfoil: add runs one by one, compare the largest uncertainty with the expected improvement, drag your own runs, and add a cheap curve.",
+   "image_alt": "Lift-to-drag ratio of an airfoil with four runs, the estimate of a Gaussian process with its uncertainty band, and the expected gain that chooses the next run",
+   "section": "gaussian-processes",
+   "scripts": [
+    "numerics.js",
+    "gauss.js",
+    "glide.js"
+   ]
+  },
+  {
+   "slug": "pitch-damping",
+   "title": "How Much Damping?",
+   "summary": "Release a model, measure its angle, and see how well the damping is known. A random walk draws the answer.",
+   "description": "Interactive Bayesian estimation of pitch damping: change the number of angles, the noise and the expectation before the test, and watch a Metropolis random walk find the probability of the damping.",
+   "image_alt": "A decaying pitch oscillation with measured angles, a cloud of possible frequencies and damping ratios, and a histogram of the damping",
+   "section": "bayesian-estimation",
+   "scripts": [
+    "numerics.js",
+    "bayes.js"
+   ]
+  },
+  {
+   "slug": "find-the-law",
+   "title": "Find the Law",
+   "summary": "Measure a swinging model and let sparse regression write its equation of motion. Then break it with noise.",
+   "description": "Interactive sparse regression for a capsule, a stiff spring and a pendulum: change noise, record length, smoothing and threshold, and compare the law found with the true one.",
+   "image_alt": "A measured oscillation, its spiral in the plane of angle and rate, and bars for the coefficients of ten candidate terms with a threshold",
+   "section": "governing-equations",
+   "scripts": [
+    "numerics.js",
+    "sindy.js"
+   ]
+  },
+  {
+   "slug": "two-numbers",
+   "title": "A Wake from Two Numbers",
+   "summary": "Drag a point in the plane of two codes, and see which flow the decoder makes. Compare it with POD.",
+   "description": "Interactive autoencoder of a cylinder wake at Reynolds number 100: two codes describe how vortex shedding begins. Move the codes, compare with one to twelve POD modes, and find out where the network has to guess.",
+   "image_alt": "A cylinder wake decoded from two numbers, the spiral of the codes in their plane, and the error over time compared with POD",
+   "section": "autoencoders",
+   "scripts": [
+    "numerics.js",
+    "code.js"
+   ]
+  },
+  {
+   "slug": "two-neurons",
+   "title": "Two Neurons and a Stall",
+   "summary": "Place two bends so that their sum follows a measured lift curve. Then let the training finish, and see whether it can.",
+   "description": "Interactive neural network with two hidden units: move the neurons by hand, train them on the measured lift curve of the NACA 0012, and see good and poor minima.",
+   "image_alt": "Measured lift coefficients with the curve of a small network, its two neurons, and the error over the training steps",
+   "section": "neural-networks",
+   "scripts": [
+    "numerics.js",
+    "mlp.js",
+    "ladson.js"
+   ]
+  },
+  {
+   "slug": "fool-the-surrogate",
+   "title": "Fool the Surrogate",
+   "summary": "Three networks answer in place of a flow solver. Find a question that they answer wrongly, then show the solver.",
+   "description": "Interactive surrogate model for airfoil drag: choose an airfoil, an angle and the number of training runs, compare three networks with the flow solver, and see where they fail together.",
+   "image_alt": "Drag against the angle of attack from three networks and a flow solver, and the training runs in the plane of camber and thickness",
+   "section": "surrogate-models",
+   "scripts": [
+    "numerics.js",
+    "surrogates.js"
+   ]
+  },
+  {
+   "slug": "place-the-points",
+   "title": "Place the Points",
+   "summary": "A network solves a flow equation that is only tested at some points. Move them, and watch it find a wrong answer with a tiny loss.",
+   "description": "Interactive physics-informed neural network for advection and diffusion: choose the layer thickness, place the points where the equation is tested, train the network, and compare the loss with the true error.",
+   "image_alt": "A network solution with a thin layer, the points where the equation is tested, the residual, and the loss and error over the training steps",
+   "section": "physics-informed-networks",
+   "scripts": [
+    "numerics.js",
+    "pinn.js"
+   ]
+  },
+  {
+   "slug": "leave-the-training-set",
+   "title": "Leave the Training Set",
+   "summary": "A neural operator predicts how a velocity wave steepens. Change the input until it fails, and find out which failures can be repaired.",
+   "description": "Interactive neural operator for Burgers' equation: change the waves, the size and the mean velocity of the input, apply the operator several times, and compare it with an accurate solver.",
+   "image_alt": "Velocity at a later time from a solver and from a neural operator, the waves of the input, and the growth of the error when the operator is applied again and again",
+   "section": "neural-operators",
+   "scripts": [
+    "numerics.js",
+    "operator-data.js",
+    "operator.js"
+   ]
+  },
+  {
+   "slug": "train-the-closure",
+   "title": "Train the Closure",
+   "summary": "Choose the inputs and the data of a small network, let it learn the eddy viscosity of a channel, and test it at other Reynolds numbers.",
+   "description": "Interactive learned turbulence closure: choose inputs, training Reynolds numbers and random start, then compare the velocity and the eddy viscosity in a channel with the reference at any Reynolds number.",
+   "image_alt": "Velocity in a turbulent channel from a reference and from a network, the eddy viscosity, and the error against the Reynolds number",
+   "section": "learned-closures",
+   "scripts": [
+    "numerics.js",
+    "mlp.js",
+    "closure.js"
+   ]
+  },
+  {
+   "slug": "design-by-gradient",
+   "title": "Design by Gradient",
+   "summary": "Choose the loading that an airfoil should have, and let gradients bend its camber line until it has it. Count the flow solutions on the way.",
+   "description": "Interactive inverse design of a camber line: choose a wanted loading and the number of shape functions, step down the gradient, and compare the number of flow solutions with an adjoint and with finite differences.",
+   "image_alt": "A camber line and its loading during a descent, with the cost against the number of flow solutions",
+   "section": "differentiable-solvers",
+   "scripts": [
+    "adjoint.js"
+   ]
+  },
+  {
+   "slug": "ice-on-the-wing",
+   "title": "Ice on the Wing",
+   "summary": "A digital twin follows an aircraft that collects ice. Decide what may change in it, and see whether it notices the ice, or blames the sensor.",
+   "description": "Interactive digital twin: an ensemble Kalman filter estimates the falling lift slope of an aircraft with ice and the error of its sensor from noisy readings. Change the noise, the motion of the aircraft and the freedom of the model.",
+   "image_alt": "The estimated lift slope of a wing with ice over the time with its uncertainty, the estimated sensor error, and the difference between readings and predictions",
+   "section": "data-assimilation",
+   "scripts": [
+    "assim.js"
+   ]
+  }
+ ],
+ "tools": [
+  [
+   "Open Aerodynamics",
+   "https://kursatkara.github.io/open-aerodynamics/",
+   "The aerodynamics behind the examples: airfoils, boundary layers, turbulence, airwakes and urban wind."
+  ],
+  [
+   "Slide Writer",
+   "https://kursatkara.github.io/slide-writer/",
+   "Blank slides for derivations, with figures and PDF export."
+  ],
+  [
+   "Data-Driven Science and Engineering",
+   "https://www.databookuw.com/",
+   "The textbook of the course, by S. L. Brunton and J. N. Kutz, with lectures and code."
+  ],
+  [
+   "From Classical Machine Learning to Modern (Generative) AI",
+   "https://sabit-ekin.github.io/ml-to-genai/",
+   "Open course notes by Sabit Ekin, Texas A&amp;M University, for machine learning beyond this course."
+  ]
+ ],
+ "comments": {
+  "repoId": "",
+  "category": "Q&A",
+  "categoryId": ""
+ },
+ "version": [
+  "0.1.0",
+  "2026-12-28"
+ ],
+ "bridges": [
+  {
+   "slug": "averages-and-scatter",
+   "title": "Averages and Scatter",
+   "summary": "Mean, standard deviation and correlation of a fluctuating velocity, and how sure a mean is.",
+   "more": [
+    "least-squares#n-uncertainty",
+    "gaussian-processes"
+   ]
+  },
+  {
+   "slug": "matrices-and-oscillations",
+   "title": "Matrices and Oscillations",
+   "summary": "Linear systems, eigenvalues, the SVD, and complex numbers for waves that grow or decay.",
+   "more": [
+    "svd-and-pca",
+    "dynamic-mode-decomposition"
+   ]
+  }
+ ],
+ "start": []
+}

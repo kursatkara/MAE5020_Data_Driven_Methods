@@ -1,0 +1,152 @@
+{
+ "least-squares": [
+  {
+   "page": "n-polar",
+   "after": "A fair test uses points",
+   "to": "curve-fitting#d=7",
+   "say": "See a polynomial of degree 7 fail this test"
+  }
+ ],
+ "svd-and-pca": [
+  {
+   "page": "n-noise",
+   "after": "The third is kept",
+   "to": "pressure-modes#s=0.2&r=8",
+   "say": "Keep too many modes of noisy data"
+  }
+ ],
+ "proper-orthogonal-decomposition": [
+  {
+   "page": "n-wake",
+   "after": "The first two modes carry",
+   "to": "wake-modes#r=6",
+   "say": "Rebuild the wake from six modes",
+   "same": {
+    "Energy in r modes": "99.8"
+   }
+  }
+ ],
+ "dynamic-mode-decomposition": [
+  {
+   "page": "n-sampling",
+   "after": "is sampled every",
+   "to": "dynamic-modes#dt=5",
+   "say": "See the wrong frequency",
+   "same": {
+    "St from DMD": "0.0325"
+   }
+  }
+ ],
+ "flow-from-sensors": [
+  {
+   "page": "n-places",
+   "after": "most random choices are worse",
+   "to": "few-sensors#challenge",
+   "say": "Find good places for four sensors by hand"
+  }
+ ],
+ "gaussian-processes": [
+  {
+   "page": "n-next",
+   "after": "After four runs the best value",
+   "to": "next-run#n=6",
+   "say": "See the state after six runs",
+   "same": {
+    "Best value so far": "156"
+   }
+  }
+ ],
+ "bayesian-estimation": [
+  {
+   "page": "n-explore",
+   "after": "Is there a warning",
+   "to": "pitch-damping#prior=5 ± 0.2 %",
+   "say": "See a prior that is sure and wrong"
+  }
+ ],
+ "governing-equations": [
+  {
+   "page": "n-weak",
+   "after": "the central differences",
+   "to": "find-the-law#s=5&weak=1",
+   "say": "Try one record with 5% noise"
+  }
+ ],
+ "autoencoders": [
+  {
+   "page": "n-wake",
+   "after": "Two codes do the work",
+   "to": "two-numbers#t=85.5&k=2",
+   "say": "Compare two codes with two POD modes"
+  }
+ ],
+ "neural-networks": [
+  {
+   "page": "n-gap",
+   "after": "Nothing says where",
+   "to": "two-neurons#t=60",
+   "say": "Train a network with two neurons"
+  }
+ ],
+ "surrogate-models": [
+  {
+   "page": "n-outside",
+   "after": "At 15° the solver gives",
+   "to": "fool-the-surrogate#a=15&data=317&see=1",
+   "say": "Ask the surrogate at 15°",
+   "same": {
+    "Solver: drag, counts": "220"
+   }
+  }
+ ],
+ "physics-informed-networks": [
+  {
+   "page": "n-miss",
+   "after": "What happened?",
+   "to": "place-the-points#e=0.01&n=30&t=300",
+   "say": "See this wrong solution",
+   "same": {
+    "True error": "0.99"
+   }
+  }
+ ],
+ "neural-operators": [
+  {
+   "page": "n-symmetry",
+   "after": "So we remove the mean",
+   "to": "leave-the-training-set#c=0.5",
+   "say": "Add this mean velocity, then take it out"
+  }
+ ],
+ "learned-closures": [
+  {
+   "page": "n-inputs",
+   "after": "At 5200, trained up to 590",
+   "to": "train-the-closure#r=3.72",
+   "say": "Send a closure to this Reynolds number"
+  }
+ ],
+ "differentiable-solvers": [
+  {
+   "page": "n-design",
+   "after": "After 8 steps",
+   "to": "design-by-gradient#s=8",
+   "say": "See the airfoil after eight steps",
+   "same": {
+    "Flow solutions": "26",
+    "Largest camber": "2.8"
+   }
+  }
+ ],
+ "data-assimilation": [
+  {
+   "page": "n-twin",
+   "after": "the most dangerous",
+   "to": "ice-on-the-wing#q=the sensor&t=400",
+   "say": "See the dangerous twin",
+   "same": {
+    "Lift slope": "4.8"
+   }
+  }
+ ]
+}
