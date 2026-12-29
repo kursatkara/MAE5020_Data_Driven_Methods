@@ -1,7 +1,7 @@
 md(r"""
 # Gaussian processes and multifidelity models in Python
 
-**MAE 5020** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/gaussian-processes.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/next-run.html)
+**MAE 5020 Data-Driven Methods in Aerospace Engineering** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/gaussian-processes.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/next-run.html)
 
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 

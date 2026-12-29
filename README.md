@@ -1,4 +1,4 @@
-# MAE 5020: Data-Driven Methods in Aerospace Engineering
+# MAE 5020 Data-Driven Methods in Aerospace Engineering
 
 Kursat Kara, Oklahoma State University
 

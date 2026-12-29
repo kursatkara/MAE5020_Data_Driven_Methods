@@ -1,7 +1,7 @@
 md(r"""
 # Physics-informed networks in PyTorch
 
-**MAE 5020** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/physics-informed-networks.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/place-the-points.html)
+**MAE 5020 Data-Driven Methods in Aerospace Engineering** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/physics-informed-networks.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/place-the-points.html)
 
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 

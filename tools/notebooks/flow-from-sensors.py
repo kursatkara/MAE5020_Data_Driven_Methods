@@ -1,7 +1,7 @@
 md(r"""
 # Flow fields from a few sensors in Python
 
-**MAE 5020** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/flow-from-sensors.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/few-sensors.html)
+**MAE 5020 Data-Driven Methods in Aerospace Engineering** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/flow-from-sensors.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/few-sensors.html)
 
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 

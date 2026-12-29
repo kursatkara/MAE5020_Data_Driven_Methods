@@ -391,7 +391,7 @@ const Play = (function () {
   const kit = { G, nice, K, BLUE, RED, GREEN, ORANGE, GRAY, BODY, rad, deg, range, fx, solve, stream, cut, stalls, num, whole, CODE, T0, p0, ease, slope, terms, rows, OLD, tx, n, sci, wrap, mix, tint, beyond };
   // a table of f.data as the text of a CSV file; a text with a comma or a quotation mark stands in quotation marks
   const cell = x => { if (typeof x === 'number') return isFinite(x) ? String(Number(x.toPrecision(8))) : ''; const t = ascii(x); return /[",]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
-  const csv = (d, address) => [...d.about.map(ascii), ...(address ? ['case: ' + address] : []), 'MAE 5020, K. Kara, Oklahoma State University. CC BY 4.0'].map(t => '# ' + t).concat(d.cols.join(','), d.rows().map(r => r.map(cell).join(','))).join('\n') + '\n';
+  const csv = (d, address) => [...d.about.map(ascii), ...(address ? ['case: ' + address] : []), 'MAE 5020 Data-Driven Methods in Aerospace Engineering, K. Kara, Oklahoma State University. CC BY 4.0'].map(t => '# ' + t).concat(d.cols.join(','), d.rows().map(r => r.map(cell).join(','))).join('\n') + '\n';
   const calc = { foil, shock, fan, nu: nuOf, mu, diamond, panels, machOf, areaRatio, pShock, mShock, p0Shock, turn: turnOf, betaMax: betaOf };
   const ANY = 'Select any part of the figure for the equation behind it.';      // the last sentence of the box above the figure
   return { ANY, kit, calc, list, build, csv, refuse, value, words, add: t => list.push(t) };

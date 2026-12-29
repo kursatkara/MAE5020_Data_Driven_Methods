@@ -1,7 +1,7 @@
 {
   "name": "mae5020-data-driven-methods",
   "private": true,
-  "description": "MAE 5020: website of the course Data-Driven Methods in Aerospace Engineering",
+  "description": "Website of the course MAE 5020 Data-Driven Methods in Aerospace Engineering",
   "scripts": {
     "build": "node tools/build.js && node tools/print.js",
     "pages": "node tools/build.js",
