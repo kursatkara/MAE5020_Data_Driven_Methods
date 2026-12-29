@@ -6,9 +6,13 @@
  "dimensionless-groups": {
   "rows and columns of a data matrix": "data-as-a-matrix"
  },
+ "averages-and-noise": {
+  "Rows and columns of a data matrix": "data-as-a-matrix"
+ },
  "least-squares": {
-  "the lift and drag coefficients of an airfoil": "oa:airfoil-shapes-and-forces#n-coefficients",
-  "Matrix multiplication": "start/matrices-and-oscillations"
+  "Mean, variance and covariance": "averages-and-noise#n-mean",
+  "matrix multiplication": "start/matrices-and-oscillations",
+  "derivatives": "start/derivatives-and-gradients"
  },
  "svd-and-pca": {
   "Matrix multiplication": "start/matrices-and-oscillations"

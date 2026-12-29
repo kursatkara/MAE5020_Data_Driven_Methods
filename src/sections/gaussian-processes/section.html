@@ -1,4 +1,4 @@
-<!-- One source for the notes and the slides. The comment at the top of ../thin-airfoil-theory/section.html lists what can be used. -->
+<!-- One source for the notes and the slides. AGENTS.md, “Adding a section”, lists what can be used. -->
 
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
@@ -6,9 +6,9 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Gaussian Processes and Multifidelity Models</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, the normal distribution, and matrices.</dd></div>
-      <div><dt>Afterwards you can</dt><dd>build a model with error bars from a few expensive runs, decide where to run next, and add cheap data to expensive data.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>build a model with error bars from a few expensive runs, test whether the error bars are right, decide where to run next, and add cheap data to expensive data.</dd></div>
     </dl>
   </div>
   <div class="r"><div>
@@ -33,7 +33,7 @@
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
@@ -117,6 +117,96 @@
   {{fig:scale}}
 </section>
 
+<!-- ===================================================== several inputs ===================================================== -->
+<section class="page" id="n-many" data-title="Several inputs, unknown noise">
+  <h2>Several inputs, unknown noise</h2>
+  <div class="r"><div>
+    <p>Real tables have several inputs with different units, and nobody tells us the noise. Three steps lead from the last pages to such a table. Our example is the airfoil noise of week 1, with \(n_x=5\) inputs.</p>
+    <p><b>1. Scale.</b> Subtract the mean of each column and divide by its standard deviation, both from the known rows only. Take the logarithm of inputs that span a factor of ten or more, here of \(f\) and \(\delta^*\).</p>
+    <p><b>2. Give each input its own length scale</b> \(l_j\):</p>
+    {{eq:many}}
+    <p><b>3. Let the likelihood choose the noise too.</b> \(\sigma\) is one more unknown on the diagonal of \(\mathbf K\), beside \(s\) and the \(l_j\). A row that its neighbors predict badly needs either a shorter length or more noise, and the likelihood weighs both. Nothing else changes: \(m\), \(v\) and \(\ln p\) are the formulas of the pages before.</p>
+  </div><aside>Distances mix the inputs. Without scales, a frequency of 1000 Hz and a chord of 0.1 m cannot be compared.<br><br>Now \(\boldsymbol x\) is a whole row of the table, and \(x_j\) one of its scaled inputs.</aside></div>
+  <h3>What the process learned from {{v:n.k}} rows</h3>
+  <table class="words"><thead><tr><th scope="col">Input</th><th scope="col">\(l_j\), scaled</th><th scope="col">In its own unit</th></tr></thead><tbody>
+    <tr><th scope="row">Frequency, logarithm</th><td>{{v:n.l0}}</td><td>a factor of {{v:n.f}}</td></tr>
+    <tr><th scope="row">Angle of attack</th><td>{{v:n.l1}}</td><td>{{v:n.a}}°</td></tr>
+    <tr><th scope="row">Chord</th><td>{{v:n.l2}}</td><td>{{v:n.c}} cm</td></tr>
+    <tr><th scope="row">Speed</th><td>{{v:n.l3}}</td><td>{{v:n.U}} m/s</td></tr>
+    <tr><th scope="row">Displacement thickness, logarithm</th><td>{{v:n.l4}}</td><td>a factor of {{v:n.d}}</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The size is \(s={{v:n.s}}\) dB and the noise \(\sigma={{v:n.sigma}}\) dB. A <b>short</b> length means that the output changes quickly with this input. A long one, here the speed, means that it hardly changes.</p>
+    <h3>Example 2: which row is the better neighbor?</h3>
+    <p class="problem">Row A differs from the new row by 0.5 in the scaled frequency, row B by 0.5 in the scaled speed. How strongly is each tied to the new row?</p>
+    <p>A: \(e^{-\frac12(0.5/0.42)^2}={{v:n.r1}}\). B: \(e^{-\frac12(0.5/2.18)^2}={{v:n.r2}}\). The same distance counts very differently.</p>
+  </div><aside>Do not read the lengths as a proof of importance. The thickness was calculated from the angle, the chord and the speed, so these inputs can replace each other.<br><br>There can be several maxima. Start the search from several lengths.</aside></div>
+</section>
+
+<section class="slide" id="s-many" data-title="Several inputs, unknown noise">
+  <h2>Several inputs, unknown noise</h2>
+  {{eq:many}}
+  <div class="c2 w"><div>
+    <ol><li>Scale each input with the known rows</li><li>One length \(l_j\) for each input</li><li>The likelihood chooses \(l_j\), \(s\) and \(\sigma\)</li></ol>
+  </div><div>
+    <p>Airfoil noise: frequency {{v:n.l0}}, angle {{v:n.l1}}, chord {{v:n.l2}}, speed {{v:n.l3}}, thickness {{v:n.l4}}</p>
+    <p class="ask">Which input matters least? What does \(\sigma={{v:n.sigma}}\) dB tell us?</p>
+  </div></div>
+</section>
+
+<section class="page" id="n-groups" data-title="Is the band honest?">
+  <h2>Is the band honest?</h2>
+  <div class="r"><div>
+    <p>A model with error bars makes two promises: a small error, and a band that holds about 95% of new measurements. Test both on data that the process has not seen, and hold out what will be new in use. For a new measurement the band is \(m\pm2\sqrt{v+\sigma^2}\).</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Held out</th><th scope="col">Rows</th><th scope="col">Error, dB</th><th scope="col">Inside the band</th></tr></thead><tbody>
+    <tr><th scope="row">every fourth row</th><td>{{v:n.hr}}</td><td>{{v:n.re}}</td><td>{{v:n.rin}}%</td></tr>
+    <tr><th scope="row">the 21 tuning tests of week 1</th><td>{{v:n.h}}</td><td><b>{{v:n.te}}</b></td><td><b>{{v:n.tin}}%</b></td></tr></tbody></table>
+  {{fig:spectra}}
+  <div class="r"><div>
+    <p>With single rows the process fills gaps in spectra that it knows, and both promises seem to hold. With whole tests the error is twice as large, and too many rows are outside. The mean of the training rows alone misses these tests by {{v:n.base}} dB.</p>
+    <p><b>Why is the band too narrow?</b> Look at the right spectrum. At low frequencies three levels in a row lie above the band, and from 1000 Hz on most lie below it. The errors of one test belong together, while \(\sigma\) stands for noise that is new in each row. And the lengths are treated as known.</p>
+    <p><b>What to do.</b> Report the error and the share inside the band for whole groups. Compare another covariance on the tuning tests. Or widen the band: here the errors are {{v:n.wide}} times as large as the process says. If you find this factor on the tuning tests, check it on others.</p>
+  </div><aside>Red: measurements outside the band.<br><br>If you forget \(\sigma^2\) and take \(m\pm2\sqrt v\), only {{v:n.tcurve}}% are inside. That band is for the curve, not for a measurement.<br><br>The sealed tests of week 1 are not used here. You open them in the homework.</aside></div>
+</section>
+
+<section class="slide" id="s-groups" data-title="Is the band honest?">
+  <h2>Is the band honest? Test it with whole groups</h2>
+  {{fig:spectra}}
+  <p>Every fourth row held out: {{v:n.re}} dB, {{v:n.rin}}% inside. Whole tests held out: {{v:n.te}} dB, {{v:n.tin}}% inside.</p>
+  <p class="ask">What do the red points have in common? Is this noise?</p>
+</section>
+
+<section class="page" id="n-code" data-title="A program for your own table">
+  <h2>A program for your own table</h2>
+  <div class="r"><div>
+    <p><code>X</code> is a table with one row for each sample, <code>y</code> the output, <code>known</code> and <code>held</code> say which rows are used and which are held out. Whole groups belong to one of the two.</p>
+  </div></div>
+<pre class="code">import numpy as np
+from sklearn.gaussian_process import GaussianProcessRegressor
+from sklearn.gaussian_process.kernels import ConstantKernel, RBF, WhiteKernel
+def fit_gp(X, y, known):
+    "Gaussian process with one length for each input and unknown noise."
+    m, s = X[known].mean(0), X[known].std(0)
+    m0, sy = y[known].mean(), y[known].std()
+    lengths = RBF(np.ones(X.shape[1]), (0.05, 100))
+    kernel = ConstantKernel(4, (0.1, 1e3)) * lengths + WhiteKernel(0.05, (1e-5, 2))
+    gp = GaussianProcessRegressor(kernel, n_restarts_optimizer=2, random_state=0)
+    gp.fit((X[known] - m) / s, (y[known] - m0) / sy)
+    def predict(X):
+        mean, sd = gp.predict((X - m) / s, return_std=True)
+        return m0 + sy * mean, sy * sd      # sd contains the noise
+    return gp, predict
+def score(y, mean, sd):
+    e = y - mean
+    return {"RMSE": np.sqrt(np.mean(e**2)), "inside": np.mean(np.abs(e) &lt; 2 * sd)}</pre>
+  <div class="r"><div>
+    <p>After <code>gp, predict = fit_gp(X, y, known)</code>, print <code>gp.kernel_</code>. It shows the lengths and the noise, both in scaled units. Then <code>score(y[held], *predict(X[held]))</code> tests both promises.</p>
+    <h3>Before you trust it</h3>
+    <ul><li>Does a length lie at the end of its range? Then widen the range, or leave this input out.</li><li>Is the noise near the scatter that you know from repeated measurements?</li><li>Is the error smaller than that of the mean, and of a simple fit?</li><li>Is the share inside the band near 95% for whole groups?</li></ul>
+  </div><aside>One fit factors \(\mathbf K\) many times. With {{v:n.k}} rows each time takes \(n^3/3\), some {{v:n.flop}} million operations. The fit takes seconds. With 10,000 rows it takes hours, and you need a subset or an approximation.<br><br><code>WhiteKernel</code> holds \(\sigma^2/s_y^2\), where \(s_y\) is the standard deviation of the outputs.</aside></div>
+  <div class="lines"><span>Groups, inputs and expected noise in my own data</span></div>
+</section>
+
 <!-- ===================================================== next run ===================================================== -->
 <section class="page" id="n-next" data-title="Where to run next">
   <h2>Where to run next</h2>
@@ -127,7 +217,8 @@
   </div><aside>Jones, Schonlau and Welch (1998) made this rule known in engineering design. The method is called <b>Bayesian optimization</b>.</aside></div>
   {{fig:hunt}}
   <div class="r"><div>
-    <p>After four runs the best value is {{v:h.t0}}. The rule asks for \({{v:h.x0}}^\circ\) and gets {{v:h.y0}}. Then it asks for \({{v:h.x1}}^\circ\) and gets {{v:h.y1}}, which is the maximum of all 19 runs. After that the expected gain is below 0.1 everywhere, and the search can stop. Six runs did the work of 19. The left half of the curve is still badly known, but that was not the question.</p>
+    <p>After four runs the best value is {{v:h.t0}}. The rule asks for \({{v:h.x0}}^\circ\) and gets {{v:h.y0}}. Then it asks for \({{v:h.x1}}^\circ\) and gets {{v:h.y1}}, which is the maximum of all 19 runs. After that the expected gain is below 0.1 everywhere, and the search can stop. The left half of the curve is still badly known, but that was not the question.</p>
+    <p><b>How typical is this?</b> We repeated the search from {{v:h.n}} other sets of four first runs, none of them with the best angle. With two more runs the rule found the maximum in {{v:h.hit}}% of the cases, and a value within 3% of it in {{v:h.near}}%. Two runs chosen at random find it in 13%. One good search proves little. Report the rate.
   </div><aside>Only whole degrees were allowed as new runs. Gray circles: runs that the search did not see.</aside></div>
 </section>
 
@@ -153,7 +244,7 @@
       <li>Set \(l=2^\circ\) and add runs. When does the error drop, and how is the distance of the runs then related to \(l\)?</li>
       <li>Set the levels to 2. With how few runs is the error below 5?</li>
     </ol>
-  </div><aside>Level 2 adds the cheap curve at \(Re=3\) million, which the graduate pages explain. The size of the difference is then \(s/5\).</aside></div>
+  </div><aside>Level 2 adds the cheap curve at \(Re=3\) million, which the extension pages explain. The size of the difference is then \(s/5\).</aside></div>
   <div class="lines"><span>What I found</span></div>
 </section>
 
@@ -163,8 +254,8 @@
 </section>
 
 <!-- ===================================================== two levels ===================================================== -->
-<section class="page" id="n-two" data-title="Graduate: cheap and expensive data">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-two" data-title="Extension: cheap and expensive data">
+  <p class="eyebrow">Extension</p>
   <h2>Cheap and expensive data</h2>
   <div class="r"><div>
     <p>Often there is a second source: a coarse grid, a RANS computation next to an LES, an old test at a lower Reynolds number. It is wrong, but it is wrong in a <b>simple</b> way. Kennedy and O'Hagan (2000) use this:</p>
@@ -182,16 +273,16 @@
   </div><aside>With the four runs of the first page the error falls from {{v:f.e}} to {{v:t4.two}}, but only {{v:t4.h}} of 15 runs lie in the band: too few runs to know how uncertain \(d\) is.</aside></div>
 </section>
 
-<section class="slide" id="s-two" data-title="Graduate: cheap and expensive data">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-two" data-title="Extension: cheap and expensive data">
+  <p class="eyebrow">Extension</p>
   <h2>A wrong curve helps if it is wrong in a simple way</h2>
   {{fig:two}}
   {{eq:two}}
 </section>
 
 <!-- ===================================================== check ===================================================== -->
-<section class="page" id="n-check" data-title="Graduate: check the model, and know its limits">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-check" data-title="Extension: check the model, and know its limits">
+  <p class="eyebrow">Extension</p>
   <h2>Check the model, and know its limits</h2>
   <div class="r"><div>
     <p>Each run can be predicted from all others, without inverting a new matrix:</p>
@@ -212,8 +303,8 @@
   </div></div>
 </section>
 
-<section class="slide" id="s-stall" data-title="Graduate: a function with a jump">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-stall" data-title="Extension: a function with a jump">
+  <p class="eyebrow">Extension</p>
   <h2>Stall: very sure, and wrong</h2>
   {{fig:stall}}
   <p class="ask">What would you do, with these data and without new ones?</p>
@@ -226,7 +317,7 @@
     {{eq:var}}
     {{eq:two}}
   </div><div>
-    <ul><li>An estimate and its uncertainty from few runs.</li><li>Length scale and size: maximum of the likelihood.</li><li>Next run: largest variance, or largest expected improvement.</li><li>A cheap source helps if its error is simple.</li><li>Jumps such as stall break the assumption.</li></ul>
+    <ul><li>An estimate and its uncertainty from few runs.</li><li>Lengths, size and noise: maximum of the likelihood.</li><li>Test the band with whole groups held out.</li><li>Next run: largest variance, or largest expected improvement.</li><li>A cheap source helps if its error is simple.</li><li>Jumps such as stall break the assumption.</li></ul>
   </div></div>
 </section>
 
@@ -277,7 +368,7 @@ print(f.mean, f.stddev, new.stddev, noise.noise.sqrt())</pre>
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>
@@ -286,17 +377,17 @@ print(f.mean, f.stddev, new.stddev, noise.noise.sqrt())</pre>
 <section class="page" id="n-reference" data-title="Key equations and further reading">
   <h2>Key equations</h2>
   <div class="keyeq">
-    <div><h3>One level</h3>{{tex:kernel}}{{tex:mean}}{{tex:var}}</div>
+    <div><h3>One level</h3>{{tex:kernel}}{{tex:many}}{{tex:mean}}{{tex:var}}</div>
     <div><h3>More</h3>{{tex:gain}}{{tex:two}}{{tex:rho}}</div>
   </div>
   <h3>Symbols</h3>
-  <table class="sym"><tr><td>\(l\), \(s\), \(\sigma\)</td><td>length scale, size, noise</td><td>\(\mathbf K\), \(\boldsymbol k(x)\)</td><td>covariance of the data, with the point \(x\)</td></tr>
+  <table class="sym"><tr><td>\(l\), \(l_j\), \(s\), \(\sigma\)</td><td>length scale, of input \(j\), size, noise</td><td>\(\mathbf K\), \(\boldsymbol k(x)\)</td><td>covariance of the data, with the point \(x\)</td></tr>
     <tr><td>\(m\), \(v\), \(m_0\)</td><td>mean, variance, mean before the data</td><td>\(y^*\), \(G\)</td><td>best value so far, expected improvement</td></tr>
     <tr><td>\(\rho\), \(d\)</td><td>factor and difference of two levels</td><td>\(\Phi\), \(\varphi\)</td><td>normal distribution function and density</td></tr></table>
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/next-run.html">choose the next run, and compare three strategies</a>.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">Gaussian processes in Python</a>, with the likelihood in PyTorch, a search for the best angle, and two levels of data.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Gaussian processes in Python</a>, with the likelihood in PyTorch, several inputs with unknown noise, a search for the best angle, and two levels of data.</li>
     <li>C. E. Rasmussen and C. K. I. Williams, <i>Gaussian Processes for Machine Learning</i>, MIT Press, 2006.</li>
     <li>D. R. Jones, M. Schonlau and W. J. Welch, “Efficient global optimization of expensive black-box functions,” <i>Journal of Global Optimization</i> 13, 1998.</li>
     <li>M. C. Kennedy and A. O'Hagan, “Predicting the output from a complex computer code when fast approximations are available,” <i>Biometrika</i> 87, 2000.</li>

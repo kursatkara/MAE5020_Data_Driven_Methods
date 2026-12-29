@@ -15,7 +15,8 @@
  "mean": "\\overline u=\\frac1N\\sum_{i=1}^Nu_i,\\qquad\\sigma_u^2=\\frac1{N-1}\\sum_{i=1}^N\\left(u_i-\\overline u\\right)^2",
  "split": "u=\\overline u+u',\\qquad\\overline{u'}=0,\\qquad\\overline{u'^2}=\\sigma_u^2",
  "product": "\\overline{u^2}=\\overline u^2+\\sigma_u^2,\\qquad\\overline{uv}=\\overline u\\,\\overline v+\\overline{u'v'}",
- "corr": "W_{\\mathrm c}=\\frac{W\\sqrt{\\theta}}{\\delta},\\qquad\\theta=\\frac{T}{288.15\\ \\mathrm{K}},\\qquad\\delta=\\frac{P}{101.325\\ \\mathrm{kPa}}",
+ "corr": "\\rho=\\frac{\\overline{u'v'}}{\\sigma_u\\,\\sigma_v},\\qquad-1\\le\\rho\\le1",
+ "corrflow": "W_{\\mathrm c}=\\frac{W\\sqrt{\\theta}}{\\delta},\\qquad\\theta=\\frac{T}{288.15\\ \\mathrm{K}},\\qquad\\delta=\\frac{P}{101.325\\ \\mathrm{kPa}}",
  "sum": "\\sigma_{a+b}^2=\\sigma_a^2+\\sigma_b^2+2\\,\\overline{a'b'}",
  "root": "\\sigma_{\\overline u}=\\frac{\\sigma_u}{\\sqrt N}",
  "neff": "N_{\\text{eff}}=\\frac T{2\\mathcal T},\\qquad\\sigma_{\\overline u}=\\sigma_u\\sqrt{\\frac{2\\mathcal T}T}",
@@ -40,5 +41,8 @@
  "cal-part": "\\frac{\\partial L}{\\partial w}=2(wx+b-y)\\,x,\\qquad\\frac{\\partial L}{\\partial b}=2(wx+b-y)",
  "roll": "\\dot p=L_p\\,p+L_\\delta\\,\\delta",
  "roll-ls": "600\\,L_p+100\\,L_\\delta=20,\\qquad100\\,L_p+100\\,L_\\delta=1015",
- "beam": "f\\,L^2\\sqrt{\\frac{m}{EI}}=C"
+ "beam": "f\\,L^2\\sqrt{\\frac{m}{EI}}=C",
+ "shapes": "\\underbrace{\\mathbf A}_{m\\times n}\\;\\underbrace{\\mathbf B}_{n\\times p}=\\underbrace{\\mathbf C}_{m\\times p},\\qquad C_{ij}=\\sum_{k=1}^nA_{ik}B_{kj}",
+ "tall": "\\min_{\\boldsymbol x}\\lVert\\mathbf A\\boldsymbol x-\\boldsymbol b\\rVert^2\\quad\\Longrightarrow\\quad\\mathbf A^{\\mathsf T}\\mathbf A\\,\\boldsymbol x=\\mathbf A^{\\mathsf T}\\boldsymbol b",
+ "three": "\\mathbf A=\\begin{bmatrix}1&0\\\\1&1\\\\1&2\\end{bmatrix},\\quad\\boldsymbol b=\\begin{bmatrix}1\\\\2\\\\2\\end{bmatrix}:\\qquad\\begin{bmatrix}3&3\\\\3&5\\end{bmatrix}\\begin{bmatrix}x_1\\\\x_2\\end{bmatrix}=\\begin{bmatrix}5\\\\6\\end{bmatrix}"
 }

@@ -175,6 +175,6 @@ md(r"""
 2. Add a second goal to part 1: the largest camber must stay below 2%. How does the loading change?
 3. In part 4, give only every fourth point of the end state. Add a term $\lambda\|\partial u_0/\partial x\|^2$. Which $\lambda$ is best?
 4. Write the backward sweep of part 3 by hand, and compare with autograd. Then store only every tenth state and compute the others again.
-5. *Graduate.* In part 5, cut the gradient after a window of 1 time unit and average over many windows. How large is the bias?
-6. *Graduate.* Replace the viscosity in part 3 by a small network $\nu(\partial u/\partial x)$, and train it through the solver on data from another viscosity law.
+5. *Extension.* In part 5, cut the gradient after a window of 1 time unit and average over many windows. How large is the bias?
+6. *Extension.* Replace the viscosity in part 3 by a small network $\nu(\partial u/\partial x)$, and train it through the solver on data from another viscosity law.
 """)

@@ -7,13 +7,13 @@
         "label": "\\(\\lambda_1\\)",
         "unit": "",
         "ans": 6,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[18, "This is the sum over the three times. Take the mean."], [2, "The first cell has the area 2, and its mean square is 2. Compare both cells."]]
       },
       {
         "label": "Share",
         "unit": "%",
         "ans": 60,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[75, "You left out the areas. The first cell counts twice."]]
       }
     ],
     "hints": [
@@ -30,13 +30,13 @@
         "label": "\\(\\lambda_1\\)",
         "unit": "U²D",
         "ans": 0.03,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[0.06, "This is the energy of the whole wave. It is split between two modes."]]
       },
       {
         "label": "Modes",
         "unit": "",
         "ans": 2,
-        "tol": 0.001
+        "tol": 0.001, "slips": [[1, "One standing pattern cannot travel. It takes a second one, moved by a quarter of a wavelength."]]
       }
     ],
     "hints": [
@@ -52,7 +52,7 @@
         "label": "Share",
         "unit": "%",
         "ans": 90,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[75, "The energy goes with the square of the amplitude."]]
       }
     ],
     "hints": [
@@ -69,13 +69,13 @@
         "label": "\\(\\mathbf X\\mathbf X^{\\mathsf T}\\)",
         "unit": "TB",
         "ans": 72,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[8, "Three velocity components: N=3 × 10⁶."], [9, "This is the number of entries, in 10¹². Each needs 8 bytes."]]
       },
       {
         "label": "\\(\\mathbf X^{\\mathsf T}\\mathbf W\\mathbf X\\)",
         "unit": "MB",
         "ans": 2,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.25, "This is the number of entries, in millions. Each needs 8 bytes."]]
       }
     ],
     "hints": [
@@ -91,13 +91,13 @@
         "label": "Growth rate",
         "unit": "1/s",
         "ans": -1.579,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[1.579, "Viscosity takes energy away. The rate is negative."], [-0.04, "The wavenumber is 2π divided by the wavelength."]]
       },
       {
         "label": "Frequency",
         "unit": "Hz",
         "ans": 20,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[125.664, "This is the angular frequency U k. Divide by 2π."]]
       }
     ],
     "hints": [
@@ -114,13 +114,13 @@
         "label": "\\(\\Delta f\\)",
         "unit": "Hz",
         "ans": 3.906,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.0976562, "This is the resolution of the whole record. Each block has only 256 samples."]]
       },
       {
         "label": "\\(N_b\\)",
         "unit": "",
         "ans": 79,
-        "tol": 0.001
+        "tol": 0.001, "slips": [[40, "This is without overlap. With half overlap a block starts every 128 samples."], [80, "The last start has no full block after it."]]
       }
     ],
     "hints": [

@@ -76,7 +76,7 @@ for name in names[1:4]:
     print(f"{name:10s}", np.unique(df[name]))
 """)
 md(r"""
-The chords are 1, 2, 4, 6, 9 and 12 inches. The angles are not round numbers, and each chord has its own. They are corrected for the open jet of the tunnel. The thickness was calculated with a fit of the report. A table often shows how the experiment was planned, and what was done to the values.
+The chords are 1, 2, 4, 6, 9 and 12 inches. The angles are not round numbers, and each chord has its own. They are corrected for the open jet of the tunnel. The thickness was calculated with a fit of the report. The level is scaled: the authors subtracted $10\log_{10}(M^5\,\delta^*\,b/r_e^2)$ from the measured level (equation 19 of the report), so the speed and the thickness are inside the output too. A table often shows how the experiment was planned, and what was done to the values.
 
 ## 3. Rows that belong together
 
@@ -109,6 +109,9 @@ part = np.full(size.size, "training", dtype=object)
 part[order[:21]], part[order[21:42]] = "sealed", "tuning"
 df["part"] = part[df["test"].to_numpy()]
 print(df.groupby("part").agg(tests=("test", "nunique"), rows=("test", "size")))
+# the same division is stored in a file, and every later week reads it from there
+split = pd.read_csv(find("airfoil_noise_split.csv"))
+assert (split["part"].to_numpy() == part).all()
 train, tune = (df["part"] == "training").to_numpy(), (df["part"] == "tuning").to_numpy()
 """)
 md(r"""

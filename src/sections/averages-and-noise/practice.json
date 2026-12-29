@@ -1,0 +1,172 @@
+[
+ {
+  "title": "Four hover tests",
+  "level": "warm-up",
+  "text": "<p>A drone hovers for 18, 21, 19 and 22 minutes with the same battery type. Find the mean, the standard deviation and the standard error of the mean, in minutes.</p>",
+  "parts": [
+   {
+    "label": "Mean",
+    "unit": "min",
+    "ans": 20,
+    "tol": 0.001
+   },
+   {
+    "label": "\\(s\\)",
+    "unit": "min",
+    "ans": 1.825742,
+    "tol": 0.01,
+    "slips": [
+     [
+      1.581139,
+      "You divided by 4. The mean came from the same data, so divide by 3."
+     ]
+    ]
+   },
+   {
+    "label": "\\(s_{\\bar x}\\)",
+    "unit": "min",
+    "ans": 0.912871,
+    "tol": 0.012
+   }
+  ],
+  "hints": [
+   "The deviations are \\(-2,\\ 1,\\ -1,\\ 2\\).",
+   "The squares add up to 10. Divide by \\(N-1\\)."
+  ],
+  "solution": "<p>The mean is \\(80/4=\\mathbf{20}\\) min. The squares of the deviations add up to \\(4+1+1+4=10\\), so \\(s=\\sqrt{10/3}=\\mathbf{ {{v:p1.s}} }\\) min and \\(s_{\\bar x}=s/\\sqrt4=\\mathbf{ {{v:p1.se}} }\\) min.</p><p>The next flight will lie within about \\(\\pm2s\\) of the mean in most cases, not within \\(\\pm2s_{\\bar x}\\). For the planning of one mission the standard deviation is the number that counts.</p>"
+ },
+ {
+  "title": "Load and strain",
+  "level": "standard",
+  "text": "<p>A beam is loaded with 1, 2, 3 and 4 kN. A strain gauge shows 105, 195, 310 and 390 microstrain. Find the covariance, in kN times microstrain, and the correlation coefficient.</p>",
+  "parts": [
+   {
+    "label": "\\(s_{xy}\\)",
+    "unit": "",
+    "ans": 161.6667,
+    "tol": 0.005,
+    "slips": [
+     [
+      121.25,
+      "You divided by 4. Divide the sum of the products by 3, one less than the number of rows."
+     ]
+    ]
+   },
+   {
+    "label": "\\(r\\)",
+    "unit": "",
+    "ans": 0.998046,
+    "tol": 0.0008
+   }
+  ],
+  "hints": [
+   "The means are 2.5 kN and 250 microstrain.",
+   "The deviations of the load are \\(-1.5,-0.5,0.5,1.5\\), and those of the strain \\(-145,-55,60,140\\)."
+  ],
+  "solution": "<p>The products are 217.5, 27.5, 30 and 210. They add up to 485, so \\(s_{xy}=485/3=\\mathbf{ {{v:p2.c}} }\\) kN microstrain. The sums of the squares are 5 and 47,250, and</p><div class=\"eq\">\\[ r=\\frac{485}{\\sqrt{5\\cdot47250}}=\\mathbf{ {{v:p2.r}} } \\]</div><p>The slope \\(485/5=97\\) microstrain per kN is what we want from the test. \\(r\\) alone does not give it.</p>"
+ },
+ {
+  "title": "An uncertain drag coefficient",
+  "level": "standard",
+  "text": "<p>\\(C_D=F/(\\tfrac12\\rho U^2S)\\). The standard uncertainties are 1.5% for \\(F\\), 1% for \\(U\\), 0.5% for \\(\\rho\\) and 0.5% for \\(S\\), all independent. How uncertain is \\(C_D\\)? How uncertain would it be with a perfect force balance?</p>",
+  "parts": [
+   {
+    "label": "\\(C_D\\)",
+    "unit": "%",
+    "ans": 2.598076,
+    "tol": 0.01,
+    "slips": [
+     [
+      1.936492,
+      "The speed enters with its square, so its relative error counts twice."
+     ],
+     [
+      4.5,
+      "You added the errors. Independent errors add as squares."
+     ]
+    ]
+   },
+   {
+    "label": "With a perfect balance",
+    "unit": "%",
+    "ans": 2.12132,
+    "tol": 0.01
+   }
+  ],
+  "hints": [
+   "Multiply each relative error by its exponent: 1, 2, 1, 1.",
+   "Add the squares and take the root."
+  ],
+  "solution": "<div class=\"eq\">\\[ \\sqrt{1.5^2+(2\\cdot1)^2+0.5^2+0.5^2}=\\mathbf{ {{v:p3.a}} }\\,\\%,\\qquad\\sqrt{4+0.25+0.25}=\\mathbf{ {{v:p3.b}} }\\,\\% \\]</div><p>The speed is the largest part. A better balance would cost much and gain little.</p>"
+ },
+ {
+  "title": "How long must we record?",
+  "level": "standard",
+  "text": "<p>An accelerometer on a wing in gusts has a standard deviation of 0.8 m/s² and an integral time scale of 0.25 s. It is read 200 times per second for 60 s. How sure is the mean? How long must the record be for a standard error of 0.05 m/s²?</p>",
+  "parts": [
+   {
+    "label": "\\(s_{\\bar x}\\)",
+    "unit": "m/s²",
+    "ans": 0.0730297,
+    "tol": 0.01,
+    "slips": [
+     [
+      0.00730297,
+      "You counted all 12,000 readings as independent. Use the length of the record and the memory."
+     ],
+     [
+      0.0516398,
+      "You divided the length by the time scale. An independent reading takes twice this time."
+     ]
+    ]
+   },
+   {
+    "label": "\\(T_r\\)",
+    "unit": "s",
+    "ans": 128,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "\\(N_{\\text{eff}}=60/(2\\cdot0.25)\\)",
+   "Solve \\(0.05=0.8/\\sqrt{N_{\\text{eff}}}\\) for \\(N_{\\text{eff}}\\)."
+  ],
+  "solution": "<p>\\(N_{\\text{eff}}=60/0.5=120\\), so \\(s_{\\bar x}=0.8/\\sqrt{120}=\\mathbf{ {{v:p4.se}} }\\) m/s². For 0.05 m/s² we need \\(N_{\\text{eff}}=(0.8/0.05)^2=256\\), which takes \\(256\\cdot0.5=\\mathbf{ {{v:p4.T}} }\\) s.</p><p>The rate of 200 readings per second does not enter. It could be much lower.</p>"
+ },
+ {
+  "title": "Before and after",
+  "level": "challenge",
+  "text": "<p>A winglet is tested on six days. On each day the drag is measured without and with it. The day changes both values together: the standard deviation of each column is 4 counts, and their correlation is 0.9. What is the standard deviation of the difference of one day? What is the standard error of the mean difference of six days? What would the standard error be if the two columns were independent?</p>",
+  "parts": [
+   {
+    "label": "\\(s\\) of the difference",
+    "unit": "counts",
+    "ans": 1.788854,
+    "tol": 0.01,
+    "slips": [
+     [
+      7.797435,
+      "The covariance has a minus sign in the variance of a difference."
+     ]
+    ]
+   },
+   {
+    "label": "\\(s_{\\bar x}\\)",
+    "unit": "counts",
+    "ans": 0.730297,
+    "tol": 0.012
+   },
+   {
+    "label": "Independent",
+    "unit": "counts",
+    "ans": 2.309401,
+    "tol": 0.01
+   }
+  ],
+  "hints": [
+   "\\(\\operatorname{var}(x-y)=\\sigma_x^2+\\sigma_y^2-2\\operatorname{cov}(x,y)\\)",
+   "\\(\\operatorname{cov}(x,y)=0.9\\cdot4\\cdot4=14.4\\)"
+  ],
+  "solution": "<p>\\(\\operatorname{var}(x-y)=16+16-28.8=3.2\\), so \\(s=\\mathbf{ {{v:p5.s}} }\\) counts, and \\(s_{\\bar x}={{v:p5.s}}/\\sqrt6=\\mathbf{ {{v:p5.se}} }\\) counts. Independent columns would give \\(\\sqrt{32}/\\sqrt6=\\mathbf{ {{v:p5.i}} }\\) counts.</p><p>Here the correlation helps. An effect of 2 counts is clear if we compare day by day, and lost if we compare the two means as if the days did not matter. This is why we compare two models on the <b>same</b> held-out tests.</p>"
+ }
+]

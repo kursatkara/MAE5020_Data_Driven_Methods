@@ -9,7 +9,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. A polynomial and a network, compared on test runs
 3. Outside the data
 4. The best airfoil, and the solver's answer
-5. Graduate: a test that is too easy
+5. Extension: a test that is too easy
 6. Exercises
 """)
 md(r"""
@@ -42,7 +42,7 @@ code(r'''
 FILE = "surrogates.js"                                              # the file that the web page uses
 path = "src/shared/" + FILE if os.path.exists("src/shared/" + FILE) else FILE
 if not os.path.exists(path):
-    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/open-aerodynamics/master/src/shared/" + FILE, FILE)
+    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/src/shared/" + FILE, FILE)
 text = open(path, encoding="utf8").read()
 text = text[text.index("const SURR = ") + len("const SURR = "):]
 text = re.sub(r"\n(train|test|lost|family|foils|nets|optima|loop): ", r'\n"\1": ', text)       # names in quotes, as JSON wants them
@@ -146,7 +146,7 @@ for o in S["optima"]:
 md(r"""
 The winners sit at the **edges** of the box. This is typical: it says that the box was too small, or that the surrogate is wrong outside. Only the solver can decide which.
 
-## 5. Graduate: a test that is too easy
+## 5. Extension: a test that is too easy
 
 Eight airfoils with eleven angles each. We test in four rounds, once with single runs kept at random and once with whole airfoils.
 """)
@@ -170,6 +170,6 @@ The random split promises an accuracy that a new airfoil does not get.
 2. Fit the ratio $c_l/c_d$ directly instead of lift and drag. Is the search for the best airfoil more or less reliable?
 3. Remove all runs with $\alpha>7°$. How large is the error at 10°?
 4. Train ten networks and plot the error of their mean against their spread at the test runs. Is the spread a good warning?
-5. *Graduate.* Replace the network by the Gaussian process of the section on Gaussian processes, and compare its standard deviation outside the box with the true error.
-6. *Graduate.* Let the networks also predict the pressure distribution, and compute the lift from it. Is this lift better than the direct prediction?
+5. *Extension.* Replace the network by the Gaussian process of the section on Gaussian processes, and compare its standard deviation outside the box with the true error.
+6. *Extension.* Let the networks also predict the pressure distribution, and compute the lift from it. Is this lift better than the direct prediction?
 """)

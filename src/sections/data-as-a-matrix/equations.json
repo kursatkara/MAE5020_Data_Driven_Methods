@@ -1,4 +1,5 @@
 {
+  "scaled": "L=L_{\\text{mic}}-10\\log_{10}\\frac{M^5\\,\\delta^*\\,b}{r_e^2}",
   "matrix": "\\mathbf X=\\begin{bmatrix}\\boldsymbol x_1^{\\mathsf T}\\\\\\boldsymbol x_2^{\\mathsf T}\\\\\\vdots\\\\\\boldsymbol x_m^{\\mathsf T}\\end{bmatrix}\\in\\mathbb R^{m\\times n},\\qquad\\boldsymbol y=\\begin{bmatrix}y_1\\\\y_2\\\\\\vdots\\\\y_m\\end{bmatrix}\\in\\mathbb R^{m}",
   "model": "y_i=f(\\boldsymbol x_i)+\\varepsilon_i,\\qquad i=1,\\dots,m",
   "mean": "\\bar{\\boldsymbol x}=\\frac1m\\,\\mathbf X^{\\mathsf T}\\boldsymbol 1,\\qquad\\bar x_j=\\frac1m\\sum_{i=1}^mX_{ij}",

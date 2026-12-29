@@ -6,7 +6,7 @@
     <p class="eyebrow">Foundations</p>
     <h1>Data as a Matrix</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Core. One page near the end is an extension.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Nothing. The starting check shows which basics to repeat, and one of them is Python.</dd></div>
       <div><dt>Afterwards you can</dt><dd>load a table, explain its rows, columns and units, say which rows belong together, and find its first errors.</dd></div>
     </dl>
@@ -31,7 +31,7 @@
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
@@ -117,14 +117,16 @@
     <h3>Which columns were measured?</h3>
     <p>Not all. With the formulas of the report we found every \(\delta^*\) in the table from \(c\), \(U\) and \(\alpha\), within {{v:dfit}}%. So this column brings no new information, and only four inputs are independent. The angles look odd, such as 4.8° or 12.7°, because the same set of angles was corrected for each chord.</p>
     <h3>Read the name of the output</h3>
-    <p>The name says <i>scaled</i> level. Raw noise of this kind grows with about the fifth power of the speed. From {{v:U.lo}} to {{v:U.hi}} m/s this would be \(50\log_{10}(71.3/31.7)={{v:fifth}}\) dB. In the table the peak of a spectrum at \(\alpha=0^\circ\) changes by at most {{v:peak}} dB with the speed. So the authors have already divided out most of the effect of the speed. A model that is trained on \(L\) does not predict what a microphone hears.</p>
-  </div><aside>The data page of the repository does not say how the level was scaled. For that you have to open the report. Write each gap into your data table.</aside></div>
+    <p>The name says <i>scaled</i> level. The report defines it from the measured level \(L_{\text{mic}}\) as</p>
+    {{eq:scaled}}
+    <p>\(M\) is the Mach number, \(b=0.457\) m the span and \(r_e=1.22\) m the distance of the observer. Two inputs are inside the output. The speed alone removes \(50\log_{10}(71.3/31.7)={{v:fifth}}\) dB between the slowest and the fastest test, and \(\delta^*\) up to {{v:dspan}} dB between the thinnest and the thickest layer. In the table the peak of a spectrum at \(\alpha=0^\circ\) changes by at most {{v:peak}} dB with the speed.</p>
+    <p><b>So part of the link between \(\delta^*\) and \(L\) was put in by hand.</b> A model that is trained on \(L\) does not predict what a microphone hears. For that, add the last term again.</p>
+  </div><aside>The data page does not say how the level was scaled. This is equation 19 of the <a class="inl" href="https://ntrs.nasa.gov/citations/19890016302">report</a>. Undone with it, the levels lie between {{v:mic.lo}} and {{v:mic.hi}} dB, the usual range of a quiet wind tunnel. The data page itself does not confirm it.</aside></div>
   <div class="r"><div>
     <h3>What this changes for a model</h3>
     <ul>
       <li>A fit that uses \(\delta^*\) together with \(c\), \(U\) and \(\alpha\) cannot say which of them matters, because one follows from the others.</li>
       <li>If you use the model for a new airfoil, you need its \(\delta^*\) in the same way, from the same fit.</li>
-      <li>A calculated column carries the errors of its formula. Nobody has measured them here.</li>
     </ul>
   </div><aside>Ask of every column: was it measured, set by the operator, or calculated from the others?</aside></div>
   <div class="lines"><span>In my own data, these columns were measured, set or calculated</span></div>
@@ -221,6 +223,7 @@
     {{eq:scale}}
     <p>\(\mathbf Z\) has no units. But \(s_j\) comes from the tests that happen to be in the table. If someone adds a test, all of \(\mathbf Z\) changes. The next section finds scales that come from physics.</p>
     <p><b>Example 2.</b> The levels in the table have the mean {{v:L.m}} dB and the standard deviation {{v:L.s}} dB. A model that always answers {{v:L.m}} dB has a typical error of {{v:L.s}} dB. This is our first baseline. Every model has to do better.</p>
+    <div class="key"><b>An average of decibels is not an average of sound.</b> A level is \(10\log_{10}\) of a ratio of powers, so 3 dB more is twice the power. The mean of the levels is {{v:L.m}} dB. The level of the mean power, \(10\log_{10}\bigl(\tfrac1m\sum10^{L_i/10}\bigr)\), is {{v:L.e}} dB, because the loud rows count most. We average decibels, since our models predict decibels and their errors are ratios. To add the noise of two sources, add the powers.</div>
   </div><aside>Find \(\bar x_j\) and \(s_j\) from the training data only. If the test data enter, the test is no longer independent.</aside></div>
 </section>
 

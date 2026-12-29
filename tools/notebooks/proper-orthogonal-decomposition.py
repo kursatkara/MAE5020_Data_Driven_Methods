@@ -9,9 +9,11 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. POD in five lines, and by the method of snapshots
 3. Pairs of modes
 4. The weights matter
-5. Graduate: a Galerkin model
-6. Graduate: spectral POD
-7. Exercises
+5. From raw fields to modes
+6. Extension: a Galerkin model
+7. Extension: spectral POD
+8. Exercises
+9. Homework 5
 """)
 md(r"""
 ## 0. Setup and data
@@ -35,7 +37,7 @@ for place in ("data/", "notebooks/data/", ""):
         path = place + FILE
         break
 else:
-    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/open-aerodynamics/master/notebooks/data/" + FILE, FILE)
+    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/notebooks/data/" + FILE, FILE)
 wake = np.load(path)
 x, y, St = wake["x"], wake["y"], float(wake["St"])
 mean, H = wake["mean"].astype(float), wake["harmonics"].astype(float)      # (33, 81, 2) and (12, 33, 81, 2): cos 1, sin 1, cos 2, ...
@@ -129,7 +131,97 @@ print("refined grid, weights forgotten          ", np.round(100 * wrong[:4] / wr
 assert np.allclose(right[:6], lam[:6])
 """)
 md(r"""
-## 5. Graduate: a Galerkin model
+## 5. From raw fields to modes
+
+Until here the data were clean: no mean, no gaps, equal cells. Real files are not. The function below makes a measurement as it comes from a laboratory: meters and seconds, noise, no data inside the cylinder, a grid that is coarser downstream, and two snapshots that went wrong.
+
+**Work in this order, and look after each step.**
+""")
+code(r'''
+def raw_wake(seed, noise=0.05):
+    """A made-up measurement: t in s, x and y in m, u and v in m/s with the shape (time, y, x)."""
+    g = np.random.default_rng(20_000 + seed); D, U, M = 0.05, round(g.uniform(0.4, 0.9), 2), 48
+    s = np.arange(M) * g.uniform(0.42, 0.5)                      # times in D/U
+    q = mean + fluctuation(s + g.uniform(0, 6)); q = U * (q + noise * g.normal(size=q.shape))
+    q[:, np.hypot(*np.meshgrid(x, y)) < 0.5] = np.nan            # no data inside the cylinder
+    k = np.r_[0:33, 35:81:3]; q = q[:, :, k]                     # a coarser grid downstream
+    a, b = g.choice(np.arange(3, M - 3), 2, replace=False); q[a] = np.where(np.isnan(q[a]), np.nan, 0); q[b] *= 100   # two failures
+    return s * D / U, x[k] * D, y * D, q[..., 0].astype(np.float32), q[..., 1].astype(np.float32)
+
+t, xm, ym, u, v = raw_wake(0)
+print("u:", u.shape, u.dtype, "  missing:", np.isnan(u).sum(), "values")
+
+# 1  bad snapshots: one number for each time shows them
+size = np.sqrt(np.nanmean(u**2 + v**2, axis=(1, 2)))
+keep = np.abs(size / np.median(size) - 1) < 0.3
+print("left out, snapshots", np.flatnonzero(~keep)); u, v, t = u[keep], v[keep], t[keep]
+
+# 2  points that have data at all times
+good = np.isfinite(u).all(axis=0) & np.isfinite(v).all(axis=0)
+
+# 3  the area of each cell, from the grid
+area = np.outer(np.gradient(ym), np.gradient(xm)); w = np.concatenate([area[good], area[good]])
+
+# 4  one snapshot in each column: first all u, then all v; then take off the mean in time
+q = np.concatenate([u[:, good], v[:, good]], axis=1).T.astype(float)
+q_mean = q.mean(axis=1, keepdims=True); X = q - q_mean
+print("X:", X.shape, "= values x snapshots")
+
+# 5  the SVD with weights
+U, s, Vt = np.linalg.svd(np.sqrt(w)[:, None] * X, full_matrices=False)
+phi, lam, a = U / np.sqrt(w)[:, None], s**2 / X.shape[1], s[:, None] * Vt
+''')
+md(r"""
+**Checks.** They cost nothing, and each one catches a common mistake: a mean along the wrong axis, a forgotten weight, a wrong factor $M$. Then put the modes back on the grid and look at them.
+""")
+code(r'''
+assert np.allclose(X.mean(axis=1), 0, atol=1e-6)                                   # the mean of each row is zero
+assert np.allclose((phi[:, :6] * w[:, None]).T @ phi[:, :6], np.eye(6), atol=1e-8)   # modes are perpendicular, with the weights
+assert np.isclose(lam.sum(), np.mean(np.sum(w[:, None] * X**2, axis=0)))             # the energy is complete
+print("share of the energy, %:", np.round(100 * lam[:8] / lam.sum(), 1))
+
+
+def to_grid(mode):
+    """A column of X or of phi as two fields u, v on the grid, with gaps where no data were."""
+    f = np.full((2, *good.shape), np.nan); f[0][good], f[1][good] = np.split(mode, 2); return f
+
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 2.8))
+for j, ax in enumerate(axes):
+    f = to_grid(phi[:, j])[1]; c = np.nanmax(np.abs(f)); ax.pcolormesh(xm, ym, f, cmap="RdBu_r", vmin=-c, vmax=c); ax.set_aspect("equal"); ax.grid(False)
+    ax.set(title=f"mode {j+1}, v: {100*lam[j]/lam.sum():.0f}%", xlabel="x, m", ylabel="y, m")
+plt.show()
+''')
+md(r"""
+### How many modes?
+
+A second measurement would tell. We have none, but we can make a fair test from one record. Compute the modes **without** some snapshots. For these, find the coefficients from half of the points, chosen at random, and predict the **other half**. Noise cannot be predicted, so modes that hold only noise do not help.
+
+It is not enough to project the snapshots that were left out on the modes. This error always falls when modes are added, because the modes then see the same values that they should predict.
+""")
+code(r'''
+def left_out(X, w, rmax=20, seed=0):
+    """Relative error at points that were not used, for 1 ... rmax modes."""
+    rng = np.random.default_rng(seed); Y = np.sqrt(w)[:, None] * X
+    test = np.arange(X.shape[1]) % 4 == 3; half = rng.random(X.shape[0]) < 0.5
+    U = np.linalg.svd(Y[:, ~test], full_matrices=False)[0]; out = []
+    for r in range(1, rmax + 1):
+        c = np.linalg.lstsq(U[half, :r], Y[half][:, test], rcond=None)[0]
+        out.append(np.linalg.norm(Y[~half][:, test] - U[~half, :r] @ c) / np.linalg.norm(Y[~half][:, test]))
+    return np.array(out)
+
+
+e = left_out(X, w); rule = np.searchsorted(np.cumsum(lam) / lam.sum(), 0.99) + 1; best = np.flatnonzero(e < 1.01 * e.min())[0] + 1
+print(f"the 99% rule keeps {rule} modes. The smallest number within 1% of the best prediction is {best}.")
+assert best == 6 and rule > 25
+fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.6))
+ax.semilogy(np.arange(1, len(lam)), lam[:-1] / lam.sum(), "o", color=ORANGE, ms=4); ax.set(xlabel="mode j", ylabel="share of the energy")
+ax2.plot(np.arange(1, 21), e, "o-", color=BLUE); ax2.set(xlabel="modes kept r", ylabel="error at points left out"); plt.show()
+''')
+md(r"""
+Six modes are three pairs: the shedding frequency and two harmonics. The tail in the left figure is noise.
+
+## 6. Extension: a Galerkin model
 
 Burgers' equation $u_t+uu_x=\nu u_{xx}$ on a periodic line has the same kind of nonlinearity as the Navier–Stokes equations. We compute it once, find its POD modes, and project:
 
@@ -182,7 +274,7 @@ plt.plot(xb, UB[:, -1], "--", color="black", label="full solution"); plt.xlabel(
 md(r"""
 The model can never be better than the projection, and with few modes it is clearly worse: the modes that were cut off no longer take up energy.
 
-## 6. Graduate: spectral POD
+## 7. Extension: spectral POD
 
 Two traveling waves with different frequencies and equal energy, in noise. Ordinary POD mixes them. Spectral POD treats each frequency by itself.
 """)
@@ -232,7 +324,7 @@ for ff, kk in [(f1, 1), (f2, 1.7)]:                             # the mode again
     assert abs(np.vdot(wave, modes[m][:, 0])) > 0.97
 """)
 md(r"""
-## 7. Exercises
+## 8. Exercises
 
 **1.** Find the modes from the $u$ component alone. Which modes are symmetric about the center line? Compare with the $v$ component.
 
@@ -240,8 +332,41 @@ md(r"""
 
 **3.** Take 40 snapshots from a single quarter of a period. Which modes do you find, and why is this not the POD of the wake?
 
-**4. Graduate.** Add an eddy viscosity to the Galerkin model with four modes and find the value with the smallest error. Does the same value work for $\nu=0.005$?
+**4. Extension.** Add an eddy viscosity to the Galerkin model with four modes and find the value with the smallest error. Does the same value work for $\nu=0.005$?
 
-**5. Graduate.** In section 6 change the length of the blocks to 32, 128 and 512. What happens to the height of the peaks, to the second eigenvalue, and to the agreement with the true waves?
+**5. Extension.** In section 7 change the length of the blocks to 32, 128 and 512. What happens to the height of the peaks, to the second eigenvalue, and to the agreement with the true waves?
 """)
 code("# Your work")
+md(r"""
+## 9. Homework 5
+
+`raw_wake(SEED)` from section 5 gives your own record of a cylinder wake: another speed, other times, other noise and other failures. The cylinder has a diameter of 0.05 m, and the kinematic viscosity is unknown. Write your own code first. Then compare with section 5.
+
+### Core tasks (about 3 hours)
+
+1. **Look first.** Report the shapes, the units, the number of missing values and the time step. Plot one field and the size of each snapshot against time. Which snapshots do you leave out, and by which rule? Do not repair them by hand.
+2. **Prepare.** Build $\mathbf X$ and the weights $\mathbf W$. Say what a row and a column of $\mathbf X$ are, and how large the matrix $\mathbf X\mathbf X^{\mathsf T}$ would be. Your code must pass the three checks of section 5.
+3. **Modes.** Plot the first four modes and the coefficients $a_1$ to $a_4$ against time. Which modes form pairs, and what does a pair mean? Read the shedding frequency in Hz from $a_1$. With the Strouhal number 0.168 for this flow, which speed do you find?
+4. **Weights.** Repeat without $\mathbf W$. Which shares change, in which direction, and why does this grid cause it?
+5. **How many modes?** Give $r$ from the 99% rule and from the points left out. Rebuild one snapshot with both. Report $r$, the rule, the energy kept and the error, in a small table.
+6. **Report.** Four sentences: what the flow does, how many modes describe it, how you know, and one thing that POD cannot tell from these data.
+
+### Extensions (choose one)
+
+- **A.** Raise the noise to 0.1, 0.2 and 0.4. When do the third pair and the second pair disappear? Compare with the threshold of Gavish and Donoho from the section on the SVD.
+- **B.** Use only every tenth snapshot, then only the first quarter of a period. Compare the planes that the first two modes span with those of all data. What matters more, the number of snapshots or the time that they cover?
+- **C.** Replace the kinetic energy by a product that counts only the region $x>4D$. Which modes change, and for which question would this be right?
+- **D.** Your project: describe your data as a matrix $\mathbf X$ with a mean, weights and a test. If you have them, compute the first modes.
+
+**Checks before you submit:** the mean of every row of $\mathbf X$ is zero; the modes are perpendicular with the weights; the sum of all $\lambda_j$ is the mean square of the data; every number has a unit or is named a share; the notebook runs from top to bottom.
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
+""")
+code(r"""
+SEED = 1                                                # your number
+t, xm, ym, u, v = raw_wake(SEED)
+print(u.shape, "time step", round(t[1] - t[0], 4), "s")
+""")
+code(r"""
+# Task 1
+""")

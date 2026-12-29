@@ -1,0 +1,10 @@
+{
+  "mean": "\\bar x=\\frac1N\\sum_{i=1}^Nx_i,\\qquad s^2=\\frac1{N-1}\\sum_{i=1}^N\\left(x_i-\\bar x\\right)^2",
+  "cov": "s_{xy}=\\frac1{N-1}\\sum_{i=1}^N\\left(x_i-\\bar x\\right)\\left(y_i-\\bar y\\right),\\qquad r=\\frac{s_{xy}}{s_xs_y}",
+  "matrix": "\\mathbf C=\\frac1{N-1}\\,\\mathbf X'^{\\mathsf T}\\mathbf X'",
+  "noise": "x_i=\\mu+b+\\varepsilon_i",
+  "sum": "\\operatorname{var}(x+y)=\\sigma_x^2+\\sigma_y^2+2\\operatorname{cov}(x,y)",
+  "prop": "\\sigma_g^2\\approx\\left(\\frac{\\partial g}{\\partial x}\\right)^2\\sigma_x^2+\\left(\\frac{\\partial g}{\\partial y}\\right)^2\\sigma_y^2",
+  "se": "s_{\\bar x}=\\frac{s}{\\sqrt N}",
+  "neff": "N_{\\text{eff}}=\\frac{T_r}{2\\,\\mathcal T},\\qquad s_{\\bar x}=\\frac{s}{\\sqrt{N_{\\text{eff}}}}"
+}

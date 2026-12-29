@@ -185,38 +185,42 @@ Pressure raises the Reynolds number and the load on the model. Cold gas raises t
 We take $\nu=1.5\times10^{-5}$ m²/s and $a=340$ m/s. The values of the thickness, which were calculated, fit best with $\nu=1.45\times10^{-5}$ m²/s.
 """)
 code(r"""
-df = pd.read_csv(find("airfoil_self_noise.dat"), sep=r"\s+", header=None, names=["f", "alpha", "c", "U", "delta", "L"])
+df = pd.read_csv(find("airfoil_self_noise.dat"), sep=r"\s+", header=None, names=["f_Hz", "alpha_deg", "chord_m", "speed_m_s", "delta_m", "level_dB"])
 nu, sound = 1.5e-5, 340.0
-df["St"], df["Re"], df["M"], df["dc"] = df.f * df.delta / df.U, df.U * df.c / nu, df.U / sound, df.delta / df.c
+df["St"], df["Re"], df["M"], df["dc"] = df.f_Hz * df.delta_m / df.speed_m_s, df.speed_m_s * df.chord_m / nu, df.speed_m_s / sound, df.delta_m / df.chord_m
 
-peak = df[df.alpha == 0].sort_values("L").groupby(["U", "c"]).tail(1).sort_values("c")
+peak = df[df.alpha_deg == 0].sort_values("level_dB").groupby(["speed_m_s", "chord_m"]).tail(1).sort_values("chord_m")
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 for U, color in [(31.7, BLUE), (71.3, RED)]:
-    t = peak[peak.U == U]
-    axes[0].loglog(100 * t.c, t.f, "o-", color=color, label=f"{U} m/s"); axes[1].loglog(100 * t.c, t.St, "o-", color=color)
-    print(f"{U} m/s: peak frequencies a factor {t.f.max() / t.f.min():.2f} apart, Strouhal numbers {t.St.max() / t.St.min():.2f}")
+    t = peak[peak.speed_m_s == U]
+    axes[0].loglog(100 * t.chord_m, t.f_Hz, "o-", color=color, label=f"{U} m/s"); axes[1].loglog(100 * t.chord_m, t.St, "o-", color=color)
+    print(f"{U} m/s: peak frequencies a factor {t.f_Hz.max() / t.f_Hz.min():.2f} apart, Strouhal numbers {t.St.max() / t.St.min():.2f}")
 axes[0].set(xlabel="chord (cm)", ylabel="peak frequency (Hz)"); axes[1].set(xlabel="chord (cm)", ylabel="peak Strouhal number", ylim=(0.01, 0.2)); axes[0].legend()
 plt.tight_layout(); plt.show()
 """)
 md(r"""
 At the low speed one group explains the peaks. At the high speed it does not.
 
-**What groups cannot do.** The logarithms of $\mathrm{St},\mathrm{Re},M,\delta^*/c$ are sums of those of $f,c,U,\delta^*$. A least-squares fit with all quadratic terms has the same error in both forms:
+**What groups cannot do.** The logarithms of $\mathrm{St},\mathrm{Re},M,\delta^*/c$ are sums of those of $f,c,U,\delta^*$. A least-squares fit with all quadratic terms has the same error in both forms. The fit uses the 64 training tests of the first notebook, since the sealed tests stay closed until week 9:
 """)
 code(r"""
+test = df.groupby(["alpha_deg", "chord_m", "speed_m_s", "delta_m"]).ngroup()
+part = pd.read_csv(find("airfoil_noise_split.csv"))["part"].to_numpy()[test]
+known = df[part == "training"]
+
 def fit_error(columns):
-    Z = np.column_stack([np.log(df[c]) if c != "alpha" else df[c] for c in columns])
+    Z = np.column_stack([np.log(known[c]) if c != "alpha_deg" else known[c] for c in columns])
     Z = (Z - Z.mean(axis=0)) / Z.std(axis=0)
     k = Z.shape[1]
     A = np.column_stack([np.ones(len(Z)), Z, *(Z[:, i] * Z[:, j] for i in range(k) for j in range(i, k))])
-    r = df.L - A @ np.linalg.lstsq(A, df.L, rcond=None)[0]
+    r = known.level_dB - A @ np.linalg.lstsq(A, known.level_dB, rcond=None)[0]
     return np.sqrt(np.mean(r**2))
 
-raw, grouped = fit_error(["f", "c", "U", "delta", "alpha"]), fit_error(["St", "Re", "M", "dc", "alpha"])
-print(f"error of the fit: {raw:.3f} dB with the quantities, {grouped:.3f} dB with the groups")
+raw, grouped = fit_error(["f_Hz", "chord_m", "speed_m_s", "delta_m", "alpha_deg"]), fit_error(["St", "Re", "M", "dc", "alpha_deg"])
+print(f"{len(known)} rows; error of the fit: {raw:.3f} dB with the quantities, {grouped:.3f} dB with the groups")
 assert np.isclose(raw, grouped)
 for left_out in ["Re", "M", "dc"]:
-    print(f"without {left_out:2s}: {fit_error([c for c in ['St', 'Re', 'M', 'dc', 'alpha'] if c != left_out]):.3f} dB")
+    print(f"without {left_out:2s}: {fit_error([c for c in ['St', 'Re', 'M', 'dc', 'alpha_deg'] if c != left_out]):.3f} dB")
 """)
 md(r"""
 Only the last lines can teach us something: which group can be left out, and at what cost? These are errors on the data of the fit itself. The fair test, with whole tests held out, follows in week 3.

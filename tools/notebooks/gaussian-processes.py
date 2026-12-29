@@ -9,9 +9,10 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. The likelihood, maximized with PyTorch
 3. Averaging over the length scale
 4. The best angle of attack in a few runs
-5. Graduate: two levels of data
-6. Graduate: two dimensions
-7. Exercises
+5. Several inputs, unknown noise
+6. Extension: two levels of data
+7. Extension: two dimensions
+8. Exercises
 """)
 md(r"""
 ## 0. Setup and data
@@ -19,7 +20,7 @@ md(r"""
 The commented line installs the versions this notebook was tested with. The data are lift-to-drag ratios of the NACA 4412 with free transition, computed by us with a panel method coupled to boundary layers. $Re=6$ million plays the expensive source, $Re=3$ million the cheap one.
 """)
 code(r"""
-# !pip install -q "numpy==@numpy@" "scipy==@scipy@" "matplotlib==@matplotlib@" "torch==@torch@"
+# !pip install -q "numpy==@numpy@" "scipy==@scipy@" "matplotlib==@matplotlib@" "torch==@torch@" "scikit-learn==@scikit-learn@"
 import numpy as np
 import matplotlib.pyplot as plt
 import torch
@@ -156,7 +157,48 @@ print("best angle:", max(runs, key=y_of.get), " maximum of all runs at", alpha[d
 assert max(runs, key=y_of.get) == alpha[dear.argmax()]
 """)
 md(r"""
-## 5. Graduate: two levels of data
+## 5. Several inputs, unknown noise
+
+One length for each input, and the noise as one more unknown. This is the program of the notes, with scikit-learn. We test it on synthetic data for which we know the truth: 40 groups with 8 rows each. The output depends strongly on $x_1$, weakly on $x_2$ and not at all on $x_3$. The noise of a row is 0.30.
+""")
+code(r"""
+from sklearn.gaussian_process import GaussianProcessRegressor
+from sklearn.gaussian_process.kernels import ConstantKernel, RBF, WhiteKernel
+
+def fit_gp(X, y, known):
+    "Gaussian process with one length for each input and unknown noise."
+    m, s = X[known].mean(0), X[known].std(0)
+    m0, sy = y[known].mean(), y[known].std()
+    lengths = RBF(np.ones(X.shape[1]), (0.05, 100))
+    kernel = ConstantKernel(4, (0.1, 1e3)) * lengths + WhiteKernel(0.05, (1e-5, 2))
+    gp = GaussianProcessRegressor(kernel, n_restarts_optimizer=2, random_state=0)
+    gp.fit((X[known] - m) / s, (y[known] - m0) / sy)
+    def predict(X):
+        mean, sd = gp.predict((X - m) / s, return_std=True)
+        return m0 + sy * mean, sy * sd      # sd contains the noise
+    return gp, predict
+
+def score(y, mean, sd):
+    e = y - mean
+    return {"RMSE": np.sqrt(np.mean(e**2)), "inside": np.mean(np.abs(e) < 2 * sd)}
+
+def table(offset, seed=0, groups=40, rows=8):
+    "Inputs, output and group. x1 changes within a group, x2 and x3 only between groups. Each group has its own error of size `offset`."
+    r = np.random.default_rng(seed); group = np.repeat(np.arange(groups), rows)
+    X = np.column_stack([r.uniform(0, 6, groups * rows), r.uniform(0, 5, groups)[group], r.uniform(0, 5, groups)[group]])
+    return X, 3 * np.sin(X[:, 0]) + X[:, 1] + 0.30 * r.normal(size=len(X)) + offset * r.normal(size=groups)[group], group
+
+for offset in (0, 0.6):
+    X, y, group = table(offset); r = np.random.default_rng(1)
+    for name, held in [("single rows ", r.random(len(X)) < 0.25), ("whole groups", np.isin(group, r.permutation(40)[:10]))]:
+        model, predict = fit_gp(X, y, ~held); s = score(y[held], *predict(X[held])); k = model.kernel_
+        print(f"group error {offset}, {name} held out: RMSE {s['RMSE']:.2f}, inside {100 * s['inside']:.0f}%, noise {np.sqrt(k.k2.noise_level) * y[~held].std():.2f}, lengths {k.k1.k2.length_scale.round(1)}")
+""")
+md(r"""
+Without a group error the process finds the noise of 0.30, and the input $x_3$ gets a very long length, up to the end of its range, as the warning says: it does not matter. Now every group has an error of its own, as in a wind tunnel where each run has a small error of the angle. With single rows held out the band looks right. With whole groups held out it is far too narrow, because the model takes the error of a group for a true effect of $x_2$ and $x_3$. **Only the second test shows it.** In week 9 you do this with the airfoil noise.
+""")
+md(r"""
+## 6. Extension: two levels of data
 
 $$y_{\text{exp}}(x)=\rho\,y_{\text{cheap}}(x)+d(x)$$
 
@@ -188,7 +230,7 @@ picture(axes[0], X5, *gp(X5, Y5, t, l1, s1), "five expensive runs"); picture(axe
 axes[1].plot(t, low(t), "--", color=BLUE); plt.show()
 """)
 md(r"""
-## 6. Graduate: two dimensions
+## 7. Extension: two dimensions
 
 The covariance of two inputs is a product with one length scale for each. A long length scale means that the output hardly depends on this input, so the likelihood also tells which inputs matter. The test function is the lift slope of an elliptic wing with the Prandtl–Glauert correction, $a=2\pi\Lambda/(2+\Lambda\sqrt{1-M^2})$, in the aspect ratio $\Lambda$ and the Mach number $M$.
 """)
@@ -219,7 +261,7 @@ print(f"16 runs: length scales {np.exp(q.detach().numpy()[:2]).round(2)} of the 
 assert np.sqrt(np.mean(err**2)) < 0.1 * f(U).std()
 """)
 md(r"""
-## 7. Exercises
+## 8. Exercises
 
 **1.** Replace the covariance by the Matérn covariance $s^2(1+\sqrt3\,r/l)\,e^{-\sqrt3\,r/l}$, $r=|x-x'|$. How do the band and the likelihood change?
 
@@ -227,8 +269,8 @@ md(r"""
 
 **3.** Start the search of section 4 from only two runs, −6° and 12°. How many runs does it need? Can you find a start for which it fails?
 
-**4. Graduate.** Use the cheap curve in the search of section 4. Where does the first new run go?
+**4. Extension.** Use the cheap curve in the search of section 4. Where does the first new run go?
 
-**5. Graduate.** Give the cheap source gaps: use only every third point of it. Then both levels are Gaussian processes. Build the covariance matrix of all data together and fit it.
+**5. Extension.** Give the cheap source gaps: use only every third point of it. Then both levels are Gaussian processes. Build the covariance matrix of all data together and fit it.
 """)
 code("# Your work")

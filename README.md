@@ -2,6 +2,8 @@
 
 Kursat Kara, Oklahoma State University
 
+**Live site: https://kursatkara.github.io/MAE5020_Data_Driven_Methods/**
+
 The website of the graduate course: a 15-week schedule, and for each topic notes and slides that can be written on, a playground, practice problems
 with hints and worked solutions, and a Python notebook. The course goes from linear algebra and classic methods to neural networks, transformers and
 neural operators, and applies them to problems from across aerospace engineering.

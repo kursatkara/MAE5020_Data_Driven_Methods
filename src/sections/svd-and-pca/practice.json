@@ -7,13 +7,13 @@
         "label": "\\(\\sigma_1\\)",
         "unit": "",
         "ans": 2,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[4, "This is the eigenvalue of XᵀX. The singular value is its root."]]
       },
       {
         "label": "\\(\\sigma_2\\)",
         "unit": "",
         "ans": 1.4142,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[2, "Is this the eigenvalue of XᵀX? The singular value is its root."]]
       }
     ],
     "hints": [
@@ -30,13 +30,13 @@
         "label": "\\(r\\)",
         "unit": "",
         "ans": 3,
-        "tol": 0.001
+        "tol": 0.001, "slips": [[2, "Two modes keep 169/179=94.4% of the squares. This is not enough."]]
       },
       {
         "label": "Relative error",
         "unit": "",
         "ans": 0.23635,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.0558659, "This is the share of the squares. The error is its root."], [0.190476, "You added the singular values. The norm is the root of the sum of the squares."]]
       }
     ],
     "hints": [
@@ -53,13 +53,13 @@
         "label": "\\(\\mu_1\\)",
         "unit": "m²/s²",
         "ans": 10.405,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[3.2257, "This is a standard deviation. The variance is asked."]]
       },
       {
         "label": "\\(\\theta\\)",
         "unit": "°",
         "ans": -25.1,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[-50.194, "This is 2θ. Divide by 2."], [25.1, "The covariance is negative, so the axis points downward."], [64.903, "This is the axis of the smallest variance."]]
       }
     ],
     "hints": [
@@ -76,7 +76,7 @@
         "label": "Factor",
         "unit": "",
         "ans": 39.92,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[399.202, "This is one mode. Ten modes need ten times as many numbers."]]
       }
     ],
     "hints": [
@@ -92,13 +92,13 @@
         "label": "Only \\(\\alpha\\)",
         "unit": "",
         "ans": 2,
-        "tol": 0.001
+        "tol": 0.001, "slips": [[1, "The camber gives a pattern that does not change with α. It counts as one more."]]
       },
       {
         "label": "\\(\\alpha\\) and \\(\\delta\\)",
         "unit": "",
         "ans": 3,
-        "tol": 0.001
+        "tol": 0.001, "slips": [[2, "The camber gives a pattern that changes with neither angle. It counts as one more."]]
       }
     ],
     "hints": [
@@ -115,13 +115,13 @@
         "label": "\\(\\sigma_{\\text{noise}}\\)",
         "unit": "",
         "ans": 0.4,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[0.2, "Both sides count: √m + √n."]]
       },
       {
         "label": "\\(\\tau\\)",
         "unit": "",
         "ans": 0.4619,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[0.046188, "Multiply by the root of the number of columns, 10."]]
       }
     ],
     "hints": [

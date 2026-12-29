@@ -44,7 +44,7 @@
     "label": "\\(C_D\\)",
     "unit": "",
     "ans": 0.03991,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[0.0199546, "The dynamic pressure has a factor ½."]]
    }
   ],
   "hints": [
@@ -62,13 +62,13 @@
     "label": "\\(U\\) in the tunnel",
     "unit": "m/s",
     "ans": 12,
-    "tol": 0.005
+    "tol": 0.005, "slips": [[192, "The model is larger, so its speed is lower. Divide by 4."], [48, "The model is four times as large. This lowers the speed by the same factor."]]
    },
    {
     "label": "Ratio of the drags",
     "unit": "",
     "ans": 3.7037,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[59.2593, "The areas differ too: the model has 16 times the area."], [14.8148, "The area grows with the square of the length: 16, not 4."]]
    }
   ],
   "hints": [
@@ -132,7 +132,7 @@
     "label": "\\(T\\)",
     "unit": "N",
     "ans": 9.72,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[108, "Check the exponent of the diameter: it is 4."]]
    }
   ],
   "hints": [

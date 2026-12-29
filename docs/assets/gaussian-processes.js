@@ -241,6 +241,14 @@ const GLIDE = (() => {
    120 grit, as given by NASA's Turbulence Modeling Resource. [α in degrees, cl, cd] */
 const LADSON = [[-4.01, -0.4466, 0.00843], [-2.12, -0.2425, 0.00789], [-0.01, -0.0120, 0.00811], [2.15, 0.2236, 0.00823], [4.11, 0.4397, 0.00879], [6.01, 0.6487, 0.00842], [8.08, 0.8701, 0.00995], [10.10, 1.0775, 0.01175], [11.23, 1.1849, 0.01248], [12.13, 1.2720, 0.01282], [13.26, 1.3699, 0.01408], [14.30, 1.4571, 0.01628], [15.27, 1.5280, 0.01790], [16.16, 1.5838, 0.02093], [17.24, 1.6347, 0.02519], [18.18, 1.1886, 0.25194], [19.25, 1.1888, 0.28015]];
 
+/* A Gaussian process for the airfoil noise with five inputs, log f, angle, chord, speed and log thickness, each scaled with the known rows. Written by
+   tools/make-noise-gp.py with scikit-learn. l = length of each input in scaled units, s = size and sigma = noise in dB, scale = standard deviation of each
+   input. tests: known = the 64 training tests, held = the 21 tuning tests. rows: every fourth row of these 85 tests is held out. inside = rows within two
+   standard deviations of a new measurement, curve = the same without the noise, wide = root mean square of error / standard deviation.
+   shown: two tuning tests, each point [f, measured level, estimate, standard deviation of a new measurement]. The sealed tests are not used. */
+const NOISEGP = {"tests": {"l": [0.424, 0.9107, 0.4481, 2.177, 0.8449], "s": 6.257, "sigma": 0.6204, "scale": [0.4688, 5.961, 0.09344, 15.88, 0.533], "known": 893, "held": 306, "rmse": 2.159, "base": 7.001, "inside": 271, "curve": 251, "wide": 1.289}, "rows": {"l": [0.4893, 0.8999, 0.3871, 2.282, 0.9539], "s": 6.421, "sigma": 0.6894, "scale": [0.4737, 5.735, 0.09492, 15.74, 0.5245], "known": 900, "held": 299, "rmse": 1.094, "base": 6.754, "inside": 281, "curve": 251, "wide": 1.117}, "shown": [{"a": 1.5, "c": 0.3048, "U": 71.3, "pts": [[800.0, 127.122, 126.98, 1.31], [1000.0, 125.992, 126.7, 1.31], [1250.0, 125.872, 126.29, 1.31], [1600.0, 126.632, 126.15, 1.31], [2000.0, 126.642, 125.92, 1.3], [2500.0, 124.512, 124.77, 1.31], [3150.0, 123.392, 122.62, 1.31], [4000.0, 121.762, 120.44, 1.31], [5000.0, 119.632, 119.03, 1.31], [6300.0, 118.122, 117.7, 1.32], [8000.0, 115.372, 115.34, 1.32], [10000.0, 113.492, 111.86, 1.46], [12500.0, 109.222, 108.65, 2.01], [16000.0, 106.582, 108.12, 3.15]]}, {"a": 5.3, "c": 0.2286, "U": 39.6, "pts": [[250.0, 127.011, 124.97, 1.17], [315.0, 129.691, 126.71, 0.99], [400.0, 131.221, 128.47, 0.94], [500.0, 132.251, 129.99, 0.94], [630.0, 132.011, 130.96, 0.94], [800.0, 129.491, 130.57, 0.93], [1000.0, 125.581, 129.37, 0.93], [1250.0, 125.721, 127.76, 0.94], [1600.0, 123.081, 124.64, 0.94], [2000.0, 117.911, 121.21, 0.93], [2500.0, 116.151, 119.41, 0.93], [3150.0, 118.441, 119.26, 0.94], [4000.0, 115.801, 118.16, 0.94], [5000.0, 115.311, 115.45, 0.94], [6300.0, 112.541, 112.71, 0.99]]}]};
+// sealed 1d85e3f4480deadb
+
 /* Drawing figures as SVG text. Needs no page, so the build draws every figure once (no script needed to read the page or to
    print it) and the browser draws it again when a value changes.
    Colors are names of the tokens in style.css. Points are [x, y] in units of the viewBox, y down.
@@ -260,7 +268,7 @@ const FIG = (() => {
   const area = (pts, fill, stroke, w = 2) => `<polygon points="${pts.map(xy).join(' ')}" style="fill:var(--${fill});stroke:${stroke ? `var(--${stroke})` : 'none'}" stroke-width="${w}" stroke-linejoin="round"/>`;
   // text: cls = flab (label), axlab (axis), tick (number); at = start, middle or end; halo keeps it readable over lines
   const text = (p, s, { cls = 'flab', at = 'start', c = '', halo = false, turn = false } = {}) =>
-    `<text ${turn ? `transform="translate(${n1(p[0])} ${n1(p[1])}) rotate(-90)"` : `x="${n1(p[0])}" y="${n1(p[1])}"`} class="${cls}${halo ? ' halo' : ''}" text-anchor="${at}"${c && ` style="fill:var(--${c})"`}>${s}</text>`;
+    `<text ${turn ? `transform="translate(${n1(p[0])} ${n1(p[1])}) rotate(-90)"` : `x="${n1(p[0])}" y="${n1(p[1])}"`} class="${cls}${halo ? ' halo' : ''}" text-anchor="${at}"${c && ` style="fill:var(--${c === 'mach' ? 'muted' : c})"`}>${s}</text>`;      // gray lines are lighter than gray words may be
   const dot = (p, c, r = 5, open) => `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${r}" style="${open ? `fill:var(--paper);stroke:var(--${c})` : `fill:var(--${c});stroke:none`}" stroke-width="1.8"/>`;
   const ring = (p, r, c, w = 1.6) => `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${n1(r)}" style="fill:none;stroke:var(--${c})" stroke-width="${w}"/>`;
   function arrow(a, b, c, w = 1.8, size = 0) {
@@ -307,7 +315,7 @@ const FIG = (() => {
   return { list, add: (name, o) => { list[name] = o; }, initial, svg: (name, S) => list[name].draw({ ...initial(name), ...S }), f, range, line, poly, area, text, dot, ring, arrow, colorKey, fieldKey, arrowKey, heads, beyond, DASHED, frame, rows, max };
 })();
 
-/* Figures of the section on Gaussian processes. Uses fig.js (FIG), numerics.js (NU), gauss.js (GP), glide.js (GLIDE) and ladson.js (LADSON). */
+/* Figures of the section on Gaussian processes. Uses fig.js (FIG), numerics.js (NU), gauss.js (GP), glide.js (GLIDE), ladson.js (LADSON) and noise-gp.js (NOISEGP). */
 (() => {
   const { f, range, line, area, poly, text, dot, frame, rows, add } = FIG, { sqrt, max, min, exp } = Math, G = GLIDE, X4 = [-4, 1, 7, 11], X5 = [-6, -1, 4, 8, 12];
   const T = (a, b, n = 120) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n), plot = o => frame({ xmin: -6, xmax: 12, ymin: -80, ymax: 200, xt: [-6, -3, 0, 3, 6, 9, 12], yt: [-50, 0, 50, 100, 150, 200], xlab: 'angle of attack α, degrees', ylab: 'lift / drag', dx: 40, fx: v => f(v, 0), fy: v => f(v, 0), ...o });
@@ -326,7 +334,13 @@ const FIG = (() => {
     let s = ''; const L = G.one(X4).l; [1.5, L, 15].forEach((l, i) => { const F = plot({ x0: 54 + 228 * i, y0: 26, w: 180, h: 150, xt: [-6, 0, 6, 12], yt: [0, 100, 200], ylab: i ? '' : 'lift / drag' }); s += text([54 + 228 * i, 18], `l = ${f(l, 1)}°`, { cls: 'state', c: i === 1 ? 'accent' : '' }) + F.svg + band(F, G.one(X4, { l }), T(-6, 12, 80), all) + truth(F, X4) + runs(F, X4); });
     const P = likely(), Q = frame({ x0: 100, y0: 236, w: 540, h: 112, xmin: 0, xmax: 20, ymin: -26, ymax: -20, xt: [0, 5, 10, 15, 20], yt: [-26, -24, -22, -20], fy: v => f(v, 0), xlab: 'length scale l, degrees', ylab: 'log likelihood', dx: 40 }), top = P.reduce((a, b) => (b[1] > a[1] ? b : a)); return s + Q.svg + Q.curve(P, 'ink', 2.4) + dot([Q.X(top[0]), Q.Y(top[1])], 'accent', 6); } });
 
+  add('spectra', { w: 704, h: 330, label: 'Two measured noise spectra that the process has not seen, with its estimate and its band. Left: all measured levels lie inside the band. Right: about half of the levels are outside the band, neighbors on the same side of it, first above and then below.', draw() {
+    let s = ''; NOISEGP.shown.forEach((q, i) => { const lg = Math.log10, x0 = 60 + 334 * i, o = { ymin: 100, ymax: 145 }, F = frame({ x0, y0: 28, w: 290, h: 220, xmin: 2.2, xmax: 4.4, ...o, xt: [lg(200), 3, lg(5000), 4], yt: [100, 110, 120, 130, 140], fx: v => f(10 ** v, 0), fy: v => f(v, 0), xlab: 'frequency, Hz', ylab: i ? '' : 'scaled level, dB', dx: 40 }), P = q.pts, inside = P.filter(p => Math.abs(p[1] - p[2]) < 2 * p[3]).length;
+      s += text([x0, 18], `chord ${f(100 * q.c, 1)} cm, ${f(q.U, 1)} m/s, ${f(q.a, 1)}°`, { cls: 'state' }) + F.svg + `<g opacity="0.22">${area([...P.map(p => [F.X(lg(p[0])), F.Y(p[2] + 2 * p[3])]), ...P.slice().reverse().map(p => [F.X(lg(p[0])), F.Y(p[2] - 2 * p[3])])], 'accent')}</g>` + F.curve(P.map(p => [lg(p[0]), p[2]]), 'accent', 2.6) + P.map(p => dot([F.X(lg(p[0])), F.Y(p[1])], Math.abs(p[1] - p[2]) < 2 * p[3] ? 'ink' : 'comp', 4.2)).join('') + text([F.X(2.35), F.Y(103)], `${inside} of ${P.length} inside the band`, { c: i ? 'comp' : '' }); }); return s; } });
+
   let hunt = null; const search = () => hunt || (hunt = (() => { let X = X4.slice(); const S = []; for (let k = 0; k < 3; k++) { const h = G.one(X), top = max(...X.map(G.y)), e = T(-6, 12, 180).map(a => [a, GP.gain(h, a, top)]), c = G.dear.map(q => q[0]).filter(a => !X.includes(a)).map(a => [a, GP.gain(h, a, top)]).sort((a, b) => b[1] - a[1])[0]; S.push({ X: X.slice(), h, top, e, next: c[0], gain: c[1], y: G.y(c[0]) }); X = [...X, c[0]]; } return S; })());
+  // the same search from other starts: every third set of four runs without the best angle, and two more runs
+  let seen = null; const starts = () => seen || (seen = (() => { const A = G.dear.map(q => q[0]), B = A.filter(a => a !== 4); let c = 0, n = 0, hit = 0, near = 0; for (let i = 0; i < 18; i++) for (let j = i + 1; j < 18; j++) for (let k = j + 1; k < 18; k++) for (let l = k + 1; l < 18; l++) if (c++ % 3 === 0) { let X = [B[i], B[j], B[k], B[l]]; for (let r = 0; r < 2; r++) { const h = G.one(X), top = max(...X.map(G.y)); X = [...X, A.filter(a => !X.includes(a)).map(a => [a, GP.gain(h, a, top)]).sort((a, b) => b[1] - a[1])[0][0]]; } const y = max(...X.map(G.y)); n++; hit += y > 155; near += y > 0.97 * 155.5; } return { n, hit, near }; })());
   add('hunt', { w: 704, h: 330, label: 'Search for the best lift-to-drag ratio in three steps. Above, the estimate after 4, 5 and 6 runs. Below, the expected improvement for each angle; its maximum decides the next run. The second new run, at 4 degrees, is the best point.', draw() {
     let s = ''; search().forEach((q, i) => { const x0 = 54 + 228 * i, F = plot({ x0, y0: 26, w: 180, h: 150, ymin: 50, ymax: 200, xt: [-6, 0, 6, 12], yt: [50, 100, 150, 200], xlab: '', ylab: i ? '' : 'lift / drag' }), Q = frame({ x0, y0: 212, w: 180, h: 70, xmin: -6, xmax: 12, ymin: 0, ymax: 8, xt: [-6, 0, 6, 12], yt: [0, 4, 8], fx: v => f(v, 0), xlab: 'α, degrees', ylab: i ? '' : 'expected gain', dx: 40 }); s += text([x0, 18], `${q.X.length} runs, best ${f(q.top, 0)}`, { cls: 'state' }) + F.svg + band(F, q.h, T(-6, 12, 80), { ymin: 50, ymax: 200 }) + truth({ ...F, Y: v => F.Y(max(50, v)) }, [...q.X, -6, -5, -4, -3, -2]) + q.X.filter(a => G.y(a) > 50).map(a => dot([F.X(a), F.Y(G.y(a))], 'ink', 5)).join('') + Q.svg + Q.curve(q.e, 'exp', 2.4) + line([Q.X(q.next), Q.Y(0)], [Q.X(q.next), 26], 'exp', 1.4, '4 4') + text([Q.X(q.next) + 5, Q.Y(6.4)], `next: ${q.next}°`, { c: 'exp' }); }); return s; } });
 
@@ -341,7 +355,7 @@ const FIG = (() => {
   add('stall', { w: 704, h: 270, label: 'Lift coefficient of the NACA 0012 from a wind tunnel. Left, a Gaussian process with the points up to 17 degrees predicts a smooth rise, but two points beyond stall lie far below its narrow band. Right, with these two points included the length scale becomes short and the band is wide everywhere.', draw() {
     let s = ''; [['Points up to 17° used', 15], ['All points used', 17]].forEach(([name, n], i) => { const h = stall(n), x0 = 58 + 334 * i, o = { ymin: -0.6, ymax: 2.2 }, F = frame({ x0, y0: 28, w: 296, h: 186, xmin: -5, xmax: 21, ...o, xt: [-5, 0, 5, 10, 15, 20], yt: [-0.5, 0, 0.5, 1, 1.5, 2], fx: v => f(v, 0), fy: v => f(v, 1), xlab: 'angle of attack α, degrees', ylab: i ? '' : 'lift coefficient', dx: 40 }); s += text([x0, 18], name, { cls: 'state' }) + F.svg + band(F, h, T(-5, 21, 200), o) + LADSON.map((q, k) => dot([F.X(q[0]), F.Y(q[1])], k < n ? 'ink' : 'comp', 3.8)).join('') + text([F.X(5), F.Y(-0.35)], `l = ${f(h.l, 1)}°`, { c: 'accent' }); }); return s; } });
 
-  FIG.gp = { X4, X5, likely, search, stall };
+  FIG.gp = { X4, X5, likely, search, starts, stall };
 })();
 
 /* From "ml-to-genai" by Sabit Ekin, https://github.com/sabit-ekin/ml-to-genai (js/ink-shapes.js), unchanged below this notice.
@@ -1496,8 +1510,9 @@ const Answer = (() => {
     for (let e = 1; e < 10; e++) for (const s of [e, -e]) if (by(10 ** s)) return `The digits are right, but the number is too ${s > 0 ? 'large' : 'small'} by a factor of ${e > 3 ? '10' + [...String(e)].map(c => SUP[c]).join('') : 10 ** e}. Check ${e === 2 ? 'the units, and percent or fraction' : 'the units'}.`;
     if (count(a, tol)) return '';
     const t = min(tol, 0.01), is = y => right(v, y, t), big = abs(log(abs(a))); if (/^m\/s$/.test(unit) && by1(v, 3.6, a, t)) return 'This looks like km/h. The answer is asked in m/s.'; if (unit === 'K' && is(a - 273.15)) return 'This looks like °C. The answer is asked in K.';
-    if (by1(v, 9.81, a, t) || by1(v, 1 / 9.81, a, t)) return 'Off by a factor of 9.81. Check mass and weight.'; if (is(2 * a)) return 'This is twice the answer. Look for a missing ½, or a diameter in place of a radius.'; if (is(a / 2)) return 'This is half the answer. Look for a ½ too many, or a radius in place of a diameter.';
-    if (big > 0.1 && is(1 / a)) return 'This is the inverse of the answer. Check which quantity is divided by which.'; if (big > 0.1 && is(a * a)) return 'This is the square of the answer. A root is missing.'; if (big > 0.1 && a > 0 && is(sqrt(a))) return 'This is the square root of the answer.';
+    if (/^(N|kN|kg|g)$/.test(unit) && (by1(v, 9.81, a, t) || by1(v, 1 / 9.81, a, t))) return 'Off by a factor of 9.81. Check mass and weight.'; if (is(2 * a)) return 'This is twice the answer. Look for a missing ½, or for something that you counted twice.'; if (is(a / 2)) return 'This is half the answer. Look for a ½ too many, or for a factor of 2 that is missing.';
+    if (is(a * Math.LN10) || is(a / Math.LN10)) return 'Off by a factor of 2.303. Check the natural logarithm and the logarithm to base 10.';
+    if (big > 0.1 && is(1 / a)) return 'This is the inverse of the answer. Check which quantity is divided by which.'; if (big > 0.1 && is(a * a)) return 'This is the square of the answer. Take the root: is this a variance in place of a standard deviation?'; if (big > 0.1 && a > 0 && is(sqrt(a))) return 'This is the square root of the answer. Is this a standard deviation in place of a variance?';
     if (!unit && a > 0 && a < 1 && is(1 - a)) return 'This is 1 minus the answer. Check which part is asked.'; if (unit === '%' && a > 0 && a < 100 && is(100 - a)) return 'This is 100% minus the answer. Check which part is asked.';
     return '';
   }
@@ -1634,7 +1649,10 @@ const Answer = (() => {
       const room = over.map(e => e.clientWidth - 2); over.forEach((e, i) => { if (need[i] > room[i]) math(e).forEach(c => { c.style.fontSize = max(LEAST, room[i] / need[i]).toFixed(3) + 'em'; }); });
       over.filter(e => e.scrollWidth > e.clientWidth + 3).forEach(e => { e.classList.add('more'); const p = document.createElement('p'); p.className = 'aside-hint'; p.textContent = 'Move it sideways to see the rest.'; e.after(p); e.tabIndex = 0; e.onscroll = () => ends(e); });
     }
-    if (window.ResizeObserver) { const watch = new ResizeObserver(l => { const now = l.map(x => x.target).filter(e => { const n = narrow() ? e.clientWidth : 0; if ((seen.get(e) || 0) === n) return false; seen.set(e, n); return true; }); if (now.length) wide(now); }); boxes.forEach(e => watch.observe(e)); }
+    const look = l => { const now = l.filter(e => { const n = narrow() ? e.clientWidth : 0; if ((seen.get(e) || 0) === n) return false; seen.set(e, n); return true; }); if (now.length) wide(now); };
+    if (window.ResizeObserver) { const watch = new ResizeObserver(l => look(l.map(x => x.target))); boxes.forEach(e => watch.observe(e)); }
+    // a window that is narrow or wide for a moment only (an iPad that turns, a split screen) can leave an equation with the size it had: look again when it rests
+    let calm = 0; addEventListener('resize', () => { clearTimeout(calm); calm = setTimeout(() => look(boxes), 120); });
     let w = 0; const fit = again => { if (view !== 'notes' || (w === innerWidth && again !== true)) return; const before = w; w = innerWidth; if (!narrow() && !(before && before < 700)) return; all.forEach(svg => { tight.delete(svg); button_(svg); labels(svg); }); };
     return { labels, fit };
   })();
@@ -1704,7 +1722,7 @@ const Answer = (() => {
   let shown = '';                      // the shape on the button of the shapes
   function tools() {
     if (narrow() && Ink.state.tool) { Ink.state.tool = null; }
-    const { tool, pencil, finger } = Ink.state, [u, r] = Ink.can(); for (const i in TOOL) $(i).setAttribute('aria-pressed', tool === TOOL[i]); body.classList.toggle('writing', !!tool); body.dataset.tool = tool || ''; body.classList.toggle('pencil', pencil); body.classList.toggle('finger', finger); $('bUndo').disabled = !u; $('bRedo').disabled = !r;
+    const { tool, pencil, finger } = Ink.state, [u, r] = Ink.can(); if (tool && body.classList.contains('notools')) setTools(true, true); for (const i in TOOL) $(i).setAttribute('aria-pressed', tool === TOOL[i]); body.classList.toggle('writing', !!tool); body.dataset.tool = tool || ''; body.classList.toggle('pencil', pencil); body.classList.toggle('finger', finger); $('bUndo').disabled = !u; $('bRedo').disabled = !r;
     const o = Ink.state[tool], p = $('pop'), k = p.dataset.k; for (const i in TOOL) { const c = (Ink.state[TOOL[i]] || {}).c; if (c) $(i).style.setProperty('--now', shade(TOOL[i], c)); } if (shown !== Ink.state.shape.k) { shown = Ink.state.shape.k; $('tShape').innerHTML = drawn(shown); $('tShape').setAttribute('aria-label', 'Shapes: ' + NAMES[shown].toLowerCase()); }
     Insert.sync(); if (narrow()) Insert.shut();
     if (Ink.picked().length) selPop(); else if (Ink.state.spot) spotPop(); else if (!p.hidden && (k === 'sel' || k === 'spot')) p.hidden = true; else if (!p.hidden && k === 'look') (o && tool ? lookPop() : (p.hidden = true)); mark();
@@ -1734,6 +1752,9 @@ const Answer = (() => {
   grip.addEventListener('pointerup', letGo); grip.addEventListener('pointercancel', letGo); grip.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
   // a tap on the grip, or Enter on it, gives the four places to choose from
   const dockPop = () => pop('dock', [row('Toolbox', Object.keys(EDGES).map(d => choice(EDGES[d], EDGES[d], dock === d, () => { setDock(d); dockPop(); }, 'text')))], 'opts', grip), openDock = () => { if (grip.dataset.moved) return; if (!$('pop').hidden && $('pop').dataset.k === 'dock') $('pop').hidden = true; else dockPop(); };
+  // it can be put away, to have the whole screen for reading (a laptop at 200 % zoom, a phone); one button brings it back
+  const setTools = (on, quiet) => { body.classList.toggle('notools', !on); try { localStorage.setItem('mae5020-tools', on ? '1' : '0'); } catch (e) { /* none */ } if (on) setDock(); else { $('pop').hidden = true; if (Ink.state.tool) Ink.pick(null); } measure(); fit(); if (!quiet) $(on ? 'bMore' : 'bShow').focus(); };
+  $('bShow').onclick = () => setTools(true); try { if (localStorage.getItem('mae5020-tools') === '0') setTools(false, true); } catch (e) { /* none */ }
   grip.addEventListener('click', openDock); grip.addEventListener('touchend', e => { e.preventDefault(); openDock(); });
 
   /* ---------- what is put on the page: figures, equations, pictures ---------- */
@@ -1814,7 +1835,7 @@ const Answer = (() => {
   const wipeAll = () => { const l = all(sheets), n = l.reduce((s, [k]) => s + Ink.pages.get(k).marks.length, 0); if (!n) { wipe(sheets); return; } const d = document.createElement('div'), p = document.createElement('p'), a = document.createElement('p'), erase = button('Erase', () => { dlg.close(); wipe(sheets); }), keep = button('Back up first', () => { backup(); erase.focus(); }), no = button('Cancel', () => dlg.close()); p.textContent = `This erases ${n} ${n === 1 ? 'mark' : 'marks'} on ${l.length} ${l.length === 1 ? 'page' : 'pages'} of the notes and slides. You can undo it only until you close or reload the page. Typed answers stay.`; a.className = 'acts'; a.append(keep, erase, no); d.append(p, a); show('Erase all your marks in this section?', d); no.focus(); };
   $('bMore').onclick = () => {
     if (!$('pop').hidden && $('pop').dataset.k === 'more') { $('pop').hidden = true; return; } const run = f => () => { $('pop').hidden = true; f(); }, w = view === 'slides' ? 'slide' : 'page';
-    pop('more', [...(view === 'slides' ? [button('Show all slides', run(() => overview(true)))] : []), button('Save notes as PDF', run(() => savePdf('notes'))), ...(slides.length ? [button('Save slides as PDF', run(() => savePdf('slides')))] : []), ...(practice().length ? [button('Save practice pages to hand in', run(handIn))] : []), button('Back up my work to a file', run(backup)), button('Open a backup', run(() => $('file').click())), ...(narrow() ? [] : [
+    pop('more', [...(view === 'slides' ? [button('Show all slides', run(() => overview(true)))] : []), button('Save notes as PDF', run(() => savePdf('notes'))), ...(slides.length ? [button('Save slides as PDF', run(() => savePdf('slides')))] : []), ...(practice().length ? [button('Save practice pages to hand in', run(handIn))] : []), button('Back up my work to a file', run(backup)), button('Open a backup', run(() => $('file').click())), button('Hide the toolbox', run(() => setTools(false))), ...(narrow() ? [] : [
       button(`Add an empty ${w} after this one`, run(() => addPage())), ...(here().own ? [button(`Remove this ${w}`, run(() => dropPage(here())))] : []),
       ...(Ink.state.pencil ? [button(Ink.state.finger ? 'Finger: writes. Change to scroll' : 'Finger: scrolls. Change to write', run(() => Ink.finger(!Ink.state.finger)))] : []),
       button(`Erase my marks on this ${w}`, run(() => wipe([here()]))), button('Erase all my marks in this section', run(wipeAll))])], 'list', $('bMore'));
@@ -1969,8 +1990,8 @@ const Answer = (() => {
    title, the entry or the text of the page, at the beginning of a word. When no page has all the words, those with the rarest of them
    come first, and the reader is told so. */
 const Find = (() => {
-  const KIND = { Definition: 6, 'Start here': 6, Topic: 5, Section: 4, Playground: 3, Review: 3, Path: 2, Course: 7, Basics: 5, Tool: 2, Notebook: 0, Page: 1 };
-  const SMALL = new Set('a an and are as at be between by calculate can compute could derive did difference do does explain find for formula from function get give has have how i in interactive is it its large many mean means me most much my of off on one or really should so solve some step that the their there this to vs versus was what when where which why will with would you your'.split(' '));
+  const KIND = { Definition: 6, 'Start here': 6, Topic: 5, Section: 4, Playground: 3, Review: 3, Path: 2, Course: 7, Basics: 5, Schedule: 3, Tool: 2, Notebook: 0, Page: 1 };
+  const SMALL = new Set('a an and are as at be between by calculate can compute could derive did difference do does explain find for formula from function get give has have how i in interactive is it its keep large many mean means me most much must my need of off on one or really should so solve some step that the their there this to use used using vs versus was what when where which why will with work works would you your'.split(' '));
   // other spellings and other words for the same thing
   const ALSO = { aerofoil: 'airfoil', aeroplane: 'airplane', airliner: 'airplane', aircraft: 'airplane', swept: 'sweep', centre: 'center', modelling: 'modeling', vapour: 'vapor', colour: 'color', metre: 'meter', optimisation: 'optimization', linearised: 'linearized', discretisation: 'discretization', behaviour: 'behavior', komega: 'k-ω', kω: 'k-ω', minimise: 'minimize', maximise: 'maximize', rho: 'density', yplus: 'y+', delays: 'delay' };
   const flat = s => s.replace(/Γ/g, ' gammacap ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘']/g, '').toLowerCase();
@@ -2008,11 +2029,13 @@ const Find = (() => {
     const inText = (o, x) => !!texts && !!texts[o.text] && texts[o.text].includes(start(x)), strict = a => { const w = words(a); return list.filter(o => w.every(x => o.all.includes(start(x)) || inText(o, x))).map(o => [score(o, a, w, inText), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]); };
     let hits = strict(ask), mean = ''; if (!hits.length) { const b = ` ${other(ask)} `; if (b !== ask) { ask = b; hits = strict(ask); } }
     if (!hits.length && texts) { const s = spelled(kept(ask), list, texts); if (s) { mean = s; ask = ` ${s} `; hits = strict(ask); } }
-    const all = hits.length; if (!texts || all > 3 || (all && words(ask).length < 4)) return { hits, near: false, mean, all };
+    // a week of the schedule names many words, but it answers no question of three words or more: it goes to the end, and does not count
+    if (words(ask).length > 2 && !/ week /.test(ask)) hits = hits.filter(o => o.r[2] !== 'Schedule').concat(hits.filter(o => o.r[2] === 'Schedule'));
+    const all = hits.length, sure = hits.filter(o => o.r[2] !== 'Schedule').length; if (!texts || sure > 3 || (sure && words(ask).length < 3)) return { hits, near: false, mean, all };
     const w = [...new Set(words(ask).map(root))].filter(x => x.length > 1 || /[α-ω]/.test(x)), pages = list.filter(o => o.r[2] !== 'Notebook' && o.r[2] !== 'Topic');
     const N = Object.keys(texts).length, weight = w.map(x => { const n = Object.keys(texts).reduce((n, k) => n + (texts[k].includes(start(x)) ? 1 : 0), 0); return n ? Math.log(1 + N / n) : 0; }), sum = weight.reduce((a, b) => a + b, 0);
     const pts = o => { let s = 0, had = 0; const t = texts[o.text] || '', long = Math.sqrt(300 / Math.max(300, t.length / 6)); w.forEach((x, i) => { const n = t ? t.split(start(x)).length - 1 : 0, title = o.title.includes(start(x)), name = o.all.includes(start(x)); if (n || title || name) had += weight[i]; s += weight[i] * ((title ? 1 : name ? 0.5 : 0) + (n ? 1 + 0.6 * long * Math.log(n) : 0)); }); for (let i = 1; i < w.length; i++) if (t.includes(`${start(w[i - 1])}`) && new RegExp(` ${w[i - 1].replace(/\+/g, '\\+')}[a-z]* ${w[i].replace(/\+/g, '\\+')}`).test(t + o.all)) s += 0.5 * (weight[i] + weight[i - 1]); return [s * had / sum + 0.1 * KIND[o.r[2]], had / sum]; };
-    const more = !sum ? [] : pages.filter(o => !hits.includes(o)).map(o => [...pts(o), o]).filter(x => x[1] > 0.34).sort((a, b) => b[0] - a[0]).slice(0, 10).map(x => x[2]); return { hits: hits.concat(more), near: more.length > 0, mean, all };
+    const more = !sum ? [] : pages.filter(o => !hits.includes(o)).map(o => [...pts(o), o]).filter(x => x[1] > 0.34).sort((a, b) => b[0] - a[0]).slice(0, 10).map(x => x[2]); if (more.length && !sure) return { hits: more.concat(hits), near: true, mean, all: 0 }; return { hits: hits.concat(more), near: more.length > 0, mean, all };
   }
   return { prepare, find, clean, words };
 })();
@@ -2020,10 +2043,10 @@ const Find = (() => {
 /* Finding the way, on every page: the list of all topics under the bar, the search, and on the home page the place in the menu. */
 (() => {
   const $ = id => document.getElementById(id), body = document.body, root = document.querySelector('meta[name=root]').content, bMenu = $('bMenu'), map = $('sitemap'), find = $('find'), q = $('q'), hits = $('hits');
-  if (body.dataset.part) { const a = map.querySelector(`[data-part="${body.dataset.part}"]`); if (a) a.setAttribute('aria-current', 'true'); }
+  { const a = map.querySelector(`[data-section="${location.pathname.split('/').pop().replace(/\.html$/, '')}"]`) || (body.dataset.part && map.querySelector(`[data-part="${body.dataset.part}"]`)); if (a) a.setAttribute('aria-current', 'page'); }
 
   /* ---------- the list of topics ---------- */
-  const menu = (on, back) => { map.hidden = !on; bMenu.setAttribute('aria-expanded', on); if (on) { const a = map.querySelector('[data-part][aria-current]'); if (a) a.scrollIntoView({ block: 'nearest' }); } else if (back) bMenu.focus(); };
+  const menu = (on, back) => { map.hidden = !on; bMenu.setAttribute('aria-expanded', on); if (on) { const a = map.querySelector('[aria-current]'); if (a) a.scrollIntoView({ block: 'nearest' }); } else if (back) bMenu.focus(); };
   bMenu.onclick = () => menu(map.hidden); map.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
   document.addEventListener('pointerdown', e => { if (!map.hidden && !map.contains(e.target) && !bMenu.contains(e.target)) menu(false); });
   map.addEventListener('focusout', e => { if (e.relatedTarget && !map.contains(e.relatedTarget) && e.relatedTarget !== bMenu) menu(false); });

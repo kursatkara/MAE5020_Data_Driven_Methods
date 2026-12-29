@@ -17,7 +17,7 @@
    "correlation coefficient"
   ],
   "says": "Says how far two quantities rise and fall together, from −1 to 1.",
-  "at": "start/averages-and-scatter#n-products"
+  "at": "averages-and-noise#n-cov"
  },
  {
   "term": "Standard error",
@@ -28,7 +28,7 @@
    "effective number of samples"
   ],
   "says": "The scatter of a mean if the measurement were repeated. It falls with the length of the record.",
-  "at": "start/averages-and-scatter#n-error"
+  "at": "averages-and-noise#n-error"
  },
  {
   "term": "Normal distribution",
@@ -174,8 +174,8 @@
   "term": "Backpropagation",
   "also": [
    "backprop",
-   "chain rule",
-   "gradient of the loss"
+   "gradient of the loss",
+   "back propagation"
   ],
   "says": "The chain rule, applied from the output of a network back to every weight.",
   "at": "neural-networks"
@@ -195,7 +195,7 @@
   "also": [
    "kriging",
    "gpr",
-   "kernel"
+   "gp"
   ],
   "says": "A curve with error bars from a few expensive runs.",
   "at": "gaussian-processes"
@@ -256,5 +256,352 @@
   ],
   "says": "Two flows of the same shape are similar if all their dimensionless groups agree. Then all their coefficients agree too.",
   "at": "dimensionless-groups#n-meaning"
+ },
+ {
+  "term": "Bootstrap",
+  "also": [
+   "resampling",
+   "percentile interval"
+  ],
+  "says": "The scatter of any statistic, found by drawing new samples from the measured one with replacement.",
+  "at": "averages-and-noise#n-bootstrap"
+ },
+ {
+  "term": "Propagation of errors",
+  "also": [
+   "uncertainty propagation",
+   "error propagation"
+  ],
+  "says": "How the uncertainties of the inputs combine in a calculated result. Independent ones add as squares.",
+  "at": "averages-and-noise#n-noise"
+ },
+ {
+  "term": "RMSE",
+  "also": [
+   "mean absolute error",
+   "MAE",
+   "bias",
+   "R squared",
+   "size of an error"
+  ],
+  "says": "The root of the mean squared error. It has the unit of the quantity and counts large errors more.",
+  "at": "least-squares#n-error"
+ },
+ {
+  "term": "Leakage",
+  "also": [
+   "data leak",
+   "leak",
+   "data leakage"
+  ],
+  "says": "Information that a model has in its test but will not have in use.",
+  "at": "least-squares#n-leak"
+ },
+ {
+  "term": "Training, tuning and sealed data",
+  "also": [
+   "validation set",
+   "test set",
+   "held-out data",
+   "hyperparameter"
+  ],
+  "says": "Three sets of whole groups: to fit, to choose a model, and to report one final error.",
+  "at": "least-squares#n-tune"
+ },
+ {
+  "term": "pandas",
+  "also": [
+   "dataframe",
+   "data frame",
+   "read csv",
+   "csv",
+   "groupby",
+   "excel"
+  ],
+  "says": "The Python library for tables with names. It loads files and answers questions for each group of rows.",
+  "at": "start/python-primer#n-pandas"
+ },
+ {
+  "term": "NumPy",
+  "also": [
+   "arrays",
+   "array",
+   "indexing",
+   "slicing",
+   "broadcasting"
+  ],
+  "says": "The Python library for arrays of numbers. A formula acts on all rows at once.",
+  "at": "start/python-primer#n-table"
+ },
+ {
+  "term": "MATLAB",
+  "also": [
+   "simulink",
+   "octave",
+   "matlab users"
+  ],
+  "says": "The course uses Python. Arrays work much as in MATLAB, but Python counts from 0 and writes A @ B for the matrix product.",
+  "at": "start/python-primer#n-table"
+ },
+ {
+  "term": "Colab",
+  "also": [
+   "google colab",
+   "jupyter",
+   "notebook",
+   "notebooks",
+   "gpu",
+   "runtime",
+   "install"
+  ],
+  "says": "Python in the browser, on a computer of Google. All notebooks of the course open in it.",
+  "at": "data-as-a-matrix#n-tools"
+ },
+ {
+  "term": "AI tools",
+  "also": [
+   "chatgpt",
+   "claude",
+   "gemini",
+   "copilot",
+   "llm",
+   "large language model",
+   "cite ai",
+   "academic integrity"
+  ],
+  "says": "Encouraged in this course. You check the answer and cite how you used it.",
+  "at": "start/course#n-grading"
+ },
+ {
+  "term": "Normalization",
+  "also": [
+   "normalize",
+   "normalise",
+   "standardize",
+   "standardise",
+   "feature scaling",
+   "scaling",
+   "z-score",
+   "zscore",
+   "standardscaler"
+  ],
+  "says": "Subtract the mean of each column and divide by its standard deviation, both from the training rows only.",
+  "at": "data-as-a-matrix#n-columns"
+ },
+ {
+  "term": "Decibel",
+  "also": [
+   "db",
+   "sound pressure level",
+   "energy mean"
+  ],
+  "says": "Ten times the logarithm of a ratio of powers. The mean of levels is not the level of the mean power.",
+  "at": "data-as-a-matrix#n-columns"
+ },
+ {
+  "term": "Missing values",
+  "also": [
+   "nan",
+   "outlier",
+   "outliers",
+   "data cleaning",
+   "cleaning",
+   "-999"
+  ],
+  "says": "Empty cells and codes such as −999. Find them before the first average.",
+  "at": "data-as-a-matrix#n-check"
+ },
+ {
+  "term": "Median",
+  "also": [
+   "robust mean",
+   "percentile"
+  ],
+  "says": "The value in the middle after sorting. One wrong reading hardly moves it.",
+  "at": "start/averages-and-scatter#n-normal"
+ },
+ {
+  "term": "Snapshot",
+  "also": [
+   "snapshots",
+   "snapshot matrix",
+   "time series of fields"
+  ],
+  "says": "A whole field at one time, written as one long column.",
+  "at": "data-as-a-matrix#n-snap"
+ },
+ {
+  "term": "Hyperparameter",
+  "also": [
+   "hyperparameters",
+   "tuning",
+   "validation set",
+   "grid search",
+   "model selection",
+   "penalty strength"
+  ],
+  "says": "A number that you choose and training does not, such as a penalty or a degree. Choose it on tuning data.",
+  "at": "least-squares#n-tune"
+ },
+ {
+  "term": "Learning rate",
+  "also": [
+   "step size",
+   "gradient descent",
+   "sgd",
+   "stochastic gradient descent"
+  ],
+  "says": "The length of a step downhill in the weights. Too long and the loss grows, too short and nothing happens.",
+  "at": "neural-networks#n-train"
+ },
+ {
+  "term": "Training loop",
+  "also": [
+   "epoch",
+   "epochs",
+   "mini-batch",
+   "minibatch",
+   "batch size",
+   "adam",
+   "optimizer",
+   "early stopping",
+   "dropout",
+   "weight decay"
+  ],
+  "says": "How networks are trained in practice: mini-batches, Adam, tuning data and early stopping.",
+  "at": "neural-networks#n-routine"
+ },
+ {
+  "term": "PyTorch",
+  "also": [
+   "torch",
+   "tensorflow",
+   "keras",
+   "autograd",
+   "deep learning"
+  ],
+  "says": "The library for networks in this course. A complete training program is on this page.",
+  "at": "neural-networks#n-workflow"
+ },
+ {
+  "term": "Activation function",
+  "also": [
+   "relu",
+   "tanh",
+   "sigmoid",
+   "hidden layer",
+   "neuron"
+  ],
+  "says": "The bend in a neuron. Without it a network is only a linear model.",
+  "at": "neural-networks#n-neuron"
+ },
+ {
+  "term": "Gradient",
+  "also": [
+   "partial derivative",
+   "chain rule",
+   "jacobian",
+   "derivative"
+  ],
+  "says": "The vector of all partial derivatives. It points uphill.",
+  "at": "start/derivatives-and-gradients#n-idea"
+ },
+ {
+  "term": "Fourier transform",
+  "also": [
+   "fft",
+   "dft",
+   "fourier",
+   "spectrum",
+   "spectra",
+   "spectral analysis",
+   "power spectral density",
+   "psd",
+   "aliasing",
+   "nyquist",
+   "sampling rate",
+   "frequency analysis"
+  ],
+  "says": "A signal as a sum of waves. The section on spectra comes with week 10. What the sampling rate must be is explained here.",
+  "at": "dynamic-mode-decomposition#n-sampling"
+ },
+ {
+  "term": "Kernel",
+  "also": [
+   "length scale",
+   "rbf",
+   "matern",
+   "covariance function"
+  ],
+  "says": "The function that says how similar two inputs are. Its length scale comes from the data.",
+  "at": "gaussian-processes#n-scale"
+ },
+ {
+  "term": "Expected improvement",
+  "also": [
+   "bayesian optimization",
+   "ego",
+   "active learning",
+   "next experiment"
+  ],
+  "says": "A rule that chooses the next run from the estimate and its uncertainty.",
+  "at": "gaussian-processes#n-next"
+ },
+ {
+  "term": "Markov chain Monte Carlo",
+  "also": [
+   "mcmc",
+   "metropolis",
+   "posterior samples",
+   "monte carlo"
+  ],
+  "says": "A random walk whose visits follow the posterior distribution.",
+  "at": "bayesian-estimation#n-walk"
+ },
+ {
+  "term": "Bayes’ rule",
+  "also": [
+   "bayes",
+   "bayes rule",
+   "prior",
+   "likelihood",
+   "posterior"
+  ],
+  "says": "Posterior is proportional to prior times likelihood.",
+  "at": "bayesian-estimation#n-rule"
+ },
+ {
+  "term": "Latent space",
+  "also": [
+   "latent variables",
+   "bottleneck",
+   "encoder",
+   "decoder",
+   "code"
+  ],
+  "says": "The few numbers in the middle of an autoencoder.",
+  "at": "autoencoders#n-network"
+ },
+ {
+  "term": "Transformer",
+  "also": [
+   "transformers",
+   "attention",
+   "self-attention"
+  ],
+  "says": "A network whose layers weigh every part of the input against every other one.",
+  "at": "neural-operators#n-attention"
+ },
+ {
+  "term": "Number of modes",
+  "also": [
+   "how many modes",
+   "truncation rank",
+   "99 percent energy",
+   "energy criterion",
+   "singular value threshold"
+  ],
+  "says": "Keep the modes that rise above the noise, and test the choice on snapshots that were left out.",
+  "at": "svd-and-pca#n-many"
  }
 ]

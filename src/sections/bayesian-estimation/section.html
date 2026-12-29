@@ -1,4 +1,4 @@
-<!-- One source for the notes and the slides. The comment at the top of ../thin-airfoil-theory/section.html lists what can be used. -->
+<!-- One source for the notes and the slides. AGENTS.md, “Adding a section”, lists what can be used. -->
 
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
@@ -6,19 +6,24 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Bayesian Estimation</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first four pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, the normal distribution, and the damped oscillator.</dd></div>
       <div><dt>Afterwards you can</dt><dd>give the unknowns of a model with their probabilities, draw them with a random walk, and notice when the model is wrong.</dd></div>
     </dl>
   </div>
   <div class="r"><div>
     <h2>The idea</h2>
-    <p>A model in a wind tunnel can turn freely in pitch. We release it at an angle and measure how it swings back. How strong is the damping? For an entry capsule or an aircraft this number decides whether small disturbances die out. Its effect is small, so noise matters.</p>
-    <p>One best number is not enough of an answer. We want to know <b>how probable each value is</b>, given the data. This is what Bayesian estimation computes.</p>
-  </div><aside>The data of this section are synthetic: \(A=10^\circ\), \(f=2\) Hz, \(\zeta=3\%\), with normal errors of \(\sigma=0.5^\circ\). So we can compare with the truth.</aside></div>
-  {{fig:test}}
+    <p>You expect a drag force of \(20\pm2\) N, from an older test. Now the balance reads 23 N, and its error is \(\pm1\) N. What do you believe?</p>
+    <p>Not 20, because the reading speaks against it. Not 23 either, because the older test counts too. Go through the possible forces one by one, and ask two questions about each. How plausible was it <b>before</b> the reading? And if it were true, how probable would <b>this reading</b> be? Multiply the two answers:</p>
+    <table><tr><th>If the force is, N</th><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr>
+      <tr><th>Plausible before</th><td>{{v:r.a20}}</td><td>{{v:r.a21}}</td><td>{{v:r.a22}}</td><td>{{v:r.a23}}</td><td>{{v:r.a24}}</td><td>{{v:r.a25}}</td></tr>
+      <tr><th>Probability of the reading</th><td>{{v:r.b20}}</td><td>{{v:r.b21}}</td><td>{{v:r.b22}}</td><td>{{v:r.b23}}</td><td>{{v:r.b24}}</td><td>{{v:r.b25}}</td></tr>
+      <tr><th>Product</th><td>{{v:r.c20}}</td><td>{{v:r.c21}}</td><td>{{v:r.c22}}</td><td>{{v:r.c23}}</td><td>{{v:r.c24}}</td><td>{{v:r.c25}}</td></tr>
+      <tr><th>Scaled to 100%</th><td>{{v:r.p20}}%</td><td>{{v:r.p21}}%</td><td><b>{{v:r.p22}}%</b></td><td><b>{{v:r.p23}}%</b></td><td>{{v:r.p24}}%</td><td>{{v:r.p25}}%</td></tr></table>
+  </div><aside>Both rows are bell curves, relative to their largest value: \(e^{-(F-20)^2/(2\cdot2^2)}\) and \(e^{-(23-F)^2/(2\cdot1^2)}\).</aside></div>
+  {{fig:reading}}
   <div class="r"><div>
-    <p>Left: 40 oscillations that agree with the data. Right: the damping ratios of 19,500 such oscillations. Most lie between {{v:c2.lo}} and {{v:c2.hi}}%.</p>
+    <p>With all forces in place of six, the answer is \({{v:r.m}}\pm{{v:r.s}}\) N. It lies closer to the reading, which is more accurate, and it is <b>more certain than either source alone</b>. This is Bayesian estimation. It gives not one best number, but the probability of every number.</p>
   </div></div>
 </section>
 
@@ -26,14 +31,14 @@
   <p class="eyebrow">Data-driven methods</p>
   <h2>Bayesian Estimation</h2>
   <p class="big">Not one number, but the probability of every number</p>
-  {{fig:test}}
+  {{fig:reading}}
 </section>
 
 <!-- ===================================================== rule ===================================================== -->
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
@@ -45,16 +50,27 @@
     <p>\(p(\boldsymbol x)\) is the <b>prior</b>, what we know before the test. \(p(\boldsymbol y\mid\boldsymbol x)\) is the <b>likelihood</b>, how well \(\boldsymbol x\) explains the data. Their product, scaled to the total probability 1, is the <b>posterior</b>. For a model \(g_i(\boldsymbol x)\) with independent normal errors,</p>
     {{eq:like}}
   </div><aside>With a constant prior, the most probable \(\boldsymbol x\) is the least-squares solution. The posterior adds its uncertainty.</aside></div>
-  <h3>The damping ratio, one unknown</h3>
   <div class="r"><div>
-    <p>For linear damping, after a release at rest,</p>
+    <p><b>With the balance:</b> \(x\) is the force, \(y\) the reading. The first row of the table on the first page is the prior, the second the likelihood, the last the posterior. The sum of the products is \(p(\boldsymbol y)\). It only scales the result, so we seldom need it.</p>
+    <p>The likelihood is read in an unusual direction. The data are fixed, and \(\boldsymbol x\) changes. So it is <b>not</b> a probability of \(\boldsymbol x\), and its sum over all \(\boldsymbol x\) need not be 1. Only the product with a prior becomes one.</p>
+  </div></div>
+  <div class="key"><h3>To remember</h3><p>Posterior is proportional to likelihood times prior. What the data say is weighed with what was known before.</p></div>
+  <div class="lines"><span>A measurement of mine: the prior, the likelihood, and where they come from</span></div>
+</section>
+
+<section class="page" id="n-damping" data-title="The damping of a swinging model">
+  <h2>The damping of a swinging model</h2>
+  <div class="r"><div>
+    <p>More often the unknown hides in a model. A capsule in a wind tunnel can turn freely in pitch. We release it and measure how it swings back. How strong is the damping?</p>
     {{eq:swing}}
     <p>with \(\omega_d=\omega\sqrt{1-\zeta^2}\). Let \(A\) and \(\omega=2\pi f\) be known for the moment. An earlier estimate says \(\zeta=5\pm1\%\):</p>
-  </div><aside>\(\zeta\) contains the damping derivatives of the model and the friction of the bearing, which is measured without wind.</aside></div>
+  </div><aside>The data are synthetic: \(A=10^\circ\), \(f=2\) Hz, \(\zeta=3\%\), with normal errors of \(\sigma=0.5^\circ\). So we can compare with the truth.<br><br>\(\zeta\) holds the damping of the air and the friction of the bearing.</aside></div>
   {{fig:update}}
   <div class="r"><div>
-    <p>After 10 angles the posterior is a compromise, \({{v:b10.m}}\pm{{v:b10.s}}\%\). After 40 it is \({{v:b40.m}}\pm{{v:b40.s}}\%\), and the prior no longer matters.</p>
+    <p>After 10 angles the posterior is a compromise, \({{v:b10.m}}\pm{{v:b10.s}}\%\). After 40 it is \({{v:b40.m}}\pm{{v:b40.s}}\%\), and the prior no longer matters. With \(A\) and \(f\) unknown too, the rule gives many oscillations:</p>
   </div></div>
+  {{fig:test}}
+  <p>Most damping ratios lie between {{v:c2.lo}} and {{v:c2.hi}}%. <a href="#n-walk">A random walk</a> finds them.</p>
 </section>
 
 <section class="slide" id="s-rule" data-title="Bayes' rule">
@@ -65,6 +81,15 @@
   </div><div>
     <p class="ask">Which prior makes the most probable \(\boldsymbol x\) equal to the least-squares solution?</p>
   </div></div>
+</section>
+
+<section class="slide" id="s-reading" data-title="One reading of a balance">
+  <h2>Expected: 20 ± 2 N. The balance reads 23 ± 1 N.</h2>
+  <table><tr><th>If the force is, N</th><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td></tr>
+    <tr><th>Plausible before</th><td>{{v:r.a20}}</td><td>{{v:r.a21}}</td><td>{{v:r.a22}}</td><td>{{v:r.a23}}</td><td>{{v:r.a24}}</td><td>{{v:r.a25}}</td></tr>
+    <tr><th>Probability of the reading</th><td>{{v:r.b20}}</td><td>{{v:r.b21}}</td><td>{{v:r.b22}}</td><td>{{v:r.b23}}</td><td>{{v:r.b24}}</td><td>{{v:r.b25}}</td></tr></table>
+  <div class="space"><span>Product, then scaled to 100%</span></div>
+  <p class="foot">Answer: 22 and 23 N are the most probable. With all forces: \({{v:r.m}}\pm{{v:r.s}}\) N</p>
 </section>
 
 <section class="slide" id="s-update" data-title="The damping ratio, one unknown">
@@ -202,8 +227,8 @@
 </section>
 
 <!-- ===================================================== averaging ===================================================== -->
-<section class="page" id="n-average" data-title="Graduate: average over what you do not know">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-average" data-title="Extension: average over what you do not know">
+  <p class="eyebrow">Extension</p>
   <h2>Average over what you do not know</h2>
   <div class="r"><div>
     <p>A Gaussian process needs a length scale \(l\) and a size \(s\). The section on Gaussian processes takes the most probable pair, as if it were known. The Bayesian answer uses <b>all pairs</b>, each with the weight \(w_j\) of its posterior probability:</p>
@@ -216,19 +241,20 @@
       <tr><td>most probable pair</td><td>{{v:a.one}}</td><td>{{v:a.oneh}} of {{v:a.n}}</td></tr>
       <tr><td>average over all pairs</td><td>{{v:a.all}}</td><td>{{v:a.allh}} of {{v:a.n}}</td></tr></table>
     <p>Five runs hardly determine \(l\): 90% of its probability lies between {{v:a.lo}}° and {{v:a.hi}}°. The best pair hides this. The average shows it, with a band that is wide but honest.</p>
-  </div><aside>The estimate itself need not improve. With the four runs of the other section, the error rises from {{v:a4.one}} to {{v:a4.all}}. The gain is in the band.</aside></div>
+    <p><b>The smaller error is luck, the better band is not.</b> For {{v:av.n}} other choices of five runs, the average had the smaller error in only {{v:av.better}}% of the cases. But its band held {{v:av.all}}% of the other runs, against {{v:av.one}}% with the best pair. 95% is right.</p>
+  </div><aside>With the four runs of the other section, the error even rises from {{v:a4.one}} to {{v:a4.all}}. The gain is in the band.</aside></div>
 </section>
 
-<section class="slide" id="s-average" data-title="Graduate: average over what you do not know">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-average" data-title="Extension: average over what you do not know">
+  <p class="eyebrow">Extension</p>
   <h2>The best length scale, or all of them?</h2>
   {{fig:avg}}
   {{eq:avg}}
 </section>
 
 <!-- ===================================================== wrong model ===================================================== -->
-<section class="page" id="n-wrong" data-title="Graduate: very sure, and wrong">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-wrong" data-title="Extension: very sure, and wrong">
+  <p class="eyebrow">Extension</p>
   <h2>Very sure, and wrong</h2>
   <div class="r"><div>
     <p>The posterior assumes that the model is right. Blunt capsules often have a damping that depends on the angle: they amplify small oscillations and damp large ones. The simplest such model is</p>
@@ -245,8 +271,8 @@
   </div><aside>\(e^{-\Delta\mathrm{BIC}/2}\) approximates the ratio of the probabilities of two models. Plot the residuals too: here they grow and shrink in turn.</aside></div>
 </section>
 
-<section class="slide" id="s-wrong" data-title="Graduate: very sure, and wrong">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-wrong" data-title="Extension: very sure, and wrong">
+  <p class="eyebrow">Extension</p>
   <h2>\(\zeta={{v:w.z}}\pm{{v:w.s}}\%\), and never at rest</h2>
   {{fig:wrong}}
   {{eq:cubic}}
@@ -278,7 +304,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

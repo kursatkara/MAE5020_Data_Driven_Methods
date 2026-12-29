@@ -60,11 +60,17 @@
 table.vals{display:table}
 .vals caption{text-align:left;font-weight:600;font-size:14px;padding:8px 0 4px}.vals th[scope=row]{font:inherit;color:inherit;font-weight:400}.vals td{font-family:var(--f-num);overflow-wrap:break-word}.vals th[scope=col]{font-size:13px}
 @media (min-width:1000px){.playtext{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
-#pg_large{display:none}
+#pg_large{display:none}.playfacts{display:none;margin:0}
+/* a laptop: name and way in one line, and the figure only as wide as leaves it, and the line with its result, in the window */
+@media (min-width:1180px),(min-width:861px) and (orientation:landscape){
+  .playwrap{padding-top:10px;gap:10px}.playwrap .top{flex-direction:row-reverse;justify-content:space-between;align-items:baseline;gap:4px 24px}.playwrap h1{font-size:28px}
+  .playwrap .lab{padding-top:10px}.playwrap .labmain{gap:9px}.playsay{padding:6px 14px;min-height:46px;font-size:15.5px}
+  .playlab .fig{--room:calc(100dvh - var(--bar) - 236px)}.playlab .fig .stage{width:min(100%,max(640px,calc(var(--room)*16/9)));margin:0 auto}
+}
 /* a phone: the whole figure fits the screen and stays in view while the controls move below it. One button makes it large, to scroll */
 @media (max-width:699px){
   .playlab .labmain{display:contents}.playlab .rail{gap:12px}#pg_large{display:inline-block}
-  .fig.large .stage{min-width:1000px}
+  .fig.large .stage{min-width:1000px}.playfacts{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;font-size:15px}.playfacts dt{color:var(--muted)}.playfacts dd{margin:0;font-family:var(--f-num);text-align:right}.playfacts:empty{display:none}
   .playctl .ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}.playctl .ctl .row input[type=range]{height:32px}
 }
 @media (max-width:699px) and (min-height:560px){.playlab .fig{position:sticky;top:calc(var(--bar) + env(safe-area-inset-top));z-index:9;align-self:start;background:var(--bg);border-bottom:1px solid var(--line)}}

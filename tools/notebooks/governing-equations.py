@@ -9,7 +9,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. Noise and derivatives
 3. The weak form
 4. How vortex shedding begins: our cylinder wake
-5. Graduate: which terms are certain? An ensemble
+5. Extension: which terms are certain? An ensemble
 6. Exercises
 """)
 md(r"""
@@ -207,7 +207,7 @@ md(r"""
 The law with three terms fits better than the one with two, but its growth rate never reaches zero. Its amplitude at $t=150$ looks right, and later it grows without limit. A law must be integrated for much longer than the data before we trust it.
 """)
 md(r"""
-## 5. Graduate: which terms are certain? An ensemble
+## 5. Extension: which terms are certain? An ensemble
 
 Repeat the fit on many random halves of the weak equations, and count how often each term survives. A term that appears in only some of them is doubtful.
 """)

@@ -79,8 +79,8 @@ plt.show()</pre>
   <div class="r"><div>
     <p>With NumPy you have to remember that column 3 is the speed. A <b>data frame</b> of the library pandas keeps the names, and can answer questions such as “the mean for each speed” in one line. The homework uses it from week 1.</p>
 <pre class="code">import pandas as pd
-names = ["frequency_Hz", "angle_deg", "chord_m",
-         "speed_m_s", "thickness_m", "level_dB"]
+names = ["f_Hz", "alpha_deg", "chord_m",
+         "speed_m_s", "delta_m", "level_dB"]
 df = pd.DataFrame(D, columns=names)   # from the array D
 df.head()                             # the first five rows
 df["speed_m_s"]                       # one column
@@ -89,7 +89,7 @@ df.describe()                         # mean, smallest, largest</pre>
     <h3>One answer for each group</h3>
 <pre class="code">df.groupby("speed_m_s")["level_dB"].mean()</pre>
     <p>Read it from left to right: put the rows with the same speed together, take the column of the level, and calculate its mean in each group. The result has one line for each of the four speeds. With several names in a list, each combination is a group:</p>
-<pre class="code">keys = ["angle_deg", "chord_m", "speed_m_s", "thickness_m"]
+<pre class="code">keys = ["alpha_deg", "chord_m", "speed_m_s", "delta_m"]
 df.groupby(keys).size()               # rows in each test
 df.groupby(keys).ngroups              # 106 tests</pre>
     <h3>From a file, with a code for missing values</h3>

@@ -9,7 +9,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. The Metropolis algorithm for three unknowns
 3. The linear approximation, with derivatives from PyTorch
 4. How good are the intervals? A test with 200 experiments
-5. Graduate: a model that is wrong
+5. Extension: a model that is wrong
 6. Exercises
 """)
 md(r"""
@@ -193,7 +193,7 @@ for k in range(200):
 print(f"the 95% interval contains the true damping in {inside} of 200 experiments ({inside/2:.0f}%)")
 """)
 md(r"""
-## 5. Graduate: a model that is wrong
+## 5. Extension: a model that is wrong
 
 Blunt capsules often amplify small oscillations and damp large ones:
 

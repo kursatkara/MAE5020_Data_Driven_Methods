@@ -191,6 +191,6 @@ md(r"""
 2. Add noise of 1% to the training viscosities. Which network suffers more, inside and outside the data?
 3. Let the second network learn $N$ as $1+\text{something}$ with a penalty on the something. Does the worst random start improve?
 4. In part 4, use only the velocities with $y^+<50$. What does the inversion say about the outer part?
-5. *Graduate.* Find $\beta$ at $Re_\tau=550$ and 1000 from velocities of the reference, and learn $\beta$ as a function of $\ln y^+$ and $y/h$ from all three. Test at 5200.
-6. *Graduate.* Train the network **through** the flow solution: write `integrate` in PyTorch, and minimize the error in velocity instead of the error in viscosity.
+5. *Extension.* Find $\beta$ at $Re_\tau=550$ and 1000 from velocities of the reference, and learn $\beta$ as a function of $\ln y^+$ and $y/h$ from all three. Test at 5200.
+6. *Extension.* Train the network **through** the flow solution: write `integrate` in PyTorch, and minimize the error in velocity instead of the error in viscosity.
 """)

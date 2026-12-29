@@ -1,4 +1,4 @@
-<!-- One source for the notes and the slides. The comment at the top of ../thin-airfoil-theory/section.html lists what can be used. -->
+<!-- One source for the notes and the slides. AGENTS.md, “Adding a section”, lists what can be used. -->
 
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Autoencoders</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Proper orthogonal decomposition (POD) and least squares.</dd></div>
       <div><dt>Afterwards you can</dt><dd>describe a flow by a few numbers with a nonlinear map, train and test such a map, and say when POD is the better choice.</dd></div>
     </dl>
@@ -39,7 +39,7 @@
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
@@ -219,8 +219,8 @@
 </section>
 
 <!-- ===================================================== ring ===================================================== -->
-<section class="page" id="n-ring" data-title="Graduate: the shape of the data">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-ring" data-title="Extension: the shape of the data">
+  <p class="eyebrow">Extension</p>
   <h2>The shape of the data</h2>
   <div class="r"><div>
     <p>Regular shedding is a closed loop. One number, the phase, describes it. Can an autoencoder with one code learn it?</p>
@@ -238,16 +238,16 @@
   </div><aside>Here \(h=5\), and the radius is \(\sqrt2\). Other random starts put the gap elsewhere, or make two gaps.<br><br>A continuous map with a continuous inverse keeps the topology. A loop and an interval are different: cut out one inner point, and only the interval falls apart.</aside></div>
 </section>
 
-<section class="slide" id="s-ring" data-title="Graduate: the shape of the data">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-ring" data-title="Extension: the shape of the data">
+  <p class="eyebrow">Extension</p>
   <h2>One code for a loop must tear somewhere</h2>
   {{fig:ring}}
   <p class="ask">How many codes for a loop? For a sphere? For a drag polar?</p>
 </section>
 
 <!-- ===================================================== codes ===================================================== -->
-<section class="page" id="n-codes" data-title="Graduate: what the codes mean, and where they end">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-codes" data-title="Extension: what the codes mean, and where they end">
+  <p class="eyebrow">Extension</p>
   <h2>What the codes mean, and where they end</h2>
   <div class="r"><div>
     <h3>Codes are not unique</h3>
@@ -266,8 +266,8 @@
   </div><aside><b>Before you trust a network</b><br><br>Compare it with POD for the same number of codes, on test data.<br><br>Snapshots that follow each other closely are almost equal. A test on every second one is easy. Test a whole later part, or another Reynolds number, as well.<br><br>Report several trainings.</aside></div>
 </section>
 
-<section class="slide" id="s-codes" data-title="Graduate: what the codes mean">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-codes" data-title="Extension: what the codes mean">
+  <p class="eyebrow">Extension</p>
   <h2>What the codes mean, and where they end</h2>
   <ul><li>Any invertible change of the codes gives the same loss.</li><li>With a law \(\dot{\boldsymbol z}=\boldsymbol g(\boldsymbol z)\) the codes become a model of the flow.</li><li>Trained only before \(tU/D=80\): {{v:e.t}}% there, about 30 to 50% later.</li></ul>
   <p class="ask">Your test snapshots lie between the training snapshots. What does the test prove, and what not?</p>
@@ -299,7 +299,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

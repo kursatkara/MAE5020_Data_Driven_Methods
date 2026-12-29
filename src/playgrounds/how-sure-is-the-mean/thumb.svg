@@ -1,0 +1,19 @@
+<svg viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path d="M14 105H386" fill="none" style="stroke:var(--ink)" stroke-width="2"/>
+<path d="M30 71.9V139.9" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="30" cy="105.9" r="4.5" style="fill:var(--exp)"/>
+<path d="M52 81.2V149.2" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="52" cy="115.2" r="4.5" style="fill:var(--exp)"/>
+<path d="M74 60.9V128.9" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="74" cy="94.9" r="4.5" style="fill:var(--exp)"/>
+<path d="M96 78.8V146.8" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="96" cy="112.8" r="4.5" style="fill:var(--exp)"/>
+<path d="M118 91.4V159.4" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="118" cy="125.4" r="4.5" style="fill:var(--exp)"/>
+<path d="M140 80.0V148.0" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="140" cy="114.0" r="4.5" style="fill:var(--exp)"/>
+<path d="M162 105.4V173.4" fill="none" style="stroke:var(--comp)" stroke-width="3"/><circle cx="162" cy="139.4" r="4.5" style="fill:var(--comp)"/>
+<path d="M184 51.5V119.5" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="184" cy="85.5" r="4.5" style="fill:var(--exp)"/>
+<path d="M206 72.5V140.5" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="206" cy="106.5" r="4.5" style="fill:var(--exp)"/>
+<path d="M228 26.0V94.0" fill="none" style="stroke:var(--comp)" stroke-width="3"/><circle cx="228" cy="60.0" r="4.5" style="fill:var(--comp)"/>
+<path d="M250 53.8V121.8" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="250" cy="87.8" r="4.5" style="fill:var(--exp)"/>
+<path d="M272 67.0V135.0" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="272" cy="101.0" r="4.5" style="fill:var(--exp)"/>
+<path d="M294 75.9V143.9" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="294" cy="109.9" r="4.5" style="fill:var(--exp)"/>
+<path d="M316 80.2V148.2" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="316" cy="114.2" r="4.5" style="fill:var(--exp)"/>
+<path d="M338 82.2V150.2" fill="none" style="stroke:var(--exp)" stroke-width="3"/><circle cx="338" cy="116.2" r="4.5" style="fill:var(--exp)"/>
+<path d="M360 120.1V188.1" fill="none" style="stroke:var(--comp)" stroke-width="3"/><circle cx="360" cy="154.1" r="4.5" style="fill:var(--comp)"/>
+</svg>

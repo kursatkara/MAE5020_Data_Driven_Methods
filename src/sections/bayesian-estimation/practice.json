@@ -7,13 +7,13 @@
         "label": "\\(m\\)",
         "unit": "counts",
         "ans": 72,
-        "tol": 0.004
+        "tol": 0.004, "slips": [[75, "This is the plain mean. The new test counts four times as much."], [73.3333, "The weights are one over the variance, not one over the standard deviation."]]
       },
       {
         "label": "\\(\\sqrt v\\)",
         "unit": "counts",
         "ans": 4.47213595499958,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[20, "This is the variance. Take the root."], [11.1803, "This is the uncertainty of a sum or a difference. Here the precisions add."]]
       }
     ],
     "hints": [
@@ -29,13 +29,13 @@
         "label": "\\(n\\)",
         "unit": "",
         "ans": 12,
-        "tol": 0.001
+        "tol": 0.001, "slips": [[16, "The theory also carries information. It is worth some measurements."]]
       },
       {
         "label": "Weight",
         "unit": "",
         "ans": 0.25,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.75, "This is the weight of the measurements."]]
       }
     ],
     "hints": [
@@ -52,13 +52,13 @@
         "label": "One alarm",
         "unit": "",
         "ans": 0.2794117647058823,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.95, "This is the probability of an alarm when the wing is stalled. The question is the reverse."], [0.019, "Divide by the probability of an alarm, from stall or by mistake."]]
       },
       {
         "label": "Two alarms",
         "unit": "",
         "ans": 0.880488,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.558824, "Probabilities of repeated tests do not add. Use the first result as the new prior."]]
       }
     ],
     "hints": [
@@ -75,13 +75,13 @@
         "label": "Probability",
         "unit": "",
         "ans": 0.22313016014842982,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.0497871, "The probability has χ²/2 in the exponent."]]
       },
       {
         "label": "Error of the mean",
         "unit": "%",
         "ans": 0.006640783086353596,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.0021, "This would hold for independent steps. The walk remembers τ=10 steps."]]
       }
     ],
     "hints": [
@@ -120,13 +120,13 @@
         "label": "\\(\\Delta\\mathrm{BIC}\\)",
         "unit": "",
         "ans": 4.087976994571854,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[8, "This is the gain in χ². The BIC adds ln n for each unknown."], [6, "This is the AIC. The BIC adds ln n for each unknown, not 2."]]
       },
       {
         "label": "Ratio",
         "unit": "",
         "ans": 7.721344425735362,
-        "tol": 0.03
+        "tol": 0.03, "slips": [[59.6192, "The exponent is half of the difference."]]
       }
     ],
     "hints": [

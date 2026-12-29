@@ -1,4 +1,4 @@
-<!-- One source for the notes and the slides. The comment at the top of ../thin-airfoil-theory/section.html lists what can be used. -->
+<!-- One source for the notes and the slides. AGENTS.md, “Adding a section”, lists what can be used. -->
 
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
@@ -6,7 +6,7 @@
     <p class="eyebrow">AI for simulation and design</p>
     <h1>Physics-Informed Networks</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Neural Networks. Derivatives and simple differential equations.</dd></div>
       <div><dt>Afterwards you can</dt><dd>write the loss of such a network, notice a wrong solution with a small loss, find a coefficient from data, and say when another method is better.</dd></div>
     </dl>
@@ -43,7 +43,7 @@
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
@@ -127,16 +127,20 @@
 <section class="page" id="n-inverse" data-title="When something is unknown">
   <h2>When something is unknown</h2>
   <div class="r"><div>
-    <p>The method becomes interesting when a standard solver cannot start: a coefficient is unknown, or a boundary condition, but we have some measurements. Then the data and the equation share one loss. Take a model that swings in a wind tunnel:</p>
+    <p>A standard solver cannot start when a coefficient or a boundary condition is unknown. With some measurements, the data and the equation can share one loss. Take a model that swings in a wind tunnel:</p>
     {{eq:osc}}
     <p>We know 40 noisy angles, but neither the damping ratio \(\zeta\) nor the frequency \(\omega\). With \(g=2\zeta\omega\) and \(k=\omega^2\) as two more unknowns beside the weights, we minimize</p>
     {{eq:inv}}
   </div><aside>Synthetic data: amplitude 10°, noise with the standard deviation 0.5°, 20 s, \(\zeta=0.04\), \(\omega=1.2\) rad/s.</aside></div>
   {{fig:inverse}}
   <div class="r"><div>
-    <p>For eight sets of noise the network finds \(\zeta={{v:t.zeta}}\pm{{v:t.zetas}}\). But here we know the solution, a decaying cosine. A direct fit of it by least squares finds \({{v:t.direct}}\pm{{v:t.directs}}\). The network is <b>not better</b>. Its advantage is another one: it needed only the equation, not the solution. The same few lines work for a nonlinear damping, for which no formula exists.</p>
-    <p>But a third way remains: a time integration inside a least-squares fit also needs no formula. It is the honest comparison for such a problem.</p>
-  </div><aside>The section on pitch damping from flight data treats the same question with real difficulties. Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
+    <p>Eight sets of noise give eight values of \(\zeta\). Here we also know the solution, a decaying cosine. A direct fit of this formula is a fair rival. So is a third way that needs <b>no formula</b> either: guess \(g\), \(k\) and the start, integrate the equation in time, compare with the angles, and improve the guess by least squares:</p>
+    <table><tr><th>Method</th><th>Needs</th><th>Unknowns</th><th>\(\zeta\), true 0.040</th></tr>
+      <tr><td>Network</td><td>the equation</td><td>{{v:t.nn}}</td><td>\({{v:t.zeta}}\pm{{v:t.zetas}}\)</td></tr>
+      <tr><td>Fit of the formula</td><td>the solution</td><td>4</td><td>\({{v:t.direct}}\pm{{v:t.directs}}\)</td></tr>
+      <tr><td>Fit with time integration</td><td>the equation</td><td>4</td><td>\({{v:t.shoot}}\pm{{v:t.shoots}}\)</td></tr></table>
+    <p>All three are equally good. The network is <b>not better</b>. The last row works for nonlinear damping too, with four unknowns in place of {{v:t.nn}}. Networks become interesting when the unknown is a whole field.</p>
+  </div><aside><a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/damping-from-flight-data.html">Damping from Flight Data</a> in Open Aerodynamics treats the same question with real difficulties. Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
 </section>
 
 <section class="slide" id="s-inverse" data-title="When something is unknown">
@@ -168,8 +172,8 @@
 </section>
 
 <!-- ===================================================== graduate ===================================================== -->
-<section class="page" id="n-weights" data-title="Graduate: weights and conditioning">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-weights" data-title="Extension: weights and conditioning">
+  <p class="eyebrow">Extension</p>
   <h2>Weights and conditioning</h2>
   <div class="r"><div>
     <p>The loss adds things with different units: a residual and an error of a boundary value. The weight \(\lambda\) decides which one the training takes seriously.</p>
@@ -184,15 +188,15 @@
   </div><aside>\(\varepsilon=0.05\), 100 steps, medians of five starts.<br><br>We use the Levenberg–Marquardt method, a second-order method for least squares. It suits 25 weights. It does not suit millions.</aside></div>
 </section>
 
-<section class="slide" id="s-weights" data-title="Graduate: weights and conditioning">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-weights" data-title="Extension: weights and conditioning">
+  <p class="eyebrow">Extension</p>
   <h2>Who decides the weight \(\lambda\)?</h2>
   {{fig:weight}}
   {{eq:square}}
 </section>
 
-<section class="page" id="n-flows" data-title="Graduate: networks for flows">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-flows" data-title="Extension: networks for flows">
+  <p class="eyebrow">Extension</p>
   <h2>Networks for flows</h2>
   <div class="r"><div>
     <p>For an incompressible flow the network has the inputs \(\boldsymbol x\) and \(t\), and the outputs \(\hat{\boldsymbol u}\) and \(\hat p\). The residuals are</p>
@@ -216,8 +220,8 @@
   </div><aside>\(\rho\): density, \(\nu\): kinematic viscosity, \(\boldsymbol r\): residual of the momentum equation, \(s\): of the continuity equation.<br><br>For shocks, forms of the method with integrals over small volumes or with added viscosity exist.<br><br>This list is our judgment, from the examples of this section and the papers at the end.</aside></div>
 </section>
 
-<section class="slide" id="s-flows" data-title="Graduate: networks for flows">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-flows" data-title="Extension: networks for flows">
+  <p class="eyebrow">Extension</p>
   <h2>When is it worth a try?</h2>
   {{eq:ns}}
   <div class="c2"><div><h3>Perhaps</h3><ul><li>Data inside, boundary unknown</li><li>An unknown coefficient</li><li>One problem, moderate accuracy</li></ul></div><div><h3>Rather not</h3><ul><li>A standard forward problem</li><li>Shocks, resolved turbulence</li><li>Hundreds of similar cases</li></ul></div></div>
@@ -248,7 +252,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

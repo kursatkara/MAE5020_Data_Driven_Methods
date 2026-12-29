@@ -2,17 +2,17 @@
   <div class="first">
   <p class="eyebrow">Course information</p>
   <h1>Your Project</h1>
-  <dl class="facts"><div><dt>Who</dt><dd>Each student alone, if possible on a question from their own research.</dd></div><div><dt>Aim</dt><dd>Test an algorithm or an idea that is meant for large, realistic problems on a small version of one.</dd></div><div><dt>Data</dt><dd>Public, synthetic or released in writing. About 100 MB or less.</dd></div></dl>
+  <dl class="facts"><div><dt>Who</dt><dd>Each student alone, if possible on a question from their own research.</dd></div><div><dt>Aim</dt><dd>Test an algorithm or an idea that is meant for large, realistic problems on a small version of one.</dd></div><div><dt>Data</dt><dd>Public, synthetic or released in writing. About 100 MB or less. Never controlled, export-restricted or proprietary data.</dd></div></dl>
   </div>
   <h2>The steps</h2>
   <table class="words"><thead><tr><th scope="col">Due</th><th scope="col">Step</th><th scope="col">What you hand in</th></tr></thead><tbody>
     <tr><td>Wed, Feb 3</td><th scope="row">Proposal</th><td>one page with the questions of the <a class="inl" href="#n-template">template</a>. The method is only a candidate</td></tr>
     <tr><td>Wed, Feb 17</td><th scope="row">Revision 1</th><td>answers to the comments, the data loaded and plotted in a notebook, the score of one simple baseline</td></tr>
     <tr><td>Wed, Mar 3</td><th scope="row">Final proposal</th><td>the method, the baseline to beat, the measure of error, the division of the data. For a method that is taught after week 9, also a small working example</td></tr>
-    <tr><td>Wed, Mar 24</td><th scope="row">Progress report 1</th><td>the result of the baseline and the first run of the method, or the small example of a later method</td></tr>
-    <tr><td>Wed, Apr 14</td><th scope="row">Progress report 2</th><td>the comparison with the baseline on data that were not used for training</td></tr>
+    <tr><td>Wed, Mar 24</td><th scope="row">Progress report 1</th><td>the result of the improved baseline and the first run of the method, or the small example of a later method</td></tr>
+    <tr><td>Wed, Apr 14</td><th scope="row">Progress report 2</th><td>the comparison of the full method with the baseline, on whole groups that were not used for training</td></tr>
     <tr><td>Wed, Apr 28</td><th scope="row">Check in class</th><td>failures, uncertainty and what is left. Nothing to hand in</td></tr>
-    <tr><td>Wed, May 5</td><th scope="row">Report and talk</th><td>the report, a notebook that makes its figures, and a recording of about 10 minutes</td></tr></tbody></table>
+    <tr><td>Wed, May 5</td><th scope="row">Report and talk</th><td>the <a class="inl" href="#n-report">report</a>, a notebook that makes its figures, and a recording of about 10 minutes</td></tr></tbody></table>
   <div class="r"><div>
     <p>The final report states the valid range, the uncertainty, the total cost including the training data, and what would change at full size: cost, memory, noise and missing physics.</p>
     <div class="key">A method that does not beat the baseline is a good result if the comparison is fair.</div>
@@ -27,7 +27,7 @@
     <tr><td><b>Use and risk.</b> Who acts on the result, how much error is acceptable, what does a wrong answer cause?</td><td>A maintenance planner. About 15 flights. A prediction that is too late can mean a failure in service, one that is too early a wasted overhaul.</td></tr>
     <tr><td><b>Data source and type.</b> Where from? Measured or simulated? Table, series, images, fields?</td><td>C-MAPSS, NASA Open Data Portal. Simulated time series of sensors.</td></tr>
     <tr><td><b>Size and format.</b> Samples, variables, MB, subset?</td><td>Text files, 45 MB in total. I use the subset FD001 with 100 engines.</td></tr>
-    <tr><td><b>Permission.</b> Which license, or whose written release?</td><td>Public page of NASA, license “not specified”. I use the data, link to the page and share no copy.</td></tr>
+    <tr><td><b>Permission.</b> Which license, or whose written release? Is any of it controlled, export-restricted or proprietary? Then it cannot be used.</td><td>Public page of NASA, license “not specified”. I use the data, link to the page and share no copy. Nothing in it is export-restricted or proprietary.</td></tr>
     <tr><td><b>Existing work.</b> What exists, who made it, what will be new?</td><td>Many published models. New: a test with few labeled engines.</td></tr>
     <tr><td><b>Baseline.</b> Which simple method must the new one beat?</td><td>A linear regression on averages of the last 30 flights.</td></tr>
     <tr><td><b>Method,</b> a candidate, and the large problem that it is meant for.</td><td>A random forest, then a small network. Meant for a fleet with thousands of engines.</td></tr>
@@ -36,6 +36,20 @@
   <div class="r"><div>
     <p>A proposal is manageable if you can download the data today, if the baseline runs within two weeks, and if one training fits in a Colab session.</p>
   </div></div>
+</section>
+
+<section class="page" id="n-data" data-title="Which data you may use">
+  <h2>Which data you may use</h2>
+  <div class="r"><div>
+    <ul>
+      <li><b>Public data</b> with a license, or on a public page of an agency. Name the source and the day of the download. Where to look is in <a class="inl" href="../learn/dimensionless-groups.html#n-sources">Units and Dimensionless Groups</a>.</li>
+      <li><b>Synthetic data</b> that you make with a program. Say so in the first sentence about the data, and hand in the program.</li>
+      <li><b>Unpublished research data</b> only with a written release from their owner or sponsor before February 3. The release has to name the four places where the data will go: <b>Colab, AI tools, the clinics with classmates, and the recorded talk.</b> If one of them is not allowed, use a public or a synthetic set for the same method.</li>
+    </ul>
+    <div class="key"><b>Never:</b> data that are controlled or restricted for export, proprietary data, and data about identifiable persons. This holds for every part of the course, also for a question to an AI tool. When you are not sure, do not upload. Ask your advisor and the instructor first.</div>
+    <h3>Words for a release</h3>
+    <p>“I release the data set <i>name, size, date</i> for the project of <i>student</i> in MAE 5020, Spring 2027. It may be used in Google Colab and with commercial AI tools, shown to classmates in the project clinics, and shown in a recorded talk that is submitted in Canvas. It is not controlled, export-restricted or proprietary, and no agreement with a sponsor forbids this use. <i>Name, role, date.</i>”</p>
+  </div><aside>The project data are not published on this site, and neither are the talks.</aside></div>
 </section>
 
 <section class="page" id="n-ideas" data-title="Ideas, if you have none">
@@ -58,4 +72,28 @@
     <tr><td>Physics-informed networks, neural operators (extension)</td><td>Apr 21</td><td><a class="inl" href="../learn/physics-informed-networks.html">Physics-Informed Networks</a>, <a class="inl" href="../learn/neural-operators.html">Neural Operators</a></td></tr>
     <tr><td>Surrogate models, digital twins</td><td>Apr 26</td><td><a class="inl" href="../learn/surrogate-models.html">Surrogate Models</a>, <a class="inl" href="../learn/data-assimilation.html">Digital Twins and Data Assimilation</a></td></tr></tbody></table>
   <div class="lines"><span>My question, my data, my baseline</span></div>
+</section>
+
+<section class="page" id="n-report" data-title="The report and the talk">
+  <h2>The report and the talk</h2>
+  <div class="r"><div>
+    <p><b>Length:</b> about 8 pages with figures, without references. An appendix is allowed, but the report must be clear without it.</p>
+    <ol>
+      <li><b>Question and use</b> (about 1 page). Who acts on the answer, and which error is acceptable.</li>
+      <li><b>Data</b> (1 page). Source, permission, units, groups, gaps, and the division into training, tuning and test.</li>
+      <li><b>Baseline and method</b> (2 pages). Equations with all symbols, and what was tuned on which data.</li>
+      <li><b>Results</b> (2 pages). One table with the baseline and the method on the same held-out groups, with uncertainty.</li>
+      <li><b>Valid range, failures and cost</b> (1½ pages). Where it fails, the total cost with the training data, and what changes at full size.</li>
+      <li><b>Conclusion and “How I used AI”</b> (½ page). The answer in two sentences.</li>
+    </ol>
+  </div><aside>A figure or a number that the notebook does not make again does not count.</aside></div>
+  <h3>How the report is graded</h3>
+  <table class="words"><thead><tr><th scope="col"></th><th scope="col">Strong</th><th scope="col">Sound</th><th scope="col">Not yet</th></tr></thead><tbody>
+    <tr><th scope="row">Question and data</th><td>a decision depends on the answer; gaps and dependent rows are named</td><td>clear question, data described with units</td><td>a method in search of a question</td></tr>
+    <tr><th scope="row">Fair comparison</th><td>a baseline that was improved with the same care, on the same groups</td><td>a simple baseline on the same test data</td><td>no baseline, or one that was not tuned</td></tr>
+    <tr><th scope="row">Held-out test</th><td>whole groups, opened once, with uncertainty</td><td>whole groups held out</td><td>random rows of dependent data, or a test used for choices</td></tr>
+    <tr><th scope="row">Valid range and failures</th><td>shown with a case that fails, and explained</td><td>named</td><td>only successes</td></tr>
+    <tr><th scope="row">Notebook and writing</th><td>runs from top to bottom; each figure has one message</td><td>runs after a small repair</td><td>does not run, or results differ from the report</td></tr></tbody></table>
+  <h3>The talk: four questions</h3>
+  <p>About 10 minutes, recorded and submitted. Can a classmate from another field <b>repeat your question</b> after the first minute? Does <b>one figure</b> carry the comparison? Do you say <b>what failed</b>? Is it <b>between 8 and 12 minutes</b> long, with readable axes?</p>
 </section>

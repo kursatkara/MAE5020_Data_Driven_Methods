@@ -9,7 +9,7 @@ module.exports = ({ FIG }) => {
 
   /* ---------- averages and scatter ---------- */
   const five = [9.8, 10.4, 10.1, 9.7, 10.5], m5 = five.reduce((a, b) => a + b) / 5, v5 = five.reduce((a, b) => a + (b - m5) ** 2, 0) / 4; put('a.m', m5, 1); put('a.sum', 4 * v5, 2); put('a.var', v5, 3); put('a.sd', sqrt(v5), 2);
-  put('a.sq', 100 + 4, 0); put('a.sq%', 4, 0); put('a.ind', hypot(0.6, 0.8), 1); put('a.same', 1.4, 1);
+  put('a.bad', (9.8 + 10.4 + 10.1 + 9.7 + 99) / 5, 1); put('a.sq', 100 + 4, 0); put('a.sq%', 4, 0); put('a.ind', hypot(0.6, 0.8), 1); put('a.same', 1.4, 1);
   put('a.N', 600 / 10, 0); put('a.err', 1.5 / sqrt(60), 2); put('a.naive', 1.5 / sqrt(6000), 3); put('a.ratio', sqrt(100), 0); put('a.long', 2 * 5 * (1.5 / 0.1) ** 2 / 60, 1);
   const phi = x => exp(-x * x / 2) / sqrt(2 * PI), simpson = (g, a, b, n = 2000) => { const h = (b - a) / n; let s = g(a) + g(b); for (let i = 1; i < n; i++) s += (i % 2 ? 4 : 2) * g(a + i * h); return s * h / 3; }, inside = k => 2 * simpson(phi, 0, k);
   [1, 2, 3].forEach(k => { put('a.in' + k, 100 * inside(k), k === 3 ? 2 : 1); put('a.out' + k, 1 / (1 - inside(k)), k === 1 ? 1 : 0); });
@@ -31,7 +31,7 @@ module.exports = ({ FIG }) => {
 
   /* ---------- matrices and oscillations ---------- */
   const s1 = sqrt(3 + sqrt(5)), s2 = sqrt(3 - sqrt(5)); put('m.s1', s1, 3); put('m.s2', s2, 3); put('m.kappa', s1 / s2, 1); put('m.share', 100 * s1 * s1 / 6, 0); put('m.sq', s1 * s1 + s2 * s2, 0);
-  put('m.c', 4 / sqrt(2), 3); put('m.lag', atan2(4, 3) * 180 / PI, 1);
+  put('m.x1', 7 / 6, 2); put('m.x2', 0.5, 1); put('m.c', 4 / sqrt(2), 3); put('m.lag', atan2(4, 3) * 180 / PI, 1);
   const z = 0.05, w0 = 2 * PI, gr = -z * w0, wd = w0 * sqrt(1 - z * z); put('m.g', gr, 3); put('m.w', wd, 3); put('m.per', exp(gr * 2 * PI / wd), 2); put('m.loss', 100 * (1 - exp(gr * 2 * PI / wd)), 0); put('m.half', log(2) / -gr, 1); put('m.mu', exp(0.1 * gr), 3); put('m.arg', 0.1 * wd * 180 / PI, 1);
   { const one = (x0, [[a, b], [c, d]], name, vec, ax) => { const S = 42, O = [x0 + 150, 124], P = (x, y) => [O[0] + S * x, O[1] - S * y], th = range(0, 6.2832, 0.0628), im = (x, y) => P(a * x + b * y, c * x + d * y);
       let s = line([x0 + 6, O[1]], [x0 + 294, O[1]], 'line', 1) + line([O[0], 22], [O[0], 230], 'line', 1) + area(th.map(t => im(cos(t), sin(t))), 'soft', 'exp', 2.4) + poly([...th, 0].map(t => P(cos(t), sin(t))), 'mach', 1.8, '6 5');

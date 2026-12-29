@@ -30,7 +30,7 @@ def make(source):
         "language_info": {"name": "python"}, "colab": {"provenance": [], "toc_visible": True}})
     for i, c in enumerate(nb.cells):
         c["id"] = f"cell-{i:02d}"
-        for p in ("numpy", "scipy", "sympy", "pandas", "matplotlib", "torch"):
+        for p in ("numpy", "scipy", "sympy", "pandas", "matplotlib", "torch", "scikit-learn"):
             if f"@{p}@" in c.source:
                 c.source = c.source.replace(f"@{p}@", im.version(p).split("+")[0])
     NotebookClient(nb, timeout=300).execute()
