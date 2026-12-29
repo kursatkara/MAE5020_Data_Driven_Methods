@@ -1,7 +1,7 @@
 md(r"""
 # Surrogate models in PyTorch
 
-**MAE 5020** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/surrogate-models.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/fool-the-surrogate.html)
+**MAE 5020 Data-Driven Methods in Aerospace Engineering** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/surrogate-models.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/fool-the-surrogate.html)
 
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 

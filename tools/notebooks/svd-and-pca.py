@@ -1,7 +1,7 @@
 md(r"""
 # SVD and PCA in Python
 
-**MAE 5020** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/svd-and-pca.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/pressure-modes.html)
+**MAE 5020 Data-Driven Methods in Aerospace Engineering** · [notes and slides](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/svd-and-pca.html) · [playground](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/pressure-modes.html)
 
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 

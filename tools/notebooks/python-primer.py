@@ -1,7 +1,7 @@
 md(r"""
 # Python and NumPy in Colab
 
-**MAE 5020** · [the module](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/python-primer.html)
+**MAE 5020 Data-Driven Methods in Aerospace Engineering** · [the module](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/python-primer.html)
 
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 

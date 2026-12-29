@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: If you use these course materials, please cite them as below.
 type: software
-title: "MAE 5020: Data-Driven Methods in Aerospace Engineering"
+title: "MAE 5020 Data-Driven Methods in Aerospace Engineering"
 authors:
   - family-names: Kara
     given-names: Kursat
