@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Patterns in Data: SVD and PCA</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Matrix multiplication. Eigenvalues are repeated here.</dd></div>
       <div><dt>Afterwards you can</dt><dd>split a table of data into patterns ordered by their importance, keep the few that matter, and say how large the error is.</dd></div>
     </dl>
@@ -105,7 +105,7 @@
     {{eq:trunc}}
     <p>\(\lVert\mathbf X\rVert_F\) is the <b>Frobenius norm</b>, the root of the sum of all squared entries. No other matrix of rank \(r\) comes closer to \(\mathbf X\). This is the <b>Eckart–Young theorem</b>. The share of the squares that is kept is often called the energy:</p>
     {{eq:energy}}
-    <p>It is an energy in the physical sense only when the data are velocities. A common choice is the smallest \(r\) with \(E_r\ge99\%\). It is a habit, not a law: a pattern with a small share may still carry the physics of interest.</p>
+    <p>It is an energy in the physical sense only when the data are velocities. A common choice is the smallest \(r\) with \(E_r\ge99\%\). It is a habit, not a law. <a href="#n-many">How many modes?</a> shows a case where it fails, and a better test.</p>
   </div><aside>To store \(\mathbf X_r\) takes \(r(m+n+1)\) numbers in place of \(mn\) (problem 4).</aside></div>
   <h3>Why three patterns for the airfoil?</h3>
   <div class="r"><div>
@@ -162,6 +162,33 @@
 <section class="slide" id="s-live" data-title="Live: rank and noise">
   <h2>Too few patterns give the wrong peak, too many bring back the noise</h2>
   {{fig:rank}}
+</section>
+
+<section class="page" id="n-many" data-title="How many modes?">
+  <h2>How many modes?</h2>
+  <div class="r"><div>
+    <p>“Keep 99% of the energy” is the most common rule, and it can fail badly. Take the pressures with noise 0.20 from the last page. The truth has three patterns. The rule keeps <b>{{v:m.r99}}</b>.</p>
+    <p>The reason: noise has energy too. Here the first three terms hold only {{v:m.E3}}% of the squares, because the rest is noise. The rule then collects noise until it reaches 99%. With clean data it errs the other way, and drops a small pattern that carries physics.</p>
+    <h3>A test that needs no truth</h3>
+    <p>Measure once more. Rebuild the first data with \(r\) terms, and compare with the <b>second</b> data. Real patterns return in the second measurement, noise does not:</p>
+    <table><tr><th>Terms kept, \(r\)</th><td>1</td><td>2</td><td><b>3</b></td><td>4</td><td>11</td><td>17</td></tr>
+      <tr><th>Error against the second measurement</th><td>{{v:m.1}}</td><td>{{v:m.2}}</td><td><b>{{v:m.3}}</b></td><td>{{v:m.4}}</td><td>{{v:m.11}}</td><td>{{v:m.17}}</td></tr></table>
+  </div><aside>Root mean square errors of \(C_p\). They cannot fall below 0.20, the noise of the second measurement itself.<br><br>All 17 terms give the first data back: the error is then \(0.2\sqrt2\).</aside></div>
+  <div class="key"><b>How many modes? Four steps.</b>
+    <ol><li><b>Say what the modes are for.</b> To see the main motion, two may do. To predict a force, test the force.</li>
+      <li><b>Plot all \(\sigma_j\)</b> on a logarithmic axis. Noise forms a slow, flat tail. Look for the values that stand above it.</li>
+      <li><b>Test on data that were left out:</b> a repeated run, or later snapshots. Keep the \(r\) with the smallest error. If several are equally good, take the smallest.</li>
+      <li><b>Report</b> \(r\), the rule, the energy kept and the error on the data left out. Never the energy alone.</li></ol></div>
+  <p>If you know the size of the noise, and it is independent from point to point, there is a formula for the limit. It is on the extension page <a href="#n-noise">Which singular values are noise?</a> Here it also keeps three.</p>
+</section>
+
+<section class="slide" id="s-many" data-title="How many modes?">
+  <h2>“Keep 99%” keeps {{v:m.r99}} modes where 3 are right</h2>
+  <p>Pressures with noise 0.20. Rebuild the first measurement, compare with a second one:</p>
+  <table><tr><th>\(r\)</th><td>1</td><td>2</td><td><b>3</b></td><td>4</td><td>11</td><td>17</td></tr>
+    <tr><th>Error</th><td>{{v:m.1}}</td><td>{{v:m.2}}</td><td><b>{{v:m.3}}</b></td><td>{{v:m.4}}</td><td>{{v:m.11}}</td><td>{{v:m.17}}</td></tr></table>
+  <ul><li>Plot all \(\sigma_j\) and look for the flat tail</li><li>Test on data that were left out</li><li>Report \(r\), the rule and the error</li></ul>
+  <p class="ask">Why does noise make the 99% rule keep more modes?</p>
 </section>
 
 <!-- ===================================================== PCA ===================================================== -->
@@ -259,8 +286,8 @@
 </section>
 
 <!-- ===================================================== graduate ===================================================== -->
-<section class="page" id="n-noise" data-title="Graduate: signal or noise?">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-noise" data-title="Extension: signal or noise?">
+  <p class="eyebrow">Extension</p>
   <h2>Which singular values are noise?</h2>
   <div class="r"><div>
     <p>Let \(\mathbf X\) be a matrix of low rank plus independent errors with the standard deviation \(s\). A matrix of pure noise has singular values too, and random matrix theory says how large they get. For large \(m\) and \(n\) the biggest one is close to</p>
@@ -270,7 +297,7 @@
     {{eq:omega}}
     <p>Keep the terms with \(\sigma_j&gt;\tau\). For a square matrix \(\omega=4/\sqrt3\).</p>
   </div><aside>The result holds in the limit of large matrices with fixed \(\beta\) and rank, for independent errors of equal size.</aside></div>
-  <h3>Example 3: the pressures with noise</h3>
+  <h3>Example 4: the pressures with noise</h3>
   <div class="r"><div>
     <p class="problem">\(m=100\), \(n=17\), \(s=0.2\). Which of the measured singular values {{v:n.s3}} \((j=3)\) and {{v:n.s4}} \((j=4)\) should be kept?</p>
     <p>The floor is \(0.2(\sqrt{100}+\sqrt{17})={{v:n.floor}}\). With \(\beta=0.17\), \(\omega={{v:n.om}}\) and \(\tau={{v:n.om}}(10)(0.2)=\mathbf{{{v:n.th}}}\). The third is kept, the fourth is not. This is the right rank, found from the noisy data alone.</p>
@@ -281,19 +308,19 @@
   </div><aside>Better than cutting is shrinking: each \(\sigma_j\) is reduced by the part that noise has added to it.</aside></div>
 </section>
 
-<section class="slide" id="s-noise" data-title="Graduate: signal or noise?">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-noise" data-title="Extension: signal or noise?">
+  <p class="eyebrow">Extension</p>
   <h2>A threshold for the singular values</h2>
   <div class="c2"><div>
     {{eq:floor}}
     <p>The largest singular value of pure noise.</p>
     <div class="eq">\[ \tau=\omega(\beta)\sqrt m\,s,\qquad\beta=n/m \]</div>
     <p>Best limit for the rebuilt matrix; \(\omega(1)=4/\sqrt3\) for a square matrix, \(\omega(0.17)={{v:n.om}}\).</p>
-  </div><div class="space"><span>Example 3: \(m=100\), \(n=17\), \(s=0.2\), \(\sigma_3={{v:n.s3}}\), \(\sigma_4={{v:n.s4}}\)</span></div></div>
+  </div><div class="space"><span>Example 4: \(m=100\), \(n=17\), \(s=0.2\), \(\sigma_3={{v:n.s3}}\), \(\sigma_4={{v:n.s4}}\)</span></div></div>
 </section>
 
-<section class="page" id="n-front" data-title="Graduate: what moves is hard to compress">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-front" data-title="Extension: what moves is hard to compress">
+  <p class="eyebrow">Extension</p>
   <h2>What moves is hard to compress</h2>
   <div class="r"><div>
     <p>A shock that moves with the angle of attack, a gust front, or a vortex that drifts: one shape at many positions. A human sees a single pattern. The SVD does not, because it only adds fixed patterns with varying weights.</p>
@@ -311,8 +338,8 @@
   </div><aside>A wave that repeats, such as \(\sin(kx-\omega t)\), is an exception: two modes are enough, since it equals \(\sin kx\cos\omega t-\cos kx\sin\omega t\).</aside></div>
 </section>
 
-<section class="slide" id="s-front" data-title="Graduate: moving fronts">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-front" data-title="Extension: moving fronts">
+  <p class="eyebrow">Extension</p>
   <h2>One shape at many positions needs many modes</h2>
   {{fig:front}}
   <p class="ask">A shock moves over a wing. How would you help the SVD?</p>
@@ -344,7 +371,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

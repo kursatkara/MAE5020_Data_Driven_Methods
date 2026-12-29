@@ -5,6 +5,7 @@ module.exports = ({ near, shown, mid, spread }) => {
   { const by = {}; require('fs').readFileSync(require('path').join(__dirname, '../../notebooks/data/airfoil_self_noise.dat'), 'utf8').split(/\r?\n/).filter(l => l.trim()).forEach(l => { const w = l.trim().split('\t').map(Number), g = by[w[3]] = by[w[3]] || [0, 0]; g[0]++; g[1] += w[5]; }); const g = Object.values(by), n = k => g.reduce((a, x) => a + x[k], 0), s = u => [by[u[0]][0] + by[u[1]][0], by[u[0]][1] + by[u[1]][1]], hi = s(['55.5', '71.3']), lo = s(['31.7', '39.6']); shown('y.Re', 317 * 3048 / 15e4);shown('y.rows', n(0)); shown('y.cols', 6); shown('y.fast', hi[0]); shown('y.mf', hi[1] / hi[0]); shown('y.ms', lo[1] / lo[0]); }
   // averages
   { const u = [9.8, 10.4, 10.1, 9.7, 10.5]; let pairs = 0; for (const a of u) for (const b of u) pairs += (a - b) ** 2 / 2; shown('a.m', 50.5 / 5); shown('a.sum', pairs / 5); shown('a.var', pairs / 20); shown('a.sd', sqrt(pairs / 20)); }
+  shown('a.bad', 10.1 + (99 - 10.5) / 5);
   { const n = 1000; let s = 0; for (let i = 0; i < n; i++) s += (10 + 2 * sqrt(2) * cos(2 * PI * i / n)) ** 2 / n; shown('a.sq', s); shown('a.sq%', s - 100); }
   shown('a.ind', sqrt(0.36 + 0.64)); shown('a.same', sqrt(0.36 + 0.64 + 2 * 0.48));
   shown('a.N', 60); shown('a.err', sqrt(2.25 * 10 / 600)); shown('a.naive', sqrt(2.25 / 6000)); shown('a.ratio', sqrt(6000 / 60)); shown('a.long', 10 * 2.25 / 0.01 / 60);
@@ -15,6 +16,7 @@ module.exports = ({ near, shown, mid, spread }) => {
   for (const [T, s] of spread) { const n = 10 * T, c = exp(-0.1); let v = n; for (let k = 1; k < n; k++) v += 2 * (n - k) * c ** k; near(s / sqrt(v / n / n), 1, 0.12, `scatter of the means for T = ${T}`); }
   // matrices: the singular values of [[2,1],[0,1]] as the largest and the smallest length of A x on the unit circle
   { let hi = 0, lo = 9; for (let i = 0; i < 100000; i++) { const t = PI * i / 1e5, l = Math.hypot(2 * cos(t) + sin(t), sin(t)); hi = Math.max(hi, l); lo = Math.min(lo, l); } shown('m.s1', hi); shown('m.s2', lo); shown('m.kappa', hi / lo); shown('m.sq', 4 + 1 + 1); shown('m.share', 100 * hi * hi / (4 + 1 + 1)); }
+  { const A = [[1, 0], [1, 1], [1, 2]], b = [1, 2, 2]; let best = [1e9]; for (let i = 0; i <= 300; i++) for (let j = 0; j <= 100; j++) { const x = [i / 150, j / 100], e = A.reduce((s, r, k) => s + (r[0] * x[0] + r[1] * x[1] - b[k]) ** 2, 0); if (e < best[0]) best = [e, ...x]; } shown('m.x1', best[1]); shown('m.x2', best[2]); }
   shown('m.c', (3 + 1) / 1.41421356);
   { let best = 0, at = 0; for (let i = 0; i < 36000; i++) { const t = i / 100, x = 3 * cos(t * PI / 180) + 4 * sin(t * PI / 180); if (x > best) { best = x; at = t; } } shown('m.lag', at); near(best, 5, 1e-6, 'amplitude of 3 cos + 4 sin'); }
   // the damped oscillator, integrated in time (Runge–Kutta): its maxima give the period and the loss per cycle

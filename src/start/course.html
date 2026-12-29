@@ -10,13 +10,32 @@
       <li><b>Before Monday:</b> look at the week in the <a class="inl" href="../index.html#schedule">schedule</a>. If a module of the basics is listed and your starting check points to it, do it first.</li>
       <li><b>After each class:</b> read the core pages of the section, and solve the warm-up and standard problems. They check your answers and explain usual mistakes.</li>
       <li><b>Run the notebook</b> from top to bottom. Then do the core tasks of the homework at its end.</li>
-      <li><b>Read the paper</b>, if there is one, and answer the five questions below in half a page.</li>
+      <li><b>Read the paper</b>, if there is one, only the pages that the schedule names, and answer the five questions below in half a page.</li>
       <li><b>Take one step in your <a class="inl" href="project.html">project</a>.</b> The schedule names it.</li>
     </ol>
     <p>Stuck for 30 minutes? Write down what you tried, and ask in office hours, by email or in the next clinic. This is part of the course and not a sign that you do not belong in it.</p>
-  </div><aside><b>Core</b> pages and tasks are for everyone and give full marks. <b>Extension</b> pages and tasks are for those who want more. In sections marked as taken from another course, “Graduate” pages are extensions.</aside></div>
+  </div><aside><b>Core</b> pages and tasks are for everyone and give full marks. <b>Extension</b> pages and tasks are for those who want more. The box above each section lists both.</aside></div>
   <h3>Five questions for each paper</h3>
   <p>What does it claim? On which data? Against which baseline? Which one figure carries the argument? Where would the method fail in aerospace use?</p>
+</section>
+
+<section class="page" id="n-outcomes" data-title="What you will be able to do">
+  <h2>What you will be able to do</h2>
+  <p>After the course you can do six things. Each one is practiced in the weeks beside it and graded in the last column.</p>
+  <table class="words"><thead><tr><th scope="col">You can</th><th scope="col">Weeks</th><th scope="col">Graded in</th></tr></thead><tbody>
+    <tr><td><b>Prepare data.</b> Turn a source into a matrix with units, dimensionless groups, rows that belong together, and a list of its gaps</td><td>1, 2</td><td>homework 1 and 2, proposal, check 1</td></tr>
+    <tr><td><b>Fit and test.</b> Fit a model, say how sure it is, and compare it with a baseline on whole groups that it has not seen</td><td>2, 3, 7, 8</td><td>homework 3, 7 and 8, check 1, report</td></tr>
+    <tr><td><b>Find patterns.</b> Derive and compute the SVD, PCA and POD, and defend the number of patterns that you keep</td><td>4, 5</td><td>homework 4 and 5, check 1</td></tr>
+    <tr><td><b>Train networks.</b> Derive the gradient, write the training with tuning data, and say when a simpler model is as good</td><td>6, 7, 13, 14</td><td>homework 6, 7, 13 and 14, check 2</td></tr>
+    <tr><td><b>Give honest error bars.</b> Compute a prediction with its uncertainty and check whether the band holds</td><td>2, 8, 9, 15</td><td>homework 2 and 9, check 2, report</td></tr>
+    <tr><td><b>Learn from time series.</b> Find frequencies, states and equations in measured records, and test the forecast</td><td>10, 11, 12</td><td>homework 10, 11 and 12</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The project joins them: you choose a method for a question from aerospace engineering, defend the choice, and state where it holds and what it costs.</p>
+    <h3>What you need before the course</h3>
+    <p>Calculus with derivatives of several variables, vectors and matrices as in a first course on linear algebra, and the will to program. You do not need machine learning, statistics beyond an average, or aerodynamics. The <a class="inl" href="starting-check.html">starting check</a> takes about 30 minutes and names the modules to repeat.</p>
+    <h3>What the two short checks cover</h3>
+    <p><b>February 10,</b> weeks 1 to 4: shapes and units of a data matrix, counting groups, mean and standard error, a line by least squares, a fair split, an SVD of a \(2\times2\) matrix. <b>March 10,</b> weeks 5 to 8: energy of POD modes, one step of gradient descent, one derivative by the chain rule, measures of error, Bayes’ rule. Work with the warm-up and standard problems of these sections.</p>
+  </div><aside>Sections still in preparation will be on the site before their class. A check asks only for what was taught.</aside></div>
 </section>
 
 <section class="page" id="n-homework" data-title="Homework, and what good work looks like">
@@ -39,19 +58,51 @@
   <p>You complete three depth tasks during the term. One is an extension task of your choice, or a module of the basics with a small aerospace problem solved with it. At least one of the three is an extension. A task that is “not yet” can be improved and handed in again.</p>
 </section>
 
+<section class="page" id="n-reading" data-title="Textbook and papers">
+  <h2>Textbook and papers</h2>
+  <div class="r"><div>
+    <p><b>Textbook, recommended and not required:</b> S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd edition, Cambridge University Press, 2022. The notes on this site are complete without it. The book is a second explanation, with more theory. Its videos, data and programs are free at <a class="inl" href="https://www.databookuw.com/">databookuw.com</a>.</p>
+  </div><aside>The numbers are those of the second edition. The first edition counts some chapters differently.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Week</th><th scope="col">Sections of the book</th><th scope="col">Paper</th><th scope="col">Read</th></tr></thead><tbody>{{reading}}</tbody></table>
+  <p class="note">When a link leads to a publisher that asks for money, look the title up at the <a class="inl" href="https://library.okstate.edu/">OSU Library</a>. Do not pay for a paper.</p>
+</section>
+
 <section class="page" id="n-grading" data-title="Grading">
   <h2>Grading</h2>
   <table class="words"><thead><tr><th scope="col">Part</th><th scope="col">Share</th><th scope="col">Graded on</th></tr></thead><tbody>
     <tr><th scope="row">Core homework</th><td>15%</td><td>correct work and a clear explanation</td></tr>
     <tr><th scope="row">Three depth tasks</th><td>10%</td><td>complete and explained, or not yet</td></tr>
     <tr><th scope="row">Papers</th><td>5%</td><td>complete and thoughtful, or not yet</td></tr>
-    <tr><th scope="row">Two short checks in class</th><td>10%</td><td>15 minutes on paper on February 10 and March 10, without AI, on the core only; one retake</td></tr>
+    <tr><th scope="row">Two short checks in class</th><td>10%</td><td>15 minutes on paper on February 10 and March 10, without AI, on the <a class="inl" href="#n-outcomes">listed topics</a>; one retake</td></tr>
     <tr><th scope="row">Proposal, revision 1, final proposal</th><td>15%</td><td>a clear question, usable data, a fair baseline, a response to comments</td></tr>
     <tr><th scope="row">Two progress reports</th><td>10%</td><td>evidence, and an honest account of problems</td></tr>
-    <tr><th scope="row">Final report and notebook</th><td>25%</td><td>the question, a fair comparison, a held-out test, the valid range, failures, a notebook that runs</td></tr>
-    <tr><th scope="row">Recorded talk</th><td>10%</td><td>clear to a classmate from another field</td></tr></tbody></table>
+    <tr><th scope="row">Final report and notebook</th><td>25%</td><td>the five lines of the <a class="inl" href="project.html#n-report">rubric</a></td></tr>
+    <tr><th scope="row">Recorded talk</th><td>10%</td><td>the <a class="inl" href="project.html#n-report">four questions</a> for the talk</td></tr></tbody></table>
   <div class="r"><div>
     <p>There are no other exams. The core has one standard for everyone, and no extension is needed for full marks on homework. A difficult method and a high accuracy give no extra points. A careful regression can score as high as a transformer.</p>
     <div class="key"><b>AI tools</b> are encouraged, and you cite how you used them. You are responsible for every result and must be able to explain every line that you hand in.</div>
   </div></div>
+</section>
+
+<section class="page" id="n-notation" data-title="One table of symbols">
+  <h2>One table of symbols</h2>
+  <p>Each field has its own letters and words. This page says which ones change from section to section.</p>
+  <h3>One observation, many names</h3>
+  <table class="words"><thead><tr><th scope="col">Section</th><th scope="col">One observation is</th><th scope="col">Number</th><th scope="col">Values in each</th></tr></thead><tbody>
+    <tr><td>Data as a Matrix, Least Squares, Neural Networks</td><td><b>sample</b>, a <b>row</b></td><td>\(m\)</td><td>\(n\), in a model \(p\)</td></tr>
+    <tr><td>SVD and PCA</td><td><b>case</b>, a <b>column</b></td><td>\(n\)</td><td>\(m\)</td></tr>
+    <tr><td>Proper Orthogonal Decomposition</td><td><b>snapshot</b>, a column</td><td>\(M\)</td><td>\(N\)</td></tr>
+    <tr><td>Dynamic Mode Decomposition</td><td>snapshot, a column</td><td>\(m+1\)</td><td>\(n\)</td></tr>
+    <tr><td>Autoencoders</td><td>snapshot</td><td>\(m\)</td><td>\(n\)</td></tr></tbody></table>
+  <p>A snapshot matrix is the transpose of a table. In code, print the shape before you use a formula.</p>
+  <h3>Letters with more than one meaning</h3>
+  <table class="words"><thead><tr><th scope="col">Letter</th><th scope="col">Meaning in each section</th></tr></thead><tbody>
+    <tr><td>\(\lambda\)</td><td>strength of a penalty (Least Squares) · mean square of a coefficient (POD) · eigenvalue of the rule in time (DMD) · threshold (Governing Equations) · second derivative of the loss (Neural Networks) · weight of a part of the loss (Physics-Informed Networks) · weight of the prior (Closures) · bold \(\boldsymbol\lambda\): adjoint solution</td></tr>
+    <tr><td>\(s\)</td><td>standard deviation estimated from data (Data as a Matrix, Averages, Least Squares) · standard deviation of the noise (SVD) · size of the functions (Gaussian Processes) · stress (Closures) · bold \(\boldsymbol s\): snapshot</td></tr>
+    <tr><td>\(\sigma\)</td><td>true standard deviation of an error (Averages, Bayes, Gaussian Processes) · with an index, \(\sigma_j\): singular value (SVD) · nonlinear function of a neuron (Neural Operators)</td></tr>
+    <tr><td>\(m\)</td><td>number of samples · number of points (SVD) · mean of a distribution (Bayes, Gaussian Processes) · number of members (Digital Twins) · camber (Surrogates)</td></tr>
+    <tr><td>\(\mathbf C\)</td><td>covariance matrix of data (Averages, SVD) · covariance after the data (Bayes) · choice of the sensors (Flow Fields from a Few Sensors)</td></tr>
+    <tr><td>\(r\)</td><td>rank (Groups, SVD) · correlation coefficient (Averages) · residual (Least Squares, Physics-Informed Networks)</td></tr>
+    <tr><td>\(\mathbf A\)</td><td>dimension matrix (Groups) · matrix of the model (Least Squares) · rule from one snapshot to the next (DMD)</td></tr></tbody></table>
+  <p class="note">Everywhere: bold capitals are matrices, bold small letters are vectors, a hat is a prediction, a bar is a mean. The page “Key equations” of each section has its complete list.</p>
 </section>

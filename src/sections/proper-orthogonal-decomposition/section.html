@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Proper Orthogonal Decomposition</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first four pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>The SVD and principal components, and the kinetic energy of a flow.</dd></div>
       <div><dt>Afterwards you can</dt><dd>find the modes with the most energy in an unsteady flow, read them, and rebuild the flow from a few of them.</dd></div>
     </dl>
@@ -229,8 +229,8 @@
 </section>
 
 <!-- ===================================================== Galerkin ===================================================== -->
-<section class="page" id="n-galerkin" data-title="Graduate: a model of the coefficients">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-galerkin" data-title="Extension: a model of the coefficients">
+  <p class="eyebrow">Extension</p>
   <h2>From modes to a model: Galerkin projection</h2>
   <div class="r"><div>
     <p>Insert {{ref:split}} with \(r\) modes into the Navier–Stokes equations and take the product with each mode. The convective term is quadratic in the velocity, so the coefficients obey ordinary differential equations with a quadratic right side:</p>
@@ -252,8 +252,8 @@
   </ul>
 </section>
 
-<section class="slide" id="s-galerkin" data-title="Graduate: Galerkin projection">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-galerkin" data-title="Extension: Galerkin projection">
+  <p class="eyebrow">Extension</p>
   <h2>From modes to a model</h2>
   <div class="c2 w"><div>
     {{eq:galerkin}}
@@ -263,8 +263,8 @@
 </section>
 
 <!-- ===================================================== SPOD ===================================================== -->
-<section class="page" id="n-spod" data-title="Graduate: spectral POD">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-spod" data-title="Extension: spectral POD">
+  <p class="eyebrow">Extension</p>
   <h2>One frequency at a time: spectral POD</h2>
   <div class="r"><div>
     <p>A turbulent jet or a wake at a high Reynolds number contains many frequencies. Ordinary POD mixes them in one mode if this gives more energy. When time-resolved data are available and the statistics are steady, Lumley’s idea can be applied to each frequency by itself.</p>
@@ -279,14 +279,14 @@
   </div><aside>Here 2048 samples, \(N_f=64\), 50% overlap, a \(\sin^2\) window, \(N_b={{v:sp.B}}\). Towne, Schmidt and Colonius (2018) show how spectral POD, dynamic mode decomposition and resolvent analysis are related.</aside></div>
 </section>
 
-<section class="slide" id="s-spod" data-title="Graduate: spectral POD">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-spod" data-title="Extension: spectral POD">
+  <p class="eyebrow">Extension</p>
   <h2>Spectral POD separates two waves</h2>
   {{fig:spod}}
 </section>
 
-<section class="slide" id="s-spod2" data-title="Graduate: spectral POD, the method">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-spod2" data-title="Extension: spectral POD, the method">
+  <p class="eyebrow">Extension</p>
   <h2>A POD at each frequency</h2>
   {{eq:spod}}
   <div class="c2"><ol><li>Cut the record into overlapping blocks</li><li>Window and Fourier transform each block</li><li>At each frequency: POD of the block transforms</li></ol><div>
@@ -321,7 +321,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

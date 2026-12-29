@@ -6,7 +6,7 @@
     <p class="eyebrow">AI for simulation and design</p>
     <h1>Neural Networks</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, derivatives and the chain rule.</dd></div>
       <div><dt>Afterwards you can</dt><dd>build a small network, train it by hand and by computer, choose the step size, and judge the result with data it has not seen.</dd></div>
     </dl>
@@ -291,8 +291,8 @@ print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
 </section>
 
 <!-- ===================================================== graduate ===================================================== -->
-<section class="page" id="n-can" data-title="Graduate: what a network can represent">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-can" data-title="Extension: what a network can represent">
+  <p class="eyebrow">Extension</p>
   <h2>What a network can represent</h2>
   <div class="r"><div>
     <p>A network with <b>one</b> hidden layer can approximate every continuous function on a closed and bounded region as closely as we like, if it has enough units (Cybenko 1989). This theorem is often quoted for more than it says. It does not say how many units are needed, and not that training finds the weights.</p>
@@ -308,16 +308,16 @@ print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
   </div></div>
 </section>
 
-<section class="slide" id="s-can" data-title="Graduate: width and depth">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-can" data-title="Extension: width and depth">
+  <p class="eyebrow">Extension</p>
   <h2>Width adds pieces, depth multiplies them</h2>
   {{fig:tent}}
   {{eq:interp}}
   <p class="ask">What does the approximation theorem promise, and what not?</p>
 </section>
 
-<section class="page" id="n-back" data-title="Graduate: backpropagation, and what is learned first">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-back" data-title="Extension: backpropagation, and what is learned first">
+  <p class="eyebrow">Extension</p>
   <h2>Backpropagation, and what is learned first</h2>
   <div class="r"><div>
     <p>For a network with \(L\) layers, let \(\boldsymbol\delta_\ell\) be the derivative of \(J\) with respect to the input of the \(\tanh\) in layer \(\ell\). For one training point:</p>
@@ -332,16 +332,16 @@ print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
   </div><aside>64 points, method Adam with \(\eta=0.01\), one random start. The short wave is resolved by 8 points per period, so the data are not the reason.</aside></div>
 </section>
 
-<section class="slide" id="s-back" data-title="Graduate: backpropagation">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-back" data-title="Extension: backpropagation">
+  <p class="eyebrow">Extension</p>
   <h2>Backpropagation in matrix form</h2>
   {{eq:backout}}
   {{eq:backgrad}}
   <p class="ask">What must be kept from the pass forward? What does this mean for a network with 100 layers?</p>
 </section>
 
-<section class="slide" id="s-waves" data-title="Graduate: long waves first">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-waves" data-title="Extension: long waves first">
+  <p class="eyebrow">Extension</p>
   <h2>Long waves are learned first</h2>
   {{fig:waves}}
   <p class="ask">Which parts of a flow field would a network learn last?</p>
@@ -372,7 +372,7 @@ print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

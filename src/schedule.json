@@ -29,9 +29,8 @@
    ],
    "theme": "Foundations",
    "homework": "Build the data matrix of the airfoil noise set, with units; find the dimensionless groups of a drag problem",
-   "paper": "Harris et al. 2020, Array programming with NumPy",
    "due": "Starting check",
-   "order": "Starting check. Python, if the check sends you there. Data as a Matrix with its notebook. Units and Dimensionless Groups with its notebook. The core tasks of homework 1. The paper.",
+   "order": "Starting check. Python, if the check sends you there. Data as a Matrix with its notebook. Units and Dimensionless Groups with its notebook. The core tasks of homework 1. No paper this week.",
    "tasks": [
     [
      "tasks, part A",
@@ -41,8 +40,7 @@
      "tasks, part B",
      "dimensionless-groups"
     ]
-   ],
-   "paper_url": "https://doi.org/10.1038/s41586-020-2649-2"
+   ]
   },
   {
    "week": 2,
@@ -59,21 +57,25 @@
     "averages-and-noise"
    ],
    "pages": [
-    "averages-and-scatter"
+    "averages-and-scatter",
+    "matrices-and-oscillations",
+    "derivatives-and-gradients"
    ],
    "theme": "Foundations",
    "note": "No class on Monday, January 18: university holiday.",
    "homework": "Average, scatter and covariance of repeated measurements",
-   "paper": "Brunton et al. 2021, Data-driven aerospace engineering",
    "project": "Choose an area",
-   "paper_url": "https://doi.org/10.2514/1.J060131",
    "tasks": [
     [
      "tasks",
      "averages-and-noise"
     ]
    ],
-   "order": "Averages and Scatter, if statistics is new to you. Averages, Scatter and Noise with its notebook. The core tasks of homework 2. The paper."
+   "order": "Averages and Scatter, if statistics is new to you. Averages, Scatter and Noise with its notebook. The core tasks of homework 2. The paper. With one class this week, there is time for the Basics on matrices and derivatives, which week 3 needs.",
+   "paper": "Brunton et al. 2021, Data-driven aerospace engineering",
+   "paper_url": "https://doi.org/10.2514/1.J060131",
+   "read": "Sections 1 and 3, about 6 pages.",
+   "paper_free": "https://arxiv.org/abs/2008.10740"
   },
   {
    "week": 3,
@@ -94,21 +96,21 @@
     "least-squares"
    ],
    "homework": "Fit airfoil noise by least squares; compare random rows with whole configurations held out",
-   "paper": "Tibshirani 1996, the lasso, selected pages",
    "project": "Find the data: answer the six questions for one data set",
    "pages": [
-    "matrices-and-oscillations",
-    "derivatives-and-gradients",
     "four-cases"
    ],
-   "paper_url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x",
    "tasks": [
     [
      "tasks",
      "least-squares"
     ]
    ],
-   "order": "The two Basics pages on matrices and on derivatives, if these are new to you. Least Squares up to “On the computer” before Wednesday, the rest after it, with its notebook. The core tasks of homework 3. The paper."
+   "order": "Least Squares up to “On the computer” before Wednesday, the rest after it, with its notebook. The core tasks of homework 3. The paper.",
+   "paper": "Harris et al. 2020, Array programming with NumPy",
+   "paper_url": "https://doi.org/10.1038/s41586-020-2649-2",
+   "read": "The whole paper, 6 pages, open access.",
+   "book": "1.4, 4.1, 4.3 and 4.6"
   },
   {
    "week": 4,
@@ -130,7 +132,11 @@
    ],
    "soon": "eigenvalues and eigenvectors",
    "homework": "Short: one 2 × 2 eigenvalue problem and an image compressed by SVD",
-   "due": "Project proposal, Feb 3"
+   "due": "Project proposal, Feb 3",
+   "paper": "Tibshirani 1996, the lasso",
+   "paper_url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x",
+   "read": "Sections 1 to 3, pages 267 to 275.",
+   "book": "1.1 to 1.4"
   },
   {
    "week": 5,
@@ -151,9 +157,11 @@
     "proper-orthogonal-decomposition"
    ],
    "homework": "POD of the cylinder wake and the number of modes",
-   "paper": "Turk and Pentland 1991, Eigenfaces for recognition",
    "project": "Load and plot the data",
-   "paper_url": "https://doi.org/10.1162/jocn.1991.3.1.71"
+   "paper": "Turk and Pentland 1991, Eigenfaces for recognition",
+   "paper_url": "https://doi.org/10.1162/jocn.1991.3.1.71",
+   "read": "Pages 71 to 76, up to the summary of the procedure.",
+   "book": "1.5 to 1.7, 12.1 and 12.2"
   },
   {
    "week": 6,
@@ -175,7 +183,9 @@
    ],
    "soon": "gradient descent and stochastic optimization",
    "homework": "Short: gradient descent with three learning rates",
-   "due": "Proposal, revision 1, Feb 17"
+   "due": "Proposal, revision 1, Feb 17",
+   "book": "4.2 and 6.1 to 6.4",
+   "project": "Score one simple baseline"
   },
   {
    "week": 7,
@@ -197,7 +207,8 @@
    "soon": "logistic regression",
    "homework": "Backpropagation by hand, then a network in PyTorch for airfoil noise",
    "project": "Improve the baseline",
-   "note": "The training program is in the section on neural networks: <a class=\"inl\" href=\"learn/neural-networks.html#n-routine\">how networks are trained in practice</a>."
+   "note": "The training program is in the section on neural networks: <a class=\"inl\" href=\"learn/neural-networks.html#n-routine\">how networks are trained in practice</a>.",
+   "book": "5.2, 5.6 and 6.4"
   },
   {
    "week": 8,
@@ -219,7 +230,8 @@
    ],
    "soon": "trees, forests and clustering",
    "homework": "Short: a forest on airfoil noise, tested on a chord length not used in training",
-   "due": "Final proposal, Mar 3"
+   "due": "Final proposal, Mar 3",
+   "book": "5.3 and 5.8"
   },
   {
    "week": 9,
@@ -240,16 +252,19 @@
     "gaussian-processes"
    ],
    "homework": "A Gaussian process on airfoil noise with a check of its error bars; then open the sealed test once and score all models",
-   "paper": "Jones et al. 1998, Efficient global optimization, selected pages",
    "project": "First run of the method",
-   "paper_url": "https://doi.org/10.1023/A:1008306431147"
+   "paper": "Jones et al. 1998, Efficient global optimization",
+   "paper_url": "https://doi.org/10.1023/A:1008306431147",
+   "read": "Sections 1, 2, 4.1 and 4.2, pages 455 to 466 and 469 to 476.",
+   "paper_free": "https://www.stat.ubc.ca/~will/docs/JonSchWel1998_global_optimization.pdf"
   },
   {
    "week": 0,
    "starts": "2027-03-15",
    "title": "Spring break",
    "about": "",
-   "sections": []
+   "sections": [],
+   "id": "break"
   },
   {
    "week": 10,
@@ -270,7 +285,8 @@
    "theme": "Dynamics and time",
    "soon": "spectra and state space",
    "homework": "Short: the spectrum of one vibration signal",
-   "due": "Progress report 1, Mar 24"
+   "due": "Progress report 1, Mar 24",
+   "book": "2.1, 2.2 and 8.2"
   },
   {
    "week": 11,
@@ -292,9 +308,12 @@
    ],
    "soon": "the Kalman filter. Until then: the last pages of <a class=\"inl\" href=\"learn/flow-from-sensors.html\">Flow Fields from a Few Sensors</a>",
    "homework": "DMD of the cylinder wake with added noise",
-   "paper": "Brunton et al. 2016, Discovering governing equations from data, before the class on April 5",
-   "project": "Compare with the baseline",
-   "paper_url": "https://doi.org/10.1073/pnas.1517384113"
+   "project": "First full run of the method",
+   "paper": "Brunton et al. 2016, Discovering governing equations from data",
+   "paper_url": "https://doi.org/10.1073/pnas.1517384113",
+   "read": "In the free copy: Sections 1, 3.1 and 4.2, about 7 pages, before the class on April 5.",
+   "paper_free": "https://arxiv.org/abs/1509.03580",
+   "book": "7.2 and 8.5"
   },
   {
    "week": 12,
@@ -315,8 +334,9 @@
     "governing-equations"
    ],
    "homework": "Short: SINDy on a pendulum, with a check of units and energy",
-   "project": "First full run of the method",
-   "note": "Friday, April 9 is the withdrawal deadline."
+   "project": "Compare with the baseline on held-out groups",
+   "note": "Friday, April 9 is the withdrawal deadline.",
+   "book": "7.3"
   },
   {
    "week": 13,
@@ -338,9 +358,11 @@
    ],
    "soon": "convolutional networks",
    "homework": "Short: a small convolutional network from a starter notebook",
-   "paper": "Vaswani et al. 2017, Attention is all you need, selected pages",
    "due": "Progress report 2, Apr 14",
-   "paper_url": "https://arxiv.org/abs/1706.03762"
+   "paper": "Vaswani et al. 2017, Attention is all you need",
+   "paper_url": "https://arxiv.org/abs/1706.03762",
+   "read": "Sections 1 to 3, pages 1 to 6. Free.",
+   "book": "6.5 and 6.8"
   },
   {
    "week": 14,
@@ -363,10 +385,13 @@
    ],
    "soon": "sequences, attention and transformers",
    "homework": "Remaining life of a turbofan with whole engines held out",
-   "paper": "Raissi et al. 2019, Physics-informed neural networks, selected pages",
    "project": "Write the report",
+   "note": "Neural operators are an extension, for reading and for a depth task.",
+   "paper": "Raissi et al. 2019, Physics-informed neural networks",
    "paper_url": "https://doi.org/10.1016/j.jcp.2018.10.045",
-   "note": "Neural operators are an extension, for reading and for a depth task."
+   "read": "In the free preprint, part I: Sections 1 and 2.",
+   "paper_free": "https://arxiv.org/abs/1711.10561",
+   "book": "6.7 and 14.5"
   },
   {
    "week": 15,
@@ -387,15 +412,62 @@
     "surrogate-models",
     "data-assimilation"
    ],
-   "paper": "McGreivy and Hakim 2024, on weak baselines, discussed in class",
    "project": "Report and talk",
    "note": "Final report and recorded talk: Wednesday, May 5.",
-   "paper_url": "https://doi.org/10.1038/s42256-024-00897-5"
+   "paper": "McGreivy and Hakim 2024, on weak baselines",
+   "paper_url": "https://doi.org/10.1038/s42256-024-00897-5",
+   "read": "The introduction and “Weak baselines”, about 6 pages, discussed in class.",
+   "paper_free": "https://arxiv.org/abs/2407.07218"
+  },
+  {
+   "week": 0,
+   "id": "finals",
+   "starts": "2027-05-03",
+   "title": "Finals week",
+   "about": "No class and no written exam.",
+   "sections": [],
+   "due": "Final report, notebook and recorded talk, May 5"
   }
  ],
  "optional": [
   "flow-from-sensors",
   "differentiable-solvers",
   "learned-closures"
+ ],
+ "over": "2027-05-07",
+ "extensions": [
+  "neural-operators"
+ ],
+ "checks": [
+  {
+   "day": "2027-02-10",
+   "on": {
+    "data-as-a-matrix": "shapes and units of a data matrix, rows that belong together",
+    "dimensionless-groups": "units, the number of groups, what a group says",
+    "averages-and-noise": "mean, standard deviation, covariance, standard error",
+    "least-squares": "a line by hand, training and test on whole groups, a leak",
+    "svd-and-pca": "the SVD of a 2 × 2 matrix, energy and rank"
+   },
+   "sections": [
+    "data-as-a-matrix",
+    "dimensionless-groups",
+    "averages-and-noise",
+    "least-squares",
+    "svd-and-pca"
+   ]
+  },
+  {
+   "day": "2027-03-10",
+   "on": {
+    "proper-orthogonal-decomposition": "the energy of modes, why modes come in pairs",
+    "neural-networks": "one step of gradient descent, one derivative by the chain rule, training and test",
+    "bayesian-estimation": "Bayes’ rule, two normal distributions"
+   },
+   "sections": [
+    "proper-orthogonal-decomposition",
+    "neural-networks",
+    "bayesian-estimation"
+   ]
+  }
  ]
 }

@@ -2,7 +2,7 @@
   <div class="first">
   <p class="eyebrow">Bridge</p>
   <h1>Matrices and Oscillations</h1>
-  <dl class="facts"><div><dt>For</dt><dd>Readers who meet modes, stability or fits to data without a course in linear algebra.</dd></div><div><dt>Before you start</dt><dd>Vectors, derivatives, sine and cosine, as in <a class="inl" href="https://kursatkara.github.io/open-aerodynamics/start/mathematics.html">The Mathematics You Need</a>.</dd></div><div><dt>Afterwards you can</dt><dd>say what eigenvalues, singular values and a complex amplitude mean for a flow.</dd></div></dl>
+  <dl class="facts"><div><dt>For</dt><dd>Readers who meet modes, stability or fits to data without a course in linear algebra.</dd></div><div><dt>Before you start</dt><dd>Vectors, sine and cosine, and derivatives, as in <a class="inl" href="derivatives-and-gradients.html">Derivatives and Gradients</a>.</dd></div><div><dt>Afterwards you can</dt><dd>say what eigenvalues, singular values and a complex amplitude mean for a flow.</dd></div></dl>
   </div>
   <div class="r"><div>
     <h2>What a matrix does</h2>
@@ -23,6 +23,26 @@
     {{eq:eigen}}
     <p>The matrix above has \(\boldsymbol v=(1,1)\) with \(\lambda=3\) and \(\boldsymbol v=(1,-1)\) with \(\lambda=1\). Check it: \((2+1,\,1+2)=3\,(1,1)\).</p>
   </div><aside>A symmetric matrix has real eigenvalues, and its eigenvectors can be chosen at right angles.</aside></div>
+</section>
+
+<section class="page" id="n-shapes" data-title="Shapes, and more equations than unknowns">
+  <h2>Shapes: which products are possible?</h2>
+  <div class="r"><div>
+    <p>A matrix with \(m\) rows and \(n\) columns has the <b>shape</b> \(m\times n\). A product exists only if the inner numbers agree, and the outer numbers give the shape of the result:</p>
+    {{eq:shapes}}
+    <p>So \((4\times3)\) times \((3\times2)\) gives \((4\times2)\), and the product in the other order does not exist. A vector with \(n\) entries is a matrix of the shape \(n\times1\). The transpose \(\mathbf A^{\mathsf T}\) swaps rows and columns, so \(\mathbf A^{\mathsf T}\mathbf A\) is always square, \(n\times n\).</p>
+  </div><aside>In NumPy, <code>A.shape</code> prints the shape, <code>A @ B</code> is this product and <code>A.T</code> the transpose. <code>A * B</code> multiplies entry by entry and is something else.</aside></div>
+  <h2>More equations than unknowns</h2>
+  <div class="r"><div>
+    <p>With data there are usually many more equations than unknowns, one for each measurement. Then \(\mathbf A\) is tall, and in general no \(\boldsymbol x\) satisfies all of them. We look for the \(\boldsymbol x\) with the smallest sum of squared errors. It solves a small square system, the <b>normal equations</b>:</p>
+    {{eq:tall}}
+    <h3>Example: a line through three points</h3>
+    <p class="problem">Find the line \(y=x_1+x_2t\) for the measurements \(y=1,\,2,\,2\) at \(t=0,\,1,\,2\).</p>
+    <p>Three equations, two unknowns: \(x_1=1\), \(x_1+x_2=2\) and \(x_1+2x_2=2\). The first two give \(x_2=1\), and then the third is wrong. The normal equations are</p>
+    {{eq:three}}
+    <p>with the solution \(x_1=7/6={{v:m.x1}}\) and \(x_2=\mathbf{ {{v:m.x2}} }\). The errors are \(-1/6\), \(+1/3\) and \(-1/6\). Their sum is zero, and so is their product with \(t\): the error is orthogonal to both columns of \(\mathbf A\).</p>
+    <div class="key"><b>To remember.</b> Fewer equations than unknowns: many solutions. As many: usually one. More: usually none, and least squares gives the closest.</div>
+  </div><aside>Shapes here: \(\mathbf A\) is \(3\times2\), \(\mathbf A^{\mathsf T}\mathbf A\) is \(2\times2\), \(\mathbf A^{\mathsf T}\boldsymbol b\) is \(2\times1\).<br><br>In practice use <code>np.linalg.lstsq(A, b)</code>. The section on least squares says why.</aside></div>
 </section>
 
 <section class="page" id="n-projection" data-title="Projection and the SVD">

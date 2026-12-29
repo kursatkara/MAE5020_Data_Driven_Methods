@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Flow Fields from a Few Sensors</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, the SVD, and proper orthogonal decomposition.</dd></div>
       <div><dt>Afterwards you can</dt><dd>rebuild a flow field from a few measured values, choose good places for sensors, and predict the error.</dd></div>
     </dl>
@@ -167,8 +167,8 @@
 </section>
 
 <!-- ===================================================== prior ===================================================== -->
-<section class="page" id="n-prior" data-title="Graduate: use what is known about the modes">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-prior" data-title="Extension: use what is known about the modes">
+  <p class="eyebrow">Extension</p>
   <h2>Use what is known about the modes</h2>
   <div class="r"><div>
     <p>Least squares treats all coefficients alike. A value of 5 for the tenth mode is as good as for the first. But the snapshots tell more: coefficient \(a_j\) has the mean 0 and the variance \(\lambda_j\), and the \(\lambda_j\) fall quickly. With \(\boldsymbol\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_r)\) the best linear estimate is</p>
@@ -183,16 +183,16 @@
   </div></div>
 </section>
 
-<section class="slide" id="s-prior" data-title="Graduate: weigh the modes">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-prior" data-title="Extension: weigh the modes">
+  <p class="eyebrow">Extension</p>
   <h2>With the variances, more modes do no harm</h2>
   {{fig:prior}}
   {{eq:prior}}
 </section>
 
 <!-- ===================================================== filter ===================================================== -->
-<section class="page" id="n-filter" data-title="Graduate: one sensor and time">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-filter" data-title="Extension: one sensor and time">
+  <p class="eyebrow">Extension</p>
   <h2>One sensor and time</h2>
   <div class="r"><div>
     <p>One sensor cannot tell two modes apart at one instant. But the coefficients follow a rule, \(\boldsymbol a_k=\mathbf A\boldsymbol a_{k-1}\), which dynamic mode decomposition can find. Then old readings help. The <b>Kalman filter</b> keeps an estimate \(\boldsymbol a\) and its covariance \(\mathbf P\), and repeats two steps. First it predicts:</p>
@@ -207,14 +207,14 @@
   </div><aside>\(\mathbf Q=0.01^2\boldsymbol\Lambda\). With \(\mathbf Q=0\) the filter would stop listening after a while.</aside></div>
 </section>
 
-<section class="slide" id="s-filter" data-title="Graduate: Kalman filter">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-filter" data-title="Extension: Kalman filter">
+  <p class="eyebrow">Extension</p>
   <h2>One sensor, but many readings</h2>
   {{fig:filter}}
 </section>
 
-<section class="slide" id="s-filter2" data-title="Graduate: predict and correct">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-filter2" data-title="Extension: predict and correct">
+  <p class="eyebrow">Extension</p>
   <h2>Predict, then correct</h2>
   <div class="c2 w"><div>
     {{eq:predict}}
@@ -272,7 +272,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

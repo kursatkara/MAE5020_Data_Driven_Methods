@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Bayesian Estimation</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first four pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, the normal distribution, and the damped oscillator.</dd></div>
       <div><dt>Afterwards you can</dt><dd>give the unknowns of a model with their probabilities, draw them with a random walk, and notice when the model is wrong.</dd></div>
     </dl>
@@ -202,8 +202,8 @@
 </section>
 
 <!-- ===================================================== averaging ===================================================== -->
-<section class="page" id="n-average" data-title="Graduate: average over what you do not know">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-average" data-title="Extension: average over what you do not know">
+  <p class="eyebrow">Extension</p>
   <h2>Average over what you do not know</h2>
   <div class="r"><div>
     <p>A Gaussian process needs a length scale \(l\) and a size \(s\). The section on Gaussian processes takes the most probable pair, as if it were known. The Bayesian answer uses <b>all pairs</b>, each with the weight \(w_j\) of its posterior probability:</p>
@@ -219,16 +219,16 @@
   </div><aside>The estimate itself need not improve. With the four runs of the other section, the error rises from {{v:a4.one}} to {{v:a4.all}}. The gain is in the band.</aside></div>
 </section>
 
-<section class="slide" id="s-average" data-title="Graduate: average over what you do not know">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-average" data-title="Extension: average over what you do not know">
+  <p class="eyebrow">Extension</p>
   <h2>The best length scale, or all of them?</h2>
   {{fig:avg}}
   {{eq:avg}}
 </section>
 
 <!-- ===================================================== wrong model ===================================================== -->
-<section class="page" id="n-wrong" data-title="Graduate: very sure, and wrong">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-wrong" data-title="Extension: very sure, and wrong">
+  <p class="eyebrow">Extension</p>
   <h2>Very sure, and wrong</h2>
   <div class="r"><div>
     <p>The posterior assumes that the model is right. Blunt capsules often have a damping that depends on the angle: they amplify small oscillations and damp large ones. The simplest such model is</p>
@@ -245,8 +245,8 @@
   </div><aside>\(e^{-\Delta\mathrm{BIC}/2}\) approximates the ratio of the probabilities of two models. Plot the residuals too: here they grow and shrink in turn.</aside></div>
 </section>
 
-<section class="slide" id="s-wrong" data-title="Graduate: very sure, and wrong">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-wrong" data-title="Extension: very sure, and wrong">
+  <p class="eyebrow">Extension</p>
   <h2>\(\zeta={{v:w.z}}\pm{{v:w.s}}\%\), and never at rest</h2>
   {{fig:wrong}}
   {{eq:cubic}}
@@ -278,7 +278,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

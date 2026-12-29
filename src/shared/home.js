@@ -9,8 +9,11 @@
   if (row) {
     row.classList.add('here'); row.setAttribute('aria-current', 'date'); const n = row.dataset.week;
     $('nowWhen').textContent = n === '0' ? 'This week' : `This week · Week ${n}`; $('nowName').textContent = row.querySelector('.wt b').textContent; $('nowText').textContent = (row.querySelector('.wt .ab') || { textContent: 'No class.' }).textContent;
-    $('nowActs').replaceChildren(...[...row.querySelectorAll('.on a.sec')].map(a => { const b = a.cloneNode(true); b.className = 'btn go'; return b; }), Object.assign(document.createElement('a'), { className: 'btn', href: '#week-' + (n === '0' ? 'break' : n), textContent: 'See the schedule' }));
+    $('nowMore').replaceChildren(...[...row.querySelectorAll('.wt .meet, .wt .task:not([data-long]), .wt .due')].map(e => e.cloneNode(true))); $('nowMore').querySelectorAll('[data-day]').forEach(e => { if (e.dataset.day === today) e.classList.add('today'); });
+    $('nowActs').replaceChildren(...[...row.querySelectorAll('.on a.sec')].map(a => { const b = a.cloneNode(true); b.className = 'btn go'; return b; }), Object.assign(document.createElement('a'), { className: 'btn', href: '#' + row.id, textContent: 'See the schedule' }));
   }
+
+  else if (today > last) { $('nowWhen').textContent = 'After the term'; $('nowName').textContent = 'The course has ended'; $('nowText').textContent = 'All sections, playgrounds and notebooks stay open. The schedule below is that of the past term.'; $('nowMore').replaceChildren(); $('nowActs').replaceChildren(Object.assign(document.createElement('a'), { className: 'btn', href: '#learn', textContent: 'See the topics' })); }
 
   /* ---------- one button stops everything that moves on the page ---------- */
   const move = on => { moving = on; THUMBS.move(on); document.querySelectorAll('[data-move]').forEach(b => { b.setAttribute('aria-pressed', !on); b.querySelector('span').textContent = on ? 'Pause' : 'Play'; }); };

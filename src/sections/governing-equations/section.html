@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Discovering Governing Equations</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares and ordinary differential equations.</dd></div>
       <div><dt>Afterwards you can</dt><dd>find a short differential equation from measured data, handle noise, and say where the equation can be trusted.</dd></div>
     </dl>
@@ -174,8 +174,8 @@
 </section>
 
 <!-- ===================================================== weak ===================================================== -->
-<section class="page" id="n-weak" data-title="Graduate: integrals instead of derivatives">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-weak" data-title="Extension: integrals instead of derivatives">
+  <p class="eyebrow">Extension</p>
   <h2>Integrals instead of derivatives</h2>
   <div class="r"><div>
     <p>Finite element methods know how to get rid of a derivative. Multiply the law \(\dot x=\sum c_j\theta_j\) by a smooth test function \(\varphi_k(t)\) that is zero at both ends of its interval, and integrate by parts:</p>
@@ -191,16 +191,16 @@
   </div><aside>A second remedy is to repeat the fit on random parts of the data, and to keep the terms that appear most of the time (Fasel et al. 2022).</aside></div>
 </section>
 
-<section class="slide" id="s-weak" data-title="Graduate: integrals instead of derivatives">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-weak" data-title="Extension: integrals instead of derivatives">
+  <p class="eyebrow">Extension</p>
   <h2>Let the test function take the derivative</h2>
   {{fig:weak}}
   {{eq:weak}}
 </section>
 
 <!-- ===================================================== limits ===================================================== -->
-<section class="page" id="n-limits" data-title="Graduate: a law is only as wide as its data">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-limits" data-title="Extension: a law is only as wide as its data">
+  <p class="eyebrow">Extension</p>
   <h2>A law is only as wide as its data</h2>
   {{fig:limits}}
   <div class="r"><div>
@@ -217,8 +217,8 @@
   </div><aside>On the right, the library does contain the true terms. The data do not contain the information that tells them apart.</aside></div>
 </section>
 
-<section class="slide" id="s-limits" data-title="Graduate: a law is only as wide as its data">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-limits" data-title="Extension: a law is only as wide as its data">
+  <p class="eyebrow">Extension</p>
   <h2>Fits its data, fails elsewhere</h2>
   {{fig:limits}}
   <p class="ask">Which experiment would you add in each case?</p>
@@ -270,7 +270,7 @@ model.print()</pre>
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

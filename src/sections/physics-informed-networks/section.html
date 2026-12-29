@@ -6,7 +6,7 @@
     <p class="eyebrow">AI for simulation and design</p>
     <h1>Physics-Informed Networks</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Neural Networks. Derivatives and simple differential equations.</dd></div>
       <div><dt>Afterwards you can</dt><dd>write the loss of such a network, notice a wrong solution with a small loss, find a coefficient from data, and say when another method is better.</dd></div>
     </dl>
@@ -168,8 +168,8 @@
 </section>
 
 <!-- ===================================================== graduate ===================================================== -->
-<section class="page" id="n-weights" data-title="Graduate: weights and conditioning">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-weights" data-title="Extension: weights and conditioning">
+  <p class="eyebrow">Extension</p>
   <h2>Weights and conditioning</h2>
   <div class="r"><div>
     <p>The loss adds things with different units: a residual and an error of a boundary value. The weight \(\lambda\) decides which one the training takes seriously.</p>
@@ -184,15 +184,15 @@
   </div><aside>\(\varepsilon=0.05\), 100 steps, medians of five starts.<br><br>We use the Levenberg–Marquardt method, a second-order method for least squares. It suits 25 weights. It does not suit millions.</aside></div>
 </section>
 
-<section class="slide" id="s-weights" data-title="Graduate: weights and conditioning">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-weights" data-title="Extension: weights and conditioning">
+  <p class="eyebrow">Extension</p>
   <h2>Who decides the weight \(\lambda\)?</h2>
   {{fig:weight}}
   {{eq:square}}
 </section>
 
-<section class="page" id="n-flows" data-title="Graduate: networks for flows">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-flows" data-title="Extension: networks for flows">
+  <p class="eyebrow">Extension</p>
   <h2>Networks for flows</h2>
   <div class="r"><div>
     <p>For an incompressible flow the network has the inputs \(\boldsymbol x\) and \(t\), and the outputs \(\hat{\boldsymbol u}\) and \(\hat p\). The residuals are</p>
@@ -216,8 +216,8 @@
   </div><aside>\(\rho\): density, \(\nu\): kinematic viscosity, \(\boldsymbol r\): residual of the momentum equation, \(s\): of the continuity equation.<br><br>For shocks, forms of the method with integrals over small volumes or with added viscosity exist.<br><br>This list is our judgment, from the examples of this section and the papers at the end.</aside></div>
 </section>
 
-<section class="slide" id="s-flows" data-title="Graduate: networks for flows">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-flows" data-title="Extension: networks for flows">
+  <p class="eyebrow">Extension</p>
   <h2>When is it worth a try?</h2>
   {{eq:ns}}
   <div class="c2"><div><h3>Perhaps</h3><ul><li>Data inside, boundary unknown</li><li>An unknown coefficient</li><li>One problem, moderate accuracy</li></ul></div><div><h3>Rather not</h3><ul><li>A standard forward problem</li><li>Shocks, resolved turbulence</li><li>Hundreds of similar cases</li></ul></div></div>
@@ -248,7 +248,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

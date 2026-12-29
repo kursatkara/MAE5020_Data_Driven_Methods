@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Dynamic Mode Decomposition</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, the SVD, eigenvalues, and complex numbers.</dd></div>
       <div><dt>Afterwards you can</dt><dd>find frequencies, growth rates and their modes in a series of snapshots, forecast with them, and say when the result is wrong.</dd></div>
     </dl>
@@ -207,8 +207,8 @@
 </section>
 
 <!-- ===================================================== noise ===================================================== -->
-<section class="page" id="n-noise" data-title="Graduate: noise makes everything decay">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-noise" data-title="Extension: noise makes everything decay">
+  <p class="eyebrow">Extension</p>
   <h2>Noise makes everything decay</h2>
   <div class="r"><div>
     <p>Least squares puts all errors into the left side, \(\mathbf X_2\). But the snapshots in \(\mathbf X_1\) have the same noise. In one direction, with variance \(s^2\) of the signal and \(\sigma^2\) of independent noise, the squares in \(\mathbf X_1\mathbf X_1^{\mathsf T}\) add up to \(m(s^2+\sigma^2)\), while the noise averages out of \(\mathbf X_2\mathbf X_1^{\mathsf T}\):</p>
@@ -227,16 +227,16 @@
   </div><aside>Right figure: 60 tests with 41 snapshots, \(\Delta t=0.5\,D/U\), noise of 50% of the rms fluctuation.</aside></div>
 </section>
 
-<section class="slide" id="s-noise" data-title="Graduate: noise">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-noise" data-title="Extension: noise">
+  <p class="eyebrow">Extension</p>
   <h2>Noise in \(\boldsymbol{\mathbf X_1}\) gives a false decay</h2>
   {{fig:noise}}
   {{eq:bias}}
 </section>
 
 <!-- ===================================================== Koopman ===================================================== -->
-<section class="page" id="n-koopman" data-title="Graduate: a linear rule for a nonlinear flow?">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-koopman" data-title="Extension: a linear rule for a nonlinear flow?">
+  <p class="eyebrow">Extension</p>
   <h2>A linear rule for a nonlinear flow?</h2>
   <div class="r"><div>
     <p>The Navier–Stokes equations are not linear. Why should a matrix describe them? Two answers are easy: near a steady state small disturbances obey linear equations, and a periodic flow is a sum of harmonics, whatever produced it. The third is deeper. Koopman showed in 1931 that a nonlinear system becomes linear if one follows <b>functions</b> of the state rather than the state. The price is that the space of functions has infinite dimensions.</p>
@@ -255,8 +255,8 @@
   <div class="lines"><span>Find the eigenvalues of the matrix in the last equation, and the eigenfunction for \(\nu\)</span></div>
 </section>
 
-<section class="slide" id="s-koopman" data-title="Graduate: linear rules for nonlinear systems">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-koopman" data-title="Extension: linear rules for nonlinear systems">
+  <p class="eyebrow">Extension</p>
   <h2>One more variable makes this system linear</h2>
   <div class="eq">\[ \dot x_1=\mu x_1,\qquad\dot x_2=\nu\,(x_2-x_1^2) \]</div>
   {{eq:koopman}}
@@ -312,7 +312,7 @@ print(better.eigs)                                         # already per second<
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

@@ -6,7 +6,7 @@
     <p class="eyebrow">AI for simulation and design</p>
     <h1>Surrogate Models</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Neural Networks, and lift and drag of real airfoils.</dd></div>
       <div><dt>Afterwards you can</dt><dd>decide when a surrogate pays, test it honestly, recognize a question that it cannot answer, and use it in a design without being fooled.</dd></div>
     </dl>
@@ -151,8 +151,8 @@
 </section>
 
 <!-- ===================================================== graduate ===================================================== -->
-<section class="page" id="n-split" data-title="Graduate: a test that is too easy">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-split" data-title="Extension: a test that is too easy">
+  <p class="eyebrow">Extension</p>
   <h2>A test that is too easy</h2>
   <div class="r"><div>
     <p>Data sets in aerodynamics come in families: a polar of one airfoil, the time steps of one simulation. If we choose the test runs at random, almost each of them has neighbors from the same family in the training data.</p>
@@ -172,16 +172,16 @@
   </div><aside>Bonnet et al. (2022), Table 3. Drag is a small difference of large pressure forces, plus friction from the thinnest part of the field.</aside></div>
 </section>
 
-<section class="slide" id="s-split" data-title="Graduate: a test that is too easy">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-split" data-title="Extension: a test that is too easy">
+  <p class="eyebrow">Extension</p>
   <h2>Random test runs are too easy</h2>
   {{fig:split}}
   <p>Error in drag: {{v:t.r}} counts for runs at random, {{v:t.f}} counts for whole airfoils.</p>
   <p class="ask">You have 50 000 snapshots from 10 simulations. How do you choose the test data?</p>
 </section>
 
-<section class="page" id="n-claims" data-title="Graduate: how to read a claim">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-claims" data-title="Extension: how to read a claim">
+  <p class="eyebrow">Extension</p>
   <h2>How to read a claim</h2>
   <div class="r"><div>
     <h3>The winner’s error</h3>
@@ -202,8 +202,8 @@
   <div class="lines"><span>Notes</span></div>
 </section>
 
-<section class="slide" id="s-claims" data-title="Graduate: how to read a claim">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-claims" data-title="Extension: how to read a claim">
+  <p class="eyebrow">Extension</p>
   <h2>“1000 times faster”: than what?</h2>
   {{eq:curse}}
   <ul><li>Equal accuracy or equal run time</li><li>An efficient method for the same problem</li><li>The cost of the training data included</li><li>The winner computed again</li></ul>
@@ -235,7 +235,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>

@@ -104,7 +104,7 @@ md(r"""
 Before you run the next cell: which two input columns do you expect to move together?
 """)
 code(r"""
-COL = ["f_Hz", "alpha_deg", "c_m", "U_ms", "delta_m", "Lp_dB"]
+COL = ["f_Hz", "alpha_deg", "chord_m", "speed_m_s", "delta_m", "level_dB"]
 air = pd.read_csv(find("airfoil_self_noise.dat"), sep=r"\s+", header=None, names=COL)
 R = air.corr()
 fig, ax = plt.subplots(figsize=(6, 4.6)); im = ax.imshow(R, cmap="RdBu", vmin=-1, vmax=1); ax.grid(False)
@@ -118,8 +118,8 @@ md(r"""
 The angle and the chord have $r=-0.50$. No physics connects them. Look at the test plan: which angles were tested for each chord?
 """)
 code(r"""
-tests = air.drop_duplicates(["alpha_deg", "c_m", "U_ms", "delta_m"])
-print(tests.groupby("c_m")["alpha_deg"].agg(["count", "min", "max"]))
+tests = air.drop_duplicates(["alpha_deg", "chord_m", "speed_m_s", "delta_m"])
+print(tests.groupby("chord_m")["alpha_deg"].agg(["count", "min", "max"]))
 """)
 md(r"""
 ## 4. Propagation of errors, by formula and by random draws

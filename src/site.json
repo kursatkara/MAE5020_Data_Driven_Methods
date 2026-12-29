@@ -115,7 +115,6 @@
     {
      "slug": "data-as-a-matrix",
      "title": "Data as a Matrix",
-     "level": "Core, with one extension page",
      "summary": "What the rows, columns and units of a table mean, which rows belong together, and what to check before any method is used.",
      "description": "The first class of MAE 5020: a map of data-driven methods, an aerospace data set as a matrix, units and groups of rows, first checks, Colab, and how to work with AI tools and cite them. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
      "playground": "airfoil-noise",
@@ -127,7 +126,6 @@
     {
      "slug": "dimensionless-groups",
      "title": "Units and Dimensionless Groups",
-     "level": "Core, with one extension page",
      "summary": "How units reduce the number of variables, what a group keeps the same between a model and the real thing, and where to find public data.",
      "description": "Dimensional analysis for data-driven methods: units, the Buckingham theorem, drag and the Reynolds number, model tests, the groups of airfoil noise, and public data sources with their licenses. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
      "playground": "match-the-model",
@@ -142,7 +140,6 @@
     {
      "slug": "averages-and-noise",
      "title": "Averages, Scatter and Noise",
-     "level": "Core, with one extension page",
      "summary": "Mean, variance and covariance of repeated measurements, where noise comes from, and how sure a mean is when the readings are not independent.",
      "description": "Statistics for data-driven methods: mean, variance, covariance matrix, propagation of errors, standard error, correlated samples, block means and the bootstrap. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
      "playground": "how-sure-is-the-mean",
@@ -165,7 +162,6 @@
     {
      "slug": "svd-and-pca",
      "title": "Patterns in Data: SVD and PCA",
-     "level": "Undergraduate, with two graduate pages",
      "summary": "How to split a table of data into patterns ordered by size, keep the few that matter, and tell them from noise.",
      "description": "The singular value decomposition and principal component analysis for aerodynamic data: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Low-rank approximation, airfoil pressures, principal axes, the pseudoinverse, noise thresholds and moving fronts.",
      "playground": "pressure-modes",
@@ -188,7 +184,6 @@
     {
      "slug": "least-squares",
      "title": "Fitting Data with Least Squares",
-     "level": "Core, with two extension pages",
      "summary": "The size of an error, a line derived by hand and coded, a penalty chosen on tuning data, and tests on whole groups that find a leak.",
      "description": "Least squares and fair tests for engineering data: thrust-stand calibration, normal equations, projection, scaling, overfitting, ridge regression, whole groups held out, training, tuning and sealed data, and data leakage. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
      "playground": "curve-fitting",
@@ -213,7 +208,6 @@
     {
      "slug": "bayesian-estimation",
      "title": "Bayesian Estimation",
-     "level": "Graduate, with four pages for advanced undergraduates",
      "summary": "What data say about an unknown such as the pitch damping: a probability for every value instead of one number.",
      "description": "Bayesian estimation for aerodynamics: notes and slides to write on, live figures with a free-oscillation test, practice problems with worked solutions, a playground and a Colab notebook. Prior, likelihood and posterior, linear models, the Metropolis algorithm, averaging over unknown settings, and models that are wrong.",
      "playground": "pitch-damping",
@@ -229,7 +223,6 @@
     {
      "slug": "gaussian-processes",
      "title": "Gaussian Processes and Multifidelity Models",
-     "level": "Graduate, with eight pages for advanced undergraduates",
      "summary": "A curve with error bars from a few expensive runs, a rule for the next run, and help from cheap data.",
      "description": "Gaussian process regression and multifidelity models for aerodynamics: notes and slides to write on, live figures with the lift-to-drag ratio of an airfoil, practice problems with worked solutions, a playground and a Colab notebook. Covariance, likelihood, expected improvement, two levels of data, leave-one-out checks and the limits at stall.",
      "playground": "next-run",
@@ -255,7 +248,6 @@
     {
      "slug": "proper-orthogonal-decomposition",
      "title": "Proper Orthogonal Decomposition",
-     "level": "Graduate, with four pages for advanced undergraduates",
      "summary": "The few velocity fields that carry most of the kinetic energy of an unsteady flow, how to compute them and what they do not tell.",
      "description": "Proper orthogonal decomposition of unsteady flows: notes and slides to write on, live figures with a cylinder wake, practice problems with worked solutions, a playground and a Colab notebook. Energy inner product, method of snapshots, pairs of modes, Galerkin projection and spectral POD.",
      "playground": "wake-modes",
@@ -268,7 +260,6 @@
     {
      "slug": "dynamic-mode-decomposition",
      "title": "Dynamic Mode Decomposition",
-     "level": "Graduate, with five pages for advanced undergraduates",
      "summary": "Frequencies, growth rates and their patterns from a series of snapshots, a forecast, and what sampling and noise do to them.",
      "description": "Dynamic mode decomposition of unsteady flows: notes and slides to write on, live figures with a cylinder wake, practice problems with worked solutions, a playground and a Colab notebook. The best linear rule, eigenvalues, aliasing, delay coordinates, noise and total least squares, and Koopman theory.",
      "playground": "dynamic-modes",
@@ -291,7 +282,6 @@
     {
      "slug": "governing-equations",
      "title": "Discovering Governing Equations",
-     "level": "Graduate, with five pages for advanced undergraduates",
      "summary": "A short differential equation from measured data: a library of terms, a threshold, and care with noise.",
      "description": "Sparse identification of nonlinear dynamics (SINDy) for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Libraries, thresholds, derivatives of noisy data, the onset of vortex shedding, the weak form, and the limits of a law found from data.",
      "playground": "find-the-law",
@@ -315,7 +305,6 @@
     {
      "slug": "neural-networks",
      "title": "Neural Networks",
-     "level": "Undergraduate, with two graduate pages",
      "summary": "Curves made of bends that can move: neurons, layers, training by the chain rule, and tests with data that the network has not seen.",
      "description": "Neural networks for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. A lift curve with stall from two neurons, gradient descent and the step size, backpropagation by hand, local minima, test data, width and depth, spectral bias.",
      "playground": "two-neurons",
@@ -329,7 +318,6 @@
     {
      "slug": "autoencoders",
      "title": "Autoencoders",
-     "level": "Graduate, with five pages for advanced undergraduates",
      "summary": "A flow in a few numbers with a nonlinear map: linear autoencoders and POD, training and testing, and a wake from two numbers.",
      "description": "Autoencoders for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. The linear case and POD, a drag polar in one number, training and test error, two codes for the wake of a cylinder, the topology of the data, and the limits of a trained network.",
      "playground": "two-numbers",
@@ -354,7 +342,6 @@
     {
      "slug": "physics-informed-networks",
      "title": "Physics-Informed Networks",
-     "level": "Graduate. The first five pages are also for advanced undergraduates",
      "summary": "A network that is trained on the equation itself: how it works, how it can be wrong with a tiny loss, and where it helps.",
      "description": "Physics-informed neural networks for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. An advection-diffusion layer, collocation points, comparison with finite differences, pitch damping from noisy angles, loss weights and conditioning.",
      "playground": "place-the-points",
@@ -367,7 +354,6 @@
     {
      "slug": "neural-operators",
      "title": "Neural Operators and Transformers",
-     "level": "Graduate",
      "summary": "Networks that map a whole function to a whole function, such as a flow now to the flow later. What they learn, and what they do not.",
      "description": "Neural operators for flow equations: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Fourier layers, Burgers' equation, tests outside of the training data, built-in symmetry, cost against a simple solver, DeepONet and attention.",
      "playground": "leave-the-training-set",
@@ -392,7 +378,6 @@
     {
      "slug": "surrogate-models",
      "title": "Surrogate Models",
-     "level": "Undergraduate, with two graduate pages",
      "summary": "A cheap function in place of a flow solver: when it pays, what it cannot know, and why an optimizer finds its errors.",
      "description": "Surrogate models for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Networks and polynomials trained on 317 runs of a flow solver, errors inside and outside the data, the search for the best airfoil, honest tests, and how to read a claim of speed.",
      "playground": "fool-the-surrogate",
@@ -406,7 +391,6 @@
     {
      "slug": "data-assimilation",
      "title": "Digital Twins and Data Assimilation",
-     "level": "Graduate. The first three pages are also for advanced undergraduates",
      "summary": "A model that keeps learning from the sensors of the real machine: how readings correct a simulation, and how to notice that the twin is wrong.",
      "description": "Digital twins and data assimilation for aerodynamics: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Limits of forecasts in chaotic flow, the ensemble Kalman filter by hand, an aircraft that collects ice, ensemble size, inflation, and tests of consistency.",
      "playground": "ice-on-the-wing",
@@ -429,7 +413,6 @@
     {
      "slug": "flow-from-sensors",
      "title": "Flow Fields from a Few Sensors",
-     "level": "Graduate, with five pages for advanced undergraduates",
      "summary": "Rebuild a whole flow field from a handful of readings, choose good places for the sensors, and know the error.",
      "description": "Flow fields from sparse sensors: notes and slides to write on, live figures with a cylinder wake and an airfoil, practice problems with worked solutions, a playground and a Colab notebook. Gappy POD, amplification of noise, sensor placement by QR with pivoting, pressure taps, prior variances and the Kalman filter.",
      "playground": "few-sensors",
@@ -444,7 +427,6 @@
     {
      "slug": "differentiable-solvers",
      "title": "Differentiable Solvers",
-     "level": "Graduate",
      "summary": "The derivative of a whole simulation with respect to thousands of inputs for the price of about one more run, and where this derivative is useless.",
      "description": "Differentiable flow solvers and adjoint methods: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Finite differences, the complex step, the adjoint by hand, design of a camber line from a loading, backward through time, checkpointing, chaos, and training in the loop.",
      "playground": "design-by-gradient",
@@ -457,7 +439,6 @@
     {
      "slug": "learned-closures",
      "title": "Learned Turbulence Closures",
-     "level": "Graduate",
      "summary": "What a network should learn about turbulence, from which inputs, and how a good fit can still give a wrong flow.",
      "description": "Machine-learned turbulence closures: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook in PyTorch. Channel flow, errors in the stress and in the eddy viscosity, dimensionless inputs, field inversion, invariance, and tests of learned models.",
      "playground": "train-the-closure",

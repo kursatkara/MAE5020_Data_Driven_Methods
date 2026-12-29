@@ -41,5 +41,8 @@
  "cal-part": "\\frac{\\partial L}{\\partial w}=2(wx+b-y)\\,x,\\qquad\\frac{\\partial L}{\\partial b}=2(wx+b-y)",
  "roll": "\\dot p=L_p\\,p+L_\\delta\\,\\delta",
  "roll-ls": "600\\,L_p+100\\,L_\\delta=20,\\qquad100\\,L_p+100\\,L_\\delta=1015",
- "beam": "f\\,L^2\\sqrt{\\frac{m}{EI}}=C"
+ "beam": "f\\,L^2\\sqrt{\\frac{m}{EI}}=C",
+ "shapes": "\\underbrace{\\mathbf A}_{m\\times n}\\;\\underbrace{\\mathbf B}_{n\\times p}=\\underbrace{\\mathbf C}_{m\\times p},\\qquad C_{ij}=\\sum_{k=1}^nA_{ik}B_{kj}",
+ "tall": "\\min_{\\boldsymbol x}\\lVert\\mathbf A\\boldsymbol x-\\boldsymbol b\\rVert^2\\quad\\Longrightarrow\\quad\\mathbf A^{\\mathsf T}\\mathbf A\\,\\boldsymbol x=\\mathbf A^{\\mathsf T}\\boldsymbol b",
+ "three": "\\mathbf A=\\begin{bmatrix}1&0\\\\1&1\\\\1&2\\end{bmatrix},\\quad\\boldsymbol b=\\begin{bmatrix}1\\\\2\\\\2\\end{bmatrix}:\\qquad\\begin{bmatrix}3&3\\\\3&5\\end{bmatrix}\\begin{bmatrix}x_1\\\\x_2\\end{bmatrix}=\\begin{bmatrix}5\\\\6\\end{bmatrix}"
 }

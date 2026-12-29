@@ -578,11 +578,15 @@ const NOISE = (() => {
   /* Measured data (noise.js), nothing is computed but the Strouhal number f d / U and the peak of each spectrum. A test is a group of rows with one chord, speed and angle. */
   const CH = NOISE.chords.map(c => fx(100 * c, 1) + ' cm'), US = NOISE.speeds.map(U => fx(U, 1) + ' m/s'), X = ['Frequency f, Hz', 'Strouhal number f δ*/U'], WITH = ['Other speeds', 'Other chords', 'Other angles', 'Nothing'];
   const pick = v => NOISE.at(NOISE.chords[CH.indexOf(v.c)], NOISE.speeds[US.indexOf(v.U)], round(v.i) - 1);
-  const others = v => { const t = pick(v); return (v.w === WITH[0] ? NOISE.speeds.map(U => NOISE.at(t.c, U, round(v.i) - 1)) : v.w === WITH[1] ? NOISE.chords.map(c => NOISE.at(c, t.U, round(v.i) - 1)) : v.w === WITH[2] ? NOISE.angles(t.c, t.U) : []).filter(q => q !== t); };
+  // The same setting of the airfoil has another corrected angle for each chord. At the highest speed all settings were measured, so the place in that list names the setting.
+  // Two speeds are compared at the same angle, two chords at the same setting. Where a test is missing, it is left out and counted
+  const setting = t => NOISE.angles(t.c, NOISE.speeds[3]).findIndex(q => q.a === t.a), same = (t, c, U) => NOISE.angles(c, U).find(q => setting(q) === setting(t));
+  const wanted = v => { const t = pick(v); return v.w === WITH[0] ? NOISE.speeds.filter(U => U !== t.U).map(U => same(t, t.c, U)) : v.w === WITH[1] ? NOISE.chords.filter(c => c !== t.c).map(c => same(t, c, t.U)) : v.w === WITH[2] ? NOISE.angles(t.c, t.U).filter(q => q !== t) : []; };
+  const others = v => wanted(v).filter(q => q), missing = v => wanted(v).filter(q => !q).length;
   const spread = (l, k) => { const p = l.map(t => NOISE.peak(t)[k]); return max(...p) / min(...p); };
   const BASE = { c: CH[3], U: US[3], i: 1, w: WITH[0], x: X[0] };
   Play.add({
-    id: 'airfoil-noise', name: 'Airfoil noise', theory: { pick, others, spread },
+    id: 'airfoil-noise', name: 'Airfoil noise', theory: { pick, others, spread, missing },
     params: [{ name: 'c', label: 'Chord', v: BASE.c, of: CH }, { name: 'U', label: 'Speed', v: BASE.U, of: US }, whole(num('i', 'Angle of attack, number in the list of this chord', 1, 1, 6, 1)), { name: 'w', label: 'Compare with', v: BASE.w, of: WITH }, { name: 'x', label: 'Horizontal axis', v: X[0], of: X }],
     play: {
       about: 'Choose one test of the table. Its rows stand on the left, and the points on the right are the same rows.', still: true, glide: [], carry: v => ({ ...v, i: round(v.i) }),
@@ -596,13 +600,13 @@ const NOISE = (() => {
       lesson: [
         { say: 'On the left are rows of the table as they are stored. The marked row is the loudest one.', set: { ...BASE, w: WITH[3] } },
         { say: 'On the right the same rows are points. Together they are one spectrum, measured in one test.', set: { ...BASE, w: WITH[3] } },
-        { say: 'Gray: the other speeds at the same chord and angle number. The level hardly changes with the speed. The name of the column says why: it is a scaled level.', set: BASE },
+        { say: 'Gray: the other speeds at the same chord and the same angle. The level hardly changes with the speed. The name of the column says why: it is a scaled level.', set: BASE },
         { say: 'Now the other chords. Their peaks move to lower frequencies as the chord grows.', set: { ...BASE, w: WITH[1], U: US[0] } },
         { say: 'With the Strouhal number on the axis, the peaks come close together.', set: { ...BASE, w: WITH[1], U: US[0], x: X[1] } },
         { say: 'Change the angle of attack. The angles differ from chord to chord because each one is corrected for the open jet of the tunnel. For large chords the highest angles are missing.', set: { ...BASE, i: 4, w: WITH[2] } }
       ]
     },
-    limits: [{ when: v => round(v.i) > NOISE.angles(pick(v).c, pick(v).U).length, say: v => `This chord was tested at only ${NOISE.angles(pick(v).c, pick(v).U).length} angles at this speed. The largest one is shown.` }],
+    limits: [{ when: v => missing(v) > 0, say: v => `${v.w === WITH[0] ? `This chord was not tested at ${fx(pick(v).a, 1)}° for` : 'This setting of the airfoil was not tested for'} ${missing(v)} of the ${wanted(v).length} other ${v.w === WITH[0] ? 'speeds' : 'chords'}. Only the tests that exist are shown.` }, { when: v => round(v.i) > NOISE.angles(pick(v).c, pick(v).U).length, say: v => `This chord was tested at only ${NOISE.angles(pick(v).c, pick(v).U).length} angles at this speed. The largest one is shown.` }],
     make(f, v) {
       const t = pick(v), O = others(v), st = v.x === X[1], val = (q, k) => log10(st ? q.f[k] * q.d / q.U : q.f[k]), p = NOISE.peak(t), all = [t, ...O], [x0, x1] = st ? [-2.2, 1.1] : [2.2, 4.4];
       // rows of the table
@@ -616,7 +620,7 @@ const NOISE = (() => {
       const many = O.length > 0, name = { [WITH[0]]: 'speeds', [WITH[1]]: 'chords', [WITH[2]]: 'angles' }[v.w], list = [['Peak at', `${fx(p.f, 0)} Hz`, ORANGE], ['Strouhal number of the peak', fx(p.St, 3), ORANGE], ['Level of the peak', `${fx(p.L, 1)} dB`, ORANGE]]; if (many) list.push([`Peak frequencies of all ${name}`, `factor ${fx(spread(all, 'f'), 1)}`], ['Their Strouhal numbers', `factor ${fx(spread(all, 'St'), 1)}`]);
       rows(f, 1000, 660, list, v);
       f.tip = (x, y) => { if (x > 950 && x < 1560 && y > 80 && y < 530) { const k = t.f.map((z, k) => [abs(Q(val(t, k), t.L[k])[0] - x), k]).sort((a, b) => a[0] - b[0])[0][1]; return { title: 'One row of the table', tex: tx`\mathrm{St}=\frac{f\,\delta^*}{U}=\frac{${n(t.f[k], 0)}\cdot${n(t.d, 5)}}{${n(t.U, 1)}}=${n(t.f[k] * t.d / t.U, 3)}`, say: `Level ${fx(t.L[k], 1)} dB in the band around ${fx(t.f[k], 0)} Hz.`, at: Q(val(t, k), t.L[k]) }; } if (x > 50 && x < 830 && y > 120 && y < 850) return { title: 'Rows and columns', tex: tx`x_i=\left(f_i,\ \alpha,\ c,\ U,\ \delta^*\right),\qquad y_i=L_i`, say: 'Five columns describe the test and the band. The last one is what a model has to predict.', at: [440, 104] }; return null; };
-      f.save('spectrum', 'Rows of this test', ['f_Hz', 'alpha_deg', 'chord_m', 'speed_m_s', 'delta_star_m', 'level_dB', 'strouhal'], () => t.f.map((z, k) => [z, t.a, t.c, t.U, t.d, t.L[k], z * t.d / t.U]), 'Measured data: Brooks, Pope and Marcolini 1989, CC BY 4.0');
+      f.save('spectrum', 'Rows of this test', ['f_Hz', 'alpha_deg', 'chord_m', 'speed_m_s', 'delta_m', 'level_dB', 'strouhal'], () => t.f.map((z, k) => [z, t.a, t.c, t.U, t.d, t.L[k], z * t.d / t.U]), 'Measured data: Brooks, Pope and Marcolini 1989, CC BY 4.0');
       terms(f, 'none, measured data. NACA 0012, Brooks, Pope and Marcolini 1989 (UCI repository, CC BY 4.0). δ*: displacement thickness on the suction side.');
       return `Chord ${v.c}, ${v.U}, ${fx(t.a, 1)}°: ${t.f.length} rows form one spectrum with its peak at ${fx(p.f, 0)} Hz.`;
     }
@@ -716,7 +720,7 @@ const Progress = (() => {
    title, the entry or the text of the page, at the beginning of a word. When no page has all the words, those with the rarest of them
    come first, and the reader is told so. */
 const Find = (() => {
-  const KIND = { Definition: 6, 'Start here': 6, Topic: 5, Section: 4, Playground: 3, Review: 3, Path: 2, Course: 7, Basics: 5, Tool: 2, Notebook: 0, Page: 1 };
+  const KIND = { Definition: 6, 'Start here': 6, Topic: 5, Section: 4, Playground: 3, Review: 3, Path: 2, Course: 7, Basics: 5, Schedule: 3, Tool: 2, Notebook: 0, Page: 1 };
   const SMALL = new Set('a an and are as at be between by calculate can compute could derive did difference do does explain find for formula from function get give has have how i in interactive is it its large many mean means me most much my of off on one or really should so solve some step that the their there this to vs versus was what when where which why will with would you your'.split(' '));
   // other spellings and other words for the same thing
   const ALSO = { aerofoil: 'airfoil', aeroplane: 'airplane', airliner: 'airplane', aircraft: 'airplane', swept: 'sweep', centre: 'center', modelling: 'modeling', vapour: 'vapor', colour: 'color', metre: 'meter', optimisation: 'optimization', linearised: 'linearized', discretisation: 'discretization', behaviour: 'behavior', komega: 'k-ω', kω: 'k-ω', minimise: 'minimize', maximise: 'maximize', rho: 'density', yplus: 'y+', delays: 'delay' };
@@ -767,10 +771,10 @@ const Find = (() => {
 /* Finding the way, on every page: the list of all topics under the bar, the search, and on the home page the place in the menu. */
 (() => {
   const $ = id => document.getElementById(id), body = document.body, root = document.querySelector('meta[name=root]').content, bMenu = $('bMenu'), map = $('sitemap'), find = $('find'), q = $('q'), hits = $('hits');
-  if (body.dataset.part) { const a = map.querySelector(`[data-part="${body.dataset.part}"]`); if (a) a.setAttribute('aria-current', 'true'); }
+  { const a = map.querySelector(`[data-section="${location.pathname.split('/').pop().replace(/\.html$/, '')}"]`) || (body.dataset.part && map.querySelector(`[data-part="${body.dataset.part}"]`)); if (a) a.setAttribute('aria-current', 'page'); }
 
   /* ---------- the list of topics ---------- */
-  const menu = (on, back) => { map.hidden = !on; bMenu.setAttribute('aria-expanded', on); if (on) { const a = map.querySelector('[data-part][aria-current]'); if (a) a.scrollIntoView({ block: 'nearest' }); } else if (back) bMenu.focus(); };
+  const menu = (on, back) => { map.hidden = !on; bMenu.setAttribute('aria-expanded', on); if (on) { const a = map.querySelector('[aria-current]'); if (a) a.scrollIntoView({ block: 'nearest' }); } else if (back) bMenu.focus(); };
   bMenu.onclick = () => menu(map.hidden); map.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
   document.addEventListener('pointerdown', e => { if (!map.hidden && !map.contains(e.target) && !bMenu.contains(e.target)) menu(false); });
   map.addEventListener('focusout', e => { if (e.relatedTarget && !map.contains(e.relatedTarget) && e.relatedTarget !== bMenu) menu(false); });

@@ -6,7 +6,7 @@
     <p class="eyebrow">Data-driven methods</p>
     <h1>Gaussian Processes and Multifidelity Models</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Graduate. The pages without a mark are also for advanced undergraduates.</dd></div>
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, the normal distribution, and matrices.</dd></div>
       <div><dt>Afterwards you can</dt><dd>build a model with error bars from a few expensive runs, test whether the error bars are right, decide where to run next, and add cheap data to expensive data.</dd></div>
     </dl>
@@ -243,7 +243,7 @@ def score(y, mean, sd):
       <li>Set \(l=2^\circ\) and add runs. When does the error drop, and how is the distance of the runs then related to \(l\)?</li>
       <li>Set the levels to 2. With how few runs is the error below 5?</li>
     </ol>
-  </div><aside>Level 2 adds the cheap curve at \(Re=3\) million, which the graduate pages explain. The size of the difference is then \(s/5\).</aside></div>
+  </div><aside>Level 2 adds the cheap curve at \(Re=3\) million, which the extension pages explain. The size of the difference is then \(s/5\).</aside></div>
   <div class="lines"><span>What I found</span></div>
 </section>
 
@@ -253,8 +253,8 @@ def score(y, mean, sd):
 </section>
 
 <!-- ===================================================== two levels ===================================================== -->
-<section class="page" id="n-two" data-title="Graduate: cheap and expensive data">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-two" data-title="Extension: cheap and expensive data">
+  <p class="eyebrow">Extension</p>
   <h2>Cheap and expensive data</h2>
   <div class="r"><div>
     <p>Often there is a second source: a coarse grid, a RANS computation next to an LES, an old test at a lower Reynolds number. It is wrong, but it is wrong in a <b>simple</b> way. Kennedy and O'Hagan (2000) use this:</p>
@@ -272,16 +272,16 @@ def score(y, mean, sd):
   </div><aside>With the four runs of the first page the error falls from {{v:f.e}} to {{v:t4.two}}, but only {{v:t4.h}} of 15 runs lie in the band: too few runs to know how uncertain \(d\) is.</aside></div>
 </section>
 
-<section class="slide" id="s-two" data-title="Graduate: cheap and expensive data">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-two" data-title="Extension: cheap and expensive data">
+  <p class="eyebrow">Extension</p>
   <h2>A wrong curve helps if it is wrong in a simple way</h2>
   {{fig:two}}
   {{eq:two}}
 </section>
 
 <!-- ===================================================== check ===================================================== -->
-<section class="page" id="n-check" data-title="Graduate: check the model, and know its limits">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-check" data-title="Extension: check the model, and know its limits">
+  <p class="eyebrow">Extension</p>
   <h2>Check the model, and know its limits</h2>
   <div class="r"><div>
     <p>Each run can be predicted from all others, without inverting a new matrix:</p>
@@ -302,8 +302,8 @@ def score(y, mean, sd):
   </div></div>
 </section>
 
-<section class="slide" id="s-stall" data-title="Graduate: a function with a jump">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-stall" data-title="Extension: a function with a jump">
+  <p class="eyebrow">Extension</p>
   <h2>Stall: very sure, and wrong</h2>
   {{fig:stall}}
   <p class="ask">What would you do, with these data and without new ones?</p>
@@ -367,7 +367,7 @@ print(f.mean, f.stddev, new.stddev, noise.noise.sqrt())</pre>
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: extension">
   {{prob:5}}
   {{prob:6}}
 </section>
