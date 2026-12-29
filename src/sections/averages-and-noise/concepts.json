@@ -1,0 +1,58 @@
+{
+ "questions": [
+  {
+   "ask": "You take 100 readings of a noisy signal instead of 10. What happens to their standard deviation?",
+   "choices": [
+    {
+     "text": "It stays about the same.",
+     "reply": "It describes the signal, not our effort. The error of the mean is what gets smaller.",
+     "right": true
+    },
+    {
+     "text": "It falls to about a third.",
+     "reply": "This is what the standard error of the mean does, if the readings are independent."
+    },
+    {
+     "text": "It grows, because there are more values.",
+     "reply": "The sum of the squares grows, but we divide by the number of readings minus one."
+    }
+   ]
+  },
+  {
+   "ask": "A sensor reads 1000 times per second. A second sensor reads 10,000 times per second, for the same 20 seconds. The signal changes little within a hundredth of a second. Which mean is more certain?",
+   "choices": [
+    {
+     "text": "That of the faster sensor, by a factor of about three.",
+     "reply": "This would hold if all readings were independent. The new ones lie between the old ones and repeat them."
+    },
+    {
+     "text": "Both are about equally certain.",
+     "reply": "The length of the record decides, not the number of readings.",
+     "right": true
+    },
+    {
+     "text": "That of the slower sensor.",
+     "reply": "More readings do not harm. They just add very little here."
+    }
+   ]
+  },
+  {
+   "ask": "Two columns have the correlation zero. What do you know?",
+   "choices": [
+    {
+     "text": "They have nothing to do with each other.",
+     "reply": "Only a straight-line relation is excluded. A parabola around its middle has the correlation zero too."
+    },
+    {
+     "text": "One of them is constant.",
+     "reply": "For a constant column the correlation cannot even be calculated, because its standard deviation is zero."
+    },
+    {
+     "text": "There is no straight-line trend between them.",
+     "reply": "Always look at the plot as well.",
+     "right": true
+    }
+   ]
+  }
+ ]
+}

@@ -5,24 +5,26 @@ md(r"""
 
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 
-1. A lift slope, by hand and by library
-2. How uncertain is it?
-3. A drag polar: which degree?
-4. Condition numbers: why nobody solves the normal equations
+1. Calibration of a thrust stand: by hand, with matrices, by library
+2. Extension: how uncertain is it?
+3. Condition numbers: why nobody solves the normal equations
+4. A drag polar: which degree?
 5. Ridge regression
-6. Exercises
+6. A fair test: whole groups held out
+7. Training, tuning, sealed
+8. Homework 3
 """)
 md(r"""
 ## 0. Setup and data
 
-Colab already has these packages. The commented line installs the versions this notebook was tested with. The data are the NACA 0012 at a Reynolds number of 6 million (C. L. Ladson, NASA TM 4074, 1988), as given by NASA's [Turbulence Modeling Resource](https://tmbwg.github.io/turbmodels/naca0012_val.html).
+Colab already has these packages. The commented line installs the versions this notebook was tested with. The data are the NACA 0012 at a Reynolds number of 6 million (C. L. Ladson, NASA TM 4074, 1988), as given by NASA's [Turbulence Modeling Resource](https://tmbwg.github.io/turbmodels/naca0012_val.html), and the *Airfoil Self-Noise* set of T. F. Brooks, D. S. Pope and M. A. Marcolini ([UCI, doi 10.24432/C5VW2C](https://doi.org/10.24432/C5VW2C), CC BY 4.0). The calibration is synthetic.
 """)
 code(r"""
 # !pip install -q "numpy==@numpy@" "scipy==@scipy@" "matplotlib==@matplotlib@"
+import os, itertools, urllib.request, urllib.error, zipfile
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy import stats
-from IPython.display import Math, display
 
 plt.rcParams.update({"figure.figsize": (7.5, 4), "axes.grid": True, "grid.alpha": 0.3, "font.size": 12,
                      "axes.spines.top": False, "axes.spines.right": False})
@@ -35,36 +37,69 @@ ladson = np.array([[-4.01, -0.4466, 0.00843], [-2.12, -0.2425, 0.00789], [-0.01,
                    [15.27, 1.5280, 0.01790], [16.16, 1.5838, 0.02093], [17.24, 1.6347, 0.02519]])
 alpha, cl, cd = ladson.T
 counts = 1e4 * cd                    # one drag count is 0.0001
+
+def find(name):
+    "Path of the data file: beside the notebook, or downloaded from the course repository or from UCI."
+    for folder in ("data", "notebooks/data", "."):
+        if os.path.exists(os.path.join(folder, name)):
+            return os.path.join(folder, name)
+    try:
+        url = "https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/notebooks/data/"
+        return urllib.request.urlretrieve(url + name, name)[0]
+    except urllib.error.HTTPError:
+        url = "https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip"
+        zipfile.ZipFile(urllib.request.urlretrieve(url, "noise.zip")[0]).extract(name)
+        return name
 """)
 md(r"""
-## 1. A lift slope
+## 1. Calibration of a thrust stand
 
-**Intuition first.** Each measurement is one equation, $c_0+c_1\alpha_i=c_{l,i}$. Two unknowns cannot satisfy seven equations, so we ask for the smallest sum of squared residuals. At the minimum the residual vector is perpendicular to the columns of $\mathbf A$:
+Known weights of 0, 2, 4 and 6 N, and the signal of the load cell in mV. Each measurement is one equation, $c_0+c_1x_i=y_i$. Two unknowns cannot satisfy four equations, so we ask for the smallest sum of squared residuals. First by hand, with the result of the two derivatives.
+""")
+code(r"""
+x = np.array([0, 2, 4, 6.0])                     # load, N
+y = np.array([0.21, 0.44, 0.64, 0.87])           # signal, mV
+c1 = ((x - x.mean()) * (y - y.mean())).sum() / ((x - x.mean())**2).sum()
+c0 = y.mean() - c1 * x.mean()
+print(f"sensitivity {c1:.3f} mV/N   zero offset {c0:.3f} mV   thrust at 0.50 mV: {(0.50 - c0)/c1:.2f} N")
+""")
+md(r"""
+The same with matrices. At the minimum the residual vector is perpendicular to the columns of $\mathbf A$:
 
 $$\mathbf A^{\mathsf T}(\boldsymbol y-\mathbf A\hat{\boldsymbol c})=\boldsymbol 0\quad\Rightarrow\quad\mathbf A^{\mathsf T}\mathbf A\,\hat{\boldsymbol c}=\mathbf A^{\mathsf T}\boldsymbol y$$
 """)
 code(r"""
-linear = alpha < 8.2                                  # attached flow
-x, y = alpha[linear], cl[linear]
 A = np.column_stack([np.ones_like(x), x])
-
 c_normal = np.linalg.solve(A.T @ A, A.T @ y)          # the normal equations
 Q, R = np.linalg.qr(A)
 c_qr = np.linalg.solve(R, Q.T @ y)                    # the QR factorization
 c_lib, *_ = np.linalg.lstsq(A, y, rcond=None)         # the library: SVD
 r = y - A @ c_lib
-
 print("normal equations", c_normal, "\nQR              ", c_qr, "\nlstsq           ", c_lib)
 print("A^T r =", A.T @ r, " (zero up to rounding)")
-display(Math(rf"\frac{{dc_l}}{{d\alpha}}={c_lib[1]:.4f}\text{{ per degree}}={np.rad2deg(c_lib[1]):.3f}\text{{ per radian}},\qquad 2\pi={2*np.pi:.3f}"))
-assert np.allclose(c_normal, c_lib) and np.allclose(c_qr, c_lib)
+assert np.allclose(c_normal, [c0, c1]) and np.allclose(c_qr, c_lib) and np.allclose(c_normal, c_lib)
+""")
+code(r"""
+def sizes(r):
+    "Four sizes of an error, in the unit of y."
+    r = np.asarray(r)
+    return dict(MAE=np.abs(r).mean(), RMSE=np.sqrt((r**2).mean()), largest=np.abs(r).max(), bias=r.mean())
+
+print("calibration, mV:", {k: round(float(v), 4) for k, v in sizes(r).items()})
+print("model A, N:     ", {k: round(float(v), 3) for k, v in sizes([0.1, -0.1, 0.1, -0.1, 0.1]).items()})
+print("model B, N:     ", {k: round(float(v), 3) for k, v in sizes([0, 0, 0, 0, 0.5]).items()})
+
+fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
+g = np.linspace(-0.5, 6.5, 2)
+ax[0].plot(g, c0 + c1 * g, color=ORANGE); ax[0].plot(x, y, "o", color="black"); ax[0].set(xlabel="load, N", ylabel="signal, mV", title="Calibration")
+ax[1].stem(x, 1000 * r, basefmt="k-"); ax[1].set(xlabel="load, N", ylabel="residual, 0.001 mV", title="Look at the residuals, always"); plt.tight_layout(); plt.show()
 """)
 md(r"""
-## 2. How uncertain is it?
+## 2. Extension: how uncertain is it?
 
 $$s^2=\frac{\lVert\boldsymbol r\rVert^2}{m-p},\qquad\operatorname{cov}(\hat{\boldsymbol c})=s^2(\mathbf A^{\mathsf T}\mathbf A)^{-1}$$
 
-We test the formula with an experiment that no wind tunnel can offer: 20,000 repeated tests with known random errors.
+We test the formula with an experiment that no laboratory can offer: 20,000 repeated calibrations with known random errors.
 """)
 code(r"""
 m, p = A.shape
@@ -72,24 +107,38 @@ s = np.sqrt(r @ r / (m - p))
 cov = s**2 * np.linalg.inv(A.T @ A)
 se = np.sqrt(np.diag(cov))
 t95 = stats.t.ppf(0.975, m - p)
-print(f"slope = {c_lib[1]:.4f} +- {t95*se[1]:.4f} per degree (95%),  s = {s:.4f}")
+print(f"sensitivity = {c_lib[1]:.3f} +- {t95*se[1]:.3f} mV/N (95%),  s = {s:.4f} mV")
 
 rng = np.random.default_rng(1)
-repeats = A @ c_lib + s * rng.standard_normal((20000, m))        # the same test, 20,000 times
+repeats = A @ c_lib + s * rng.standard_normal((20000, m))        # the same calibration, 20,000 times
 slopes = np.linalg.lstsq(A, repeats.T, rcond=None)[0][1]
 print(f"standard deviation of 20,000 slopes: {slopes.std():.6f},  formula: {se[1]:.6f}")
 assert abs(slopes.std() / se[1] - 1) < 0.03
 
-plt.hist(slopes, bins=60, density=True, color=BLUE, alpha=0.5, label="repeated tests")
+plt.hist(slopes, bins=60, density=True, color=BLUE, alpha=0.5, label="repeated calibrations")
 g = np.linspace(slopes.min(), slopes.max(), 200)
 plt.plot(g, stats.norm.pdf(g, c_lib[1], se[1]), color=ORANGE, lw=2.5, label="formula")
-plt.axvline(2 * np.pi * np.pi / 180, color=GRAY, ls="--", label=r"$2\pi$ per radian")
-plt.xlabel("lift slope per degree"); plt.legend(); plt.show()
+plt.xlabel("sensitivity, mV/N"); plt.legend(); plt.show()
 """)
 md(r"""
-The interval is narrow, and $2\pi$ lies outside of it. This is no contradiction: the interval contains only random scatter. The airfoil has thickness and a boundary layer, and the tunnel has corrections.
+## 3. Condition numbers
 
-## 3. A drag polar: which degree?
+$\kappa(\mathbf A^{\mathsf T}\mathbf A)=\kappa(\mathbf A)^2$. We fit a polynomial to data that come from a polynomial, so the exact coefficients are known, and see how many digits survive.
+""")
+code(r"""
+xx = np.linspace(8, 12, 60)                                    # angles from 8 to 12 degrees, not centered
+print("degree   kappa(A)    error, normal equations    error, QR    kappa with x mapped to [-1, 1]")
+for d in range(1, 7):
+    V = np.vander(xx, d + 1, increasing=True)
+    exact = np.ones(d + 1)
+    yy = V @ exact
+    q, r_ = np.linalg.qr(V)
+    e1 = np.abs(np.linalg.solve(V.T @ V, V.T @ yy) - 1).max()
+    e2 = np.abs(np.linalg.solve(r_, q.T @ yy) - 1).max()
+    print(f"{d:4d} {np.linalg.cond(V):12.1e} {e1:18.1e} {e2:18.1e} {np.linalg.cond(np.vander((xx-10)/2, d+1)):20.1f}")
+""")
+md(r"""
+## 4. A drag polar: which degree?
 
 A polynomial of a higher degree always comes closer to the points it was fitted to. **Leave one out** asks the better question: how well does it predict a point that it has not seen?
 """)
@@ -135,23 +184,6 @@ ax2.semilogy(degrees, errors[:, 0], "o-", color=BLUE, label="at the points"); ax
 ax2.set(xlabel="degree", ylabel="error, counts"); ax2.legend(); plt.show()
 ''')
 md(r"""
-## 4. Condition numbers
-
-$\kappa(\mathbf A^{\mathsf T}\mathbf A)=\kappa(\mathbf A)^2$. We fit a polynomial to data that come from a polynomial, so the exact coefficients are known, and see how many digits survive.
-""")
-code(r"""
-xx = np.linspace(8, 12, 60)                                    # angles from 8 to 12 degrees, not centered
-print("degree   kappa(A)    error, normal equations    error, QR    kappa with x mapped to [-1, 1]")
-for d in range(1, 7):
-    V = np.vander(xx, d + 1, increasing=True)
-    exact = np.ones(d + 1)
-    yy = V @ exact
-    q, r_ = np.linalg.qr(V)
-    e1 = np.abs(np.linalg.solve(V.T @ V, V.T @ yy) - 1).max()
-    e2 = np.abs(np.linalg.solve(r_, q.T @ yy) - 1).max()
-    print(f"{d:4d} {np.linalg.cond(V):12.1e} {e1:18.1e} {e2:18.1e} {np.linalg.cond(np.vander((xx-10)/2, d+1)):20.1f}")
-""")
-md(r"""
 ## 5. Ridge regression
 
 $$\min_{\boldsymbol c}\lVert\boldsymbol y-\mathbf A\boldsymbol c\rVert^2+\lambda\lVert\boldsymbol c\rVert^2$$
@@ -172,16 +204,125 @@ for l, color, name in [(0, GRAY, "no penalty"), (best, ORANGE, "best penalty"), 
 ax2.plot(x, y, "o", color="black"); ax2.set(xlabel="$c_l$", ylabel="drag, counts", ylim=(60, 160)); ax2.legend(); plt.show()
 """)
 md(r"""
-## 6. Exercises
+## 6. A fair test: whole groups held out
 
-**1.** Fit the drag polar with $c_d=c_{d,0}+k\,c_l^2$, without the linear term. How do the standard errors of $c_{d,0}$ and $k$ change, and why?
+The {1503 rows} of the airfoil noise came from 106 tests. The 21 tests that were sealed in week 1 stay closed until week 9, so the first cell removes them, and 85 tests remain. One test is one spectrum: the rows of a test differ only in frequency. We predict the level with a linear and a quadratic model and leave out single rows, whole tests, or all tests of one chord.
+""".replace("{1503 rows}", "1,503 rows"))
+code(r"""
+air = np.loadtxt(find("airfoil_self_noise.dat"))
+number = np.unique(air[:, 1:5], axis=0, return_inverse=True)[1].ravel()
+week1 = np.loadtxt(find("airfoil_noise_split.csv"), str, delimiter=",", skiprows=1)[:, -1]     # the part of each test
+air = air[week1[number] != "sealed"]
+level = air[:, 5]                                                        # dB
+X = np.column_stack([np.log10(air[:, 0]), air[:, 1:4], np.log10(air[:, 4])])   # log f, angle, chord, speed, log thickness
+_, first, test = np.unique(air[:, 1:5], axis=0, return_index=True, return_inverse=True)
+test = np.argsort(np.argsort(first))[test.ravel()]                       # number of the test, in the order of the file
+print(len(level), "rows,", test.max() + 1, "tests,", len(np.unique(air[:, 2])), "chords")
 
-**2.** Add the points up to stall. Find the best degree by leave-one-out. Plot the residuals of the parabola against $c_l$ and describe their pattern.
+def monomials(Z, degree):
+    "All products of up to `degree` columns of Z, without the constant."
+    return np.column_stack([np.prod(Z[:, list(c)], axis=1) for d in range(1, degree + 1) for c in itertools.combinations_with_replacement(range(Z.shape[1]), d)])
 
-**3.** Give each point a random error in $\alpha$ of $0.3^\circ$ and fit the lift slope 5,000 times. Is the mean slope right? Compare with the factor $1/(1+\sigma_x^2/s_x^2)$ of the notes.
+def left_out(degree, group):
+    "RMSE when each group is left out once. Means and scales come from the rows that remain."
+    e = np.empty(len(level))
+    for g in np.unique(group):
+        out = group == g
+        m, s = X[~out].mean(0), X[~out].std(0)
+        F = np.column_stack([np.ones(len(X)), monomials((X - m) / s, degree)]) if degree else np.ones((len(X), 1))
+        c = np.linalg.lstsq(F[~out], level[~out], rcond=None)[0]
+        e[out] = level[out] - F[out] @ c
+    return np.sqrt(np.mean(e**2))
 
-**4. Graduate.** Replace one drag value by an outlier. Write Huber's method as repeated weighted least squares and compare it with the ordinary fit.
-
-**5. Graduate.** Show with the SVD of $\mathbf A$ that ridge regression multiplies the solution in each singular direction by $\sigma_j^2/(\sigma_j^2+\lambda)$, and check it numerically.
+chord = np.unique(air[:, 2], return_inverse=True)[1]
+fold = np.random.default_rng(0).permutation(len(level)) % 100             # 100 parts of 15 random rows: nearly the same as single rows, but faster
+print("RMSE, dB           random rows   whole tests   whole chords")
+for d, name in enumerate(["mean of all", "linear", "quadratic"]):
+    print(f"{name:16s} {left_out(d, fold):13.2f} {left_out(d, test):13.2f} {left_out(d, chord):14.2f}")
 """)
-code("# Your work")
+md(r"""
+Every model is worse for a new chord than for a new row. The number that belongs in a report is the one for the use that you plan.
+
+## 7. Training, tuning, sealed
+
+To practice the whole procedure we divide the 85 open tests once more. Of five tests in a row, three go to training, the fourth to tuning and the fifth is sealed, for this exercise only. The penalty is chosen on the tuning part.
+""")
+code(r"""
+def ridge(degree, part, lam):
+    "Ridge fit on part 0, 1, 2. Returns the residuals of all rows."
+    tr = part < 3
+    Z = (X - X[tr].mean(0)) / X[tr].std(0)
+    F = monomials(Z, degree); F = (F - F[tr].mean(0)) / F[tr].std(0)
+    y0 = level[tr].mean(); p = F.shape[1]
+    # the penalty as p more rows: no normal equations are needed
+    c = np.linalg.lstsq(np.vstack([F[tr], np.sqrt(lam) * np.eye(p)]), np.concatenate([level[tr] - y0, np.zeros(p)]), rcond=None)[0]
+    return level - y0 - F @ c
+
+rmse = lambda e: np.sqrt(np.mean(e**2))
+lams = 10 ** np.arange(-4, 4.1, 0.5)
+by_test, by_row = test % 5, np.arange(len(level)) % 5
+fig, ax = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
+best = {}
+for a, part, name in [(ax[0], by_test, "whole tests apart"), (ax[1], by_row, "single rows apart")]:
+    for d, color in zip([1, 2, 3, 4], [GRAY, BLUE, ORANGE, RED]):
+        tuning = [rmse(ridge(d, part, l)[part == 3]) for l in lams]
+        best[name, d] = (min(tuning), lams[int(np.argmin(tuning))])
+        a.semilogx(lams, tuning, color=color, label=f"degree {d}")
+    a.set(title=name, xlabel=r"$\lambda$"); a.legend()
+ax[0].set_ylabel("tuning error, dB"); plt.show()
+for k, v in best.items():
+    print(f"{k[0]}, degree {k[1]}: tuning error {v[0]:.2f} dB at lambda = {v[1]:g}")
+""")
+code(r"""
+# the choice is made: degree 3 with its best lambda. Now, and only once, the sealed part
+e = ridge(3, by_test, best["whole tests apart", 3][1]); sealed = by_test == 4
+print(f"sealed: {rmse(e[sealed]):.2f} dB   baseline (mean of the training rows): {rmse(level[sealed] - level[by_test < 3].mean()):.2f} dB")
+each = np.array([[np.sum(e[test == k]**2), np.sum(test == k)] for k in np.unique(test[sealed])])   # squared error and rows of each sealed test
+draws = np.random.default_rng(0).integers(len(each), size=(5000, len(each)))
+b = np.sqrt(each[draws, 0].sum(1) / each[draws, 1].sum(1))
+print(f"{len(each)} sealed tests, drawn again 5000 times: standard error {b.std():.1f} dB")
+
+# the leak: degree 4 with a tiny penalty looks best if single rows are held out
+print(f"degree 4, lambda = 1e-4: sealed rows {rmse(ridge(4, by_row, 1e-4)[by_row == 4]):.1f} dB, sealed tests {rmse(ridge(4, by_test, 1e-4)[sealed]):.1f} dB")
+""")
+md(r"""
+## 8. Homework 3
+
+### Core tasks (about 3 hours)
+
+1. **Calibration.** `stand(SEED)` gives you ten loads and signals of your own thrust stand. Derive both coefficients on paper. Code them without `lstsq`, then check with `lstsq` and with $\mathbf A^{\mathsf T}\boldsymbol r=\boldsymbol 0$. Give both coefficients with their units, the RMSE with its unit, and a plot of the residuals. Which thrust belongs to a signal of 0.45 mV?
+2. **Airfoil noise.** Choose at most ten terms for a linear least-squares model of the level, and say why you chose them. Use the dimensionless groups of week 1 if you like. Compare RMSE and MAE with the mean of all, once with random rows held out and once with whole tests held out. Explain the difference in two sentences.
+3. **Three parts.** Divide the 85 open tests with your own `SEED` into 60% training, 20% tuning and 20% sealed. Choose the penalty $\lambda$ for a polynomial of degree 3 on the tuning part. Open the sealed part once. Report the result like the notes: error, uncertainty, number of tests, baseline.
+4. **Find the leak.** The function `too_good` below reports a small error. It has **three** leaks. Name them, repair them one at a time, and give the error after each repair. One of them changes nothing here. Which one, and why is it still a bad habit?
+
+### Extensions (choose one)
+
+- **A.** Lasso: use `sklearn.linear_model.Lasso` on the polynomial of degree 3. Choose the penalty on the tuning part. How many of the 55 terms remain, and do they make sense? This belongs to the paper of this week.
+- **B.** Repeat task 3 for 20 seeds. How much do the chosen penalty and the sealed error scatter? What does this say about one sealed result?
+- **C.** Give each load in task 1 a random error of 0.3 N and fit 5,000 times. Is the mean sensitivity right? Compare with the factor $1/(1+\sigma_x^2/s_x^2)$ of the notes.
+- **D.** Your project: what is a group in your data? Which of the six leaks of the notes threatens you most, and how will you close it?
+
+**Checks before you submit:** the columns are scaled with training rows only; every error has a unit and a baseline; the notebook runs from top to bottom.
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
+""")
+code(r"""
+SEED = 1                                                # your number
+def stand(seed):
+    g = np.random.default_rng(20_000 + seed)
+    load = np.sort(g.uniform(0, 8, 10)).round(2)
+    return load, (g.uniform(0.1, 0.3) + g.uniform(0.09, 0.13) * load + 0.008 * g.normal(size=10)).round(3)
+
+def too_good(seed):
+    "Quadratic model of the level in dB. There are three leaks."
+    mean_of_test = np.array([level[test == k].mean() for k in test])
+    F = np.column_stack([np.ones(len(X)), monomials((X - X.mean(0)) / X.std(0), 2), mean_of_test])
+    held = np.random.default_rng(seed).random(len(X)) < 0.2
+    c = np.linalg.lstsq(F[~held], level[~held], rcond=None)[0]
+    return rmse(level[held] - F[held] @ c)
+
+print(stand(SEED)); print(f"too good: {too_good(SEED):.2f} dB")
+""")
+code(r"""
+# Task 1
+""")

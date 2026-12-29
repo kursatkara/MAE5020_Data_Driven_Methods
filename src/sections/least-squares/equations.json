@@ -12,5 +12,7 @@
   "qr": "\\mathbf A=\\mathbf Q\\mathbf R\\quad\\Rightarrow\\quad\\mathbf R\\,\\hat{\\boldsymbol c}=\\mathbf Q^{\\mathsf T}\\boldsymbol y",
   "kappa": "\\kappa(\\mathbf A)=\\frac{\\sigma_{\\max}}{\\sigma_{\\min}},\\qquad\\kappa\\left(\\mathbf A^{\\mathsf T}\\mathbf A\\right)=\\kappa(\\mathbf A)^2",
   "ridge": "\\min_{\\boldsymbol c}\\;\\lVert\\boldsymbol y-\\mathbf A\\boldsymbol c\\rVert^2+\\lambda\\lVert\\boldsymbol c\\rVert^2\\quad\\Rightarrow\\quad\\left(\\mathbf A^{\\mathsf T}\\mathbf A+\\lambda\\mathbf I\\right)\\hat{\\boldsymbol c}=\\mathbf A^{\\mathsf T}\\boldsymbol y",
-  "weights": "\\min_{\\boldsymbol c}\\;\\sum_{i=1}^m\\frac{\\left(y_i-\\boldsymbol a_i^{\\mathsf T}\\boldsymbol c\\right)^2}{\\sigma_i^2}"
+  "weights": "\\min_{\\boldsymbol c}\\;\\sum_{i=1}^m\\frac{\\left(y_i-\\boldsymbol a_i^{\\mathsf T}\\boldsymbol c\\right)^2}{\\sigma_i^2}",
+  "sizes": "\\text{MAE}=\\frac1m\\sum_{i=1}^m|r_i|,\\qquad\\text{RMSE}=\\sqrt{\\frac1m\\sum_{i=1}^mr_i^2}",
+  "J2": "J(c_0,c_1)=\\sum_{i=1}^m\\left(y_i-c_0-c_1x_i\\right)^2"
 }

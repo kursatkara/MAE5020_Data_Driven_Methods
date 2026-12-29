@@ -7,6 +7,14 @@
    "say": "Match both groups in a pressurized cold tunnel"
   }
  ],
+ "averages-and-noise": [
+  {
+   "page": "n-error",
+   "after": "A sensor that reads 1000 times per second",
+   "to": "how-sure-is-the-mean#challenge",
+   "say": "Plan a record with error bars that are honest"
+  }
+ ],
  "least-squares": [
   {
    "page": "n-polar",

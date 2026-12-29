@@ -40,8 +40,8 @@
     } });
 
   /* ---------- the confidence band ---------- */
-  add('band', { w: 704, h: 282, label: 'The lift curve fitted to four measured points between 0 and 6 degrees, with a band for the 95% confidence interval that is narrow between the points and widens outside.', draw() {
-    const x = [0, 2, 4, 6], y = [0.21, 0.44, 0.64, 0.87], F = fit(x, y, 1), P = frame({ x0: 60, y0: 16, w: 616, h: 222, xmin: -6, xmax: 14, ymin: -0.6, ymax: 1.9, xt: range(-5, 10, 5), yt: [-0.5, 0, 0.5, 1, 1.5], fx: v => f(v, 0), fy: v => f(v, 1), xlab: 'α (degrees)', ylab: 'lift coefficient', dx: 40 }), X = range(-6, 14, 0.5), t = T95[2];
+  add('band', { w: 704, h: 282, label: 'The calibration line fitted to four measured points between 0 and 6 newton, with a band for the 95% confidence interval that is narrow between the points and widens outside.', draw() {
+    const x = [0, 2, 4, 6], y = [0.21, 0.44, 0.64, 0.87], F = fit(x, y, 1), P = frame({ x0: 60, y0: 16, w: 616, h: 222, xmin: -6, xmax: 14, ymin: -0.6, ymax: 1.9, xt: range(-5, 10, 5), yt: [-0.5, 0, 0.5, 1, 1.5], fx: v => f(v, 0), fy: v => f(v, 1), xlab: 'load, N', ylab: 'signal, mV', dx: 40 }), X = range(-6, 14, 0.5), t = T95[2];
     let s = P.svg + area([...X.map(v => [P.X(v), P.Y(F.at(v) + t * F.se(v))]), ...X.slice().reverse().map(v => [P.X(v), P.Y(F.at(v) - t * F.se(v))])], 'laminar', '', 0) + P.curve(X.map(v => [v, F.at(v)]), 'accent', 2.8); x.forEach((v, i) => { s += dot([P.X(v), P.Y(y[i])], 'ink', 4.5, true); });
     return s + text([P.X(6.6), P.Y(0.2)], '95% confidence band of the line', { c: 'exp', halo: true }) + line([P.X(8.9), P.Y(0.33)], [P.X(10.4), P.Y(1.26)], 'mach', 1.2); } });
 
@@ -55,6 +55,15 @@
       const lg = v => Math.log10(v), L = range(-6, 2, 0.25), all = L.map(l => fit(x, y, 7, 10 ** l)), Q = frame({ x0: 498, y0: 40, w: 190, h: 170, xmin: -6, xmax: 2, ymin: 0, ymax: 2, xt: [-6, -4, -2, 0, 2], yt: [0, 1, 2], fx: v => f(v, 0), fy: v => String(10 ** v), xlab: 'log₁₀ λ', ylab: 'error, counts', dx: 40 });
       s += Q.svg + Q.curve(all.map((q, i) => [L[i], lg(q.rms)]), 'exp', 2.2) + Q.curve(all.map((q, i) => [L[i], lg(q.loo)]), 'comp', 2.2, '7 5') + dot([Q.X(S.l), Q.Y(lg(F.rms))], 'exp', 5.5) + dot([Q.X(S.l), Q.Y(min(2, lg(F.loo)))], 'comp', 5.5);
       return s + rows(498, 274, 190, [['At the points', `${f(F.rms, 1)} counts`, 'exp'], ['Leave one out', `${f(F.loo, 1)} counts`, 'comp'], ['Size of the coefficients', f(F.size, 0)]], 30);
+    } });
+
+  /* ---------- the penalty, chosen on tuning tests or on tuning rows ---------- */
+  add('tune', { w: 704, h: 350, label: 'Two diagrams of the error in decibel against the penalty: on the left the tuning data are whole tests, on the right single rows. The training error rises with the penalty in both. The tuning error has a minimum on the left, and is flat for small penalties on the right.',
+    specs: [{ k: 'd', label: 'Degree of the polynomial', unit: '', min: 1, max: 4, step: 1, v: 4, dec: 0 }, { k: 'l', label: 'Penalty, log₁₀ λ', unit: '', min: -4, max: 4, step: 0.5, v: -4, dec: 1 }],
+    draw(S) {
+      const L = range(-4, 4, 0.5), one = (kind, x0, name) => { const q = FAIR.tune(kind, S.d), all = L.map(l => q.at(10 ** l)), F = q.at(10 ** S.l), P = frame({ x0, y0: 40, w: 270, h: 210, xmin: -4, xmax: 4, ymin: 0, ymax: 8, xt: [-4, -2, 0, 2, 4], yt: range(0, 8, 2), fx: v => f(v, 0), fy: v => f(v, 0), xlab: 'log₁₀ λ', ylab: 'error, dB', dx: 32 });
+        return text([x0, 24], name, { cls: 'state' }) + P.svg + P.curve(all.map((e, i) => [L[i], e.train]), 'exp', 2.2) + P.curve(all.map((e, i) => [L[i], e.tuning]), 'comp', 2.2, '7 5') + dot([P.X(S.l), P.Y(F.train)], 'exp', 5.5) + dot([P.X(S.l), P.Y(F.tuning)], 'comp', 5.5) + rows(x0, 316, 270, [['Training', `${f(F.train, 2)} dB`, 'exp'], ['Tuning', `${f(F.tuning, 2)} dB`, 'comp']], 24); };
+      return one('test', 54, 'Whole tests apart') + one('row', 416, 'Single rows apart');
     } });
 
   FIG.ls = { fit, plain, polar, pick, T95 };
