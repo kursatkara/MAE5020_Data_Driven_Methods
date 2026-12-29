@@ -147,6 +147,34 @@
   <p class="foot">Answers: \(\partial J/\partial v={{v:x.gv}}\), \(\partial J/\partial w=\partial J/\partial b={{v:x.gw}}\), then \(\hat y={{v:x.y2}}\)</p>
 </section>
 
+<section class="page" id="n-hand" data-title="The same with matrices">
+  <h2>The same with matrices: a 2-3-2 network by hand</h2>
+  <div class="r"><div>
+    <p class="problem"><b>Example 3.</b> Two inputs, three hidden units and two outputs, with the logistic function \(\sigma(z)=1/(1+e^{-z})\) in both layers. For \(\boldsymbol x=(0.85,\,0.25)\) the output should be \(\boldsymbol y=(1,\,0)\). All biases start at zero, \(J=\tfrac12\sum_i(\hat y_i-y_i)^2\) and \(\eta=0.3\). Take one step from</p>
+    <div class="eq">\[ \mathbf W_1=\begin{pmatrix}0.1&0.4\\0.2&0.5\\0.3&0.6\end{pmatrix},\qquad\mathbf W_2=\begin{pmatrix}0.25&0.1&0.3\\0.5&0.2&0.4\end{pmatrix} \]</div>
+  </div><aside>\(\sigma'=\sigma\,(1-\sigma)\): again the derivative comes from the value itself.<br><br>\(\mathbf W_\ell\) has one row for each unit of layer \(\ell\). Some books use the transpose. Vectors are columns; we write them in rows to save space.</aside></div>
+  {{fig:hand}}
+  <div class="r"><div>
+    <p><b>Forward.</b></p>
+    <div class="eq">\[ \boldsymbol a=\sigma(\mathbf W_1\boldsymbol x)=\sigma(0.185,\,0.295,\,0.405)=({{v:h2.a0}},\,{{v:h2.a1}},\,{{v:h2.a2}}) \]</div>
+    <div class="eq">\[ \hat{\boldsymbol y}=\sigma(\mathbf W_2\boldsymbol a)=({{v:h2.y0}},\,{{v:h2.y1}}),\qquad J={{v:h2.J}} \]</div>
+    <p><b>Back.</b> \(\boldsymbol\delta\) is the derivative of \(J\) for the sums that enter a layer:</p>
+    <div class="eq">\[ \boldsymbol\delta_2=(\hat{\boldsymbol y}-\boldsymbol y)\odot\hat{\boldsymbol y}\odot(1-\hat{\boldsymbol y})=({{v:h2.d20}},\,{{v:h2.d21}}) \]</div>
+    <div class="eq">\[ \boldsymbol\delta_1=\boldsymbol a\odot(1-\boldsymbol a)\odot(\mathbf W_2^{\mathsf T}\boldsymbol\delta_2)=({{v:h2.d10}},\,{{v:h2.d11}},\,{{v:h2.d12}}) \]</div>
+    <p>A weight gets its derivative from the value before it and the \(\delta\) after it:</p>
+    <div class="eq">\[ \frac{\partial J}{\partial\mathbf W_2}=\boldsymbol\delta_2\boldsymbol a^{\mathsf T}=\begin{pmatrix}{{v:h2.g00}}&{{v:h2.g01}}&{{v:h2.g02}}\\{{v:h2.g10}}&{{v:h2.g11}}&{{v:h2.g12}}\end{pmatrix},\quad\frac{\partial J}{\partial\mathbf W_1}=\boldsymbol\delta_1\boldsymbol x^{\mathsf T} \]</div>
+    <p><b>Step.</b> A bias has the derivative \(\delta\) of its unit. All 17 parameters move by \(-\eta\) times their derivative. The new output is \(({{v:h2.n0}},\,{{v:h2.n1}})\), and \(J\) falls from {{v:h2.J}} to <b>{{v:h2.J2}}</b>.</p>
+  </div><aside>\(\odot\) multiplies element by element.<br><br>In the hidden layer \(\boldsymbol\delta\) is on average 15 times smaller. Each layer multiplies by \(\sigma'\le\tfrac14\), so in a deep network of this kind the first layers hardly learn. This is the <b>vanishing gradient</b>, one reason for tanh and ReLU.</aside></div>
+</section>
+
+<section class="slide" id="s-hand" data-title="Example 3: a 2-3-2 network">
+  <h2>Example 3: a 2-3-2 network by hand</h2>
+  <div class="eq">\[ \boldsymbol x=\begin{pmatrix}0.85\\0.25\end{pmatrix},\;\;\boldsymbol y=\begin{pmatrix}1\\0\end{pmatrix},\;\;\mathbf W_1=\begin{pmatrix}0.1&0.4\\0.2&0.5\\0.3&0.6\end{pmatrix},\;\;\mathbf W_2=\begin{pmatrix}0.25&0.1&0.3\\0.5&0.2&0.4\end{pmatrix},\;\;\boldsymbol b_\ell=\boldsymbol 0,\;\;\eta=0.3 \]</div>
+  <p>\(\sigma\) in both layers, \(\sigma'=\sigma(1-\sigma)\), \(J=\tfrac12\sum_i(\hat y_i-y_i)^2\)</p>
+  <div class="space"><span>Forward, back, step</span></div>
+  <p class="foot">Answers: \(\hat{\boldsymbol y}=({{v:h2.y0}},\;{{v:h2.y1}})\), \(\boldsymbol\delta_2=({{v:h2.d20}},\;{{v:h2.d21}})\), and \(J\) falls from {{v:h2.J}} to {{v:h2.J2}}</p>
+</section>
+
 <!-- ===================================================== starts and tests ===================================================== -->
 <section class="page" id="n-test" data-title="A poor minimum">
   <h2>When the training ends in a poor minimum</h2>
@@ -398,7 +426,7 @@ print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/two-neurons.html">Two Neurons and a Stall</a>: place the bends by hand, then let the training finish.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">Neural networks in PyTorch</a>, with the lift curve, backpropagation by hand, and the three waves.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Neural networks in PyTorch</a>, with the lift curve, both hand calculations, a pitching moment outside its data, and the three waves.</li>
     <li>G. Cybenko, “Approximation by superpositions of a sigmoidal function,” <i>Mathematics of Control, Signals and Systems</i> 2, 1989.</li>
     <li>D. P. Kingma and J. Ba, “Adam: A method for stochastic optimization,” <i>International Conference on Learning Representations</i>, 2015.</li>
     <li>M. Telgarsky, “Benefits of depth in neural networks,” <i>Conference on Learning Theory</i>, 2016.</li>

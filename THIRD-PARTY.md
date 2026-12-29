@@ -44,6 +44,17 @@ The JavaScript file has the rows grouped by test. `airfoil_noise_split.csv` list
 `notebooks/data/t38-shocks.png`: two T-38 airplanes in supersonic flight, made visible by the schlieren method. NASA image ACD21-0016-003, credit NASA, J. T. Heineck and
 N. Smith. Works of NASA are generally not protected by copyright in the United States ([media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)). Changed: made gray, cut and made smaller.
 
+## Classic data in the sections on the SVD and on least squares
+
+- `notebooks/data/bearings.csv`, and the bearing values in `src/shared/classics.js`: made from "IMS Bearings", Center for Intelligent Maintenance Systems, University of Cincinnati,
+  given to the public by the [NASA Prognostics Center of Excellence](https://catalog.data.gov/dataset/ims-bearings) (the run of February 2004). One value, the size of the vibration, for each bearing
+  and time, as reduced by J. Prosise ([Machine-Learning](https://github.com/jeffprosise/Machine-Learning)). Changed: rounded to 5 decimals.
+- The blood samples in `src/shared/classics.js`: ten scores for each of 216 people, calculated from the ovarian cancer set of the FDA-NCI Clinical Proteomics Program Databank. The spectra
+  themselves are not in this repository; the notebook loads them.
+- The singular values of a picture of Jupiter in `src/shared/classics.js`: from PIA04866, NASA/JPL/Space Science Institute. The notebook loads the picture.
+- The heat of cement (13 rows): H. Woods, H. H. Steinour and H. R. Starke, *Industrial & Engineering Chemistry* 24, 1932.
+- The faces in the notebook on the SVD (Extended Yale Face Database B, for research) are not in this repository. The cell is switched off, and only a reader who switches it on loads them.
+
 ## Libraries and fonts
 
 - [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1 (`src/vendor/pdf-lib.min.js`), MIT License: see `src/vendor/pdf-lib-LICENSE.txt`.

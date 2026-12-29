@@ -43,5 +43,15 @@
     let s = text([54, 20], 'A point on a circle', { cls: 'state' }) + F.svg + F.curve(range(0, 34, 1).map(i => [i / 100, 1 / (1 + i / 100)]), 'exp', 2); N.two.forEach(q => { if (q[1] > 0.7) s += dot([F.X(q[0]), F.Y(q[1])], 'exp', 4.4); s += dot([F.X(q[0]), F.Y(q[2])], 'accent', 4.4); }); s += text([F.X(0.1), F.Y(0.83)], 'DMD', { c: 'exp', at: 'end' }) + text([F.X(0.2), F.Y(1.02)], 'total least squares', { c: 'accent', at: 'middle' });
     s += text([424, 20], 'Eight probes in the wake', { cls: 'state' }) + Q.svg + line([Q.X(0), Q.Y(0.16)], [Q.X(0), Q.Y(0.18)], 'mach', 1.4); N.eight.forEach(q => q.forEach((p, i) => { if (p[0] > -0.08 && p[0] < 0.03 && p[1] > 0.16 && p[1] < 0.18) s += dot([Q.X(p[0]), Q.Y(p[1])], i ? 'accent' : 'exp', 3); })); return s + ring([Q.X(0), Q.Y(St)], 8, 'ink', 2) + text([Q.X(0.004), Q.Y(0.1775)], 'exact', {}) + line([Q.X(0.007), Q.Y(0.1768)], [Q.X(0.002), Q.Y(St + 0.0009)], 'ink', 1.2); } });
 
-  FIG.dmd = { learn, noisy, real };
+  /* two standing waves, from the class of 2025: DMD of the snapshots, and of two successive snapshots stacked */
+  const XS = Array.from({ length: 65 }, (_, i) => -5 + i / 6.4), DT = 4 * PI / 128, wave = t => XS.map(x => cos(2.3 * t) / Math.cosh(x + 3) + 2 * Math.tanh(x) / Math.cosh(x) * sin(2.8 * t));
+  function standing(stack) {
+    const all = Array.from({ length: 129 }, (_, k) => wave(k * DT)), X = stack ? all.slice(1).map((x, k) => [...all[k], ...x]) : all, d = NU.dmd(X, NU.snapshots(X).G, stack ? 4 : 2, DT), U = range(0, d.r - 1, 1).map(d.U), says = t => NU.mix(U, d.at(t)).slice(0, 65);
+    let e = 0, n = 0; for (let k = 0; k < 128; k++) { const y = says(k * DT); all[k].forEach((x, i) => { e += (x - y[i]) ** 2; n += x * x; }); } return { list: d.list, says, error: sqrt(e / n) };
+  }
+  add('standing', { w: 704, h: 214, label: 'The value at x = 1 over 12 seconds. Dynamic mode decomposition of the snapshots gives a curve that only decays. With two successive snapshots stacked, the curve passes through all data.', draw() {
+    const a = standing(false), b = standing(true), i = 38, F = frame({ x0: 50, y0: 26, w: 640, h: 140, xmin: 0, xmax: 12, ymin: -1.4, ymax: 1.4, xt: range(0, 12, 2), yt: [-1, 0, 1], fy: v => f(v, 0), xlab: 'time, s', ylab: 'X', dx: 34 }), t = range(0, 240, 1).map(q => q / 20); let s = F.svg + F.curve(t.map(q => [q, b.says(q)[i]]), 'accent', 2.4) + F.curve(t.map(q => [q, a.says(q)[i]]), 'comp', 2.2, '6 5');
+    range(0, 122, 2).forEach(k => { s += dot([F.X(k * DT), F.Y(wave(k * DT)[i])], 'exp', 3.2); }); return s + text([50, 18], 'data near x = 1', { c: 'exp' }) + text([190, 18], 'snapshots as they are, r = 2', { c: 'comp' }) + text([430, 18], 'two stacked, r = 4', { c: 'accent' }); } });
+
+  FIG.dmd = { learn, noisy, real, standing, DT };
 })();

@@ -9,9 +9,10 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. A network, its exact derivatives, and the loss
 3. A tiny loss and a wrong solution
 4. Against finite differences
-5. Damping from noisy angles
-6. Extension: the weight of the boundary conditions
-7. Exercises
+5. Two more equations: heat conduction and an oscillator
+6. Damping from noisy angles
+7. Extension: the weight of the boundary conditions
+8. Exercises
 """)
 md(r"""
 ## 0. Setup
@@ -151,7 +152,59 @@ for N in (30, 100, 300, 1000):
     print(f"differences, {N:4d} intervals: error {np.sqrt(np.mean((u - exact(np.linspace(0, 1, N + 1), 0.05))**2)):.1e}, {1000 * td:.2f} ms")
 ''')
 md(r"""
-## 5. Damping from noisy angles
+## 5. Two more equations: heat conduction and an oscillator
+
+Only two lines change from problem to problem: the residual and the conditions. `pinn` takes both as functions.
+
+**Steady heat conduction with a source.** $T''+Q=0$, $T(0)=T_0$, $T(1)=T_1$. Two integrations give the exact answer,
+
+$$T=-\tfrac12Qx^2+\left(T_1-T_0+\tfrac12Q\right)x+T_0$$
+
+**A damped oscillator.** $\ddot y+2\zeta\omega\,\dot y+\omega^2y=0$ with $y(0)=1$, $\dot y(0)=0$, $\zeta=0.1$ and $\omega=2$. Now both conditions are at the start, and nothing holds the other end.
+""")
+code(r"""
+def pinn(residual, conditions, b, h=12, n=60, lam=100.0, seed=0, steps=1500, wide=2.0):
+    "Solve an equation on 0 < x < b. residual(x, u, u', u'') and conditions(u, u' at 0, u, u' at b) should be zero."
+    net = network(h, seed, wide); q = torch.linspace(0, 1, n + 1)[:, None]
+    opt = torch.optim.LBFGS(net.parameters(), max_iter=steps, history_size=50, line_search_fn="strong_wolfe",
+                            tolerance_grad=1e-12, tolerance_change=1e-15)
+
+    def closure():
+        opt.zero_grad()
+        u, du, d2u = derivatives(net, q); du, d2u = du / b, d2u / b**2              # the chain rule for x = b q
+        J = (residual(b * q, u, du, d2u)**2).mean() + lam * sum(c**2 for c in conditions(u[0, 0], du[0, 0], u[-1, 0], du[-1, 0]))
+        J.backward()
+        return J
+
+    opt.step(closure)
+    return net, closure().item()
+
+
+Q, T0, T1 = 1.0, 0.0, 1.0
+g = np.linspace(0, 1, 401)
+net, J = pinn(lambda x, T, dT, d2T: d2T + Q, lambda Ta, dTa, Tb, dTb: (Ta - T0, Tb - T1), 1.0, h=8, n=20, steps=600)
+heat = -Q * g**2 / 2 + (T1 - T0 + Q / 2) * g + T0
+miss = np.sqrt(np.mean((value(net, g) - heat)**2))
+print(f"heat conduction: loss {J:.1e}, error {miss:.1e}")
+assert miss < 1e-3
+
+zeta, omega = 0.1, 2.0
+wd = omega * np.sqrt(1 - zeta**2)
+motion = lambda t: np.exp(-zeta * omega * t) * (np.cos(wd * t) + zeta * omega / wd * np.sin(wd * t))
+fig, ax = plt.subplots(1, 3, figsize=(13, 3.4), sharey=True)
+for a, end in zip(ax, (10, 20, 40)):
+    net, J = pinn(lambda t, y, v, acc: acc / omega**2 + 2 * zeta / omega * v + y, lambda y0, v0, y1, v1: (y0 - 1, v0 / omega),
+                  float(end), h=16, wide=4.0, steps=2500)
+    miss = np.sqrt(np.mean((value(net, g) - motion(end * g))**2))
+    print(f"oscillator to t = {end}: loss {J:.1e}, error {miss:.1e}")
+    a.plot(end * g, motion(end * g), "k", label="exact"); a.plot(end * g, value(net, g), "--", color=ORANGE, lw=2.5, label="network"); a.set(xlabel="$t$", title=f"up to t = {end}")
+ax[0].legend(); plt.tight_layout(); plt.show()
+""")
+md(r"""
+The first problem is easy: the solution is a parabola. The oscillator becomes harder with every period, with the same network, points and steps. There is a second reason to be careful: $y=0$ satisfies the equation **exactly**. Only the two conditions at $t=0$ speak against it, and they are far away from the end. Long times are therefore cut into short windows, each starting from the end of the last one.
+""")
+md(r"""
+## 6. Damping from noisy angles
 
 $$\ddot\theta+g\,\dot\theta+k\,\theta=0,\qquad g=2\zeta\omega,\quad k=\omega^2$$
 
@@ -184,7 +237,7 @@ t, y, net, *_ = R[0]; f = np.linspace(0, 20, 400)
 plt.plot(t, y, "ko", ms=4, label="measured"); plt.plot(f, 10 * value(net, f / 20), color=ORANGE, lw=2, label="network"); plt.xlabel("time, s"); plt.ylabel("angle, degrees"); plt.legend(); plt.show()
 ''')
 md(r"""
-## 6. Extension: the weight of the boundary conditions
+## 7. Extension: the weight of the boundary conditions
 
 We vary $\lambda$ and stop after the same number of steps.
 """)
@@ -194,12 +247,13 @@ E = [np.median([error(solve(0.05, lam=w, seed=s, steps=400)[0], 0.05) for s in r
 plt.loglog(weights, E, "o-", color=ORANGE); plt.xlabel(r"weight $\lambda$"); plt.ylabel("error after 400 steps"); plt.show()
 ''')
 md(r"""
-## 7. Exercises
+## 8. Exercises
 
 1. Put 30 additional points into the last tenth of the length (`points=`), for $\varepsilon=0.01$. Is the solution right now? Why not?
 2. After the training, find the point with the largest residual, add it to the points, and train again. How many rounds does the solution need?
 3. Build the boundary values into the network: $\hat u=x+x(1-x)\,N(x)$. Remove $\lambda$ from the loss, and compare.
 4. Replace L-BFGS by Adam with the step size 0.001. How many steps does the same error need?
-5. *Extension.* Add a cubic damping $c\,\dot\theta^3$ to the motion. Create data by integration, and find $c$ with a network and with a least-squares fit of the integrated motion. Compare errors and times.
-6. *Extension.* Solve the Blasius equation $2f'''+ff''=0$ with a network. Compare $f''(0)$ with $0.33206$.
+5. Solve the oscillator up to $t=40$ in windows of length 5. Each window starts from $y$ and $\dot y$ at the end of the last one. How does the error grow?
+6. *Extension.* Add a cubic damping $c\,\dot\theta^3$ to the motion. Create data by integration, and find $c$ with a network and with a least-squares fit of the integrated motion. Compare errors and times.
+7. *Extension.* Solve the Blasius equation $2f'''+ff''=0$ with a network. Compare $f''(0)$ with $0.33206$.
 """)

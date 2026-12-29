@@ -6,12 +6,13 @@ md(r"""
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 
 1. DMD in ten lines, and the example by hand
-2. The wake of a cylinder: eigenvalues and forecast
-3. Too few snapshots, too few sensors
-4. Noise, and three remedies
-5. From raw fields to frequencies
-6. Extension: fit the exponentials with PyTorch
-7. Exercises
+2. A test with a known answer: waves that travel and waves that stand
+3. The wake of a cylinder: eigenvalues and forecast
+4. Too few snapshots, too few sensors
+5. Noise, and three remedies
+6. From raw fields to frequencies
+7. Extension: fit the exponentials with PyTorch
+8. Exercises
 """)
 md(r"""
 ## 0. Setup and data
@@ -85,7 +86,48 @@ display(Math(rf"g={omega[0].real:.2f}\ \mathrm{{s^{{-1}}}},\qquad f={abs(omega[0
 assert np.allclose(np.sort_complex(lam), [1 - 1j, 1 + 1j])
 ''')
 md(r"""
-## 2. The wake of a cylinder
+## 2. A test with a known answer: waves that travel and waves that stand
+
+**Complex data first.** Two waves with chosen exponents, $\omega_1=-0.1+3i$ and $\omega_2=0.1+2i$. One decays, the other grows. A complex number holds the cosine and the sine at once, so rank two is enough.
+""")
+code(r"""
+def dmd_complex(X, r, dt):
+    "The same rule for complex data: conjugate transposes."
+    U, s, Vh = np.linalg.svd(X[:, :-1], full_matrices=False)
+    A = U[:, :r].conj().T @ X[:, 1:] @ Vh[:r].conj().T / s[:r]
+    return np.log(np.linalg.eigvals(A).astype(complex)) / dt
+
+xi, ts = np.linspace(-2*np.pi, 2*np.pi, 721), np.linspace(0, 2*np.pi, 361)
+Xc = np.outer(np.cos(xi), np.exp((-0.1 + 3j) * ts)) + 0.5 * np.outer(np.sin(xi), np.exp((0.1 + 2j) * ts))
+print("complex data, r = 2:  ", np.round(np.sort_complex(dmd_complex(Xc, 2, ts[1])), 4))
+print("the real part, r = 2: ", np.round(np.sort_complex(dmd_complex(Xc.real, 2, ts[1])), 4), "  no oscillation!")
+assert np.allclose(np.sort_complex(dmd_complex(Xc, 2, ts[1])), [-0.1 + 3j, 0.1 + 2j], atol=1e-6)
+""")
+md(r"""
+A sensor gives only the real part. Example 3 of the notes has two such waves that stand:
+
+$$X(x,t)=\frac{1}{\cosh(x+3)}\cos2.3t+\frac{2\tanh x}{\cosh x}\sin2.8t$$
+
+The rank is two, but each oscillation needs two directions. Stacking two successive snapshots supplies them.
+""")
+code(r"""
+xi, ts = np.linspace(-5, 5, 65), np.linspace(0, 4*np.pi, 129)
+step = ts[1]
+Xs = np.outer(1 / np.cosh(xi + 3), np.cos(2.3 * ts)) + np.outer(2 * np.tanh(xi) / np.cosh(xi), np.sin(2.8 * ts))
+stacked = np.vstack([Xs[:, :-1], Xs[:, 1:]])
+print("singular values, relative:", np.round(np.linalg.svd(Xs, compute_uv=False)[:4] / np.linalg.norm(Xs, 2), 3))
+i = np.argmin(np.abs(xi - 1))
+plt.plot(ts, Xs[i], "o", ms=3, color="black", label="data near x = 1")
+for name, D, r, color in [("snapshots as they are", Xs, 2, RED), ("two stacked", stacked, 4, ORANGE)]:
+    lam, omega, phi = dmd(D[:, :-1], D[:, 1:], r, step)
+    rebuilt, _ = forecast(omega, phi, D, step, ts)
+    print(f"{name:22s} r = {r}:  growth {np.round(omega.real, 3) + 0.0},  frequency {np.round(omega.imag, 3) + 0.0},  error {np.linalg.norm(rebuilt[:65] - Xs) / np.linalg.norm(Xs):.1%}")
+    plt.plot(ts, rebuilt[i], color=color, label=f"{name}, r = {r}")
+assert np.allclose(np.sort(np.abs(omega.imag)), [2.3, 2.3, 2.8, 2.8], atol=1e-6)
+plt.xlabel("time, s"); plt.legend(); plt.show()
+""")
+md(r"""
+## 3. The wake of a cylinder
 
 25 snapshots, $\Delta t=0.5\,D/U$, two shedding periods. All eigenvalues lie on the unit circle, at multiples of the shedding frequency.
 """)
@@ -114,7 +156,7 @@ for ax, part, name in zip(axes, (phi[:, j].real, phi[:, j].imag), ("real part", 
 plt.show()
 """)
 md(r"""
-## 3. Too few snapshots, too few sensors
+## 4. Too few snapshots, too few sensors
 
 A frequency is found only if there are more than two snapshots in its period. And one sensor needs **delay coordinates**: the vector $(x_k,x_{k-1},\dots)$ in place of the single number $x_k$.
 """)
@@ -132,7 +174,7 @@ four = dmd(H4[:, :-1], H4[:, 1:], 4, 0.5)[1]
 print("four delay coordinates: St =", np.round(np.abs(four.imag) / 2 / np.pi, 4), " growth", np.round(four.real, 4))
 """)
 md(r"""
-## 4. Noise, and three remedies
+## 5. Noise, and three remedies
 
 Noise in $\mathbf X_1$ makes the eigenvalues too small, $\hat\lambda\approx\lambda/(1+\sigma^2/s^2)$. We test this with a point that moves around a circle, $\lambda=e^{\pm0.3i}$.
 """)
@@ -173,7 +215,7 @@ plt.xlabel(r"noise / signal, $\sigma^2/s^2$"); plt.ylabel(r"$|\lambda|$"); plt.l
 assert np.allclose(out[:, 0], 1 / (1 + q), atol=0.01) and np.allclose(out[:, 1:], 1, atol=0.01)
 ''')
 md(r"""
-## 5. From raw fields to frequencies
+## 6. From raw fields to frequencies
 
 A record as it comes from a laboratory: meters and seconds, noise, a hole where the cylinder is, and two snapshots that went wrong. POD can leave out a bad snapshot. DMD must also leave out **the pair before and the pair after it**, because it learns from steps.
 """)
@@ -215,7 +257,7 @@ md(r"""
 Without the mean, DMD needs no mode for the steady part. This is safe here because the rank is far below the number of snapshots. See the warning in the notes about the mean and the full rank.
 """)
 md(r"""
-## 6. Extension: fit the exponentials with PyTorch
+## 7. Extension: fit the exponentials with PyTorch
 
 DMD compares neighbors only. **Optimized DMD** compares the whole series with a sum of exponentials and adjusts the exponents:
 
@@ -268,7 +310,7 @@ assert abs(res[:, 2, 0].mean()) < 0.005 and res[:, 2, 0].std() < res[:, 1, 0].st
 md(r"""
 The fitted exponentials scatter least, because they use the whole series and not only neighbors.
 
-## 7. Exercises
+## 8. Exercises
 
 **1.** Take snapshots of the wake with $\Delta t=0.5$ and rank 5. What happens to the third pair, and why?
 
@@ -276,8 +318,19 @@ The fitted exponentials scatter least, because they use the whole series and not
 
 **3.** Use pairs of snapshots at random times, $\boldsymbol x(t_k)$ and $\boldsymbol x(t_k+0.5)$. Does DMD still find the frequencies?
 
-**4. Extension.** Integrate $\dot x_1=-0.5x_1$, $\dot x_2=-2(x_2-x_1^2)$ from many initial values. Apply DMD to $(x_1,x_2)$ and to $(x_1,x_2,x_1^2)$. Which eigenvalues do you find?
+**4. An unknown record.** The cell below loads a table of 96 points and 140 times from last year's class. Plot it first. How many modes does it have? Find their frequencies and growth rates, and say how sure you are: repeat the analysis with half of the snapshots. Compare with the truth, which is in the same file, only at the end: `unknown["f1"]`, `unknown["sigma1"]`, `unknown["sigma3"]`.
 
-**5. Extension.** Extend section 6 to three frequencies that are free, with the whole field reduced to six POD coefficients as data.
+**5. Extension.** Integrate $\dot x_1=-0.5x_1$, $\dot x_2=-2(x_2-x_1^2)$ from many initial values. Apply DMD to $(x_1,x_2)$ and to $(x_1,x_2,x_1^2)$. Which eigenvalues do you find?
+
+**6. Extension.** Extend section 7 to three frequencies that are free, with the whole field reduced to six POD coefficients as data.
 """)
-code("# Your work")
+code(r"""
+name = "mae5020_dmd_unknown_case_generated.npz"
+if not os.path.exists(name):
+    urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE_5020_Spring_2026/master/data/" + name, name)
+unknown = np.load(name)
+X_unknown, t_unknown, x_unknown, dt_unknown = unknown["X"], unknown["t"], unknown["x"], float(unknown["dt"])
+print(X_unknown.shape, "points and times, time step", dt_unknown)
+
+# Your work
+""")

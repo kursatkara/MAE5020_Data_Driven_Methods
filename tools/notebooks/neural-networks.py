@@ -77,6 +77,43 @@ print(f"autograd: dJ/dv = {v.grad:.4f}, dJ/dw = {w.grad:.4f}")
 assert abs(E * A - v.grad) < 1e-12 and abs(E * 2 * (1 - A**2) - w.grad) < 1e-12
 ''')
 md(r"""
+### The same with matrices: a 2-3-2 network
+
+Example 3 of the notes: logistic function in both layers, zero biases, $J=\tfrac12\sum_i(\hat y_i-y_i)^2$ and $\eta=0.3$. Four lines are the whole method:
+
+$$\boldsymbol\delta_2=(\hat{\boldsymbol y}-\boldsymbol y)\odot\hat{\boldsymbol y}\odot(1-\hat{\boldsymbol y}),\qquad\boldsymbol\delta_1=\boldsymbol a\odot(1-\boldsymbol a)\odot\mathbf W_2^{\mathsf T}\boldsymbol\delta_2,\qquad\frac{\partial J}{\partial\mathbf W_\ell}=\boldsymbol\delta_\ell\,\boldsymbol a_{\ell-1}^{\mathsf T},\qquad\frac{\partial J}{\partial\boldsymbol b_\ell}=\boldsymbol\delta_\ell$$
+""")
+code(r'''
+x, y = np.array([0.85, 0.25]), np.array([1.0, 0.0])
+W = [np.array([[0.1, 0.4], [0.2, 0.5], [0.3, 0.6]]), np.array([[0.25, 0.1, 0.3], [0.5, 0.2, 0.4]])]
+b = [np.zeros(3), np.zeros(2)]
+sigma = lambda z: 1 / (1 + np.exp(-z))
+
+
+def forward_and_back(W, b):
+    a = sigma(W[0] @ x + b[0]); out = sigma(W[1] @ a + b[1])
+    d2 = (out - y) * out * (1 - out)
+    d1 = a * (1 - a) * (W[1].T @ d2)
+    return out, 0.5 * np.sum((out - y)**2), [np.outer(d1, x), np.outer(d2, a)], [d1, d2]
+
+
+out, J, dW, db = forward_and_back(W, b)
+print("output", np.round(out, 6), "  J =", round(J, 6))
+print("dJ/dW1 =\n", np.round(dW[0], 6), "\ndJ/dW2 =\n", np.round(dW[1], 6))
+
+# the same with autograd
+Wt = [torch.tensor(q, requires_grad=True) for q in W]; bt = [torch.tensor(q, requires_grad=True) for q in b]
+o = torch.sigmoid(Wt[1] @ torch.sigmoid(Wt[0] @ torch.tensor(x) + bt[0]) + bt[1])
+(0.5 * ((o - torch.tensor(y))**2).sum()).backward()
+assert all(np.allclose(m, t.grad) for m, t in zip(dW + db, Wt + bt))
+
+for step in range(1, 2001):
+    out, J, dW, db = forward_and_back(W, b)
+    W = [w - 0.3 * g for w, g in zip(W, dW)]; b = [q - 0.3 * g for q, g in zip(b, db)]
+    if step in (1, 10, 100, 2000):
+        out, J, _, _ = forward_and_back(W, b); print(f"step {step:4d}: output {np.round(out, 4)}, J = {J:.5f}")
+''')
+md(r"""
 ## 3. Training: the random start matters
 
 We train the network with two hidden units (7 weights) from nine random starts. L-BFGS estimates the curvature of the loss and suits small problems. The random numbers differ from those of the notes, so the count of good runs may differ too.
@@ -178,6 +215,33 @@ plt.ylim(-0.8, 2); plt.xlabel("angle of attack, degrees"); plt.ylabel("$c_l$"); 
 ''')
 md(r"""
 The runs agree where there are data on both sides, and disagree in the gap. The **spread between several trainings** is a cheap warning. It is not a guarantee: all of them can be wrong together.
+
+### Inside and outside the data: a pitching moment
+
+Here we know the truth: a made-up moment curve $C_m=-0.8\,\alpha+4\,\alpha^3$ ($\alpha$ in radians) with noise of 0.01. The models see 28 of 41 points between $-20°$ and $20°$. Which one would you use at $30°$?
+""")
+code(r'''
+moment = lambda deg: -0.8 * np.radians(deg) + 4 * np.radians(deg)**3
+gen = np.random.default_rng(42)
+deg = np.linspace(-20, 20, 41); cm = moment(deg) + 0.01 * gen.standard_normal(41)
+pick = gen.permutation(41); tr, te = pick[:28], pick[28:]
+mu, sd, size = deg[tr].mean(), deg[tr].std(), cm[tr].std()                  # scales from the training points only
+u = lambda q: torch.tensor((np.asarray(q, float) - mu) / sd)[:, None]
+wide = np.linspace(-35, 35, 281); inside = np.abs(wide) <= 20
+models = {"straight line": lambda q: np.polyval(np.polyfit(deg[tr], cm[tr], 1), q), "cubic": lambda q: np.polyval(np.polyfit(deg[tr], cm[tr], 3), q)}
+for seed in range(3):
+    net = network(8, seed, wide=1.0); train(net, u(deg[tr]), torch.tensor(cm[tr] / size)[:, None], decay=1e-5)
+    models[f"network {seed}"] = lambda q, net=net: size * net(u(q)).detach().numpy().ravel()
+error = lambda g, q, truth: np.sqrt(np.mean((g(q) - truth)**2))
+print("rms error        test points   -20..20    beyond 20 degrees")
+for name, g in models.items():
+    print(f"{name:15s} {error(g, deg[te], cm[te]):10.4f} {error(g, wide[inside], moment(wide[inside])):10.4f} {error(g, wide[~inside], moment(wide[~inside])):12.3f}")
+    plt.plot(wide, g(wide), "--" if "net" not in name else "-", lw=1.5, label=name)
+plt.plot(wide, moment(wide), "k", lw=1, label="truth"); plt.plot(deg[tr], cm[tr], "ko", ms=4); plt.axvspan(-20, 20, color=GRAY, alpha=0.12)
+plt.ylim(-0.6, 0.6); plt.xlabel("angle of attack, degrees"); plt.ylabel("$C_m$"); plt.legend(fontsize=9); plt.show()
+''')
+md(r"""
+Inside the data the line is poor and the networks are good. Outside, the networks leave the truth although their test errors were small. All three trainings end at the same curve, so here the spread between them gives **no** warning. The cubic is right there **only because the truth is a cubic**: it carries knowledge that the data do not contain. A random test split says nothing about points outside the range.
 
 ## 6. A complete training program: airfoil noise
 

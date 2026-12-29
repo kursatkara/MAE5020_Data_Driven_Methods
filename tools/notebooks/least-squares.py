@@ -6,13 +6,16 @@ md(r"""
 Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 
 1. Calibration of a thrust stand: by hand, with matrices, by library
-2. Extension: how uncertain is it?
-3. Condition numbers: why nobody solves the normal equations
-4. A drag polar: which degree?
-5. Ridge regression
-6. A fair test: whole groups held out
-7. Training, tuning, sealed
-8. Homework 3
+2. One bad reading, three lines
+3. Extension: how uncertain is it?
+4. Condition numbers: why nobody solves the normal equations
+5. Extension: columns that say the same, the heat of cement
+6. A drag polar: which degree?
+7. Ridge regression
+8. A fair test: whole groups held out
+9. Training, tuning, sealed
+10. Extension: fewer equations than unknowns
+11. Homework 3
 """)
 md(r"""
 ## 0. Setup and data
@@ -95,7 +98,46 @@ ax[0].plot(g, c0 + c1 * g, color=ORANGE); ax[0].plot(x, y, "o", color="black"); 
 ax[1].stem(x, 1000 * r, basefmt="k-"); ax[1].set(xlabel="load, N", ylabel="residual, 0.001 mV", title="Look at the residuals, always"); plt.tight_layout(); plt.show()
 """)
 md(r"""
-## 2. Extension: how uncertain is it?
+## 2. One bad reading, three lines
+
+The fourth of ten readings is a mistake. A line can make the squares small, the absolute errors, or the largest error. The first has a formula. The other two are problems of **linear optimization**: with $e_i\ge|r_i|$ as extra unknowns, minimize $\sum e_i$, or one common bound $e$ for all.
+""")
+code(r"""
+from scipy.optimize import linprog
+
+load = np.arange(1, 11.0)
+signal = np.array([0.2, 0.5, 0.3, 3.5, 1.0, 1.5, 1.8, 2.0, 2.3, 2.2])     # mV; the fourth is wrong
+
+def three_lines(x, y):
+    "Offset and slope that minimize the absolute errors, the squares, and the largest error."
+    A, m = np.column_stack([np.ones_like(x), x]), len(x)
+    free, positive = (None, None), (0, None)
+    one = linprog(np.r_[0, 0, np.ones(m)], np.block([[A, -np.eye(m)], [-A, -np.eye(m)]]), np.r_[y, -y], bounds=[free]*2 + [positive]*m).x[:2]
+    big = linprog([0, 0, 1], np.block([[A, -np.ones((m, 1))], [-A, -np.ones((m, 1))]]), np.r_[y, -y], bounds=[free]*2 + [positive]).x[:2]
+    return {"absolute errors": one, "least squares": np.linalg.lstsq(A, y, rcond=None)[0], "largest error": big}
+
+good = np.arange(10) != 3
+g = np.array([0, 11])
+print("slope, mV/N        all ten   without the fourth")
+for (name, (a, b)), (_, (a2, b2)), color in zip(three_lines(load, signal).items(), three_lines(load[good], signal[good]).items(), (BLUE, ORANGE, RED)):
+    print(f"{name:16s} {b:9.3f} {b2:16.3f}")
+    plt.plot(g, a + b * g, color=color, label=name)
+plt.plot(load[good], signal[good], "o", color="black"); plt.plot(load[3], signal[3], "x", color=RED, ms=10, mew=2)
+plt.xlabel("load, N"); plt.ylabel("signal, mV"); plt.legend(); plt.show()
+""")
+md(r"""
+**Why not always absolute errors?** With good data they waste information. We repeat an experiment with normal errors and compare the scatter of the two slopes.
+""")
+code(r"""
+g_ = np.random.default_rng(2)
+xs = np.linspace(-1, 1, 101)
+slopes = np.array([[three_lines(xs, 0.3 * xs + 0.1 * g_.normal(size=101))[k][1] for k in ("least squares", "absolute errors")] for _ in range(400)])
+ratio = (slopes[:, 0].std() / slopes[:, 1].std())**2
+print(f"(scatter of least squares / scatter of absolute errors)^2 = {ratio:.2f},   for many readings 2/pi = {2/np.pi:.2f}")
+assert 0.5 < ratio < 0.8
+""")
+md(r"""
+## 3. Extension: how uncertain is it?
 
 $$s^2=\frac{\lVert\boldsymbol r\rVert^2}{m-p},\qquad\operatorname{cov}(\hat{\boldsymbol c})=s^2(\mathbf A^{\mathsf T}\mathbf A)^{-1}$$
 
@@ -121,7 +163,7 @@ plt.plot(g, stats.norm.pdf(g, c_lib[1], se[1]), color=ORANGE, lw=2.5, label="for
 plt.xlabel("sensitivity, mV/N"); plt.legend(); plt.show()
 """)
 md(r"""
-## 3. Condition numbers
+## 4. Condition numbers
 
 $\kappa(\mathbf A^{\mathsf T}\mathbf A)=\kappa(\mathbf A)^2$. We fit a polynomial to data that come from a polynomial, so the exact coefficients are known, and see how many digits survive.
 """)
@@ -138,7 +180,33 @@ for d in range(1, 7):
     print(f"{d:4d} {np.linalg.cond(V):12.1e} {e1:18.1e} {e2:18.1e} {np.linalg.cond(np.vander((xx-10)/2, d+1)):20.1f}")
 """)
 md(r"""
-## 4. A drag polar: which degree?
+## 5. Extension: columns that say the same
+
+Thirteen mixtures of cement, the percentages of four ingredients, and the heat when they harden (H. Woods, H. H. Steinour and H. R. Starke, 1932). A classic table for one reason: the four percentages always add up to almost the same number.
+""")
+code(r"""
+cement = np.array([[7, 26, 6, 60, 78.5], [1, 29, 15, 52, 74.3], [11, 56, 8, 20, 104.3], [11, 31, 8, 47, 87.6], [7, 52, 6, 33, 95.9],
+                   [11, 55, 9, 22, 109.2], [3, 71, 17, 6, 102.7], [1, 31, 22, 44, 72.5], [2, 54, 18, 22, 93.1], [21, 47, 4, 26, 115.9],
+                   [1, 40, 23, 34, 83.8], [11, 66, 9, 12, 113.3], [10, 68, 8, 12, 109.4]])
+heat, parts = cement[:, 4], cement[:, :4]
+print("sums of the four percentages:", parts.sum(axis=1).astype(int))
+
+def study(columns, rows=slice(None)):
+    A = np.column_stack([np.ones(13), parts[:, columns]])[rows]; h = heat[rows]
+    c = np.linalg.lstsq(A, h, rcond=None)[0]; r = h - A @ c
+    C = np.linalg.inv(A.T @ A); leverage = np.einsum("ij,jk,ik->i", A, C, A)
+    return c[1:], np.sqrt(r @ r / (len(h) - A.shape[1]) * np.diag(C))[1:], np.sqrt(np.mean((r / (1 - leverage))**2)), np.linalg.cond(A)
+
+with np.printoptions(precision=2, suppress=True):
+    for name, args in [("all four", ([0, 1, 2, 3],)), ("without mixture 3", ([0, 1, 2, 3], np.arange(13) != 2)), ("ingredients 1 and 2", ([0, 1],))]:
+        c, se, loo, kappa = study(*args)
+        print(f"{name:20s} coefficients {c}\n{'':20s} standard err. {se}   leave-one-out {loo:.2f} cal/g, condition number {kappa:.0f}")
+""")
+md(r"""
+The coefficients of the full model change their signs when one mixture is left out, and yet it predicts well. **Good predictions do not make good coefficients.**
+""")
+md(r"""
+## 6. A drag polar: which degree?
 
 A polynomial of a higher degree always comes closer to the points it was fitted to. **Leave one out** asks the better question: how well does it predict a point that it has not seen?
 """)
@@ -184,7 +252,7 @@ ax2.semilogy(degrees, errors[:, 0], "o-", color=BLUE, label="at the points"); ax
 ax2.set(xlabel="degree", ylabel="error, counts"); ax2.legend(); plt.show()
 ''')
 md(r"""
-## 5. Ridge regression
+## 7. Ridge regression
 
 $$\min_{\boldsymbol c}\lVert\boldsymbol y-\mathbf A\boldsymbol c\rVert^2+\lambda\lVert\boldsymbol c\rVert^2$$
 
@@ -204,7 +272,7 @@ for l, color, name in [(0, GRAY, "no penalty"), (best, ORANGE, "best penalty"), 
 ax2.plot(x, y, "o", color="black"); ax2.set(xlabel="$c_l$", ylabel="drag, counts", ylim=(60, 160)); ax2.legend(); plt.show()
 """)
 md(r"""
-## 6. A fair test: whole groups held out
+## 8. A fair test: whole groups held out
 
 The {1503 rows} of the airfoil noise came from 106 tests. The 21 tests that were sealed in week 1 stay closed until week 9, so the first cell removes them, and 85 tests remain. One test is one spectrum: the rows of a test differ only in frequency. We predict the level with a linear and a quadratic model and leave out single rows, whole tests, or all tests of one chord.
 """.replace("{1503 rows}", "1,503 rows"))
@@ -243,7 +311,7 @@ for d, name in enumerate(["mean of all", "linear", "quadratic"]):
 md(r"""
 Every model is worse for a new chord than for a new row. The number that belongs in a report is the one for the use that you plan.
 
-## 7. Training, tuning, sealed
+## 9. Training, tuning, sealed
 
 To practice the whole procedure we divide the 85 open tests once more. Of five tests in a row, three go to training, the fourth to tuning and the fifth is sealed, for this exercise only. The penalty is chosen on the tuning part.
 """)
@@ -286,7 +354,28 @@ print(f"{len(each)} sealed tests, drawn again 5000 times: standard error {b.std(
 print(f"degree 4, lambda = 1e-4: sealed rows {rmse(ridge(4, by_row, 1e-4)[by_row == 4]):.1f} dB, sealed tests {rmse(ridge(4, by_test, 1e-4)[sealed]):.1f} dB")
 """)
 md(r"""
-## 8. Homework 3
+## 10. Extension: fewer equations than unknowns
+
+Twenty readings, one hundred unknowns: infinitely many solutions fit exactly. `lstsq` returns the shortest one, with the smallest $\sum c_j^2$. It spreads the answer over all unknowns. The smallest $\sum|c_j|$ prefers solutions with **few** nonzero entries. If the truth is like this, it can find it. The lasso, the paper of week 4, uses the same penalty.
+""")
+code(r"""
+g_ = np.random.default_rng(4)
+M = g_.normal(size=(20, 100))
+truth = np.zeros(100); truth[[12, 47, 80]] = [1.5, -2.0, 1.0]           # only three are not zero
+reading = M @ truth
+short = np.linalg.lstsq(M, reading, rcond=None)[0]
+halves = linprog(np.ones(200), A_eq=np.hstack([M, -M]), b_eq=reading, bounds=(0, None)).x        # c = positive part - negative part
+few = halves[:100] - halves[100:]
+for name, c in [("smallest squares", short), ("smallest absolute values", few)]:
+    print(f"{name:25s} misfit {np.linalg.norm(M @ c - reading):.1e},  entries above 0.01: {np.sum(np.abs(c) > 0.01):3d},  distance from the truth {np.linalg.norm(c - truth):.2f}")
+assert np.allclose(few, truth, atol=1e-6)
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.2), sharey=True)
+for a, c, name, color in zip(ax, (short, few), ("smallest squares", "smallest absolute values"), (ORANGE, BLUE)):
+    a.plot(truth, "o", mfc="none", color="black", label="truth"); a.plot(c, ".", color=color, label=name); a.set_xlabel("number of the unknown"); a.legend()
+plt.show()
+""")
+md(r"""
+## 11. Homework 3
 
 ### Core tasks (about 3 hours)
 

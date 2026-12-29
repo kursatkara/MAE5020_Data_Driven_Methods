@@ -120,6 +120,30 @@
   <p class="foot">Answers: {{v:e1.a}} mV/N, {{v:e1.b}} mV, {{v:e1.F}} N</p>
 </section>
 
+<section class="page" id="n-bad" data-title="One bad reading">
+  <h2>One bad reading</h2>
+  <div class="r"><div>
+    <p>Least squares is a choice. We could also make the sum of the <b>absolute</b> errors small, or the <b>largest</b> error. As long as the data are good, the three lines hardly differ. One bad reading shows what each of them listens to.</p>
+    <p class="problem">A sensor is read at ten loads from 1 to 10 N. The fourth reading, 3.5 mV, is a mistake. Fit a line in three ways, with and without it.</p>
+  </div><aside>Readings in mV: 0.2, 0.5, 0.3, <b>3.5</b>, 1.0, 1.5, 1.8, 2.0, 2.3, 2.2.</aside></div>
+  {{fig:bad}}
+  <table><thead><tr><th scope="col">The line makes small</th><th scope="col">Slope, all ten readings</th><th scope="col">Slope without the fourth</th><th scope="col">Signal at 4 N, all ten</th></tr></thead><tbody>
+    <tr><th scope="row">the sum of \(|r_i|\)</th><td><b>{{v:b.a1}}</b> mV/N</td><td>{{v:b.c1}} mV/N</td><td>{{v:b.y1}} mV</td></tr>
+    <tr><th scope="row">the sum of \(r_i^2\)</th><td>{{v:b.a2}} mV/N</td><td>{{v:b.c2}} mV/N</td><td>{{v:b.y2}} mV</td></tr>
+    <tr><th scope="row">the largest \(|r_i|\)</th><td>{{v:b.a3}} mV/N</td><td>{{v:b.c3}} mV/N</td><td>{{v:b.y3}} mV</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>With absolute errors the line passes through two of the readings and hardly notices the bad one. The square gives a large error a large weight, so the least-squares line leans toward it. The third line looks at nothing but the largest errors: it runs {{v:b.m}} mV away from the bad reading, and just as far from two good ones.</p>
+    <p>So always absolute errors? <b>No.</b> If the errors are normal and of equal size, a least-squares slope is as exact with 64 readings as the other one with 100. And the largest error is the right choice when a single miss is a failure, such as a tolerance.</p>
+    <div class="key"><b>First find out why a reading is bad.</b> A loose cable is a reason to leave it out. “It does not fit” is not. Report every reading that you removed, and the result with and without it.</div>
+  </div><aside>The number 64 is \(100\cdot2/\pi\), for many readings.<br><br>There is no formula for the first and the third line. A program for linear optimization finds them; the notebook shows how.</aside></div>
+</section>
+
+<section class="slide" id="s-bad" data-title="One bad reading">
+  <h2>The square listens to the loudest reading</h2>
+  {{fig:bad}}
+  <p class="ask">Which line do you want if the reading at 4 N is a loose cable? And if it is a real load peak?</p>
+</section>
+
 <section class="page" id="n-problem" data-title="A model as a matrix">
   <h2>A model as a matrix</h2>
   <div class="r"><div>
@@ -269,6 +293,26 @@ print(c, A.T @ r)                               # the second must be zero</code>
     <p class="tag">Good habits</p>
     <ul><li>Map each variable to \(-1\dots1\)</li><li>Use QR or the SVD, not the normal equations</li><li>Plot the residuals</li><li>Compare each coefficient with its standard error</li><li>Test on data that the fit has not seen</li></ul>
   </div></div>
+</section>
+
+<section class="page" id="n-cement" data-title="Extension: columns that say the same">
+  <p class="eyebrow">Extension</p>
+  <h2>Columns that say the same: the heat of cement</h2>
+  <div class="r"><div>
+    <p>Cement gets warm when it hardens. In 1932 the heat was measured for 13 mixtures of four ingredients. The table became a classic, because it is so small and so hard to read. We fit a constant and one coefficient for each ingredient:</p>
+  </div><aside>Heat in calories per gram, ingredients in percent of the weight. Data: Woods, Steinour and Starke (1932), known from a book by A. Hald.</aside></div>
+  <table><thead><tr><th scope="col">Ingredient</th><th scope="col">All 13 mixtures</th><th scope="col">Standard error</th><th scope="col">Third mixture left out</th><th scope="col">Two ingredients only</th></tr></thead><tbody>
+    <tr><th scope="row">1, tricalcium aluminate</th><td>{{v:h.c1}}</td><td>{{v:h.s1}}</td><td>{{v:h.d1}}</td><td>{{v:h.t1}} ± {{v:h.u1}}</td></tr>
+    <tr><th scope="row">2, tricalcium silicate</th><td>{{v:h.c2}}</td><td>{{v:h.s2}}</td><td>{{v:h.d2}}</td><td>{{v:h.t2}} ± {{v:h.u2}}</td></tr>
+    <tr><th scope="row">3, tetracalcium aluminoferrite</th><td>{{v:h.c3}}</td><td>{{v:h.s3}}</td><td>{{v:h.d3}}</td><td>–</td></tr>
+    <tr><th scope="row">4, dicalcium silicate</th><td>{{v:h.c4}}</td><td>{{v:h.s4}}</td><td>{{v:h.d4}}</td><td>–</td></tr>
+    <tr><th scope="row">Leave-one-out error, cal/g</th><td>{{v:h.l4}}</td><td></td><td></td><td><b>{{v:h.l2}}</b></td></tr></tbody></table>
+  <div class="r"><div>
+    <p>Does ingredient 3 heat the cement? The coefficient is {{v:h.c3}}, and with one mixture less it is {{v:h.d3}}. Both signs are possible. Yet the four-ingredient model predicts well: a leave-one-out error of {{v:h.l4}}, where the mean alone has {{v:h.l0}}.</p>
+    <p><b>The reason.</b> The four percentages add up to nearly the same number, {{v:h.lo}} to {{v:h.hi}}, in every mixture. So the sum of the four columns is almost the column of ones. If all four coefficients rise by 0.1 and the constant falls by about {{v:h.shift}}, the predictions hardly change. The data cannot say which solution is right. This is <b>collinearity</b>, and the condition number shows it: {{v:h.k4}} with all four, {{v:h.k2}} with two.</p>
+    <div class="key"><b>Good predictions do not make good coefficients.</b> Before you explain a coefficient, look at its standard error, leave out one row, and ask which columns could stand for each other.</div>
+    <p>It happens in aerospace too: thrust setting and speed in level flight, or the chord and the Reynolds number at a fixed speed. The remedy is a test plan that changes them <b>independently</b>. Without one, use fewer columns or a penalty.</p>
+  </div><aside>Standard errors as on the page <a class="inl" href="#n-uncertainty">How sure are we?</a><br><br>For the choice of two ingredients we looked at the data. An honest test needs mixtures that had no part in it.</aside></div>
 </section>
 
 <!-- ===================================================== polar ===================================================== -->
@@ -545,6 +589,7 @@ print(c, A.T @ r)                               # the second must be zero</code>
     <li>S. Kapoor and A. Narayanan, “Leakage and the reproducibility crisis in machine-learning-based science,” <i>Patterns</i> 4, 2023.</li>
     <li>T. Hastie, R. Tibshirani and J. Friedman, <i>The Elements of Statistical Learning</i>, 2nd ed., Springer, 2009. Ridge, LASSO and cross-validation.</li>
     <li>A. E. Hoerl and R. W. Kennard, “Ridge regression: biased estimation for nonorthogonal problems,” <i>Technometrics</i> 12, 1970.</li>
+    <li>H. Woods, H. H. Steinour and H. R. Starke, “Effect of composition of Portland cement on heat evolved during hardening,” <i>Industrial and Engineering Chemistry</i> 24, 1932.</li>
     <li>C. L. Ladson, <i>Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section</i>, NASA TM 4074, 1988. <a href="https://tmbwg.github.io/turbmodels/naca0012_val.html">Data files</a>.</li>
   </ul>
 </section>

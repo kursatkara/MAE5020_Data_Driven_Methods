@@ -252,6 +252,36 @@
   <p class="ask">Which experiment would you add in each case?</p>
 </section>
 
+<section class="page" id="n-lorenz" data-title="Extension: the right law, a short forecast">
+  <p class="eyebrow">Extension</p>
+  <h2>The right law, and still a short forecast</h2>
+  <div class="r"><div>
+    <p>The classic test of the method (Brunton et al. 2016) is the system of Lorenz (1963), a model of convection with three variables:</p>
+    {{eq:lorenz}}
+    <p>From 20 time units with noise of 0.05, sampled every 0.002, the method keeps {{v:l.n}} of 30 terms, the right ones:</p>
+    <div class="eq">\[ \dot x={{v:l.x}},\qquad\dot z={{v:l.z}} \]</div>
+    <div class="eq">\[ \dot y={{v:l.y}} \]</div>
+  </div><aside>The library has all products of \(x\), \(y\), \(z\) up to order 2. \(\lambda=0.2\), slopes from parabolas through 9 points.<br><br>The largest error of a coefficient is {{v:l.w}}%.</aside></div>
+  {{fig:lorenz}}
+  <div class="r"><div>
+    <p>The forecast is good for a few time units only. The law is not to blame: the <b>exact</b> law does the same when its start is a little wrong. Median of 100 starts, until the distance passes 5:</p>
+    <table><tr><th>Law</th><th>Error of the start in \(x\)</th><th>Good for, time units</th></tr>
+      <tr><td>found from data</td><td>none</td><td>{{v:l.t}}</td></tr>
+      <tr><td>exact</td><td>0.1</td><td>{{v:l.e0}}</td></tr>
+      <tr><td>exact</td><td>0.01</td><td>{{v:l.e1}}</td></tr>
+      <tr><td>exact</td><td>0.000001</td><td>{{v:l.e3}}</td></tr></table>
+    <p>Small errors grow like \(e^{0.9t}\). A start that is ten times better buys about 2.5 time units, and no more. What the law does predict for a long time are the <b>statistics</b>: over 200 time units the mean of \(z\) is {{v:l.zb}} with the law found and {{v:l.za}} with the exact one, and the standard deviation of \(x\) is {{v:l.xb}} and {{v:l.xa}}.</p>
+  </div><aside>\(\ln10/0.9\approx2.5\). The number 0.9 is the Lyapunov exponent; the section on data assimilation uses it.<br><br>Judge a model of a turbulent flow in the same way: by its spectra and mean loads, not by the path of one eddy.</aside></div>
+</section>
+
+<section class="slide" id="s-lorenz" data-title="Extension: the right law, a short forecast">
+  <p class="eyebrow">Extension</p>
+  <h2>The right law, and still a short forecast</h2>
+  {{eq:lorenz}}
+  {{fig:lorenz}}
+  <p class="ask">All {{v:l.n}} terms are right, within {{v:l.w}}%. Why does the forecast end? What can still be predicted?</p>
+</section>
+
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
   <div class="c2 w"><div>
@@ -317,8 +347,9 @@ model.print()</pre>
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/find-the-law.html">find the law of a capsule, a spring and a pendulum</a>.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">Governing equations in Python</a>, with sparse regression in twenty lines, the weak form, and the onset of vortex shedding.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Governing equations in Python</a>, with sparse regression in twenty lines, the weak form, the onset of vortex shedding, and the Lorenz equations.</li>
     <li>S. L. Brunton, J. L. Proctor and J. N. Kutz, “Discovering governing equations from data by sparse identification of nonlinear dynamical systems,” <i>PNAS</i> 113, 2016.</li>
+    <li>E. N. Lorenz, “Deterministic nonperiodic flow,” <i>Journal of the Atmospheric Sciences</i> 20, 1963.</li>
     <li>B. R. Noack, K. Afanasiev, M. Morzyński, G. Tadmor and F. Thiele, “A hierarchy of low-dimensional models for the transient and post-transient cylinder wake,” <i>Journal of Fluid Mechanics</i> 497, 2003.</li>
     <li>J.-C. Loiseau and S. L. Brunton, “Constrained sparse Galerkin regression,” <i>Journal of Fluid Mechanics</i> 838, 2018.</li>
     <li>D. A. Messenger and D. M. Bortz, “Weak SINDy: Galerkin-based data-driven model selection,” <i>Multiscale Modeling &amp; Simulation</i> 19, 2021.</li>

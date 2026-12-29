@@ -6,5 +6,6 @@ module.exports = ({ FIG, NU, LADSON }) => {
   { const G = nn.gap(); put('g.tr', G.e, 3); put('g.te', G.test, 2); put('g.be', G.before, 3); put('g.li', G.chord, 2); put('g.lb', G.chordBefore, 3); }
   { const a = LADSON.slice(0, 15).map(q => q[0]), m = a.reduce((s, x) => s + x, 0) / 15, q = a.reduce((s, x) => s + x * x, 0) / 15, l = NU.symmetric([[2 * q, 2 * m], [2 * m, 2]]).l; put('h.l', l[0], 0); put('h.s', l[1], 2); put('h.c', l[0] / l[1], 0); put('h.max', 2 / l[0], 4); put('h.n', Math.log(0.01) / Math.log(1 - l[1] / l[0]), 0); }
   { const a = Math.tanh(0.5), y = 2 * a, e = y - 1.5, gv = 2 * e * a, gw = 2 * e * 2 * (1 - a * a), z = 0.5 - 0.1 * gw - 0.1 * gw, y2 = (2 - 0.1 * gv) * Math.tanh(z); put('x.a', a, 4); put('x.y', y, 4); put('x.J', e * e, 3); put('x.d', 2 * e, 3); put('x.gv', gv, 3); put('x.gw', gw, 3); put('x.v', 2 - 0.1 * gv, 3); put('x.w', 0.5 - 0.1 * gw, 3); put('x.b', -0.1 * gw, 3); put('x.y2', y2, 3); put('x.J2', (y2 - 1.5) ** 2, 4); }
+  { const q = nn.hand(), set = (k, a, d) => a.forEach((x, i) => put(`h2.${k}${i}`, x, d)); set('a', q.a, 4); set('y', q.h, 4); set('d2', q.d2, 4); set('d1', q.d1, 4); set('g0', q.G2[0], 4); set('g1', q.G2[1], 4); set('n', q.next.h, 4); put('h2.J', q.J, 4); put('h2.J2', q.next.J, 4); }
   return v;
 };

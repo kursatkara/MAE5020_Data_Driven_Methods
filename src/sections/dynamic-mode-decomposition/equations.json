@@ -6,6 +6,7 @@
   "rates": "g_j=\\frac{\\ln\\lvert\\lambda_j\\rvert}{\\Delta t},\\qquad f_j=\\frac{\\arg\\lambda_j}{2\\pi\\,\\Delta t}",
   "small": "\\tilde{\\mathbf A}=\\mathbf U_r^{\\mathsf T}\\mathbf X_2\\mathbf V_r\\boldsymbol\\Sigma_r^{-1},\\qquad\\tilde{\\mathbf A}\\boldsymbol w_j=\\lambda_j\\boldsymbol w_j,\\qquad\\boldsymbol\\phi_j=\\mathbf U_r\\boldsymbol w_j",
   "nyquist": "\\Delta t<\\frac1{2f_{\\max}}",
+  "standing": "X(x,t)=\\frac{1}{\\cosh(x+3)}\\,\\cos2.3t+\\frac{2\\tanh x}{\\cosh x}\\,\\sin2.8t",
   "delay": "x_{k+1}=2\\cos\\theta\\,x_k-x_{k-1},\\qquad\\theta=2\\pi f\\,\\Delta t",
   "bias": "\\hat\\lambda\\approx\\frac{\\lambda}{1+\\sigma^2/s^2}",
   "koopman": "\\frac d{dt}\\begin{bmatrix}x_1\\\\x_2\\\\x_1^2\\end{bmatrix}=\\begin{bmatrix}\\mu&0&0\\\\0&\\nu&-\\nu\\\\0&0&2\\mu\\end{bmatrix}\\begin{bmatrix}x_1\\\\x_2\\\\x_1^2\\end{bmatrix}"

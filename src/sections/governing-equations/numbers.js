@@ -10,5 +10,8 @@ module.exports = ({ FIG, SINDY, NU, ONSET }) => {
     for (let i = 0; i < 50; i++) { a += right(S.fit(U(i), law.H, { cut: 0.05 }).c); b += right(S.fit(deg(U(i)), law.H, { cut: 0.05 }).c); } put('u.nr', a, 0); put('u.nd', b, 0); v['u.rad'] = say(S.fit(U(0), law.H, { cut: 0.05 }).c[1]).toLowerCase(); v['u.deg'] = say(S.fit(deg(U(0)), law.H, { cut: 0.05 }).c[1]); }
   put('n.s', 0.01 / sqrt(2) / 0.05, 2); put('n.b', 0.05 / sqrt(2) / 0.05, 2);
   put('p2.A', 0.4, 2); put('p2.t', log(100) / 0.12, 1); put('p3.t', 0.01 / 6, 5); put('p3.e', 0.002 / sqrt(2) / 0.1, 4); put('p5.w', 16 / 35, 3);
+  { const q = law.lorenz(), sg = (x, n) => (x < 0 ? '-' : '+') + f(abs(x), 3) + '\\,' + n, L = ['', 'x', 'y', 'z', 'x^2', 'xy', 'xz', 'y^2', 'yz', 'z^2'], say = c => c.map((x, i) => (x ? sg(x, L[i]) : '')).join('').replace(/^\+/, ''); ['x', 'y', 'z'].forEach((k, i) => { v['l.' + k] = say(q.c[i]); }); put('l.n', law.count(q.c[0]) + law.count(q.c[1]) + law.count(q.c[2]), 0);
+    const T = [[1, -10, 0], [2, 10, 0], [1, 28, 1], [2, -1, 1], [6, -1, 1], [3, -8 / 3, 2], [5, 1, 2]]; put('l.w', 100 * max(...T.map(([i, x, e]) => abs(q.c[e][i] / x - 1))), 1); put('l.t', law.LAST.law, 1); law.LAST.e.forEach((r, i) => put('l.e' + i, r[1], 1));
+    const st = U => { const m = j => U.reduce((s, u) => s + u[j], 0) / U.length, a = m(0); return [m(2), sqrt(U.reduce((s, u) => s + (u[0] - a) ** 2, 0) / U.length)]; }, a = st(law.go3(law.LZ, q.end, 0.01, 20000)), b = st(law.go3(q.P, q.end, 0.01, 20000)); put('l.za', a[0], 1); put('l.zb', b[0], 1); put('l.xa', a[1], 1); put('l.xb', b[1], 1); }
   return v;
 };

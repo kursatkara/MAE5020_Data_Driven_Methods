@@ -9,9 +9,13 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. Airfoil pressures: how many patterns?
 3. PCA: subtract the mean
 4. Noise and the best threshold
-5. A moving front
-6. Exercises
-7. Homework 4
+5. A moving front, and a picture that is turned
+6. Another field: a bearing that fails
+7. Another field: blood samples of 216 people
+8. Extension: faces
+9. Extension: a photograph of Jupiter and the randomized SVD
+10. Exercises
+11. Homework 4
 """)
 md(r"""
 ## 0. Setup
@@ -19,8 +23,8 @@ md(r"""
 Colab already has these packages. The commented line installs the versions this notebook was tested with.
 """)
 code(r"""
-# !pip install -q "numpy==@numpy@" "matplotlib==@matplotlib@"
-import os, urllib.request
+# !pip install -q "numpy==@numpy@" "scipy==@scipy@" "matplotlib==@matplotlib@"
+import os, time, urllib.request
 import numpy as np
 import matplotlib.pyplot as plt
 from IPython.display import Math, display
@@ -223,7 +227,188 @@ s = np.linalg.svd(aligned, compute_uv=False)
 print("after the shift, sigma_2/sigma_1 =", f"{s[1]/s[0]:.1e}")
 """)
 md(r"""
-## 6. Exercises
+### A rectangle, straight and turned
+
+A white rectangle on black is one pattern: rank one. Turn it by 30°, and the same picture needs many.
+""")
+code(r"""
+box = np.zeros((150, 200)); box[60:90, 70:130] = 1
+rows_, cols_ = np.mgrid[0:150, 0:200] - np.array([74.5, 99.5])[:, None, None]
+a = np.deg2rad(30)
+turned = ((np.abs(cols_*np.cos(a) + rows_*np.sin(a)) < 30) & (np.abs(rows_*np.cos(a) - cols_*np.sin(a)) < 15)).astype(float)
+fig, ax = plt.subplots(1, 3, figsize=(12, 3.2))
+for k, (picture, name, color) in enumerate([(box, "straight", BLUE), (turned, "turned by 30°", ORANGE)]):
+    s = np.linalg.svd(picture, compute_uv=False)
+    need = np.searchsorted(np.cumsum(s**2) / np.sum(s**2), 0.99) + 1
+    ax[k].imshow(picture, cmap="gray"); ax[k].set_title(f"{name}: {need} for 99%"); ax[k].axis("off")
+    ax[2].semilogy(np.arange(1, 41), np.maximum(s[:40] / s[0], 1e-6), "o-", ms=3, color=color, label=name)
+ax[2].set(xlabel="number j", ylabel=r"$\sigma_j/\sigma_1$", ylim=(1e-4, 2)); ax[2].legend(); plt.tight_layout(); plt.show()
+""")
+md(r"""
+## 6. Another field: a bearing that fails
+
+Four bearings on one shaft, 2000 revolutions per minute, 6000 lb. Every ten minutes the mean size of the vibration was stored, until bearing 1 failed. **A row is now one time, a column one sensor**, so the directions are in $\mathbf V$.
+
+Data: Center for Intelligent Maintenance Systems, University of Cincinnati, [IMS Bearings](https://catalog.data.gov/dataset/ims-bearings), NASA Prognostics Center of Excellence; reduced to one value for each sensor and time by [J. Prosise](https://github.com/jeffprosise/Machine-Learning).
+""")
+code(r"""
+RAW = "https://raw.githubusercontent.com/kursatkara/"
+def fetch(name, url):
+    "Path of a data file: beside the notebook, or downloaded once."
+    for folder in ("data/", "notebooks/data/", ""):
+        if os.path.exists(folder + name): return folder + name
+    return urllib.request.urlretrieve(url, name)[0]
+
+table = np.genfromtxt(fetch("bearings.csv", RAW + "MAE5020_Data_Driven_Methods/main/notebooks/data/bearings.csv"), delimiter=",", skip_header=1, usecols=(1, 2, 3, 4))
+days = np.arange(len(table)) / 144
+H = 500                                                  # the first 500 rows count as healthy
+m0, s0 = table[:H].mean(axis=0), table[:H].std(axis=0)   # scale with healthy rows only
+Z = (table - m0) / s0
+U, s, Vt = np.linalg.svd(Z[:H], full_matrices=False)
+print("rows, sensors:", Z.shape, "  share of the variance, %:", np.round(100 * s**2 / np.sum(s**2), 0))
+print("first direction:", np.round(Vt[0] * np.sign(Vt[0, 0]), 2), " all signs equal: the sensors rise together")
+
+distance = np.linalg.norm(Z - np.outer(Z @ Vt[0], Vt[0]), axis=1)      # what one component cannot rebuild
+
+def alarm(q, readings=6):
+    "First of so many readings in a row above the largest healthy one."
+    above = q > q[:H].max()
+    return next(i for i in range(len(q)) if above[i:i + readings].all())
+
+i_pca, i_one = alarm(distance), alarm(np.abs(Z[:, 0]))
+print(f"alarm with PCA: reading {i_pca}, {days[-1] - days[i_pca]:.1f} days before the end;  bearing 1 alone: reading {i_one}")
+assert i_pca == i_one                                    # here one sensor does the same work
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.8))
+ax[0].plot(days, table); ax[0].legend([f"bearing {k}" for k in range(1, 5)]); ax[0].set(xlabel="days", ylabel="vibration")
+ax[1].semilogy(days, distance, color=ORANGE, lw=1); ax[1].axhline(distance[:H].max(), color=RED, ls="--", label="largest healthy value")
+ax[1].axvline(days[i_pca], color=BLUE, label="alarm"); ax[1].set(xlabel="days", ylabel="distance from the healthy pattern"); ax[1].legend(); plt.show()
+""")
+md(r"""
+**When is PCA worth it?** Make a fault that no single sensor shows. In this synthetic test the load of the machine changes all day, so every sensor moves a lot. Then sensor 1 drifts by less than its usual range.
+""")
+code(r"""
+g = np.random.default_rng(5)
+load = np.sin(np.arange(984) / 25) + 0.3 * g.normal(size=984)
+W = load[:, None] * np.array([1, 0.9, 1.1, 0.8]) + 0.1 * g.normal(size=(984, 4))
+W[600:, 0] += 0.8                                        # the fault
+Zw = (W - W[:H].mean(axis=0)) / W[:H].std(axis=0)
+v = np.linalg.svd(Zw[:H], full_matrices=False)[2][0]
+far = np.linalg.norm(Zw - np.outer(Zw @ v, v), axis=1)
+found = lambda q: int(np.sum(q[600:] > q[:H].max()))
+print(f"faulty readings above the limit, of 384:  sensor 1 alone {found(np.abs(Zw[:, 0]))},  PCA {found(far)}")
+""")
+md(r"""
+## 7. Another field: blood samples of 216 people
+
+Each row is a mass spectrum of blood serum with 4000 intensities; 121 of the 216 people had ovarian cancer. Data: FDA-NCI Clinical Proteomics Program Databank, in the form used by S. L. Brunton and J. N. Kutz, *Data-Driven Science and Engineering*.
+""")
+code(r"""
+S24 = RAW + "MAE_5020_S24/master/Data/"
+spectra = np.loadtxt(fetch("ovariancancer_obs.csv", S24 + "ovariancancer_obs.csv"), delimiter=",")
+ill = np.loadtxt(fetch("ovariancancer_grp.csv", S24 + "ovariancancer_grp.csv"), dtype=str) == "Cancer"
+print("people, values:", spectra.shape, "  with cancer:", ill.sum())
+
+for name, Q in [("mean kept", spectra), ("mean subtracted", spectra - spectra.mean(axis=0))]:
+    U, s, Vt = np.linalg.svd(Q, full_matrices=False)
+    share = s**2 / np.sum(s**2)
+    print(f"{name:16s} first four shares, %: {np.round(100 * share[:4], 1)},  components for 90%: {np.searchsorted(np.cumsum(share), 0.9) + 1}")
+
+scores = U * s
+scores *= np.sign(scores[ill].mean(axis=0) - scores[~ill].mean(axis=0))      # the signs are free: cancer to the right
+fig, ax = plt.subplots(figsize=(6.5, 4.5))
+for group, color, mark, name in [(ill, ORANGE, "x", "cancer"), (~ill, BLUE, "o", "no cancer")]:
+    ax.scatter(*scores[group, :2].T, color=color, marker=mark, alpha=0.6, label=name)
+ax.set(xlabel="score 1", ylabel="score 2"); ax.legend(); plt.show()
+""")
+md(r"""
+How well does a straight limit on the first $k$ scores separate the groups? Each person is left out once, **before** the mean and the SVD are computed.
+""")
+code(r"""
+def right(k):
+    "Share of people put into the right group, each one left out of the whole fit."
+    ok = 0
+    for i in range(len(spectra)):
+        keep = np.arange(len(spectra)) != i
+        mu = spectra[keep].mean(axis=0); Q = spectra[keep] - mu
+        w, V = np.linalg.eigh(Q @ Q.T)                   # the small matrix, 215 x 215
+        D = Q.T @ (V[:, -k:] / np.sqrt(w[-k:]))          # directions
+        A = np.column_stack([np.ones(len(Q)), Q @ D])
+        c = np.linalg.lstsq(A, np.where(ill[keep], 1.0, -1.0), rcond=None)[0]
+        ok += (c[0] + (spectra[i] - mu) @ D @ c[1:] > 0) == ill[i]
+    return ok / len(spectra)
+
+print(f"everybody ill: {ill.mean():.0%};   one score: {right(1):.0%};   ten scores: {right(10):.0%}")
+""")
+md(r"""
+**Is this a test for cancer? Not yet.** Baggerly, Morris and Coombes ([2004](https://doi.org/10.1093/bioinformatics/btg484)) studied serum data of this kind and showed that much of the structure could come from the way in which the samples were processed. Leaving people out does not protect from this, because everybody in a group shares the same processing. Only new samples, measured in mixed order, can tell.
+""")
+md(r"""
+## 8. Extension: faces
+
+The first example of many books. The photos of 36 people are the training set, and we rebuild a person who is **not** in it. This is also the paper of week 5, by Turk and Pentland.
+
+The Extended Yale Face Database B may be used for research (Georghiades, Belhumeur and Kriegman, 2001; Lee, Ho and Kriegman, 2005). So this notebook does not contain the photos: set `FACES = True` to download them (57 MB) and to see the figures. It takes about a minute.
+""")
+code(r"""
+FACES = False
+if FACES:
+    import scipy.io
+    F = scipy.io.loadmat(fetch("allFaces.mat", RAW + "databook_python/master/DATA/allFaces.mat"))
+    faces, count, h, w = F["faces"].astype(np.float32), F["nfaces"].ravel().astype(int), int(F["m"][0, 0]), int(F["n"][0, 0])
+    train = faces[:, :count[:36].sum()]                  # a column is one photo
+    face0 = train.mean(axis=1, keepdims=True)
+    U, s, _ = np.linalg.svd(train - face0, full_matrices=False)
+    old, new = faces[:, :1] - face0, faces[:, [count[:36].sum()]] - face0      # person 1 and person 37
+    picture = lambda q: np.reshape(q, (w, h)).T
+    fig, ax = plt.subplots(1, 7, figsize=(15, 3))
+    ax[0].imshow(picture(face0), cmap="gray"); ax[0].set_title("mean")
+    ax[1].imshow(picture(U[:, 0]), cmap="gray"); ax[1].set_title("first eigenface")
+    for a, r in zip(ax[2:6], (25, 100, 400, 1600)):
+        a.imshow(picture(face0 + U[:, :r] @ (U[:, :r].T @ new)), cmap="gray"); a.set_title(f"r = {r}")
+        lost = [np.linalg.norm(q - U[:, :r] @ (U[:, :r].T @ q)) / np.linalg.norm(q) for q in (old, new)]
+        print(f"r = {r:4d}: error for a person in the training set {lost[0]:.0%}, for a new person {lost[1]:.0%}")
+    ax[6].imshow(picture(face0 + new), cmap="gray"); ax[6].set_title("person 37")
+    for a in ax: a.axis("off")
+    plt.show()
+""")
+md(r"""
+## 9. Extension: a photograph of Jupiter and the randomized SVD
+
+If only $r$ terms are wanted, a few random mixes of the columns are enough:
+
+$$\mathbf Y=\mathbf X\boldsymbol\Omega=\mathbf Q\mathbf R,\qquad\mathbf B=\mathbf Q^{\mathsf T}\mathbf X=\hat{\mathbf U}\boldsymbol\Sigma\mathbf V^{\mathsf T},\qquad\mathbf U=\mathbf Q\hat{\mathbf U}$$
+
+Photograph: Cassini, [PIA04866](https://images.nasa.gov/details/PIA04866), NASA/JPL/Space Science Institute.
+""")
+code(r"""
+from PIL import Image
+J = np.asarray(Image.open(fetch("jupiter.jpg", S24 + "jupiter.jpg")), float).mean(axis=2)
+
+def rsvd(X, r, power=0, extra=10, seed=0):
+    "The first r terms of the SVD from r + extra random mixes of the columns."
+    Q = np.linalg.qr(X @ np.random.default_rng(seed).normal(size=(X.shape[1], r + extra)))[0]
+    for _ in range(power):
+        Q = np.linalg.qr(X @ np.linalg.qr(X.T @ Q)[0])[0]      # QR after each step: rounding would make all columns alike
+    Uh, s, Vt = np.linalg.svd(Q.T @ X, full_matrices=False)
+    return Q @ Uh[:, :r], s[:r], Vt[:r]
+
+start = time.perf_counter(); U, s, Vt = np.linalg.svd(J, full_matrices=False); full = time.perf_counter() - start
+size, r = np.linalg.norm(J), 50
+print(f"{J.shape[0]} x {J.shape[1]} numbers, r = {r}: best possible error {np.linalg.norm(s[r:]) / size:.2%}")
+pictures = [("photograph", J), (f"full SVD, r = {r}", (U[:, :r] * s[:r]) @ Vt[:r])]
+faster = []
+for power in (0, 1, 2):
+    start = time.perf_counter(); u, q, vt = rsvd(J, r, power); faster.append(full / (time.perf_counter() - start))
+    copy = (u * q) @ vt
+    print(f"  randomized, {power} power iterations: error {np.linalg.norm(J - copy) / size:.2%}")
+    if power == 1: pictures.append((f"randomized, r = {r}", copy))
+assert min(faster) > 2                                   # print(faster) shows how many times faster it was on this computer
+fig, ax = plt.subplots(1, 3, figsize=(7.5, 3.8))
+for a, (name, P) in zip(ax, pictures): a.imshow(P[::10, ::10], cmap="gray", vmin=0, vmax=255); a.set_title(name); a.axis("off")
+plt.show()
+""")
+md(r"""
+## 10. Exercises
 
 **1.** Repeat section 2 for a NACA 0012 with angles that are symmetric about zero. Which modes are the same on the upper and the lower side, and which have opposite signs?
 
@@ -237,7 +422,7 @@ md(r"""
 """)
 code("# Your work")
 md(r"""
-## 7. Homework 4
+## 11. Homework 4
 
 This is a short homework. The image is a photograph of shock waves. NASA took it in flight in December 2018, with two T-38 aircraft at Mach 1.02. We use a small version in gray.
 
@@ -255,7 +440,7 @@ Image: NASA, J. T. Heineck and N. Smith, [ACD21-0016-003](https://images.nasa.go
 
 - **A.** Turn the image by 20° (`scipy.ndimage.rotate`) and repeat task 3. Why does the same picture need another number of terms? Compare with the moving front of section 5.
 - **B.** PCA of the five inputs of the airfoil noise table, with and without scaling. Keep samples in rows. What do the first two directions mean, and what would you lose if you used only them to predict the level?
-- **C.** Write a randomized SVD: multiply the image by a random matrix with $r+10$ columns, find an orthonormal basis with QR, and take the SVD of the small matrix. Compare the error and the time with the full SVD for $r=20$.
+- **C.** Apply the randomized SVD of section 9 to the shock waves with $r=20$. Use 20 values of `seed`, and give the median and the worst error for 0, 5 and 10 extra columns and 0, 1 and 2 power iterations. Which choice comes within 2% of the best possible error every time? Explain from the $\sigma_j$ why this photo is easier or harder than Jupiter.
 - **D.** A photo or field from your own research that you may share: what does the decay of $\sigma_j$ tell you?
 
 **Checks before you submit:** the error from the images equals the error from the singular values; you say for each matrix what a row and a column are; every number has a unit or is named a share; the notebook runs from top to bottom.
