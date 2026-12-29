@@ -11,6 +11,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 4. Noise and the best threshold
 5. A moving front
 6. Exercises
+7. Homework 4
 """)
 md(r"""
 ## 0. Setup
@@ -19,6 +20,7 @@ Colab already has these packages. The commented line installs the versions this 
 """)
 code(r"""
 # !pip install -q "numpy==@numpy@" "matplotlib==@matplotlib@"
+import os, urllib.request
 import numpy as np
 import matplotlib.pyplot as plt
 from IPython.display import Math, display
@@ -184,6 +186,21 @@ ax.semilogy(np.arange(1, n+1), s, "o", color="black"); ax.axhline(threshold(m, n
 ax2.plot(np.arange(1, n+1), errors, "o-", color=ORANGE); ax2.axhline(noise, color=GRAY, ls="--", label="noise"); ax2.set(xlabel="rank r", ylabel="error against the true pressure"); ax2.legend(); plt.show()
 """)
 md(r"""
+### How many modes, if the truth is not known?
+
+In section 4 we compared with the true pressures. In an experiment nobody has them. So measure **twice**, rebuild the first data with $r$ terms, and compare with the second. The rule “keep 99% of the energy” is the usual rival.
+""")
+code(r"""
+first, second = (Cp + noise * rng.standard_normal((m, n)) for _ in range(2))
+U, s, Vt = np.linalg.svd(first, full_matrices=False)
+again = [np.sqrt(np.mean(((U[:, :r] * s[:r]) @ Vt[:r] - second)**2)) for r in range(1, n + 1)]
+rule = np.searchsorted(np.cumsum(s**2) / np.sum(s**2), 0.99) + 1
+print(f"the 99% rule keeps {rule}, the second measurement asks for {np.argmin(again) + 1}")
+assert np.argmin(again) + 1 == 3
+plt.plot(np.arange(1, n + 1), again, "o-", color=ORANGE); plt.axvline(rule, color=GRAY, ls="--", label="99% rule")
+plt.axhline(noise, color=BLUE, ls=":", label="noise of the second measurement"); plt.xlabel("rank r"); plt.ylabel("error against the second measurement"); plt.legend(); plt.show()
+""")
+md(r"""
 ## 5. A moving front
 
 One shape at many positions. The thinner the front, the more modes.
@@ -214,8 +231,57 @@ md(r"""
 
 **3.** Add a constant error to one column only, as if the reference pressure had been wrong in one run. Which singular value shows it?
 
-**4. Graduate.** Replace the independent noise by noise with a correlation between neighboring points (filter it along the chord). Compare the largest singular value of the noise with $s(\sqrt m+\sqrt n)$.
+**4. Extension.** Replace the independent noise by noise with a correlation between neighboring points (filter it along the chord). Compare the largest singular value of the noise with $s(\sqrt m+\sqrt n)$.
 
-**5. Graduate.** Let the singular values of the front for $w\to0$ fall as $\sigma_j\propto j^{-q}$. Find $q$ from a fit, with 1000 points and 500 positions, and compare it with the coefficients of the Fourier series of a step.
+**5. Extension.** Let the singular values of the front for $w\to0$ fall as $\sigma_j\propto j^{-q}$. Find $q$ from a fit, with 1000 points and 500 positions, and compare it with the coefficients of the Fourier series of a step.
 """)
 code("# Your work")
+md(r"""
+## 7. Homework 4
+
+This is a short homework. The image is a photograph of shock waves. NASA took it in flight in December 2018, with two T-38 aircraft at Mach 1.02. We use a small version in gray.
+
+Image: NASA, J. T. Heineck and N. Smith, [ACD21-0016-003](https://images.nasa.gov/details/ACD21-0016-003_F4_P4_4-15_12Hprint). Colors changed to gray, 400 × 320 pixels.
+
+### Core tasks (about 2 hours)
+
+1. **By hand.** `matrix(SEED)` gives your symmetric matrix $\mathbf C$. Find both eigenvalues from $\det(\mathbf C-\mu\mathbf I)=0$ and both eigenvectors of length one, on paper. Show that they are perpendicular. Check with `np.linalg.eigh`. In one sentence: what does $\mathbf C$ do to a vector along the first eigenvector?
+2. **From the file to a matrix.** Load the raw file with the cell below. State what a row is, what a column is, the type of the numbers, their smallest and largest value, and the memory in kB. Change them to `float` between 0 and 1. Why would a subtraction of two `uint8` images go wrong?
+3. **Compress.** Compute the SVD. Plot all $\sigma_j$ on a logarithmic axis. Show the image rebuilt with $r=5$, 20 and 60. For which $r$ is the relative error below 5%? Calculate the error twice: from the images, and from the $\sigma_j$ that you left out. How many numbers must you store, compared with the whole image?
+4. **How many terms?** `two_photos(SEED)` gives two photos of the same scene with different noise. Use only the first for the SVD. Find $r$ with the 99% rule and with the second photo. Show both rebuilt images next to each other, and report $r$, the rule and the error for each.
+5. **Report.** Three sentences for a colleague: how many terms you would keep, how you know, and what is lost first when $r$ is too small.
+
+### Extensions (choose one)
+
+- **A.** Turn the image by 20° (`scipy.ndimage.rotate`) and repeat task 3. Why does the same picture need another number of terms? Compare with the moving front of section 5.
+- **B.** PCA of the five inputs of the airfoil noise table, with and without scaling. Keep samples in rows. What do the first two directions mean, and what would you lose if you used only them to predict the level?
+- **C.** Write a randomized SVD: multiply the image by a random matrix with $r+10$ columns, find an orthonormal basis with QR, and take the SVD of the small matrix. Compare the error and the time with the full SVD for $r=20$.
+- **D.** A photo or field from your own research that you may share: what does the decay of $\sigma_j$ tell you?
+
+**Checks before you submit:** the error from the images equals the error from the singular values; you say for each matrix what a row and a column are; every number has a unit or is named a share; the notebook runs from top to bottom.
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
+""")
+code(r"""
+SEED = 1                                                # your number
+def matrix(seed):
+    g = np.random.default_rng(40_000 + seed)
+    a, d = g.choice(np.arange(2, 9), 2, replace=False); return np.array([[a, 2], [2, d]], float)
+
+FILE = "t38-shocks.png"
+for place in ("data/", "notebooks/data/", ""):
+    if os.path.exists(place + FILE): path = place + FILE; break
+else:
+    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/notebooks/data/" + FILE, FILE)
+
+from PIL import Image
+raw = np.asarray(Image.open(path))                      # as it comes from the file
+def two_photos(seed, noise=0.1):
+    g = np.random.default_rng(41_000 + seed); clean = raw / 255
+    return clean + noise * g.normal(size=raw.shape), clean + noise * g.normal(size=raw.shape)
+
+print("C =", matrix(SEED).tolist()); plt.imshow(raw, cmap="gray"); plt.grid(False); plt.axis("off"); plt.show()
+""")
+code(r"""
+# Task 1
+""")

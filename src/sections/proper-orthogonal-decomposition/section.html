@@ -195,6 +195,46 @@
   {{fig:rebuild}}
 </section>
 
+<!-- ===================================================== raw data ===================================================== -->
+<section class="page" id="n-prepare" data-title="From raw fields to modes">
+  <h2>From raw fields to modes</h2>
+  <div class="r"><div>
+    <p>Real files are not as clean as our wake. They have a mean, gaps, cells of different size, and snapshots that went wrong. Prepare them in this order:</p>
+  </div></div>
+<pre class="code">import numpy as np
+# u, v: arrays (time, y, x) in m/s, NaN where no data are; x, y: the grid in m
+# 1  leave out bad snapshots: one number for each time shows them
+size = np.sqrt(np.nanmean(u**2 + v**2, axis=(1, 2)))
+keep = np.abs(size / np.median(size) - 1) &lt; 0.3           # plot it, then choose
+u, v = u[keep], v[keep]
+# 2  points that have data at all times
+good = np.isfinite(u).all(axis=0) &amp; np.isfinite(v).all(axis=0)
+# 3  weights: the area of each cell
+area = np.outer(np.gradient(y), np.gradient(x))
+w = np.concatenate([area[good], area[good]])
+# 4  one snapshot in each column, first all u, then all v; take off the mean in time
+q = np.concatenate([u[:, good], v[:, good]], axis=1).T.astype(float)
+X = q - q.mean(axis=1, keepdims=True)
+# 5  the SVD with weights
+U, s, Vt = np.linalg.svd(np.sqrt(w)[:, None] * X, full_matrices=False)
+phi, lam, a = U / np.sqrt(w)[:, None], s**2 / X.shape[1], s[:, None] * Vt
+# checks
+assert np.allclose(X.mean(axis=1), 0, atol=1e-6)
+assert np.allclose((phi[:, :6] * w[:, None]).T @ phi[:, :6], np.eye(6), atol=1e-8)
+assert np.isclose(lam.sum(), np.mean(np.sum(w[:, None] * X**2, axis=0)))</pre>
+  <div class="key"><b>How many modes, with a single record?</b>
+    <ol><li>Compute the modes <b>without</b> every fourth snapshot.</li>
+      <li>For each snapshot left out, find its coefficients from a random half of the points, by least squares.</li>
+      <li>Predict the <b>other half</b> of the points, for \(r=1,2,3,\dots\) Keep the smallest \(r\) whose error is within 1% of the best.</li></ol>
+    <p>In the notebook this is done for a wake with 5% noise. The rule “keep 99%” keeps 37 modes. This test keeps 6, the three pairs that belong to the flow.</p></div>
+</section>
+
+<section class="slide" id="s-prepare" data-title="From raw fields to modes">
+  <h2>From raw fields to modes</h2>
+  <ol><li>Leave out bad snapshots: plot one number for each time</li><li>Keep the points that have data at all times</li><li>Weights: the area of each cell</li><li>One snapshot in each column, minus the mean in time</li><li>SVD of \(\mathbf W^{1/2}\mathbf X\)</li><li>Check: row means zero, modes perpendicular, energy complete</li></ol>
+  <p class="ask">Which of these steps gives no error message when it is forgotten?</p>
+</section>
+
 <!-- ===================================================== limits ===================================================== -->
 <section class="page" id="n-limits" data-title="What POD does not tell">
   <h2>What POD does not tell</h2>

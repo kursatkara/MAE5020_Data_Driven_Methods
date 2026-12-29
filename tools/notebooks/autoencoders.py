@@ -9,8 +9,8 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. A linear autoencoder is POD
 3. Two codes against ten modes
 4. One code: good in training, bad in the test
-5. Graduate: no help outside the data
-6. Graduate: a law for the codes
+5. Extension: no help outside the data
+6. Extension: a law for the codes
 7. Exercises
 """)
 md(r"""
@@ -45,7 +45,7 @@ code(r'''
 FILE = "code.js"                                                    # the file that the playground uses
 path = "src/shared/" + FILE if os.path.exists("src/shared/" + FILE) else FILE
 if not os.path.exists(path):
-    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/open-aerodynamics/master/src/shared/" + FILE, FILE)
+    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/src/shared/" + FILE, FILE)
 text = open(path, encoding="utf8").read()
 data = json.JSONDecoder().raw_decode(text, text.index("const CODE = ") + len("const CODE = "))[0]
 
@@ -190,7 +190,7 @@ print(f"one code: training {error(o1, train):.2f}, test {error(o1, test):.2f}")
 md(r"""
 Look at the training points on the outer loop: they form six groups. A period of shedding lasts about 6 time units and the training snapshots are 1 unit apart, so the network sees only six phases. The test snapshots lie halfway between them. This is why, even with two codes, the test error in the regular wake is several times the training error.
 
-## 5. Graduate: no help outside the data
+## 5. Extension: no help outside the data
 
 A test on snapshots **between** the training snapshots is easy. A harder and more honest one: train on the beginning, $tU/D<80$, and look at the rest.
 """)
@@ -206,7 +206,7 @@ plt.plot(t, 100 * e, color=RED, label="trained before 80"); plt.plot(t, 100 * fu
 plt.axvline(80, color="k", ls="--", lw=1); plt.xlabel("tU/D"); plt.ylabel("error of the snapshot, %"); plt.legend(); plt.show()
 ''')
 md(r"""
-## 6. Graduate: a law for the codes
+## 6. Extension: a law for the codes
 
 Codes become a model when we know how they move. We center the codes on the start of the spiral, scale both axes, and look at radius and angle. The simplest law with a growth and a limit is the Landau equation,
 
@@ -235,6 +235,6 @@ The angle runs with the frequency of vortex shedding, although the network has n
 2. Change the training set to every third snapshot. How many different phases does the network see now? Is the test error in the regular wake larger or smaller?
 3. Add noise with the standard deviation $0.1\,s$, where $s$ is `scale`, to the input, but keep the clean data as the target. What does the network do with the noise?
 4. Give the network a code that lies on a circle by construction, $\boldsymbol z=(\cos\theta,\sin\theta)$ with one number $\theta$, and train it for $tU/D>120$ only.
-5. *Graduate.* Fit the Landau equation to the radius with the sparse regression of the section on governing equations. Does the law of the codes need more terms?
-6. *Graduate.* Train encoder, decoder and a law $\dot{\boldsymbol z}=\boldsymbol g(\boldsymbol z)$ together, with a second term in the loss for the error of $\dot{\boldsymbol z}$.
+5. *Extension.* Fit the Landau equation to the radius with the sparse regression of the section on governing equations. Does the law of the codes need more terms?
+6. *Extension.* Train encoder, decoder and a law $\dot{\boldsymbol z}=\boldsymbol g(\boldsymbol z)$ together, with a second term in the loss for the error of $\dot{\boldsymbol z}$.
 """)

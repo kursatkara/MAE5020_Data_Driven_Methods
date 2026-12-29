@@ -135,6 +135,6 @@ md(r"""
 2. Add a third twin parameter in part 2: a sudden failure of the sensor at 300 s. Can the consistency number of the last 20 s raise an alarm? How often does it raise a false one?
 3. In part 3, read only every fourth point. Which width of the localization is best now?
 4. Give the ensemble in part 3 a wrong model: 7.5 in place of 8. How do the best inflation and the consistency change?
-5. *Graduate.* Add the unknown 8 to the state, and let the ensemble find it.
-6. *Graduate.* Write the update without noise on the readings (a square-root filter), and compare the two for 10, 20 and 40 members.
+5. *Extension.* Add the unknown 8 to the state, and let the ensemble find it.
+6. *Extension.* Write the update without noise on the readings (a square-root filter), and compare the two for 10, 20 and 40 members.
 """)

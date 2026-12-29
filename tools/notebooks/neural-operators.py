@@ -192,6 +192,6 @@ md(r"""
 2. Reduce the number of modes from 10 to 5. Which inputs suffer first?
 3. Use the mirror symmetry $u(x)\to-u(-x)$ to double the training data. Does the error fall?
 4. Train with inputs **and** outputs of the first step, so that the operator can be applied twice. How far does this carry?
-5. *Graduate.* Make the viscosity an input: add a second channel with the constant value $\log\nu$, and train with $\nu$ between $0.003$ and $0.03$.
-6. *Graduate.* Build a DeepONet with 20 shapes, train it, and compare its error with the limit of part 6.
+5. *Extension.* Make the viscosity an input: add a second channel with the constant value $\log\nu$, and train with $\nu$ between $0.003$ and $0.03$.
+6. *Extension.* Build a DeepONet with 20 shapes, train it, and compare its error with the limit of part 6.
 """)

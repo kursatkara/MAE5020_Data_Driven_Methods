@@ -10,7 +10,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 3. A tiny loss and a wrong solution
 4. Against finite differences
 5. Damping from noisy angles
-6. Graduate: the weight of the boundary conditions
+6. Extension: the weight of the boundary conditions
 7. Exercises
 """)
 md(r"""
@@ -184,7 +184,7 @@ t, y, net, *_ = R[0]; f = np.linspace(0, 20, 400)
 plt.plot(t, y, "ko", ms=4, label="measured"); plt.plot(f, 10 * value(net, f / 20), color=ORANGE, lw=2, label="network"); plt.xlabel("time, s"); plt.ylabel("angle, degrees"); plt.legend(); plt.show()
 ''')
 md(r"""
-## 6. Graduate: the weight of the boundary conditions
+## 6. Extension: the weight of the boundary conditions
 
 We vary $\lambda$ and stop after the same number of steps.
 """)
@@ -200,6 +200,6 @@ md(r"""
 2. After the training, find the point with the largest residual, add it to the points, and train again. How many rounds does the solution need?
 3. Build the boundary values into the network: $\hat u=x+x(1-x)\,N(x)$. Remove $\lambda$ from the loss, and compare.
 4. Replace L-BFGS by Adam with the step size 0.001. How many steps does the same error need?
-5. *Graduate.* Add a cubic damping $c\,\dot\theta^3$ to the motion. Create data by integration, and find $c$ with a network and with a least-squares fit of the integrated motion. Compare errors and times.
-6. *Graduate.* Solve the Blasius equation $2f'''+ff''=0$ with a network. Compare $f''(0)$ with $0.33206$.
+5. *Extension.* Add a cubic damping $c\,\dot\theta^3$ to the motion. Create data by integration, and find $c$ with a network and with a least-squares fit of the integrated motion. Compare errors and times.
+6. *Extension.* Solve the Blasius equation $2f'''+ff''=0$ with a network. Compare $f''(0)$ with $0.33206$.
 """)

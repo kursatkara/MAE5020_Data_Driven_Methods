@@ -10,8 +10,8 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 3. Averaging over the length scale
 4. The best angle of attack in a few runs
 5. Several inputs, unknown noise
-6. Graduate: two levels of data
-7. Graduate: two dimensions
+6. Extension: two levels of data
+7. Extension: two dimensions
 8. Exercises
 """)
 md(r"""
@@ -198,7 +198,7 @@ md(r"""
 Without a group error the process finds the noise of 0.30, and the input $x_3$ gets a very long length, up to the end of its range, as the warning says: it does not matter. Now every group has an error of its own, as in a wind tunnel where each run has a small error of the angle. With single rows held out the band looks right. With whole groups held out it is far too narrow, because the model takes the error of a group for a true effect of $x_2$ and $x_3$. **Only the second test shows it.** In week 9 you do this with the airfoil noise.
 """)
 md(r"""
-## 6. Graduate: two levels of data
+## 6. Extension: two levels of data
 
 $$y_{\text{exp}}(x)=\rho\,y_{\text{cheap}}(x)+d(x)$$
 
@@ -230,7 +230,7 @@ picture(axes[0], X5, *gp(X5, Y5, t, l1, s1), "five expensive runs"); picture(axe
 axes[1].plot(t, low(t), "--", color=BLUE); plt.show()
 """)
 md(r"""
-## 7. Graduate: two dimensions
+## 7. Extension: two dimensions
 
 The covariance of two inputs is a product with one length scale for each. A long length scale means that the output hardly depends on this input, so the likelihood also tells which inputs matter. The test function is the lift slope of an elliptic wing with the Prandtl–Glauert correction, $a=2\pi\Lambda/(2+\Lambda\sqrt{1-M^2})$, in the aspect ratio $\Lambda$ and the Mach number $M$.
 """)
@@ -269,8 +269,8 @@ md(r"""
 
 **3.** Start the search of section 4 from only two runs, −6° and 12°. How many runs does it need? Can you find a start for which it fails?
 
-**4. Graduate.** Use the cheap curve in the search of section 4. Where does the first new run go?
+**4. Extension.** Use the cheap curve in the search of section 4. Where does the first new run go?
 
-**5. Graduate.** Give the cheap source gaps: use only every third point of it. Then both levels are Gaussian processes. Build the covariance matrix of all data together and fit it.
+**5. Extension.** Give the cheap source gaps: use only every third point of it. Then both levels are Gaussian processes. Build the covariance matrix of all data together and fit it.
 """)
 code("# Your work")

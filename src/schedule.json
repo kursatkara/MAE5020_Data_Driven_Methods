@@ -131,12 +131,19 @@
     "svd-and-pca"
    ],
    "soon": "eigenvalues and eigenvectors",
-   "homework": "Short: one 2 × 2 eigenvalue problem and an image compressed by SVD",
+   "homework": "Short: one 2 × 2 eigenvalue problem by hand, and a photo of shock waves compressed by the SVD",
    "due": "Project proposal, Feb 3",
    "paper": "Tibshirani 1996, the lasso",
    "paper_url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x",
    "read": "Sections 1 to 3, pages 267 to 275.",
-   "book": "1.1 to 1.4"
+   "book": "1.1 to 1.4",
+   "tasks": [
+    [
+     "tasks",
+     "svd-and-pca"
+    ]
+   ],
+   "order": "Patterns in Data up to “How many modes?” before Wednesday, the rest after it, with its notebook. The core tasks of homework 4. The paper. Submit the project proposal."
   },
   {
    "week": 5,
@@ -156,12 +163,19 @@
    "sections": [
     "proper-orthogonal-decomposition"
    ],
-   "homework": "POD of the cylinder wake and the number of modes",
+   "homework": "From the raw record of a cylinder wake to its modes, and how many of them to keep",
    "project": "Load and plot the data",
    "paper": "Turk and Pentland 1991, Eigenfaces for recognition",
    "paper_url": "https://doi.org/10.1162/jocn.1991.3.1.71",
    "read": "Pages 71 to 76, up to the summary of the procedure.",
-   "book": "1.5 to 1.7, 12.1 and 12.2"
+   "book": "1.5 to 1.7, 12.1 and 12.2",
+   "tasks": [
+    [
+     "tasks",
+     "proper-orthogonal-decomposition"
+    ]
+   ],
+   "order": "Proper Orthogonal Decomposition with its notebook, before or right after the class on Monday. The core tasks of homework 5. The paper. Bring your own data to the clinic on Wednesday."
   },
   {
    "week": 6,

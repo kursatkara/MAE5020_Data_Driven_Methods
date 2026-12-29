@@ -9,8 +9,8 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 2. Where to put the sensors: QR with pivoting
 3. Three pressure taps on an airfoil
 4. A hole in a measured field
-5. Graduate: a Kalman filter with one sensor
-6. Graduate: a small neural network with PyTorch
+5. Extension: a Kalman filter with one sensor
+6. Extension: a small neural network with PyTorch
 7. Exercises
 """)
 md(r"""
@@ -36,7 +36,7 @@ for place in ("data/", "notebooks/data/", ""):
         path = place + FILE
         break
 else:
-    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/open-aerodynamics/master/notebooks/data/" + FILE, FILE)
+    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/notebooks/data/" + FILE, FILE)
 wake = np.load(path)
 x, y, St = wake["x"], wake["y"], float(wake["St"])
 mean, H = wake["mean"].astype(float), wake["harmonics"].astype(float)      # (33, 81, 2) and (12, 33, 81, 2): cos 1, sin 1, cos 2, ...
@@ -174,7 +174,7 @@ show(axes[0], np.where(mask, field[..., 1], np.nan), "measured", 0.6); show(axes
 plt.show()
 """)
 md(r"""
-## 5. Graduate: a Kalman filter with one sensor
+## 5. Extension: a Kalman filter with one sensor
 
 The coefficients follow $\boldsymbol a_{k+1}=\mathbf A\boldsymbol a_k$. We find $\mathbf A$ by least squares from snapshots, as in DMD, and let the filter predict and correct:
 
@@ -207,7 +207,7 @@ print(f"error after 10 D/U: {100*np.sqrt(np.mean(err[40:]**2)):.0f}%,  innovatio
 assert err[40:].max() < 0.3
 """)
 md(r"""
-## 6. Graduate: a small neural network with PyTorch
+## 6. Extension: a small neural network with PyTorch
 
 Two sensors on the center line. There $v'$ of the even harmonics is zero, so **no linear estimate** can find them: their correlation with the readings vanishes. But the harmonics are tied to each other. If the phase of the first is known, all others follow. This relation is nonlinear, and a network can learn it.
 """)
@@ -257,8 +257,8 @@ The network works because the flow has only one free number, its phase. It has l
 
 **3.** Make the hole in section 4 larger. When does the error grow quickly? Plot it against the smallest singular value of the modes at the known points.
 
-**4. Graduate.** Give the filter a wrong frequency: build $\mathbf A$ with a Strouhal number that is 3% too high. Find the $\mathbf Q$ that gives the smallest error, and look at the innovations.
+**4. Extension.** Give the filter a wrong frequency: build $\mathbf A$ with a Strouhal number that is 3% too high. Find the $\mathbf Q$ that gives the smallest error, and look at the innovations.
 
-**5. Graduate.** Train the network without noise and test it with noise. Then train it with noise. Why does noise in the training data help?
+**5. Extension.** Train the network without noise and test it with noise. Then train it with noise. Why does noise in the training data help?
 """)
 code("# Your work")

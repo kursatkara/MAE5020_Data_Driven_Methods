@@ -8,9 +8,10 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 1. DMD in ten lines, and the example by hand
 2. The wake of a cylinder: eigenvalues and forecast
 3. Too few snapshots, too few sensors
-4. Graduate: noise, and three remedies
-5. Graduate: fit the exponentials with PyTorch
-6. Exercises
+4. Noise, and three remedies
+5. From raw fields to frequencies
+6. Extension: fit the exponentials with PyTorch
+7. Exercises
 """)
 md(r"""
 ## 0. Setup and data
@@ -34,7 +35,7 @@ for place in ("data/", "notebooks/data/", ""):
         path = place + FILE
         break
 else:
-    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/open-aerodynamics/master/notebooks/data/" + FILE, FILE)
+    path, _ = urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/notebooks/data/" + FILE, FILE)
 wake = np.load(path)
 x, y, St = wake["x"], wake["y"], float(wake["St"])
 mean, H = wake["mean"].astype(float), wake["harmonics"].astype(float)      # (33, 81, 2) and (12, 33, 81, 2): cos 1, sin 1, cos 2, ...
@@ -131,7 +132,7 @@ four = dmd(H4[:, :-1], H4[:, 1:], 4, 0.5)[1]
 print("four delay coordinates: St =", np.round(np.abs(four.imag) / 2 / np.pi, 4), " growth", np.round(four.real, 4))
 """)
 md(r"""
-## 4. Graduate: noise, and three remedies
+## 4. Noise, and three remedies
 
 Noise in $\mathbf X_1$ makes the eigenvalues too small, $\hat\lambda\approx\lambda/(1+\sigma^2/s^2)$. We test this with a point that moves around a circle, $\lambda=e^{\pm0.3i}$.
 """)
@@ -172,7 +173,49 @@ plt.xlabel(r"noise / signal, $\sigma^2/s^2$"); plt.ylabel(r"$|\lambda|$"); plt.l
 assert np.allclose(out[:, 0], 1 / (1 + q), atol=0.01) and np.allclose(out[:, 1:], 1, atol=0.01)
 ''')
 md(r"""
-## 5. Graduate: fit the exponentials with PyTorch
+## 5. From raw fields to frequencies
+
+A record as it comes from a laboratory: meters and seconds, noise, a hole where the cylinder is, and two snapshots that went wrong. POD can leave out a bad snapshot. DMD must also leave out **the pair before and the pair after it**, because it learns from steps.
+""")
+code(r'''
+def raw_wake(seed, noise=0.05):
+    """A made-up measurement: t in s, x and y in m, u and v in m/s with the shape (time, y, x)."""
+    g = np.random.default_rng(20_000 + seed); D, U, M = 0.05, round(g.uniform(0.4, 0.9), 2), 48
+    s = np.arange(M) * g.uniform(0.42, 0.5)                      # times in D/U
+    q = mean + fluctuation(s + g.uniform(0, 6)); q = U * (q + noise * g.normal(size=q.shape))
+    q[:, np.hypot(*np.meshgrid(x, y)) < 0.5] = np.nan            # no data inside the cylinder
+    k = np.r_[0:33, 35:81:3]; q = q[:, :, k]                     # a coarser grid downstream
+    a, b = g.choice(np.arange(3, M - 3), 2, replace=False); q[a] = np.where(np.isnan(q[a]), np.nan, 0); q[b] *= 100   # two failures
+    return s * D / U, x[k] * D, y * D, q[..., 0].astype(np.float32), q[..., 1].astype(np.float32)
+
+t, xm, ym, u, v = raw_wake(0); dt = t[1] - t[0]
+size = np.sqrt(np.nanmean(u**2 + v**2, axis=(1, 2))); ok = np.abs(size / np.median(size) - 1) < 0.3
+good = np.isfinite(u[ok]).all(axis=0) & np.isfinite(v[ok]).all(axis=0)
+area = np.outer(np.gradient(ym), np.gradient(xm)); w = np.sqrt(np.concatenate([area[good], area[good]]))
+q = np.concatenate([u[:, good], v[:, good]], axis=1).T.astype(float)
+X = w[:, None] * (q - q[:, ok].mean(axis=1, keepdims=True))      # weighted, without the mean of the good snapshots
+
+pair = ok[:-1] & ok[1:]                                          # steps from a good snapshot to a good one
+X1, X2 = X[:, :-1][:, pair], X[:, 1:][:, pair]
+print(f"{ok.sum()} of {len(ok)} snapshots are good, but only {pair.sum()} of {len(pair)} steps")
+
+V = np.linalg.svd(np.vstack([X1, X2]), full_matrices=False)[2][:6]            # total least squares, rank 6
+lam, omega, _ = dmd(X1 @ V.T, X2 @ V.T, 6, dt)
+lam0, omega0, _ = dmd(X1, X2, 6, dt)
+D = 0.05
+print("            frequency, Hz   growth rate, 1/s (plain)   growth rate, 1/s (total least squares)")
+for f in (1, 2, 3):
+    a, b = (z[z.imag > 0][np.argsort(z[z.imag > 0].imag)][f - 1] for z in (omega0, omega))
+    print(f"harmonic {f}: {b.imag/2/np.pi:9.3f} {a.real:22.3f} {b.real:30.3f}")
+f1 = np.sort(omega.imag[omega.imag > 0])[0] / 2 / np.pi
+print(f"with St = {St:.4f} the speed is {f1 * D / St:.2f} m/s")
+assert np.allclose(np.sort(omega.imag[omega.imag > 0]) / 2 / np.pi / f1, [1, 2, 3], atol=0.02)
+''')
+md(r"""
+Without the mean, DMD needs no mode for the steady part. This is safe here because the rank is far below the number of snapshots. See the warning in the notes about the mean and the full rank.
+""")
+md(r"""
+## 6. Extension: fit the exponentials with PyTorch
 
 DMD compares neighbors only. **Optimized DMD** compares the whole series with a sum of exponentials and adjusts the exponents:
 
@@ -225,7 +268,7 @@ assert abs(res[:, 2, 0].mean()) < 0.005 and res[:, 2, 0].std() < res[:, 1, 0].st
 md(r"""
 The fitted exponentials scatter least, because they use the whole series and not only neighbors.
 
-## 6. Exercises
+## 7. Exercises
 
 **1.** Take snapshots of the wake with $\Delta t=0.5$ and rank 5. What happens to the third pair, and why?
 
@@ -233,8 +276,8 @@ The fitted exponentials scatter least, because they use the whole series and not
 
 **3.** Use pairs of snapshots at random times, $\boldsymbol x(t_k)$ and $\boldsymbol x(t_k+0.5)$. Does DMD still find the frequencies?
 
-**4. Graduate.** Integrate $\dot x_1=-0.5x_1$, $\dot x_2=-2(x_2-x_1^2)$ from many initial values. Apply DMD to $(x_1,x_2)$ and to $(x_1,x_2,x_1^2)$. Which eigenvalues do you find?
+**4. Extension.** Integrate $\dot x_1=-0.5x_1$, $\dot x_2=-2(x_2-x_1^2)$ from many initial values. Apply DMD to $(x_1,x_2)$ and to $(x_1,x_2,x_1^2)$. Which eigenvalues do you find?
 
-**5. Graduate.** Extend section 5 to three frequencies that are free, with the whole field reduced to six POD coefficients as data.
+**5. Extension.** Extend section 6 to three frequencies that are free, with the whole field reduced to six POD coefficients as data.
 """)
 code("# Your work")
