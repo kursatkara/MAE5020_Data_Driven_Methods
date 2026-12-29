@@ -446,8 +446,8 @@ print(c, A.T @ r)                               # the second must be zero</code>
   <div class="r"><div>
     <p>A <b>leak</b> is information that the model has in the test but will not have in use. The code runs, the error is small, and the number is worthless. It is the most common error in applied machine learning, and no library warns of it.</p>
     <h3>Example 5: 2.5 dB or 12 dB?</h3>
-    <p class="problem">Somebody divides these {{v:g.rows}} rows of the airfoil noise one by one, without a look at the tests, chooses degree 4 with \(\lambda=0.0001\) on the tuning rows ({{v:k.b}} dB), and reports {{v:k.s}} dB on sealed rows. What happens with new tests?</p>
-    <p>The same model with whole tests apart misses the sealed tests by <b>{{v:k.new}} dB</b>, more than the {{v:t.base}} dB of the simple mean. The sealed rows were never used, and still they were not new: their neighbors in the same spectrum were in the training part.</p>
+    <p class="problem">Somebody divides these {{v:g.rows}} rows one by one, without a look at the tests, chooses degree 4 with \(\lambda=0.0001\) on the tuning rows ({{v:k.b}} dB), and reports {{v:k.s}} dB on sealed rows. What happens with new tests?</p>
+    <p>The same model with whole tests apart misses the sealed tests by <b>{{v:k.new}} dB</b>, more than the {{v:t.base}} dB of the simple mean. The sealed rows were never used, but their neighbors in the same spectrum were in the training part.</p>
   </div><aside>The {{v:k.s}} dB are not wrong. They answer another question: how well can we fill a gap in a spectrum that we measured?</aside></div>
   <h3>Six leaks, and how to close them</h3>
   <table class="words"><thead><tr><th scope="col">Leak</th><th scope="col">Example</th><th scope="col">Repair</th></tr></thead><tbody>

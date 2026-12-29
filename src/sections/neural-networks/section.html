@@ -227,8 +227,8 @@ put = lambda rows: TensorDataset(*(torch.tensor(a, dtype=torch.float32)
 batches = DataLoader(put(train), batch_size=64, shuffle=True)
 Xt, yt = put(tune).tensors</pre>
   <div class="r"><div>
-    <p>The file has one line for each of the 106 tests: 64 for training, 21 for tuning, and the 21 that week 1 has <b>sealed</b>. The program does not touch the sealed ones. They are for the one final test in week 9.</p>
-  </div><aside><b>1</b> Rows of one test stay together. Everybody uses the same file, so results can be compared, and no sealed test slips into a training.<br><br><b>2</b> The mean and the scatter come from the training rows only.<br><br>The frequency and the thickness enter as logarithms, because they span a factor of 100 and more.</aside></div>
+    <p>The file holds the division of week 1. The 21 <b>sealed</b> tests are not used here. They wait for week 9.</p>
+  </div><aside><b>1</b> Rows of one test stay together.<br><br><b>2</b> The mean and the scatter come from the training rows only.<br><br>The frequency and the thickness enter as logarithms, because they span a factor of 100 and more.</aside></div>
   <div class="lines"><span>The groups and the scales in my own data</span></div>
 </section>
 
