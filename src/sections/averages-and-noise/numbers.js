@@ -8,6 +8,6 @@ module.exports = ({ FIG, NOISE, STAND }) => {
   put('r.N', 200, 0); put('r.se', 0.3 / sqrt(200), 3); put('r.naive', 0.3 / sqrt(20000), 4); put('r.ratio', 10, 0);
   { const x = rec(0.05); put('b.1', STAND.blocks(x, 1), 4); put('b.500', STAND.blocks(x, 500), 3); }
   { const B = boot(); put('x.m', mean(runs), 3); put('x.med', 5.095, 3); put('x.s', sd(runs), 3); put('x.se', sd(runs) / sqrt(12), 3); put('x.bm', B.mean, 3); put('x.bmed', B.median, 3); put('x.exact', sd(runs) * sqrt(11 / 12) / sqrt(12), 3); }
-  put('p1.s', sqrt(10 / 3), 2); put('p1.se', sqrt(10 / 12), 2); put('p2.c', 485 / 3, 1); put('p2.r', 485 / sqrt(5 * 47250), 3); put('p3.a', sqrt(6.75), 1); put('p3.b', sqrt(4.5), 1); put('p4.se', 0.8 / sqrt(120), 3); put('p4.T', 128, 0); put('p5.s', sqrt(3.2), 2); put('p5.se', sqrt(3.2 / 6), 2); put('p5.i', sqrt(32 / 6), 2);
+  put('p1.s', sqrt(10 / 3), 2); put('p1.se', sqrt(10 / 12), 2); put('p2.c', 485 / 3, 1); put('p2.r', 485 / sqrt(5 * 47250), 3); put('p3.a', sqrt(6.75), 2); put('p3.b', sqrt(4.5), 2); put('p4.se', 0.8 / sqrt(120), 3); put('p4.T', 128, 0); put('p5.s', sqrt(3.2), 2); put('p5.se', sqrt(3.2 / 6), 2); put('p5.i', sqrt(32 / 6), 2);
   return v;
 };
