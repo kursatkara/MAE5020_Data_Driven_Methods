@@ -23,6 +23,14 @@
    "say": "See a polynomial of degree 7 fail this test"
   }
  ],
+ "eigenvalues-and-eigenvectors": [
+  {
+   "page": "n-symmetric",
+   "after": "Both eigenvalues are positive",
+   "to": "which-directions-stay#challenge",
+   "say": "Build a matrix from its eigenvectors"
+  }
+ ],
  "svd-and-pca": [
   {
    "page": "n-noise",

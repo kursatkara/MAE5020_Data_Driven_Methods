@@ -1,0 +1,227 @@
+[
+ {
+  "title": "Two rows",
+  "level": "warm-up",
+  "text": "<p>Find the eigenvalues of \\(\\mathbf A=\\begin{pmatrix}4&amp;1\\\\2&amp;3\\end{pmatrix}\\), and the eigenvector \\((1,s)\\) of the larger one.</p>",
+  "parts": [
+   {
+    "label": "\\(\\lambda_1\\)",
+    "unit": "",
+    "ans": 5,
+    "tol": 0.001,
+    "slips": [
+     [
+      7,
+      "This is the trace, the sum of both eigenvalues."
+     ],
+     [
+      10,
+      "This is the determinant, the product of both eigenvalues."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\lambda_2\\)",
+    "unit": "",
+    "ans": 2,
+    "tol": 0.001
+   },
+   {
+    "label": "\\(s\\)",
+    "unit": "",
+    "ans": 1,
+    "tol": 0.001,
+    "slips": [
+     [
+      -2,
+      "This belongs to the smaller eigenvalue."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "The trace is 7 and the determinant is 10.",
+   "The first row says \\(4+s=\\lambda\\)."
+  ],
+  "solution": "<p>\\(\\lambda^2-7\\lambda+10=(\\lambda-5)(\\lambda-2)=0\\), so \\(\\lambda_1=\\mathbf5\\) and \\(\\lambda_2=\\mathbf2\\). For 5 the first row gives \\(4+s=5\\), so \\(s=\\mathbf1\\). Check: \\(\\mathbf A(1,1)=(5,5)\\). The other one is \\((1,-2)\\).</p>"
+ },
+ {
+  "title": "A loaded panel",
+  "level": "standard",
+  "text": "<p>A panel has \\(\\sigma_x=50\\), \\(\\sigma_y=-10\\) and \\(\\tau_{xy}=40\\) MPa. Find both principal stresses and the angle between the \\(x\\) axis and the direction of the larger one, between 0 and 90°.</p>",
+  "parts": [
+   {
+    "label": "\\(\\lambda_1\\)",
+    "unit": "MPa",
+    "ans": 70,
+    "tol": 0.002,
+    "slips": [
+     [
+      50,
+      "Is this the largest entry, or the radius of Mohr’s circle? Add the mean of the two normal stresses to the radius."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\lambda_2\\)",
+    "unit": "MPa",
+    "ans": -30,
+    "tol": 0.002
+   },
+   {
+    "label": "Angle",
+    "unit": "°",
+    "ans": 26.565051,
+    "tol": 0.01,
+    "slips": [
+     [
+      53.130102,
+      "This is twice the angle: Mohr’s circle uses 2θ."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\lambda=20\\pm\\sqrt{30^2+40^2}\\)",
+   "The first row of \\((\\mathbf S-70\\,\\mathbf I)\\boldsymbol n=\\boldsymbol 0\\) is \\(-20n_1+40n_2=0\\)."
+  ],
+  "solution": "<p>The mean is 20 and the root is 50, so \\(\\lambda_1=\\mathbf{70}\\) and \\(\\lambda_2=\\mathbf{-30}\\) MPa. From \\(-20n_1+40n_2=0\\) follows \\(\\boldsymbol n=(2,1)/\\sqrt5\\) and the angle \\(\\arctan\\tfrac12=\\mathbf{ {{v:p2.a}} }^\\circ\\). In the direction perpendicular to it the panel is under compression, although one of the two measured normal stresses is only \\(-10\\) MPa.</p>"
+ },
+ {
+  "title": "A wing that swings",
+  "level": "standard",
+  "text": "<p>The first bending mode of a wing follows \\(\\ddot x+0.6\\,\\dot x+25\\,x=0\\), with the time in seconds. Write it as \\(\\dot{\\boldsymbol x}=\\mathbf A\\boldsymbol x\\) with \\(\\boldsymbol x=(x,\\dot x)\\). Find the period and the time to half the amplitude.</p>",
+  "parts": [
+   {
+    "label": "\\(T\\)",
+    "unit": "s",
+    "ans": 1.258906,
+    "tol": 0.004,
+    "slips": [
+     [
+      0.200361,
+      "You divided 1 by the angular frequency. A period is 2π divided by it."
+     ]
+    ]
+   },
+   {
+    "label": "\\(t_{1/2}\\)",
+    "unit": "s",
+    "ans": 2.310491,
+    "tol": 0.01,
+    "slips": [
+     [
+      1.155245,
+      "You used the trace, −0.6. The real part is half of it."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\mathbf A=\\begin{pmatrix}0&amp;1\\\\-25&amp;-0.6\\end{pmatrix}\\), so the trace is \\(-0.6\\) and the determinant 25.",
+   "\\(\\lambda=-0.3\\pm\\sqrt{0.09-25}\\)"
+  ],
+  "solution": "<p>\\(\\lambda=-0.3\\pm i\\sqrt{24.91}=-0.3\\pm{{v:p3.w}}\\,i\\). So \\(T=2\\pi/{{v:p3.w}}=\\mathbf{ {{v:p3.T}} }\\) s and \\(t_{1/2}=\\ln2/0.3=\\mathbf{ {{v:p3.h}} }\\) s. The damping changes the period by less than 0.2%.</p>"
+ },
+ {
+  "title": "Aircraft in repair",
+  "level": "standard",
+  "text": "<p>Each day 10% of the airplanes of a fleet that can fly go into repair, and 60% of those in repair come back. With \\(\\boldsymbol x=(\\text{can fly},\\ \\text{in repair})\\), \\(\\boldsymbol x_{k+1}=\\mathbf A\\boldsymbol x_k\\). Which share can fly in the long run? By which factor does the distance from this state shrink each day?</p>",
+  "parts": [
+   {
+    "label": "Share that can fly",
+    "unit": "%",
+    "ans": 85.714286,
+    "tol": 0.005,
+    "slips": [
+     [
+      90,
+      "This is what is left after one day if all could fly before. In the long run the ones that return count too."
+     ]
+    ]
+   },
+   {
+    "label": "Factor per day",
+    "unit": "",
+    "ans": 0.3,
+    "tol": 0.003
+   }
+  ],
+  "hints": [
+   "\\(\\mathbf A=\\begin{pmatrix}0.9&amp;0.6\\\\0.1&amp;0.4\\end{pmatrix}\\). Each column adds up to 1, since no airplane is lost.",
+   "One eigenvalue is 1. The trace gives the other."
+  ],
+  "solution": "<p>\\(\\lambda_1=1\\) and \\(\\lambda_2=1.3-1=\\mathbf{0.3}\\). For \\(\\lambda_1\\) the first row says \\(-0.1x_1+0.6x_2=0\\), so \\(\\boldsymbol v_1=(6,1)\\) and the share is \\(6/7=\\mathbf{ {{v:p4.s}} }\\,\\%\\). After three days only \\(0.3^3={{v:p4.r}}\\,\\%\\) of the first distance is left. The start does not matter.</p>"
+ },
+ {
+  "title": "The main direction of gusts",
+  "level": "challenge",
+  "text": "<p>Two components of the velocity in a gusty flow have the variances 6 and 3 m²/s² and the covariance 2 m²/s². In which direction, as an angle from the first component, are the fluctuations strongest? What is the standard deviation in this direction, and which share of the sum of both variances does it hold?</p>",
+  "parts": [
+   {
+    "label": "Angle",
+    "unit": "°",
+    "ans": 26.565051,
+    "tol": 0.01,
+    "slips": [
+     [
+      18.434949,
+      "Take the eigenvector of the covariance matrix, not the ratio of covariance and variance."
+     ]
+    ]
+   },
+   {
+    "label": "Standard deviation",
+    "unit": "m/s",
+    "ans": 2.645751,
+    "tol": 0.005,
+    "slips": [
+     [
+      7,
+      "This is the variance. Take its root."
+     ]
+    ]
+   },
+   {
+    "label": "Share",
+    "unit": "%",
+    "ans": 77.777778,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "\\(\\mathbf C=\\begin{pmatrix}6&amp;2\\\\2&amp;3\\end{pmatrix}\\), trace 9, determinant 14.",
+   "The variance along the unit vector \\(\\boldsymbol n\\) is \\(\\boldsymbol n^{\\mathsf T}\\mathbf C\\boldsymbol n\\)."
+  ],
+  "solution": "<p>\\(\\lambda^2-9\\lambda+14=0\\) gives 7 and 2 m²/s². For 7 the first row says \\(-n_1+2n_2=0\\), so \\(\\boldsymbol n=(2,1)/\\sqrt5\\), at \\(\\mathbf{ {{v:p2.a}} }^\\circ\\). The standard deviation is \\(\\sqrt7=\\mathbf{ {{v:p5.s}} }\\) m/s, and the share \\(7/9=\\mathbf{ {{v:p5.r}} }\\,\\%\\). This is principal component analysis with two columns.</p>"
+ },
+ {
+  "title": "One small error",
+  "level": "challenge",
+  "text": "<p><b>Extension.</b> In \\(\\begin{pmatrix}1&amp;1\\\\0&amp;1\\end{pmatrix}\\) the zero is replaced by \\(10^{-6}\\). By how much do the eigenvalues move? How many times larger is this than the error itself?</p>",
+  "parts": [
+   {
+    "label": "Change of each eigenvalue",
+    "unit": "",
+    "ans": 0.001,
+    "tol": 0.002
+   },
+   {
+    "label": "Ratio to the error",
+    "unit": "",
+    "ans": 1000,
+    "tol": 0.002,
+    "slips": [
+     [
+      1000000,
+      "This is one divided by the error. Divide the change of the eigenvalue by the error."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Use the formula with \\(a=d=1\\), \\(b=1\\), \\(c=10^{-6}\\)."
+  ],
+  "solution": "<p>\\(\\lambda=1\\pm\\sqrt{10^{-6}}=1\\pm\\mathbf{0.001}\\), a change \\(\\mathbf{1000}\\) times as large as the error. The matrix has only one eigenvector, which is the worst case. For a symmetric matrix the change could not be larger than the size of the error.</p>"
+ }
+]

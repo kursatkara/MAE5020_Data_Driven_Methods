@@ -8,6 +8,14 @@ const bad = [], only = process.argv.slice(2), take = s => site.playgrounds.some(
 
 /* ---------- playgrounds: say(v) = all words of the figure and the note, marks(v) = what is drawn ---------- */
 const TESTS = {
+  // the directions that stay are found again by turning x in small steps, the eigenvalues from the lengths there, and the repeated use by multiplying
+  'which-directions-stay': async ({ say, play }) => {
+    const l = await play(() => { const S = Play.list.find(p => p.id === 'which-directions-stay').theory.solve, out = []; let z = 7; const u = () => { z = (z * 16807) % 2147483647; return Math.round((z / 2147483647 * 5 - 2.5) * 20) / 20; }; for (let i = 0; i < 60; i++) { const v = { a: u(), b: u(), c: u(), d: u(), t: 100, k: 8 }, q = S(v); out.push({ v, l: q.E.l, real: q.E.real, one: q.E.one, dir: q.E.v, end: q.path[q.path.length - 1] }); } return out; });
+    for (const { v, l: e, real, one, dir, end } of l) { const cross = a => { const c = Math.cos(a), s = Math.sin(a), X = v.a * c + v.b * s, Y = v.c * c + v.d * s; return [c * Y - s * X, c * X + s * Y]; }, found = []; for (let i = 0, N = 7200; i < N; i++) { let p = (i + 0.37) * Math.PI / N, q = (i + 1.37) * Math.PI / N; if (cross(p)[0] * cross(q)[0] < 0) { for (let j = 0; j < 50; j++) { const m = (p + q) / 2; if (cross(m)[0] * cross(p)[0] > 0) p = m; else q = m; } found.push([p, cross(p)[1]]); } }
+      const say2 = JSON.stringify(v); if (real && !one && Math.abs(e[0] - e[1]) > 0.01) { ok(found.length === 2, `directions of ${say2}: ${found.length}`); e.forEach((m, i) => ok(found.some(([a, k]) => Math.abs(k - m) < 1e-8 && Math.abs(Math.cos(a) * dir[i][1] - Math.sin(a) * dir[i][0]) < 1e-8), `eigenvalue ${m} of ${say2}`)); } if (!real) { ok(found.length === 0, `a direction stays in ${say2}`); near(2 * e[0], v.a + v.d, 1e-9, 'trace'); near(e[0] ** 2 + e[1] ** 2, v.a * v.d - v.b * v.c, 1e-9, 'determinant'); }
+      let x = [Math.cos(100 * Math.PI / 180), Math.sin(100 * Math.PI / 180)]; for (let i = 0; i < 8; i++) x = [v.a * x[0] + v.b * x[1], v.c * x[0] + v.d * x[1]]; const r = Math.hypot(...x); if (r > 1e-6) { near(x[0] / r, end[0], 1e-6, `eight uses of ${say2}`); near(x[1] / r, end[1], 1e-6, `eight uses of ${say2}`); } }
+    ok(/No direction stays/.test(await say({ a: 0, b: -1, c: 1, d: 0 })), 'a turn has directions'); ok(/only 0\.0°/.test(await say({ a: 1, b: 1, c: 0, d: 1 })), 'the shear'); ok(/multiplied by 2\.50/.test(await say({ a: 2, b: 1, c: 0.5, d: 1.5, t: 26.5 })), 'the first direction');
+  },
   'converging-diverging-nozzle': async ({ say, play }) => {
     const k = await play(() => critical(2, 1.4)), at = async (pb, want) => { const t = await say({ Ae: 2, pb }); ok(t.includes(want), `nozzle at ${pb}: ${t.slice(0, 80)}, expected ${want}`); return t; }, e = 1e-5;
     near(k.p1, 0.937162, 1e-6, 'first limit'); near(k.p5, 0.513401, 1e-6, 'second limit'); near(k.p6, 0.093933, 1e-6, 'third limit');
