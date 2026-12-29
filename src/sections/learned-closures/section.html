@@ -1,4 +1,4 @@
-<!-- One source for the notes and the slides. The comment at the top of ../thin-airfoil-theory/section.html lists what can be used. -->
+<!-- One source for the notes and the slides. AGENTS.md, “Adding a section”, lists what can be used. -->
 
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
@@ -17,7 +17,7 @@
     <p>We study the question in the simplest turbulent flow, the channel between two plates. In wall units its equation is</p>
     {{eq:mom}}
     <p>If the closure is known, one integration gives the velocity. So here we can see exactly what an error in the closure does.</p>
-  </div><aside>\(U^+=U/u_\tau\), \(y^+=y\,u_\tau/\nu\), \(Re_\tau=h\,u_\tau/\nu\), with the friction velocity \(u_\tau\) and the half height \(h\).<br><br>For LES the closure is the subgrid stress. The section on subgrid models treats it.</aside></div>
+  </div><aside>\(U^+=U/u_\tau\), \(y^+=y\,u_\tau/\nu\), \(Re_\tau=h\,u_\tau/\nu\), with the friction velocity \(u_\tau\) and the half height \(h\).<br><br>For LES the closure is the subgrid stress. <a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/subgrid-models.html">Open Aerodynamics</a> has a section on it.</aside></div>
   {{fig:flow}}
   <div class="r"><div>
     <p>As the reference we need the same flow at many Reynolds numbers. We use the eddy viscosity of Cess (1958), a formula that follows measurements and simulations well. So we know the truth, and can test each idea.</p>
@@ -35,7 +35,7 @@
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
@@ -172,7 +172,7 @@
     <h3>Does the symmetry make the model more accurate?</h3>
     <p>Not by itself. Agdestein and Sanderse (2026) compared three networks for LES of isotropic turbulence: one without the symmetry, two with it. With enough weights all three reached the <b>same</b> error, both against filtered data and in the running simulation. The one without the symmetry needed about 25 times as many weights. The common limit comes from the inputs: the local velocity gradient does not determine the stress.</p>
     <p>So a symmetry saves data and weights. Information that is not in the inputs cannot be learned.</p>
-  </div><aside>\(k\): turbulent kinetic energy, \(\varepsilon\): its dissipation.<br><br>\(\lambda_1=\text{tr}\,\mathbf S^2\), \(\lambda_2=\text{tr}\,\boldsymbol\Omega^2\), and three more.<br><br>Invariants do not change when the axes are turned.<br><br>The section on subgrid models shows the same limit: a model can be right on average and wrong at every point.</aside></div>
+  </div><aside>\(k\): turbulent kinetic energy, \(\varepsilon\): its dissipation.<br><br>\(\lambda_1=\text{tr}\,\mathbf S^2\), \(\lambda_2=\text{tr}\,\boldsymbol\Omega^2\), and three more.<br><br>Invariants do not change when the axes are turned.<br><br><a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/subgrid-models.html">Subgrid models</a> have the same limit: a model can be right on average and wrong at every point.</aside></div>
   <div class="lines"><span>Notes</span></div>
 </section>
 

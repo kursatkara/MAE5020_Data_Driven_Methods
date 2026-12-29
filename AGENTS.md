@@ -188,15 +188,18 @@ Some notes below still describe parts that only Open Aerodynamics has.
 - Leave at least 22 units free at the bottom of a page, because Safari breaks some lines elsewhere (`check-pages.js` tests this).
 
 ## Adding a section
-1. Add it to its part in `src/site.json` and create the five files after the pattern of `thin-airfoil-theory`. Comments at the top of
-   `section.html` and `fig.js` list what can be used. Then add its notebook and playground.
+1. Add it to its part in `src/site.json` and create the five files after the pattern of `least-squares`. Then add its notebook and playground.
+   In `section.html`: `<section class="page" id data-title>` is a page of the notes and `<section class="slide">` a slide. A row `<div class="r"><div>text</div><aside>…</aside></div>` has a margin;
+   `<div class="pair">` puts two things side by side; `<div class="key">` is a box; `<p class="ask">` a question with `<div class="space">` or `<div class="lines">` to write on; `<table class="words">` and
+   `<table class="sym">` are tables of words and symbols. `{{eq:name}}` is from `equations.json`, `{{fig:name}}` from `figures.js`, `{{v:name}}` from `numbers.js`, `{{prob:n}}` from `practice.json`,
+   `{{ref:…}}` and `{{tex:…}}` as in the other sections. The comment at the top of `src/shared/fig.js` lists what a figure can use.
 2. Every number in the text comes from `numbers.js` as `{{v:name}}`. Add an independent calculation to `tools/numbers/<slug>.js`;
    `node tools/check-numbers.js <slug>` also lists the numbers that have none.
 3. Every symbol and expression in the text is TeX: `\( ... \)` in a line, `\[ ... \]` on its own. This holds for boxes, asides, tables,
    headings, slides, problems, hints and answer labels too (bold ones with `\boldsymbol`). `{{v:name}}` works inside. A long expression
    may break after a relation sign. Plain numbers with units stay text. In `practice.json` every backslash is doubled.
    A label of a slider has to end before the next one: keep it short. `show: v => text` in its entry sets how the value is written.
-4. Slides hold less text than the notes and leave room to write. Pages for graduate students have the eyebrow "Graduate".
+4. Slides hold less text than the notes and leave room to write. Optional pages have the eyebrow "Extension".
 
 ## Content
 - Our own structure, numbering, examples and problems. Textbooks are cited as references, never copied.
@@ -216,7 +219,16 @@ Some notes below still describe parts that only Open Aerodynamics has.
 
 ## Added for this course
 
-- `src/schedule.json`: one entry per week. `classes` holds `[date, topic]` pairs, `pages` the slugs from "Basics", `soon` what is not written yet; also `homework`, `paper`, `project`, `due`, `note`.
+- `src/schedule.json`: one entry per week. `classes` holds `[date, topic]` pairs, `pages` the slugs from "Basics", `soon` what is not written yet; also `homework`, `paper`, `project`, `due`, `note`,
+  `read` (what to read before which class), `book` (sections of Brunton and Kutz), `order`, `tasks` (where the homework stands), `checks` (what the short checks cover), `extensions` (optional pages of the week).
+  The box above a section ("Week 3. Core, with …") and the levels in the menu are calculated from it in `build.js`.
+- **One set of column names** (`f_Hz`, `alpha_deg`, `chord_m`, `speed_m_s`, `delta_m`, `level_dB`) in every page and notebook, and one table of symbols: `src/start/course.html#n-notation`.
+- Homework 4 uses `notebooks/data/t38-shocks.png` (credit in THIRD-PARTY.md, repeat it wherever the photo is shown), homework 5 a raw wake record that the notebook makes from `cylinder-wake.npz`.
+- `tools/slips.json`: how each typical wrong answer in `practice.json` comes about, `[problem, answer, slip, calculation]`. `check-answers.js` calculates them again and counts them.
+- `text(k)` in `tools/check-numbers.js` compares a number that is written as a word or in a sentence.
+- The toolbox can be hidden (More, Hide the toolbox; `mae5020-tools` in the storage). On a phone the results of a playground are text below the figure and are left out of the figure.
+- A font of the computer with the width and height of ours stands until our fonts are loaded (`fonts()` in `build.js`). After a change of a font measure its numbers again.
+- `tools/search-questions.json`: questions as a student would type them. Write a question first and look at its answer afterwards.
 - `notebooks/data/airfoil_self_noise.dat` is the running example. After a change run `node tools/make-noise.js`, which writes `src/shared/noise.js`.
 - **One split of the airfoil noise.** `notebooks/data/airfoil_noise_split.csv` (from `tools/make-split.py`) puts each of the 106 tests into training, tuning or sealed. Every page,
   notebook and homework reads this file, in JavaScript as `p` of a test in `NOISE.tests`. Nothing is fitted to the sealed tests or scored with them before week 9.

@@ -1,4 +1,4 @@
-<!-- One source for the notes and the slides. The comment at the top of ../thin-airfoil-theory/section.html lists what can be used. -->
+<!-- One source for the notes and the slides. AGENTS.md, “Adding a section”, lists what can be used. -->
 
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
@@ -43,7 +43,7 @@
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
@@ -140,7 +140,7 @@
       <tr><td>Fit of the formula</td><td>the solution</td><td>4</td><td>\({{v:t.direct}}\pm{{v:t.directs}}\)</td></tr>
       <tr><td>Fit with time integration</td><td>the equation</td><td>4</td><td>\({{v:t.shoot}}\pm{{v:t.shoots}}\)</td></tr></table>
     <p>All three are equally good. The network is <b>not better</b>. The last row works for nonlinear damping too, with four unknowns in place of {{v:t.nn}}. Networks become interesting when the unknown is a whole field, or when no solver can start because boundary values are missing.</p>
-  </div><aside>The section on pitch damping from flight data treats the same question with real difficulties. Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
+  </div><aside><a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/damping-from-flight-data.html">Damping from Flight Data</a> in Open Aerodynamics treats the same question with real difficulties. Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
 </section>
 
 <section class="slide" id="s-inverse" data-title="When something is unknown">

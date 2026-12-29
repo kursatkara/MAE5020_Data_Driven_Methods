@@ -39,6 +39,11 @@ DEALINGS IN THE SOFTWARE.
 *Airfoil Self-Noise*, UCI Machine Learning Repository, https://doi.org/10.24432/C5VW2C, CC BY 4.0. The values are unchanged.
 The JavaScript file has the rows grouped by test. `airfoil_noise_split.csv` lists the tests with the part that this course gives them.
 
+## Photograph of shock waves
+
+`notebooks/data/t38-shocks.png`: two T-38 airplanes in supersonic flight, made visible by the schlieren method. NASA image ACD21-0016-003, credit NASA, J. T. Heineck and
+N. Smith. Works of NASA are generally not protected by copyright in the United States ([media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)). Changed: made gray, cut and made smaller.
+
 ## Libraries and fonts
 
 - [pdf-lib](https://github.com/Hopding/pdf-lib) 1.17.1 (`src/vendor/pdf-lib.min.js`), MIT License: see `src/vendor/pdf-lib-LICENSE.txt`.

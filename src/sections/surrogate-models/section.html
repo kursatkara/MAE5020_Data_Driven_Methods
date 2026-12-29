@@ -1,4 +1,4 @@
-<!-- One source for the notes and the slides. The comment at the top of ../thin-airfoil-theory/section.html lists what can be used. -->
+<!-- One source for the notes and the slides. AGENTS.md, “Adding a section”, lists what can be used. -->
 
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
@@ -23,7 +23,7 @@
     <p>\(N\) runs of the solver cost \(N\,C_f\), and the training costs \(C_t\). After that a question costs only \(C_q\). The surrogate is cheaper if the number of questions \(Q\) is large enough:</p>
     {{eq:even}}
     <p>For <b>fewer questions than training runs</b>, ask the solver.</p>
-  </div><aside>\(Re=3\cdot10^6\), transition fixed at 5% of the chord, largest camber at 40%. The solver is described in the section on viscous–inviscid coupling.<br><br>\({{v:n}}\) runs for training, \({{v:nt}}\) other runs for the test. The solver found no solution for {{v:lost}} more.</aside></div>
+  </div><aside>\(Re=3\cdot10^6\), transition fixed at 5% of the chord, largest camber at 40%. The solver is described in <a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/viscous-inviscid-coupling.html">Viscous–Inviscid Coupling</a> of Open Aerodynamics.<br><br>\({{v:n}}\) runs for training, \({{v:nt}}\) other runs for the test. The solver found no solution for {{v:lost}} more.</aside></div>
 </section>
 
 <section class="slide title" id="s-title" data-title="Surrogate models">
@@ -44,7 +44,7 @@
 
 <section class="page" id="n-questions" data-title="Before you read">
   <h2>Before you read: what do you expect?</h2>
-  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
   {{questions}}
 </section>
 
