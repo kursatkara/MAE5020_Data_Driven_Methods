@@ -4,7 +4,7 @@
      node tools/check-numbers.js tables [seed]      another seed draws other points */
 const path = require('path'), seal = require('../seal.js'), dir = path.join(__dirname, '../../src/shared/'), D = Math.PI / 180, { abs } = Math;
 module.exports = ({ near, seed }) => {
-  for (const f of ['surrogates']) near(+seal.whole(`${dir}${f}.js`), 1, 0, `${f}.js carries the seal of tools/make-${f}.js (1 = yes)`);
+  for (const f of ['surrogates', 'noise-gp']) near(+seal.whole(`${dir}${f}.js`), 1, 0, `${f}.js carries the seal of tools/make-${f}.js (1 = yes)`);
   let r = 1 + (seed * 7919) % 2147483646; for (let i = 0; i < 10; i++) r = (r * 16807) % 2147483647;
   const rand = () => (r = (r * 16807) % 2147483647) / 2147483647, pick = l => l[Math.floor(rand() * l.length)], index = l => Math.floor(rand() * l.length), some = (n, what, f) => { let k = 0; for (let i = 0; i < 12 * n && k < n; i++) if (f()) k++; near(k, n, 0, `${what}: points calculated again`); };
   /* A solution depends a little on the start and on the number of panels: transitions differ by up to 0.015 c, drags by 1%, and from a cold start the iteration can

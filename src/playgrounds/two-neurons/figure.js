@@ -4,7 +4,7 @@
   /* c_l = b + v1 tanh k1(a - c1) + v2 tanh k2(a - c2), set by hand, and then improved by steps of the Levenberg-Marquardt method on all seven numbers. */
   const A = LADSON.map(q => q[0]), C = LADSON.map(q => q[1]), sc = a => [(a - 7.5) / 12], X = A.map(sc), Y = C.map(c => [c]), clip = (x, a, b, s) => max(a, min(b, round(x / s) * s));
   const net = v => ({ n: [1, 2, 1], p: [12 * v.k1, 12 * v.k2, v.k1 * (7.5 - v.c1), v.k2 * (7.5 - v.c2), v.v1, v.v2, v.b] }), err = m => sqrt(MLP.loss(m, X, Y)), memo = {};
-  function trained(v) { const key = [v.k1, v.k2, v.c1, v.c2, v.v1, v.v2, v.b].join(); if (!memo[key]) { const m = net(v), P = [m.p.slice()], E = [err(m)]; for (let i = 0; i < 60; i++) { MLP.fit(m, X, Y, 1, 1e-6); P.push(m.p.slice()); E.push(err(m)); } const k = Object.keys(memo); if (k.length > 20) delete memo[k[0]]; memo[key] = { P, E }; } const t = memo[key]; return { m: { n: [1, 2, 1], p: t.P[v.t] }, E: t.E }; }
+  function trained(v) { const key = [v.k1, v.k2, v.c1, v.c2, v.v1, v.v2, v.b].join(); if (!memo[key]) { const m = net(v), P = [m.p.slice()], E = [err(m)]; MLP.fit(m, X, Y, 60, 1e-6, q => { P.push(q.p.slice()); E.push(err(q)); }); while (E.length < 61) { P.push(m.p.slice()); E.push(err(m)); } const k = Object.keys(memo); if (k.length > 20) delete memo[k[0]]; memo[key] = { P, E }; } const t = memo[key]; return { m: { n: [1, 2, 1], p: t.P[v.t] }, E: t.E }; }
   const one = (p, i) => a => p[4 + i] * tanh(p[i] * sc(a)[0] + p[2 + i]), all = p => a => p[6] + one(p, 0)(a) + one(p, 1)(a), centre = (p, i) => 7.5 - 12 * p[2 + i] / p[i];
   const BASE = { c1: 2, k1: 0.05, v1: 2.3, c2: 10, k2: 0.3, v2: -0.3, b: 0.3, t: 0 }, GOOD = { ...BASE, c2: 17.5, k2: 1.5 };
   Play.add({

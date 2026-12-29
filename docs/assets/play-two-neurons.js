@@ -596,7 +596,8 @@ const NU = (() => {
      MLP.run(m, x)                 the outputs for the inputs x                    MLP.layers(m, x)   the values after every layer
      MLP.back(m, x, e)             the chain rule from the output back: for e = dJ/dy, { g, x } = dJ/dp and dJ/dx
      MLP.loss(m, X, Y)             the mean squared error, summed over the outputs
-     MLP.fit(m, X, Y, n, decay)    n steps of the Levenberg-Marquardt method; changes m.p and returns the losses. For few weights
+     MLP.fit(m, X, Y, n, decay, each)   n steps of the Levenberg-Marquardt method; changes m.p and returns the losses. For few weights. each(m) is called
+                                   after every step. One call with n steps is not the same as n calls: the damping is kept from step to step
      MLP.descend(m, X, Y, { n, rate, adam, each })   n steps of gradient descent, or of Adam, on all points; each(k, m) is called before step k */
 const MLP = (() => {
   const { tanh, sqrt, max } = Math;
@@ -609,14 +610,14 @@ const MLP = (() => {
     for (let l = n.length - 1; l > 0; l--) { const r = n[l], c = n[l - 1], a = L[l - 1]; o -= r * (c + 1); const q = l < n.length - 1 ? d.map((v, i) => v * (1 - L[l][i] ** 2)) : d, b = new Array(c).fill(0); for (let i = 0; i < r; i++) { g[o + r * c + i] = q[i]; for (let j = 0; j < c; j++) { g[o + i * c + j] = q[i] * a[j]; b[j] += q[i] * p[o + i * c + j]; } } d = b; } return { g, x: d };
   }
   const loss = (m, X, Y) => X.reduce((s, x, i) => s + run(m, x).reduce((q, v, k) => q + (v - Y[i][k]) ** 2, 0), 0) / X.length;
-  function fit(m, X, Y, n, decay = 1e-4) {
+  function fit(m, X, Y, n, decay = 1e-4, each) {
     const N = m.p.length, q = m.n[m.n.length - 1], cost = () => loss(m, X, Y) * X.length + decay * m.p.reduce((s, v) => s + v * v, 0), out = [loss(m, X, Y)]; let mu = 1, e = cost();
     for (let k = 0; k < n; k++) {
       const G = Array.from({ length: N }, () => new Float64Array(N)), g = new Float64Array(N);
       X.forEach((x, i) => { const L = layers(m, x), y = L[L.length - 1]; for (let c = 0; c < q; c++) { const J = back(m, x, y.map((_, a) => +(a === c)), L).g, r = Y[i][c] - y[c]; for (let a = 0; a < N; a++) { const v = J[a]; if (!v) continue; g[a] += v * r; const R = G[a]; for (let b = 0; b <= a; b++) R[b] += v * J[b]; } } });
       for (let a = 0; a < N; a++) { g[a] -= decay * m.p[a]; G[a][a] += decay; for (let b = 0; b < a; b++) G[b][a] = G[a][b]; }
       let ok = false; for (let t = 0; t < 14 && !ok; t++) { const A = G.map((r, i) => { const z = Float64Array.from(r); z[i] += mu; return z; }), s = NU.cholSolve(NU.chol(A), g), old = m.p; m.p = old.map((v, i) => v + s[i]); const f = cost(); if (f < e) { e = f; ok = true; mu = max(1e-9, mu / 3); } else { m.p = old; mu *= 4; } }
-      out.push(loss(m, X, Y)); if (!ok) break;
+      out.push(loss(m, X, Y)); if (each) each(m); if (!ok) break;
     } return out;
   }
   function descend(m, X, Y, { n, rate, adam = false, each }) {
@@ -637,7 +638,7 @@ const LADSON = [[-4.01, -0.4466, 0.00843], [-2.12, -0.2425, 0.00789], [-0.01, -0
   /* c_l = b + v1 tanh k1(a - c1) + v2 tanh k2(a - c2), set by hand, and then improved by steps of the Levenberg-Marquardt method on all seven numbers. */
   const A = LADSON.map(q => q[0]), C = LADSON.map(q => q[1]), sc = a => [(a - 7.5) / 12], X = A.map(sc), Y = C.map(c => [c]), clip = (x, a, b, s) => max(a, min(b, round(x / s) * s));
   const net = v => ({ n: [1, 2, 1], p: [12 * v.k1, 12 * v.k2, v.k1 * (7.5 - v.c1), v.k2 * (7.5 - v.c2), v.v1, v.v2, v.b] }), err = m => sqrt(MLP.loss(m, X, Y)), memo = {};
-  function trained(v) { const key = [v.k1, v.k2, v.c1, v.c2, v.v1, v.v2, v.b].join(); if (!memo[key]) { const m = net(v), P = [m.p.slice()], E = [err(m)]; for (let i = 0; i < 60; i++) { MLP.fit(m, X, Y, 1, 1e-6); P.push(m.p.slice()); E.push(err(m)); } const k = Object.keys(memo); if (k.length > 20) delete memo[k[0]]; memo[key] = { P, E }; } const t = memo[key]; return { m: { n: [1, 2, 1], p: t.P[v.t] }, E: t.E }; }
+  function trained(v) { const key = [v.k1, v.k2, v.c1, v.c2, v.v1, v.v2, v.b].join(); if (!memo[key]) { const m = net(v), P = [m.p.slice()], E = [err(m)]; MLP.fit(m, X, Y, 60, 1e-6, q => { P.push(q.p.slice()); E.push(err(q)); }); while (E.length < 61) { P.push(m.p.slice()); E.push(err(m)); } const k = Object.keys(memo); if (k.length > 20) delete memo[k[0]]; memo[key] = { P, E }; } const t = memo[key]; return { m: { n: [1, 2, 1], p: t.P[v.t] }, E: t.E }; }
   const one = (p, i) => a => p[4 + i] * tanh(p[i] * sc(a)[0] + p[2 + i]), all = p => a => p[6] + one(p, 0)(a) + one(p, 1)(a), centre = (p, i) => 7.5 - 12 * p[2 + i] / p[i];
   const BASE = { c1: 2, k1: 0.05, v1: 2.3, c2: 10, k2: 0.3, v2: -0.3, b: 0.3, t: 0 }, GOOD = { ...BASE, c2: 17.5, k2: 1.5 };
   Play.add({
@@ -715,7 +716,7 @@ const texToMathML = (function () {
       if (c === 'sqrt') return `<msqrt>${arg()}</msqrt>`;
       if (c.startsWith('text{')) return `<mtext>${esc(c.slice(5, -1)).replace(/^ | $/g, '\u00a0')}</mtext>`;
       if (ACCENT[c]) return `<mover accent="true">${arg()}<mo${c === 'overline' ? ' stretchy="true"' : ''}>${ACCENT[c]}</mo></mover>`;
-      if (STYLE[c]) { const s = t[i] === '{' ? raw() : t[i++]; return s.length === 1 && c === 'mathrm' ? `<mi mathvariant="normal">${s}</mi>` : `<mi style="font-weight:${STYLE[c]};font-style:normal">${esc(SYMBOL[s.slice(1)] || s)}</mi>`; }
+      if (STYLE[c]) { const s = t[i] === '{' ? raw() : t[i++]; if (/[\^_{}]/.test(s)) fail(`${x}{${s}} would be shown as code: put the letters into braces one by one`); return s.length === 1 && c === 'mathrm' ? `<mi mathvariant="normal">${s}</mi>` : `<mi style="font-weight:${STYLE[c]};font-style:normal">${esc(SYMBOL[s.slice(1)] || s)}</mi>`; }
       if (c === 'left') { const a = delim(), l = list(q => q === '\\right'); if (t[i++] !== '\\right') fail('A \\right is missing'); const b = delim(), side = (d, f) => (d ? mo(d, ` stretchy="true" form="${f}"`) : ''); return `<mrow>${side(a, 'prefix')}${l.join('')}${side(b, 'postfix')}</mrow>`; }
       if (c === 'bigg') return mo(delim(), ' stretchy="true" minsize="2.4em"');
       return fail(`${x} is not known`);

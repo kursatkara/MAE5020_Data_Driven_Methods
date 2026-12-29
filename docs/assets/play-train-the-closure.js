@@ -596,7 +596,8 @@ const NU = (() => {
      MLP.run(m, x)                 the outputs for the inputs x                    MLP.layers(m, x)   the values after every layer
      MLP.back(m, x, e)             the chain rule from the output back: for e = dJ/dy, { g, x } = dJ/dp and dJ/dx
      MLP.loss(m, X, Y)             the mean squared error, summed over the outputs
-     MLP.fit(m, X, Y, n, decay)    n steps of the Levenberg-Marquardt method; changes m.p and returns the losses. For few weights
+     MLP.fit(m, X, Y, n, decay, each)   n steps of the Levenberg-Marquardt method; changes m.p and returns the losses. For few weights. each(m) is called
+                                   after every step. One call with n steps is not the same as n calls: the damping is kept from step to step
      MLP.descend(m, X, Y, { n, rate, adam, each })   n steps of gradient descent, or of Adam, on all points; each(k, m) is called before step k */
 const MLP = (() => {
   const { tanh, sqrt, max } = Math;
@@ -609,14 +610,14 @@ const MLP = (() => {
     for (let l = n.length - 1; l > 0; l--) { const r = n[l], c = n[l - 1], a = L[l - 1]; o -= r * (c + 1); const q = l < n.length - 1 ? d.map((v, i) => v * (1 - L[l][i] ** 2)) : d, b = new Array(c).fill(0); for (let i = 0; i < r; i++) { g[o + r * c + i] = q[i]; for (let j = 0; j < c; j++) { g[o + i * c + j] = q[i] * a[j]; b[j] += q[i] * p[o + i * c + j]; } } d = b; } return { g, x: d };
   }
   const loss = (m, X, Y) => X.reduce((s, x, i) => s + run(m, x).reduce((q, v, k) => q + (v - Y[i][k]) ** 2, 0), 0) / X.length;
-  function fit(m, X, Y, n, decay = 1e-4) {
+  function fit(m, X, Y, n, decay = 1e-4, each) {
     const N = m.p.length, q = m.n[m.n.length - 1], cost = () => loss(m, X, Y) * X.length + decay * m.p.reduce((s, v) => s + v * v, 0), out = [loss(m, X, Y)]; let mu = 1, e = cost();
     for (let k = 0; k < n; k++) {
       const G = Array.from({ length: N }, () => new Float64Array(N)), g = new Float64Array(N);
       X.forEach((x, i) => { const L = layers(m, x), y = L[L.length - 1]; for (let c = 0; c < q; c++) { const J = back(m, x, y.map((_, a) => +(a === c)), L).g, r = Y[i][c] - y[c]; for (let a = 0; a < N; a++) { const v = J[a]; if (!v) continue; g[a] += v * r; const R = G[a]; for (let b = 0; b <= a; b++) R[b] += v * J[b]; } } });
       for (let a = 0; a < N; a++) { g[a] -= decay * m.p[a]; G[a][a] += decay; for (let b = 0; b < a; b++) G[b][a] = G[a][b]; }
       let ok = false; for (let t = 0; t < 14 && !ok; t++) { const A = G.map((r, i) => { const z = Float64Array.from(r); z[i] += mu; return z; }), s = NU.cholSolve(NU.chol(A), g), old = m.p; m.p = old.map((v, i) => v + s[i]); const f = cost(); if (f < e) { e = f; ok = true; mu = max(1e-9, mu / 3); } else { m.p = old; mu *= 4; } }
-      out.push(loss(m, X, Y)); if (!ok) break;
+      out.push(loss(m, X, Y)); if (each) each(m); if (!ok) break;
     } return out;
   }
   function descend(m, X, Y, { n, rate, adam = false, each }) {
@@ -736,7 +737,7 @@ const texToMathML = (function () {
       if (c === 'sqrt') return `<msqrt>${arg()}</msqrt>`;
       if (c.startsWith('text{')) return `<mtext>${esc(c.slice(5, -1)).replace(/^ | $/g, '\u00a0')}</mtext>`;
       if (ACCENT[c]) return `<mover accent="true">${arg()}<mo${c === 'overline' ? ' stretchy="true"' : ''}>${ACCENT[c]}</mo></mover>`;
-      if (STYLE[c]) { const s = t[i] === '{' ? raw() : t[i++]; return s.length === 1 && c === 'mathrm' ? `<mi mathvariant="normal">${s}</mi>` : `<mi style="font-weight:${STYLE[c]};font-style:normal">${esc(SYMBOL[s.slice(1)] || s)}</mi>`; }
+      if (STYLE[c]) { const s = t[i] === '{' ? raw() : t[i++]; if (/[\^_{}]/.test(s)) fail(`${x}{${s}} would be shown as code: put the letters into braces one by one`); return s.length === 1 && c === 'mathrm' ? `<mi mathvariant="normal">${s}</mi>` : `<mi style="font-weight:${STYLE[c]};font-style:normal">${esc(SYMBOL[s.slice(1)] || s)}</mi>`; }
       if (c === 'left') { const a = delim(), l = list(q => q === '\\right'); if (t[i++] !== '\\right') fail('A \\right is missing'); const b = delim(), side = (d, f) => (d ? mo(d, ` stretchy="true" form="${f}"`) : ''); return `<mrow>${side(a, 'prefix')}${l.join('')}${side(b, 'postfix')}</mrow>`; }
       if (c === 'bigg') return mo(delim(), ' stretchy="true" minsize="2.4em"');
       return fail(`${x} is not known`);

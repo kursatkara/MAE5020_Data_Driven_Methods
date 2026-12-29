@@ -10,7 +10,7 @@
  {"title":"Does it fit?", "level": "warm-up","text":"<p>A simulation has \\(2\\cdot10^7\\) cells, 5 variables of 8 bytes, and 5000 time steps. How much memory do all states need? How many states fit into 64 GB?</p>",
   "parts":[{"label":"All states","unit":"TB","ans":4,"tol":0.005},{"label":"Stored states","unit":"","ans":80,"tol":0.005}],
   "hints":["One state needs \\(2\\cdot10^7\\cdot40\\) bytes. Take 1 GB as \\(10^9\\) bytes."],
-  "solution":"<div class=\"eq\">\\[ 2\\cdot10^7\\cdot40\\text{ B}=0.8\\text{ GB},\\qquad0.8\\cdot5000=\\mathbf{4\\ TB},\\qquad\\frac{64}{0.8}=\\mathbf{80} \\]</div><p>With 80 stored states and 2 repetitions, \\(\\binom{82}2=3321\\) steps are possible. With 3 repetitions 91\\,881. So each step is computed at most 3 times again.</p>"},
+  "solution":"<div class=\"eq\">\\[ 2\\cdot10^7\\cdot40\\text{ B}=0.8\\text{ GB},\\qquad0.8\\cdot5000=\\mathbf{4\\ TB},\\qquad\\frac{64}{0.8}=\\mathbf{80} \\]</div><p>With 80 stored states and 2 repetitions, \\(\\binom{82}2=3321\\) steps are possible. With 3 repetitions \\(91\\,881\\). So each step is computed at most 3 times again.</p>"},
  {"title":"Stopped too early", "level": "standard","text":"<p>A solver iterates \\(x_{m+1}=p\\,x_m+1\\) from \\(x_0=0\\) with \\(p=0.8\\). It stops after 10 iterations. How large is the relative error of \\(x_{10}\\), and how large is that of \\(dx_{10}/dp\\)?</p>",
   "parts":[{"label":"Error of \\(x\\)","unit":"%","ans":10.73742,"tol":0.01},{"label":"Error of \\(dx/dp\\)","unit":"%","ans":37.58096,"tol":0.01}],
   "hints":["\\(x_m=(1-p^m)/(1-p)\\), and the exact solution is \\(1/(1-p)\\).","Take the derivative: \\(\\dfrac{dx_m}{dp}=\\dfrac{1-p^m}{(1-p)^2}-\\dfrac{m\\,p^{m-1}}{1-p}\\)"],

@@ -214,7 +214,7 @@
     {
      "slug": "gaussian-processes",
      "title": "Gaussian Processes and Multifidelity Models",
-     "level": "Graduate, with five pages for advanced undergraduates",
+     "level": "Graduate, with eight pages for advanced undergraduates",
      "summary": "A curve with error bars from a few expensive runs, a rule for the next run, and help from cheap data.",
      "description": "Gaussian process regression and multifidelity models for aerodynamics: notes and slides to write on, live figures with the lift-to-drag ratio of an airfoil, practice problems with worked solutions, a playground and a Colab notebook. Covariance, likelihood, expected improvement, two levels of data, leave-one-out checks and the limits at stall.",
      "playground": "next-run",
@@ -223,7 +223,8 @@
       "numerics.js",
       "gauss.js",
       "glide.js",
-      "ladson.js"
+      "ladson.js",
+      "noise-gp.js"
      ]
     }
    ]
