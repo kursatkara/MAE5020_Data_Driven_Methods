@@ -316,6 +316,19 @@
    "summary": "Neurons, training by the chain rule, and data in a few numbers.",
    "sections": [
     {
+     "slug": "gradient-descent",
+     "title": "Gradient Descent and Stochastic Optimization",
+     "summary": "Going downhill on an error surface: how long a step may be, how much data it needs, and which method fits which problem.",
+     "description": "Gradient descent for data-driven methods: one step by hand, the learning rate as a stability limit, condition number and momentum, surfaces with several minima, mini-batches and their noise floor, Adam, and the choice of a method. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "the-way-down",
+     "notebook": "notebooks/gradient-descent.ipynb",
+     "scripts": [
+      "numerics.js",
+      "noise.js",
+      "descent.js"
+     ]
+    },
+    {
      "slug": "neural-networks",
      "title": "Neural Networks",
      "summary": "Curves made of bends that can move: neurons, layers, training by the chain rule, and tests with data that the network has not seen.",
@@ -631,6 +644,18 @@
    "scripts": [
     "numerics.js",
     "code.js"
+   ]
+  },
+  {
+   "slug": "the-way-down",
+   "title": "The Way Down",
+   "summary": "Choose a surface, a method and a learning rate, drag the start, and find the fastest way to the lowest place.",
+   "description": "Interactive gradient descent on three surfaces, with momentum, Adam and noisy gradients: change the learning rate, drag the start, and see where the walk ends and how fast.",
+   "image_alt": "A map of an error surface with two hollows and a walk downhill from a start to one of them",
+   "section": "gradient-descent",
+   "scripts": [
+    "numerics.js",
+    "descent.js"
    ]
   },
   {

@@ -1,0 +1,417 @@
+<!-- One source for the notes and the slides. Class 10 of the course (Monday, February 15, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Networks and compression</p>
+    <h1>Gradient Descent and Stochastic Optimization</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Partial derivatives, eigenvalues of a symmetric matrix, and least squares.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>take a step by hand, choose a learning rate and say why it works, use mini-batches, and pick a method that fits your problem.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Least squares has a formula for the best coefficients. Most models have none. A network, a turbulence model or the shape of a wing has unknowns \(\boldsymbol p\) and an error \(J(\boldsymbol p)\) that we can only compute. Then we start somewhere and go <b>downhill</b>, step by step.</p>
+    {{eq:goal}}
+  </div><aside>\(\boldsymbol p\) are the unknowns, for example the weights of a network. \(\ell_i\) is the error of one measurement, and \(m\) the number of measurements. \(J\) is also called loss or cost.</aside></div>
+  {{fig:three}}
+  <div class="r"><div>
+    <p>All three walks use the same rule. A ends in the wrong hollow and has no way to know it. <b>The end depends on the start.</b> This section answers three questions: how long should a step be, how much data does a step need, and which method fits which problem?</p>
+  </div><aside>Contour lines join places of the same error. The two hollows are at \((-3,-3)\) with \(J={{v:w.lo}}\) and near \((3,3)\) with \(J={{v:w.hi}}\).</aside></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Gradient descent">
+  <p class="eyebrow">MAE 5020, class 10</p>
+  <h2>Gradient Descent and Stochastic Optimization</h2>
+  <p class="big">How do you find the lowest place if you only see the ground under your feet?</p>
+  {{fig:three}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== one step ===================================================== -->
+<section class="page" id="n-step" data-title="One step">
+  <h2>One step</h2>
+  <div class="r"><div>
+    <p>The <b>gradient</b> \(\boldsymbol g=\nabla J\) holds one derivative for each unknown. It points to where the error grows fastest, at a right angle to the contour line. We go the other way:</p>
+    {{eq:gd}}
+    <p>For a short step the error must fall, because</p>
+    {{eq:taylor}}
+  </div><aside>\(\eta\), “eta”, is the <b>learning rate</b> or step size. \(k\) counts the steps. The length of a step is \(\eta\lVert\boldsymbol g\rVert\), so the steps become shorter by themselves where the ground is flat.</aside></div>
+  <h3>Example 1: a step by hand</h3>
+  <div class="r"><div>
+    <p class="problem">\(J=x^2+3y^2\). Start at \((3,2)\) and take one step with \(\eta=0.1\), then from the same start one with \(\eta=0.4\).</p>
+    <p>The gradient is \((2x,\,6y)=(6,\,12)\), and \(J=9+12=21\).</p>
+    <div class="eq">\[ (3,2)-0.1\,(6,12)=(2.4,\,0.8),\qquad J=\mathbf{ {{v:e1.a}} } \]</div>
+    <div class="eq">\[ (3,2)-0.4\,(6,12)=(0.6,\,-2.8),\qquad J=\mathbf{ {{v:e1.b}} } \]</div>
+    <p>The same direction, but the second step is too long. It crosses the valley and lands higher on the other side.</p>
+  </div><aside>Along this direction the best rate is \(\eta=\dfrac{\boldsymbol g^{\mathsf T}\boldsymbol g}{\boldsymbol g^{\mathsf T}\mathbf H\boldsymbol g}\), here \(180/936={{v:e1.h}}\), and \(J\) falls to {{v:e1.c}}. \(\mathbf H\) is the matrix of second derivatives.</aside></div>
+  {{fig:best}}
+  <div class="r"><div>
+    <p>Right: the best length in every step. The walk turns by 90° each time, and each step leaves {{v:e1.r}}% of the error. A search for the best length needs several more values of \(J\) per step, so for large models one takes a fixed \(\eta\).</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-step" data-title="Example 1: a step by hand">
+  <h2>Example 1: a step by hand</h2>
+  <div class="c2 w"><div>
+    {{eq:gd}}
+    <p>\(J=x^2+3y^2\), start \((3,2)\)</p>
+    <p class="ask">One step with \(\eta=0.1\). One step with \(\eta=0.4\). What is \(J\) before and after?</p>
+  </div><div class="space"><span>Gradient, new point, new error</span></div></div>
+  <p class="foot">Answers: \(J=21\); then {{v:e1.a}} at \((2.4,\,0.8)\), and {{v:e1.b}} at \((0.6,\,-2.8)\)</p>
+</section>
+
+<section class="slide" id="s-best" data-title="Downhill, and how far?">
+  <h2>Downhill, at a right angle to the contour line</h2>
+  {{fig:best}}
+  <p class="ask">Why does the walk on the right turn by exactly 90°?</p>
+</section>
+
+<!-- ===================================================== learning rate ===================================================== -->
+<section class="page" id="n-rate" data-title="How long should a step be?">
+  <h2>How long should a step be?</h2>
+  {{fig:rates}}
+  <div class="r"><div>
+    <p>Close to a minimum every smooth error is a bowl. Let \(\boldsymbol e\) be the distance to the minimum:</p>
+    {{eq:quad}}
+    <p>The gradient is \(\mathbf H\boldsymbol e\), so one step multiplies \(\boldsymbol e\) by a matrix. This is the rule used again and again from week 4:</p>
+    {{eq:map}}
+    <p>\(\mathbf H\) is symmetric. Along each of its eigenvectors the error has its own factor \(1-\eta\lambda_j\), and all factors must lie between \(-1\) and 1:</p>
+    {{eq:factor}}
+    <p><b>The steepest direction sets the limit, and the flattest one decides how long it takes.</b></p>
+  </div><aside><b>You know this from CFD.</b> Gradient descent is the explicit Euler method for \(\dot{\boldsymbol p}=-\nabla J\) with the time step \(\eta\). \(\eta\lt2/\lambda_\text{max}\) is its stability limit, like the limit for explicit diffusion.<br><br>A factor below 0 means that the walk jumps from side to side.</aside></div>
+  <h3>Example 2: limit and best rate</h3>
+  <div class="r"><div>
+    <p class="problem">For \(J=x^2+3y^2\), which rates are stable, and which one is best?</p>
+    <p>The second derivatives are 2 and 6. So \(\eta\) must stay below \(2/6={{v:e2.max}}\). The best rate makes both factors equal in size, \(1-2\eta=-(1-6\eta)\):</p>
+    {{eq:bestrate}}
+    <p>Here \(\eta_\text{best}=2/8=\mathbf{0.25}\), \(\kappa=3\), and both distances are <b>halved</b> in every step.</p>
+  </div><aside>\(\kappa\), “kappa”, is the condition number. In practice nobody knows \(\lambda_\text{max}\). Try \(\eta=0.001,\,0.01,\,0.1\) and so on, and take about a third of the largest one that works.</aside></div>
+</section>
+
+<section class="slide" id="s-rate" data-title="Three learning rates">
+  <h2>Too small, good, too large</h2>
+  {{fig:rates}}
+  {{eq:factor}}
+</section>
+
+<section class="slide" id="s-example2" data-title="Example 2: limit and best rate">
+  <h2>Example 2: the limit and the best rate</h2>
+  <div class="c2 w"><div>
+    {{eq:map}}
+    <p>\(J=x^2+3y^2\), so \(\mathbf H=\begin{pmatrix}2&0\\0&6\end{pmatrix}\)</p>
+    <p class="ask">For which \(\eta\) does the walk arrive? For which one is it fastest?</p>
+  </div><div class="space"><span>One factor for each direction</span></div></div>
+  <p class="foot">Answers: \(\eta\lt{{v:e2.max}}\). Best 0.25, with the factor 0.5 for both directions.</p>
+</section>
+
+<section class="page" id="n-narrow" data-title="Narrow valleys and momentum">
+  <h2>Narrow valleys, and momentum</h2>
+  {{fig:narrow}}
+  <div class="r"><div>
+    <p>With \(\kappa=100\) the best factor is \(99/101\). Each step removes 2% of the distance, and it takes {{v:n.plain}} steps until \(J\) is \(10^{-4}\) of its first value. Two remedies:</p>
+    <p><b>1. Make the valley round.</b> Scale every input to mean 0 and variance 1. This costs one line of code and often helps more than any clever method. Example 1 on <a class="inl" href="neural-networks.html#n-train">neural networks</a> shows a case that falls from hundreds of steps to one.</p>
+    <p><b>2. Give the walk a memory.</b> The zigzag parts of the steps cancel, and the parts along the valley add up:</p>
+    {{eq:mom}}
+  </div><aside>This is a ball with friction that rolls down the valley. Before, it was a ball in honey. Polyak described the method in 1964.<br><br>With \(\beta=0.9\) and a constant gradient the speed grows to \(-\eta\boldsymbol g/(1-\beta)\), ten plain steps in one.</aside></div>
+  <h3>Example 3: what momentum saves</h3>
+  <div class="r"><div>
+    <p class="problem">How many steps to reduce a distance to 1%, for \(\kappa=100\)?</p>
+    <p>Plain, with the best rate: \((99/101)^k=0.01\) gives \(k=4.605/0.0200=\mathbf{ {{v:e3.a}} }\). With momentum the best factor in the long run is \((\sqrt\kappa-1)/(\sqrt\kappa+1)=9/11\), so \(k=4.605/0.2007=\mathbf{ {{v:e3.b}} }\).</p>
+    <p>In real walks the saving is a little smaller, since the ball first overshoots. With the usual \(\beta=0.8\) and \(\eta=1\) the figure needs {{v:n.mom}} steps in place of {{v:n.plain}}.</p>
+  </div><aside>The square root is the gain: \(\kappa\) steps become \(\sqrt\kappa\). For \(\kappa=10^4\) this is a factor of 100.</aside></div>
+</section>
+
+<section class="slide" id="s-narrow" data-title="Narrow valleys and momentum">
+  <h2>In a narrow valley, remember where you were going</h2>
+  {{fig:narrow}}
+  {{eq:mom}}
+</section>
+
+<section class="slide" id="s-example3" data-title="Example 3: what momentum saves">
+  <h2>Example 3: what momentum saves</h2>
+  <div class="c2 w"><div>
+    <p>\(\kappa=\lambda_\text{max}/\lambda_\text{min}=100\)</p>
+    <p>plain: factor \(\dfrac{\kappa-1}{\kappa+1}\), momentum: factor \(\dfrac{\sqrt\kappa-1}{\sqrt\kappa+1}\)</p>
+    <p class="ask">How many steps to reduce the distance to 1%?</p>
+    <p class="ask">What else could you do, before the first step?</p>
+  </div><div class="space"><span>Solve \(\text{factor}^k=0.01\)</span></div></div>
+  <p class="foot">Answers: {{v:e3.a}} and {{v:e3.b}} steps. Before the first step: scale the inputs.</p>
+</section>
+
+<!-- ===================================================== surfaces ===================================================== -->
+<section class="page" id="n-surface" data-title="Surfaces that are not bowls">
+  <h2>Surfaces that are not bowls</h2>
+  <div class="r"><div>
+    <p>A surface is <b>convex</b> if the straight line between any two of its points never runs below it. Then every minimum is a global one. Linear least squares, ridge regression and logistic regression are convex. Networks and most nonlinear fits are not. Four things can happen there:</p>
+  </div><aside>For a smooth surface: \(\mathbf H\) has no negative eigenvalue at any place.</aside></div>
+  <table class="words"><thead><tr><th scope="col">What</th><th scope="col">How you notice it</th><th scope="col">What helps</th></tr></thead><tbody>
+    <tr><td><b>Several minima</b></td><td>other starts give other errors</td><td>several starts; report all of them, not only the best</td></tr>
+    <tr><td><b>A flat region</b></td><td>small gradient, large error</td><td>other start, scaled inputs, other loss</td></tr>
+    <tr><td><b>A saddle</b></td><td>the error rests for a long time, then falls again</td><td>patience, momentum, the noise of mini-batches</td></tr>
+    <tr><td><b>A curved valley</b></td><td>fast at first, then very slow</td><td>momentum, Adam, second derivatives</td></tr></tbody></table>
+  {{fig:valley}}
+  <div class="r"><div>
+    <p>In this curved valley \(J\) falls below \(10^{-4}\) after {{v:v.plain}} plain steps, {{v:v.mom}} with momentum and {{v:v.adam}} with Adam.</p>
+    <p><b>A single minimum is not enough.</b> The surface \(J=1.5-e^{-0.03(3x^2+y^2)}\) has only one hollow. But the gradient has the size {{v:f.a}} at \((3,0)\), and only {{v:f.b}} at \((8,0)\). A walk from there hardly moves. On a convex surface the slope never shrinks on the way out.</p>
+  </div><aside>This surface and the one with two hollows come from the textbook of Brunton and Kutz and from this course in 2024 to 2026.<br><br>At a saddle \(\mathbf H\) has eigenvalues of both signs.</aside></div>
+</section>
+
+<section class="slide" id="s-surface" data-title="Surfaces that are not bowls">
+  <h2>A curved valley: fast into it, slow along it</h2>
+  {{fig:valley}}
+  <p class="ask">The error has not changed for 50 steps. Which four reasons are possible?</p>
+</section>
+
+<!-- ===================================================== batches ===================================================== -->
+<section class="page" id="n-batch" data-title="Not all data in every step">
+  <h2>Not all data in every step</h2>
+  <div class="r"><div>
+    <p>\(J\) is a mean over all \(m\) measurements, and so is its gradient. With a million rows one step costs a million evaluations. But a mean can be estimated from a sample. We draw a <b>mini-batch</b> of \(B\) random rows and pretend that it is everything:</p>
+    {{eq:batch}}
+  </div><aside>\(\sigma\) is the scatter of the gradients of single rows. This is the standard error of a mean, from week 2. It is correct only if the rows are drawn at random. Rows in the order of the file are not a fair sample.</aside></div>
+  {{fig:cloud}}
+  <div class="r"><div>
+    <p>The data are real: the 893 training rows of the airfoil noise. The level is a sum of two scaled inputs, the logarithms of frequency and displacement thickness. Two unknowns are far too few for a good model, but they can be drawn.</p>
+  </div><aside>The model explains only a third of the variance of the level. The best squared error is {{v:d.min}} for a variance of 1.</aside></div>
+  <h3>Example 4: counting</h3>
+  <div class="r"><div>
+    <p class="problem">893 rows, batches of 64. How many steps are one <b>epoch</b>, a pass through all rows? How much less does the gradient of a batch scatter than that of a single row? What do 28 steps cost, compared with 28 steps with all rows?</p>
+    <p>\(893/64=13.95\), so <b>14</b> steps, the last with 61 rows. The scatter is \(\sqrt{64}=\mathbf8\) times smaller. 28 steps are two epochs, \(2\cdot893\) row gradients, and with all rows \(28\cdot893\). That is <b>14</b> times less work for nearly the same walk.</p>
+  </div><aside>To halve the scatter you need four times the rows. From some size on it is better to take more steps.</aside></div>
+</section>
+
+<section class="slide" id="s-batch" data-title="Not all data in every step">
+  <h2>A sample of the rows is enough for a step</h2>
+  {{fig:cloud}}
+  {{eq:batch}}
+</section>
+
+<section class="slide" id="s-example4" data-title="Example 4: counting">
+  <h2>Example 4: steps, epochs and cost</h2>
+  <div class="c2 w"><div>
+    <p>893 rows, batches of 64</p>
+    <ol><li>Steps in one epoch?</li><li>Scatter of a batch gradient, compared with a single row?</li><li>Cost of 28 steps, compared with 28 steps with all rows?</li></ol>
+    <p class="ask">Why must the rows be shuffled?</p>
+  </div><div class="space"><span>Solution</span></div></div>
+  <p class="foot">Answers: 14 steps, 8 times smaller, 14 times cheaper</p>
+</section>
+
+<section class="page" id="n-floor" data-title="The noise floor and the schedule">
+  <h2>The noise floor, and a rate that falls</h2>
+  {{fig:floor}}
+  <div class="r"><div>
+    <p>The small batches win at the start by far: after one pass, the walk with 64 rows has done 14 steps, and the walk with all rows a single one. But they do not settle. Every step brings new scatter, and the walk ends in a cloud around the minimum. For a small learning rate its mean error is</p>
+    {{eq:floor}}
+    <p>For these data \(\sigma^2={{v:d.s2}}\) near the minimum. With \(\eta=0.1\) the formula gives {{v:fl.one}} for single rows and {{v:fl.some}} for batches of 64. The runs in the figure end at {{v:fl.o}} and {{v:fl.s}}. The first is higher, because with single rows a step of 0.1 is not small. The second is lower, because we shuffle: in one pass every row is used exactly once, and part of the scatter cancels. The formula is for rows drawn at random each time.</p>
+    <p>So there are two ways down: <b>larger batches or a smaller rate</b>. A rate that falls with time has both, long steps first and a low floor at the end:</p>
+    {{eq:robbins}}
+  </div><aside><b>Where it comes from.</b> One direction with the curvature \(\lambda\): the variance \(s^2\) of the distance follows \(s^2=(1-\eta\lambda)^2s^2\) \(+\,\eta^2\sigma^2/B\). For small \(\eta\) this gives \(s^2=\eta\sigma^2/(2\lambda B)\), and the error is \(\tfrac12\lambda s^2\).<br><br>Robbins and Monro showed in 1951 that such falling rates lead to the solution.</aside></div>
+  <div class="key"><b>To remember.</b> If the training error jitters around a constant value, divide the learning rate by 10. If it falls at once, this was the floor. If nothing changes, it is the model or the data.</div>
+  <div class="r"><div>
+    <p>Is the floor bad? Often not. The data have noise of their own, and the last digits of the training error mean nothing for new data. For a fit to a clean simulation or a physical equation they can matter.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-floor" data-title="The noise floor">
+  <h2>Small batches start fast and end on a floor</h2>
+  {{fig:floor}}
+  {{eq:floor}}
+</section>
+
+<!-- ===================================================== Adam and the choice ===================================================== -->
+<section class="page" id="n-adam" data-title="Adam: a rate for every unknown">
+  <h2>Adam: a rate for every unknown</h2>
+  <div class="r"><div>
+    <p>One rate for all unknowns is a compromise. <b>Adam</b> (Kingma and Ba 2015) keeps two running means for each unknown: of the gradient, as with momentum, and of its square. The step is the first divided by the root of the second:</p>
+    {{eq:adam}}
+  </div><aside>Squares, roots and divisions act on each entry. Usual values: \(\beta_1=0.9\), \(\beta_2=0.999\), \(\epsilon=10^{-8}\), \(\eta=10^{-3}\).<br><br>\(\hat{\boldsymbol m}\) and \(\hat{\boldsymbol s}\) correct for the start from zero.</aside></div>
+  <h3>Example 5: the first step of Adam</h3>
+  <div class="r"><div>
+    <p class="problem">Again \(J=x^2+3y^2\) from \((3,2)\), with \(\eta=0.1\). Where does the first step of Adam lead?</p>
+    <p>\(\boldsymbol g=(6,12)\). After one step \(\hat{\boldsymbol m}=\boldsymbol g\) and \(\hat{\boldsymbol s}=\boldsymbol g^2\), so \(\hat{\boldsymbol m}/\sqrt{\hat{\boldsymbol s}}=(1,1)\) and the new point is \(\mathbf{(2.9,\,1.9)}\). The size of the gradient has disappeared: with \(J\) in Pa or in kPa the step is the same. \(\eta\) is now the <b>length of a step</b> in the units of the unknowns.</p>
+  </div><aside>This is why the same \(\eta=10^{-3}\) works for so many networks: scaled weights are of the order of 1.</aside></div>
+  <h3>Which method for which problem?</h3>
+  <table class="words"><thead><tr><th scope="col">Your problem</th><th scope="col">Method</th><th scope="col">In Python</th></tr></thead><tbody>
+    <tr><td>linear in the unknowns, squared error</td><td>no steps: least squares</td><td><code>np.linalg.lstsq</code></td></tr>
+    <tr><td>nonlinear formula, squared error</td><td>Gauss-Newton, Levenberg-Marquardt</td><td><code>scipy.optimize.least_squares</code></td></tr>
+    <tr><td>smooth, no noise, up to some thousand unknowns</td><td>BFGS or L-BFGS</td><td><code>scipy.optimize.minimize</code></td></tr>
+    <tr><td>network, many rows</td><td>mini-batches, Adam or momentum</td><td><code>torch.optim.Adam</code>, <code>SGD</code></td></tr>
+    <tr><td>a simulation, many design variables</td><td>adjoint gradient, then BFGS or SQP</td><td>your solver</td></tr>
+    <tr><td>a simulation without gradients, a few variables</td><td>Bayesian optimization</td><td><a class="inl" href="gaussian-processes.html">Gaussian processes</a></td></tr></tbody></table>
+  <div class="r"><div>
+    <p><b>Newton’s method</b> also uses the second derivatives, \(\boldsymbol p-\mathbf H^{-1}\boldsymbol g\). In a bowl it needs a single step for any \(\kappa\). But \(\mathbf H\) has \(n^2\) entries for \(n\) unknowns, too many for a network. BFGS estimates \(\mathbf H^{-1}\) from the last gradients. These must be exact, not from mini-batches.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-adam" data-title="Adam">
+  <h2>Adam: divide by the usual size of the gradient</h2>
+  <div class="c2 w"><div>
+    {{eq:adam}}
+    <p>\(J=x^2+3y^2\), start \((3,2)\), \(\eta=0.1\)</p>
+    <p class="ask">Where does the first step lead? What if \(J\) were 1000 times larger?</p>
+  </div><div class="space"><span>Example 5</span></div></div>
+  <p class="foot">Answer: \((2.9,\,1.9)\), in both cases</p>
+</section>
+
+<section class="slide" id="s-choose" data-title="Which method?">
+  <h2>Which method for which problem?</h2>
+  <table class="words"><thead><tr><th scope="col">Problem</th><th scope="col">Method</th></tr></thead><tbody>
+    <tr><td>linear in the unknowns, squared error</td><td>least squares, no steps</td></tr>
+    <tr><td>smooth, no noise, up to some thousand unknowns</td><td>BFGS, Levenberg-Marquardt</td></tr>
+    <tr><td>network, many rows</td><td>mini-batches with Adam or momentum</td></tr>
+    <tr><td>simulation, many design variables</td><td>adjoint gradient, then BFGS</td></tr>
+    <tr><td>simulation without gradients, a few variables</td><td>Bayesian optimization</td></tr></tbody></table>
+  <p class="ask">Which line describes your project?</p>
+</section>
+
+<!-- ===================================================== on the computer ===================================================== -->
+<section class="page" id="n-computer" data-title="On the computer">
+  <h2>On the computer</h2>
+<pre class="code">import numpy as np
+def loss(p, X, y): return np.mean((X @ p - y)**2)
+def grad(p, X, y): return 2 / len(y) * X.T @ (X @ p - y)
+
+def train(X, y, eta=0.1, batch=64, epochs=20, beta=0.0, seed=0):
+    rng, p, v = np.random.default_rng(seed), np.zeros(X.shape[1]), 0.0
+    history = [loss(p, X, y)]
+    for epoch in range(epochs):
+        order = rng.permutation(len(y))                  # new order
+        for i in range(0, len(y), batch):
+            rows = order[i:i + batch]
+            v = beta * v - eta * grad(p, X[rows], y[rows])
+            p = p + v
+        history.append(loss(p, X, y))                    # all rows
+    return p, history</pre>
+  <div class="r"><div>
+    <h3>Three tests before you trust it</h3>
+    <ol>
+      <li><b>The gradient.</b> Compare it with \(\bigl(J(p_j+h)-J(p_j-h)\bigr)/2h\) for every \(j\), with \(h=10^{-5}\). Six or more digits should agree.</li>
+      <li><b>A known answer.</b> For a linear model the result must approach that of <code>np.linalg.lstsq</code>.</li>
+      <li><b>Ten rows.</b> A network must be able to fit ten rows exactly. If not, there is an error in the program.</li>
+    </ol>
+    <h3>Read the curve of the error</h3>
+  </div><aside>With <code>batch = len(y)</code> this is gradient descent with all rows, and with <code>batch = 1</code> the method with single rows. PyTorch calls all of them <code>SGD</code>.<br><br>Its momentum is written a little differently: the memory holds gradients, and \(\eta\) stands before the sum. With a constant \(\eta\) both give the same walk.</aside></div>
+  <table class="words"><thead><tr><th scope="col">You see</th><th scope="col">It means</th><th scope="col">Do this</th></tr></thead><tbody>
+    <tr><td>it grows, or <code>nan</code></td><td>steps too long</td><td>rate divided by 10</td></tr>
+    <tr><td>a slow straight fall</td><td>rate too small, or a narrow valley</td><td>scale the inputs, larger rate, momentum</td></tr>
+    <tr><td>a fall, then jitter at one level</td><td>noise floor</td><td>smaller rate or larger batch</td></tr>
+    <tr><td>it stops far too high</td><td>flat region, poor minimum, or an error in the program</td><td>the three tests, then other starts</td></tr></tbody></table>
+</section>
+
+<section class="slide" id="s-curves" data-title="Read the curve of the error">
+  <h2>Read the curve of the error</h2>
+  <table class="words"><thead><tr><th scope="col">You see</th><th scope="col">It means</th><th scope="col">Do this</th></tr></thead><tbody>
+    <tr><td>it grows, or <code>nan</code></td><td>steps too long</td><td>rate divided by 10</td></tr>
+    <tr><td>a slow straight fall</td><td>rate too small, or a narrow valley</td><td>scale, larger rate, momentum</td></tr>
+    <tr><td>a fall, then jitter</td><td>noise floor</td><td>smaller rate or larger batch</td></tr>
+    <tr><td>it stops too high</td><td>flat region, poor minimum, error in the program</td><td>test the gradient, other starts</td></tr></tbody></table>
+  <p class="ask">Your partner says: “The loss is constant, so the training is finished.” What do you ask?</p>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Set \(\beta=0\). Which is the largest \(\eta\) that still arrives? Does it depend on \(\kappa\)?</li>
+      <li>\(\kappa=1\): how many steps with \(\eta=1\)? Why?</li>
+      <li>\(\kappa=50\), 100 steps: what is the best that you can reach with \(\beta=0\)? And with momentum?</li>
+      <li>Set \(\beta=0.95\). What does the walk do now? Which kind of motion do you know that looks like this?</li>
+      <li>With \(\beta=0.8\), is \(\eta=2.5\) stable? The limit without momentum is 2.</li>
+    </ol>
+  </div><aside>\(J=\tfrac12\left(x^2/\kappa+y^2\right)\), so \(\lambda_\text{max}=1\) and \(\lambda_\text{min}=1/\kappa\).</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-live" data-title="Live: rate, momentum, valley">
+  <h2>Find the fastest way down</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-stop" data-title="Extension: stopping early is a price on the weights">
+  <p class="eyebrow">Extension</p>
+  <h2>Stopping early is a price on the weights</h2>
+  <div class="r"><div>
+    <p>Start least squares at \(\boldsymbol p=\boldsymbol 0\) and stop after \(k\) steps. Along each eigenvector of \(\mathbf H\) the distance to the solution has shrunk by \((1-\eta\lambda)^k\), so the share \(1-(1-\eta\lambda)^k\) of the solution is found. Ridge regression with the price \(\alpha\) gives a share too:</p>
+    {{eq:stop}}
+  </div><aside>Here the ridge problem is \(J+\tfrac12\alpha\lVert\boldsymbol p\rVert^2\). In the SVD of the data the curvature is \(\lambda_j=2\sigma_j^2/m\) for the mean squared error.</aside></div>
+  {{fig:stop}}
+  <div class="r"><div>
+    <p>Both leave the strong directions as they are and hold back the weak ones, in which the data say little and the noise is large. So <b>early stopping</b> protects from overfitting, although the loss contains no price at all. After \(k={{v:s.k}}\) steps with \(\eta=0.1\) it acts like \(\alpha\approx{{v:s.a}}\).</p>
+    <p><b>More unknowns than data.</b> Then infinitely many solutions fit exactly. The gradient \(\frac2m\mathbf X^{\mathsf T}(\mathbf X\boldsymbol p-\boldsymbol y)\) is always a sum of the rows of \(\mathbf X\). A walk from zero can never leave the space of these rows, so it ends at the solution with the <b>smallest norm</b>, the one of the pseudoinverse. A method can prefer one solution without being told. For networks this is one of the reasons that are studied for why they work with more weights than data.</p>
+    <p>A start that is not zero keeps its part outside of this space for ever.</p>
+  </div><aside>The small case with more unknowns than equations is in the <a class="inl" href="least-squares.html">notebook on least squares</a>.<br><br>The curves differ most where \(\eta\lambda k\approx{{v:s.x}}\): {{v:s.d}} for descent and {{v:s.e}} for ridge regression.</aside></div>
+</section>
+
+<section class="slide" id="s-stop" data-title="Extension: stopping early">
+  <p class="eyebrow">Extension</p>
+  <h2>Stopping early acts like ridge regression</h2>
+  {{fig:stop}}
+  {{eq:stop}}
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{eq:gd}}
+    {{eq:factor}}
+    {{eq:floor}}
+  </div><div>
+    <ul><li>The steepest direction limits the rate, the flattest one takes the time.</li><li>Scale the inputs first. Then momentum.</li><li>Mini-batches: cheap steps, a floor of noise.</li><li>Several starts, and report all.</li><li>Test the gradient before you train.</li></ul>
+    <p class="ask">Wednesday: where does the gradient of a network come from?</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: steps and rates">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: momentum and batches">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: the floor, and stopping early">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Steps</h3>{{tex:gd}}{{tex:factor}}{{tex:bestrate}}{{tex:mom}}</div>
+    <div><h3>Batches</h3>{{tex:floor}}{{tex:robbins}}{{tex:newton}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(J\), \(\boldsymbol p\), \(\boldsymbol g\)</td><td>error, unknowns, gradient</td><td>\(\eta\), \(\beta\)</td><td>learning rate, momentum</td></tr>
+    <tr><td>\(\mathbf H\), \(\lambda_j\)</td><td>second derivatives, their eigenvalues</td><td>\(\kappa\)</td><td>condition number, \(\lambda_\text{max}/\lambda_\text{min}\)</td></tr>
+    <tr><td>\(m\), \(B\)</td><td>number of rows, rows in a batch</td><td>\(\sigma\)</td><td>scatter of the gradient of single rows</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/the-way-down.html">the way down</a>, with three surfaces and three methods.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">gradient descent in Python</a>, with the surfaces of the earlier courses, the airfoil noise, and homework 6.</li>
+    <li><b>Shorter:</b> <a href="../start/derivatives-and-gradients.html">Derivatives and Gradients</a>. <b>Next:</b> <a href="neural-networks.html">Neural Networks</a>.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge, 2022, sections 4.2 and 6.4.</li>
+    <li>L. Bottou, F. E. Curtis and J. Nocedal, “Optimization methods for large-scale machine learning,” <i>SIAM Review</i> 60, 2018. <a href="https://arxiv.org/abs/1606.04838">Free copy</a>.</li>
+    <li>D. P. Kingma and J. Ba, “Adam: a method for stochastic optimization,” ICLR 2015. <a href="https://arxiv.org/abs/1412.6980">Free copy</a>.</li>
+    <li>B. T. Polyak, “Some methods of speeding up the convergence of iteration methods,” <i>USSR Comput. Math. Math. Phys.</i> 4, 1964.</li>
+    <li>H. Robbins and S. Monro, “A stochastic approximation method,” <i>Ann. Math. Stat.</i> 22, 1951.</li>
+  </ul>
+</section>

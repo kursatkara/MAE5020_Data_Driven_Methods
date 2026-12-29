@@ -49,8 +49,14 @@
  "governing-equations": {
   "Least squares": "least-squares"
  },
+ "gradient-descent": {
+  "Partial derivatives": "start/derivatives-and-gradients#n-gradient",
+  "eigenvalues": "eigenvalues-and-eigenvectors",
+  "least squares": "least-squares"
+ },
  "neural-networks": {
-  "Least squares": "least-squares"
+  "Least squares": "least-squares",
+  "gradient descent": "gradient-descent"
  },
  "autoencoders": {
   "Proper orthogonal decomposition (POD)": "proper-orthogonal-decomposition",

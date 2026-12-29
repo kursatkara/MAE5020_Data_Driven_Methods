@@ -1,0 +1,28 @@
+{
+ "questions": [
+  {
+   "ask": "You go downhill in small steps on an error surface until the error no longer changes. What do you know about the place where you stopped?",
+   "choices": [
+    {"text": "It is the best place of all.", "reply": "Only if the surface has a single hollow. The first figure has two, and one of three walks ends in the worse one."},
+    {"text": "The surface is flat there.", "reply": "This is all that the method knows. The place may be the best one, another hollow, or a flat region far away from both.", "right": true},
+    {"text": "The model fits the data well.", "reply": "The lowest error can still be a large error. A straight line through a curve has a minimum too."}
+   ]
+  },
+  {
+   "ask": "The error grows from step to step. What do you change first?",
+   "choices": [
+    {"text": "More steps.", "reply": "More of the same makes it worse. Look at the third picture of the learning rates."},
+    {"text": "A smaller learning rate.", "reply": "The steps jump over the valley and land higher on the other side. Try a rate ten times smaller.", "right": true},
+    {"text": "A larger model.", "reply": "The model is not the reason. The steps are too long for the steepest direction."}
+   ]
+  },
+  {
+   "ask": "Each step uses 64 random rows and not all 900. What is the price?",
+   "choices": [
+    {"text": "The direction is wrong on average.", "reply": "On average it is right. A single step is a little off, now to one side and now to the other."},
+    {"text": "The steps never settle completely, unless the learning rate falls.", "reply": "The scatter keeps the walk moving around the minimum. For many problems this is small enough.", "right": true},
+    {"text": "It needs more computing for the same result.", "reply": "The other way round. One pass through the data gives 14 steps in place of one."}
+   ]
+  }
+ ]
+}

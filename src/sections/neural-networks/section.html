@@ -7,7 +7,7 @@
     <h1>Neural Networks</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>{{level}}</dd></div>
-      <div><dt>Before you start</dt><dd>Least squares, derivatives and the chain rule.</dd></div>
+      <div><dt>Before you start</dt><dd>Least squares, derivatives, the chain rule and gradient descent.</dd></div>
       <div><dt>Afterwards you can</dt><dd>build a small network, train it by hand and by computer, choose the step size, and judge the result with data it has not seen.</dd></div>
     </dl>
   </div>
@@ -84,7 +84,7 @@
     {{eq:loss}}
     <p>The weights stand inside the \(\tanh\), so no linear system gives the solution. We go downhill in small steps, by <b>gradient descent</b>:</p>
     {{eq:gd}}
-  </div><aside>\(\eta\) is the <b>step size</b>, also called the learning rate.<br><br>For large data sets each step uses only a small random part of the data. The method Adam (Kingma and Ba 2015) also adjusts the step for every weight.</aside></div>
+  </div><aside>\(\eta\) is the <b>learning rate</b>. The section on <a class="inl" href="gradient-descent.html">gradient descent</a> explains its limit, small random parts of the data in each step, and the method Adam (Kingma and Ba 2015).</aside></div>
   {{fig:rate}}
   <div class="r"><div>
     <p>Near a minimum the loss is a parabola in each of its main directions, with the second derivatives \(\lambda\). A step changes the distance to the minimum by the factor \(1-\eta\lambda\). It must lie between \(-1\) and 1 for <b>all</b> of them:</p>

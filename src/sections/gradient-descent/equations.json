@@ -1,0 +1,16 @@
+{
+ "goal": "\\text{find }\\boldsymbol p\\text{ that makes }J(\\boldsymbol p)\\text{ small},\\qquad J(\\boldsymbol p)=\\frac1m\\sum_{i=1}^{m}\\ell_i(\\boldsymbol p)",
+ "gd": "\\boldsymbol p_{k+1}=\\boldsymbol p_k-\\eta\\,\\boldsymbol g_k,\\qquad\\boldsymbol g_k=\\nabla J(\\boldsymbol p_k)",
+ "taylor": "J(\\boldsymbol p-\\eta\\boldsymbol g)\\approx J(\\boldsymbol p)-\\eta\\,\\lVert\\boldsymbol g\\rVert^2",
+ "quad": "J=J_\\text{min}+\\tfrac12\\,\\boldsymbol e^{\\mathsf T}\\mathbf H\\,\\boldsymbol e,\\qquad\\boldsymbol e=\\boldsymbol p-\\boldsymbol p_\\text{min}",
+ "map": "\\boldsymbol e_{k+1}=(\\mathbf I-\\eta\\mathbf H)\\,\\boldsymbol e_k",
+ "factor": "e_{j,k}=(1-\\eta\\lambda_j)^k\\,e_{j,0},\\quad\\text{falls if }\\,0\\lt\\eta\\lt\\frac{2}{\\lambda_\\text{max}}",
+ "bestrate": "\\eta_\\text{best}=\\frac{2}{\\lambda_\\text{max}+\\lambda_\\text{min}},\\qquad\\text{factor }\\;\\frac{\\kappa-1}{\\kappa+1},\\qquad\\kappa=\\frac{\\lambda_\\text{max}}{\\lambda_\\text{min}}",
+ "mom": "\\boldsymbol v_{k+1}=\\beta\\boldsymbol v_k-\\eta\\,\\boldsymbol g_k,\\qquad\\boldsymbol p_{k+1}=\\boldsymbol p_k+\\boldsymbol v_{k+1}",
+ "batch": "\\boldsymbol g_B=\\frac1B\\sum_{i\\in\\text{batch}}\\nabla\\ell_i(\\boldsymbol p),\\quad\\text{mean of }\\boldsymbol g_B=\\nabla J,\\quad\\text{scatter}\\approx\\frac{\\sigma}{\\sqrt B}",
+ "floor": "J-J_\\text{min}\\approx\\frac{\\eta\\,\\sigma^2}{4B}",
+ "robbins": "\\eta_k=\\frac{\\eta_0}{1+k/k_0}",
+ "adam": "\\begin{aligned}\\boldsymbol m&\\leftarrow\\beta_1\\boldsymbol m+(1-\\beta_1)\\,\\boldsymbol g\\\\\\boldsymbol s&\\leftarrow\\beta_2\\boldsymbol s+(1-\\beta_2)\\,\\boldsymbol g^2\\\\\\hat{\\boldsymbol m}&=\\boldsymbol m/(1-\\beta_1^k),\\quad\\hat{\\boldsymbol s}=\\boldsymbol s/(1-\\beta_2^k)\\\\\\boldsymbol p&\\leftarrow\\boldsymbol p-\\eta\\,\\hat{\\boldsymbol m}/\\bigl(\\sqrt{\\hat{\\boldsymbol s}}+\\epsilon\\bigr)\\end{aligned}",
+ "newton": "\\boldsymbol p_{k+1}=\\boldsymbol p_k-\\mathbf H^{-1}\\boldsymbol g_k",
+ "stop": "\\text{descent: }\\;1-(1-\\eta\\lambda)^k,\\qquad\\text{ridge: }\\;\\frac{\\lambda}{\\lambda+\\alpha},\\qquad\\alpha\\approx\\frac1{\\eta k}"
+}

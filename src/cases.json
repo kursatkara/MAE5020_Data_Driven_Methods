@@ -104,6 +104,14 @@
    "say": "Compare two codes with two POD modes"
   }
  ],
+ "gradient-descent": [
+  {
+   "page": "n-surface",
+   "after": "In this curved valley",
+   "to": "the-way-down#challenge",
+   "say": "Reach the end of the valley in 80 steps"
+  }
+ ],
  "neural-networks": [
   {
    "page": "n-gap",
