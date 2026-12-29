@@ -20,7 +20,7 @@
     <p>The National Academies (2024) name what makes a twin. It copies the structure, the context and the behavior of a system. It is updated with data from it. It can predict. And it informs decisions. The flow of information goes <b>both ways</b>. A model without readings is a simulation. Readings without a model are monitoring.</p>
     <p>The model behind it may be simple. It has to be <b>fit for its purpose</b>: a formula that runs every second can serve a pilot better than an LES that comes a week later.</p>
     <p>The upper arrow is the mathematical core: how do we change a running model when a reading arrives? This is <b>data assimilation</b>. Weather forecasts have used it for decades.</p>
-  </div><aside>The section on flow fields from a few sensors shows the first step, the Kalman filter for a linear model. Here the models are nonlinear, chaotic, or have parameters that change.</aside></div>
+  </div><aside>All you need is on these pages: a mean, a variance, a covariance, and the weighted average of two sources from <a href="bayesian-estimation.html#n-combine">Bayesian Estimation</a>. The optional section on flow fields from a few sensors treats linear models.</aside></div>
 </section>
 
 <section class="slide title" id="s-title" data-title="Digital twins and data assimilation">
@@ -47,7 +47,7 @@
     <p class="problem">In the Lorenz system with \(\Lambda=0.9\) we know the start to 0.01, and an error of 10 is useless. How long is the forecast good? And with sensors that are ten times better?</p>
     <div class="eq">\[ T=\frac{\ln1000}{0.9}=7.7,\qquad T=\frac{\ln10\,000}{0.9}=10.2 \]</div>
     <p>Ten times better sensors give only 2.6 more units of time, always the same amount. It is better to measure <b>again</b>.</p>
-  </div><aside>\(\Lambda\): Lyapunov exponent.<br><br>The Lorenz system has three variables \(x\), \(y\), \(z\). The section on differentiable solvers gives its equations.</aside></div>
+  </div><aside>\(\Lambda\): Lyapunov exponent.<br><br>The Lorenz system has three variables \(x\), \(y\), \(z\). \(\dot x=10(y-x)\), \(\dot y=x(28-z)-y\), \(\dot z=xy-\tfrac83z\).</aside></div>
   {{fig:chaos}}
   <div class="r"><div>
     <p>Here the forecast without readings (gray) starts with an error of about 2 and is lost after a few units. The orange one gets a noisy value of \(x\) every 0.2 units. Its error stays near {{v:c.e}}, in place of {{v:c.free}}. And the figure shows \(z\), which <b>nobody measured</b>. How does the reading of \(x\) reach it?</p>
@@ -95,6 +95,42 @@
   <div class="space"><span>Notes</span></div>
 </section>
 
+<section class="page" id="n-steps" data-title="The filter, step by step">
+  <h2>The filter, step by step</h2>
+  <div class="key"><b>Algorithm: ensemble Kalman filter for one sensor</b>
+    <ol>
+      <li><b>Start.</b> Make \(m\) copies of the state, each with its own random error. The errors must be as large as what you do not know.</li>
+      <li><b>Forecast.</b> Run the model for every member until the next reading arrives.</li>
+      <li><b>Inflate.</b> Move each member away from the mean by a few percent.</li>
+      <li><b>Predict the reading.</b> Compute \(h(\boldsymbol x_j)\) for every member: what would the sensor show?</li>
+      <li><b>Gain.</b> From the members, compute the variance of \(h\) and its covariance with each variable. Then \(\boldsymbol K=\text{cov}(\boldsymbol x,h)/(\text{var}(h)+\sigma^2)\).</li>
+      <li><b>Test.</b> Compare \(y\) with the mean of \(h\). The difference should be about \(\sqrt{\text{var}(h)+\sigma^2}\). Write the ratio down.</li>
+      <li><b>Correct.</b> Move each member by \(\boldsymbol K\,(y+e_j-h(\boldsymbol x_j))\). Go back to step 2.</li>
+    </ol></div>
+<pre class="code">import numpy as np
+def enkf_step(X, y, sigma, h, model, rng, inflation=1.05):
+    """X: one member in each column. Returns the corrected members and the test ratio."""
+    X = model(X)                                             # 2  forecast
+    mean = X.mean(axis=1, keepdims=True)
+    X = mean + inflation * (X - mean)                        # 3  inflate
+    H = h(X)                                                 # 4  what the sensor would show
+    m, var = X.shape[1], H.var(ddof=1)
+    cov = (X - mean) @ (H - H.mean()) / (m - 1)
+    K = cov / (var + sigma**2)                               # 5  gain
+    ratio = (y - H.mean()) / np.sqrt(var + sigma**2)         # 6  test
+    e = sigma * rng.normal(size=m)
+    return X + np.outer(K, y + e - H), ratio                 # 7  correct</pre>
+  <div class="r"><div>
+    <p>An unknown parameter needs no new method. Write it into the state as one more variable that the model leaves unchanged, or changes a little at random. The covariance with the reading then corrects it too.</p>
+  </div><aside>For several sensors with independent errors, repeat steps 4 to 7 for one sensor after the other.<br><br>Compare with the notebook, which runs this on the Lorenz system.</aside></div>
+</section>
+
+<section class="slide" id="s-steps" data-title="The filter, step by step">
+  <h2>The filter, step by step</h2>
+  <ol><li>Start \(m\) members with random errors</li><li>Run the model for each one until the next reading</li><li>Inflate the spread by a few percent</li><li>Predict the reading with each member</li><li>Gain: covariance over variance plus noise</li><li>Test: is the difference as large as expected?</li><li>Correct each member, and go back to 2</li></ol>
+  <p class="ask">Which step fails first when there are only five members?</p>
+</section>
+
 <section class="page" id="n-explore" data-title="See it change">
   <h2>See it change</h2>
   {{fig:live}}
@@ -106,7 +142,7 @@
       <li>Read only every 0.6 units. Where does the orange curve leave the black one?</li>
       <li>Which settings give an error below 1?</li>
     </ol>
-  </div><aside>The band has a width of two standard deviations on each side.<br><br>Inflation is explained on the page after the next one.</aside></div>
+  </div><aside>The band has a width of two standard deviations on each side.<br><br>Inflation is step 3 of the algorithm.</aside></div>
   <div class="lines"><span>What I found</span></div>
 </section>
 

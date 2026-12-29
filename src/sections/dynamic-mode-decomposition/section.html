@@ -131,7 +131,7 @@
       <tr><td>Order</td><td>by energy</td><td>no natural order</td></tr>
       <tr><td>Data</td><td>any snapshots</td><td>pairs a fixed time apart</td></tr>
       <tr><td>Best for</td><td>statistics, reduced models</td><td>periodic flows, linear growth and decay</td></tr></table>
-  </div><aside>DMD needs pairs, not a long record: \(\boldsymbol x(t_k)\) and \(\boldsymbol x(t_k+\Delta t)\) for any times \(t_k\). Two laser pulses of a particle image velocimetry system can provide such pairs.</aside></div>
+  </div><aside>DMD needs pairs, not a long record: \(\boldsymbol x(t_k)\) and \(\boldsymbol x(t_k+\Delta t)\) for any times \(t_k\). In particle image velocimetry, <b>two</b> laser pulses give one velocity field. A pair of fields needs four pulses, from two such systems, or a camera that is fast enough.</aside></div>
 </section>
 
 <section class="slide" id="s-modes" data-title="Modes with one frequency">
@@ -207,8 +207,7 @@
 </section>
 
 <!-- ===================================================== noise ===================================================== -->
-<section class="page" id="n-noise" data-title="Extension: noise makes everything decay">
-  <p class="eyebrow">Extension</p>
+<section class="page" id="n-noise" data-title="Noise makes everything decay">
   <h2>Noise makes everything decay</h2>
   <div class="r"><div>
     <p>Least squares puts all errors into the left side, \(\mathbf X_2\). But the snapshots in \(\mathbf X_1\) have the same noise. In one direction, with variance \(s^2\) of the signal and \(\sigma^2\) of independent noise, the squares in \(\mathbf X_1\mathbf X_1^{\mathsf T}\) add up to \(m(s^2+\sigma^2)\), while the noise averages out of \(\mathbf X_2\mathbf X_1^{\mathsf T}\):</p>
@@ -227,8 +226,7 @@
   </div><aside>Right figure: 60 tests with 41 snapshots, \(\Delta t=0.5\,D/U\), noise of 50% of the rms fluctuation.</aside></div>
 </section>
 
-<section class="slide" id="s-noise" data-title="Extension: noise">
-  <p class="eyebrow">Extension</p>
+<section class="slide" id="s-noise" data-title="Noise">
   <h2>Noise in \(\boldsymbol{\mathbf X_1}\) gives a false decay</h2>
   {{fig:noise}}
   {{eq:bias}}

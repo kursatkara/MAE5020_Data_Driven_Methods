@@ -86,7 +86,7 @@
       <li>Fit the remaining terms again. Repeat until nothing changes.</li>
     </ol>
     <p>This is <b>SINDy</b>, the sparse identification of nonlinear dynamics by Brunton, Proctor and Kutz (2016).</p>
-  </div><aside>Scale the variables first, so that \(x\) and \(y\) are of the order 1. Otherwise one \(\lambda\) for all terms makes no sense.</aside></div>
+  </div><aside>The variables must be scaled first, so that \(x\) and \(y\) are of the order 1. The next page shows what happens otherwise.</aside></div>
   {{fig:cut}}
   <div class="r"><div>
     <p>Data with 3% noise. For every \(\lambda\) between {{v:s.lo}} and {{v:s.hi}} the four right terms remain, and the error in \(\dot y\) is {{v:s.e}}%, as small as with all terms. It does not reach zero because the derivatives themselves are noisy. Above {{v:s.hi}} the term \(0.1\,y\) is lost.</p>
@@ -98,6 +98,34 @@
   <h2>Fit, cut, fit again</h2>
   {{fig:cut}}
   <p class="ask">Which term is lost first when \(\lambda\) grows, and what does the model then do?</p>
+</section>
+
+<!-- ===================================================== scale ===================================================== -->
+<section class="page" id="n-scale" data-title="Scale first">
+  <h2>Scale first: the same data in degrees</h2>
+  <div class="r"><div>
+    <p>One \(\lambda\) judges all coefficients. That is fair only if the terms have similar sizes. Take the motion of this section with 2% noise, once in radians and once in degrees, and use \(\lambda=0.05\) both times:</p>
+    <table><tr><th>Units</th><th>The law found for \(\dot y\)</th><th>Right terms, 50 sets of noise</th></tr>
+      <tr><td>radians</td><td>\({{v:u.rad}}\)</td><td><b>{{v:u.nr}} of 50</b></td></tr>
+      <tr><td>degrees</td><td>\({{v:u.deg}}\)</td><td><b>{{v:u.nd}} of 50</b></td></tr></table>
+    <p>The reason is in the units. With \(X=57.3\,x\) and \(Y=57.3\,y\) in degrees, the true law reads</p>
+    <div class="eq">\[ \dot Y=-X+0.1\,Y-\frac1{57.3^2}X^2Y=-X+0.1\,Y-0.000305\,X^2Y \]</div>
+    <p>The term is as important as before, because \(X^2Y\) is now a very large number. But its <b>coefficient</b> is far below \(\lambda\), so the method removes it. A smaller \(\lambda\) does not help: a constant term made of noise is thousands of times larger. We tried 63 values of \(\lambda\) between \(10^{-6}\) and 2, and none of them found the right terms once.</p>
+    <p>The wrong law looks innocent. Its damping is positive, so the motion dies out. The real one ends in a loop that never stops.</p>
+  </div><aside>Data without noise do not save the method: in degrees it removes \(X^2Y\) as well.<br><br>\(57.3=180/\pi\)</aside></div>
+  <div class="key"><b>Before you use a threshold</b>
+    <ol><li>Divide each variable by its standard deviation, or by a physical scale: \(\tilde x=x/x_s\), \(\tilde y=y/y_s\).</li>
+      <li>Find the law for \(\tilde x\) and \(\tilde y\).</li>
+      <li>Turn the coefficients back. In the equation for \(\dot y\), the coefficient of \(\tilde x^2\tilde y\) is multiplied by \(y_s/(x_s^2y_s)=1/x_s^2\).</li>
+      <li>Report the scales together with \(\lambda\). Without them, \(\lambda\) says nothing.</li></ol></div>
+</section>
+
+<section class="slide" id="s-scale" data-title="Scale first">
+  <h2>The same data in degrees: a wrong law</h2>
+  <table><tr><th>Units</th><th>The law found for \(\dot y\), \(\lambda=0.05\)</th><th>Right terms</th></tr>
+    <tr><td>radians</td><td>\({{v:u.rad}}\)</td><td>{{v:u.nr}} of 50</td></tr>
+    <tr><td>degrees</td><td>\({{v:u.deg}}\)</td><td>{{v:u.nd}} of 50</td></tr></table>
+  <div class="space"><span>\(X=57.3\,x\), \(Y=57.3\,y\). What becomes of \(\dot y=-x+0.1\,y-x^2y\)?</span></div>
 </section>
 
 <!-- ===================================================== noise ===================================================== -->

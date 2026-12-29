@@ -134,8 +134,12 @@
   </div><aside>Synthetic data: amplitude 10°, noise with the standard deviation 0.5°, 20 s, \(\zeta=0.04\), \(\omega=1.2\) rad/s.</aside></div>
   {{fig:inverse}}
   <div class="r"><div>
-    <p>For eight sets of noise the network finds \(\zeta={{v:t.zeta}}\pm{{v:t.zetas}}\). But here we know the solution, a decaying cosine. A direct fit of it by least squares finds \({{v:t.direct}}\pm{{v:t.directs}}\). The network is <b>not better</b>. Its advantage is another one: it needed only the equation, not the solution. The same few lines work for a nonlinear damping, for which no formula exists.</p>
-    <p>But a third way remains: a time integration inside a least-squares fit also needs no formula. It is the honest comparison for such a problem.</p>
+    <p>Eight sets of noise give eight values of \(\zeta\). Here we also know the solution, a decaying cosine. A direct fit of this formula is a fair rival. So is a third way that needs <b>no formula</b> either: guess \(g\), \(k\) and the start, integrate the equation in time, compare with the angles, and improve the guess by least squares:</p>
+    <table><tr><th>Method</th><th>Needs</th><th>Unknowns</th><th>\(\zeta\), true 0.040</th></tr>
+      <tr><td>Network</td><td>the equation</td><td>{{v:t.nn}}</td><td>\({{v:t.zeta}}\pm{{v:t.zetas}}\)</td></tr>
+      <tr><td>Fit of the formula</td><td>the solution</td><td>4</td><td>\({{v:t.direct}}\pm{{v:t.directs}}\)</td></tr>
+      <tr><td>Fit with time integration</td><td>the equation</td><td>4</td><td>\({{v:t.shoot}}\pm{{v:t.shoots}}\)</td></tr></table>
+    <p>All three are equally good. The network is <b>not better</b>. The last row works for nonlinear damping too, with four unknowns in place of {{v:t.nn}}. Networks become interesting when the unknown is a whole field, or when no solver can start because boundary values are missing.</p>
   </div><aside>The section on pitch damping from flight data treats the same question with real difficulties. Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
 </section>
 

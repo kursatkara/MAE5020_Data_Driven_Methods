@@ -53,16 +53,19 @@
   <div class="r"><div>
     <p>The training runs fill a box: \(\alpha=0\) to 10°, \(m=0\) to 6%, \(t=9\) to 18% of the chord. We spread them evenly, because a random choice leaves holes and clusters. The test runs are other, random points of the same box. Their error is</p>
     {{eq:rms}}
-    <p>A network alone proves little. We compare it with something simple, a polynomial fitted by least squares:</p>
+    <p>A network alone proves little. We compare it with something simple, a polynomial fitted by least squares, and with a Gaussian process:</p>
   </div><aside>Points of a Halton sequence, which fills a box evenly for any number of points.<br><br>Network: one hidden layer with 8 units, the median of three trainings.</aside></div>
   {{fig:error}}
   <div class="r"><div>
-    <table><tr><th>Training runs</th><th>Drag, quadratic</th><th>Drag, cubic</th><th>Drag, network</th></tr>
-      <tr><td>\(20\)</td><td>{{v:d.q20}}</td><td>–</td><td>{{v:d.n20}}</td></tr>
-      <tr><td>\(80\)</td><td>{{v:d.q80}}</td><td>{{v:d.c80}}</td><td>{{v:d.n80}}</td></tr>
-      <tr><td>\({{v:n}}\)</td><td>{{v:d.q317}}</td><td>{{v:d.c317}}</td><td>{{v:d.n317}}</td></tr></table>
-    <p>With 20 runs the simple quadratic is the better choice. With {{v:n}} runs the network has the smallest error in drag, about half that of the cubic. For the lift, which is almost linear, the cubic is about as good. The winner depends on the number of data and on the function.</p>
-  </div><aside>Errors in counts of drag, 1 count = 0.0001. The drag itself lies between about 87 and 176 counts.</aside></div>
+    <table><tr><th>Error in</th><th>Training runs</th><th>Quadratic</th><th>Cubic</th><th>Network</th><th>Gaussian process</th></tr>
+      <tr><td>drag, counts</td><td>20</td><td><b>{{v:d.q20}}</b></td><td>–</td><td>{{v:d.n20}}</td><td>{{v:d.g20}}</td></tr>
+      <tr><td></td><td>80</td><td>{{v:d.q80}}</td><td>{{v:d.c80}}</td><td><b>{{v:d.n80}}</b></td><td>{{v:d.g80}}</td></tr>
+      <tr><td></td><td>{{v:n}}</td><td>{{v:d.q317}}</td><td>{{v:d.c317}}</td><td><b>{{v:d.n317}}</b></td><td>{{v:d.g317}}</td></tr>
+      <tr><td>lift, × 0.001</td><td>20</td><td>{{v:l.q20}}</td><td>–</td><td>{{v:l.n20}}</td><td><b>{{v:l.g20}}</b></td></tr>
+      <tr><td></td><td>80</td><td>{{v:l.q80}}</td><td><b>{{v:l.c80}}</b></td><td>{{v:l.n80}}</td><td><b>{{v:l.g80}}</b></td></tr>
+      <tr><td></td><td>{{v:n}}</td><td>{{v:l.q317}}</td><td>{{v:l.c317}}</td><td>{{v:l.n317}}</td><td><b>{{v:l.g317}}</b></td></tr></table>
+    <p>No method wins everywhere. For the drag, the quadratic is best with 20 runs, and the network with 80 or more. For the lift, the Gaussian process beats the network at <b>every</b> number of runs, and it gives an error bar with each answer. With few inputs and up to some thousand runs, try it first.</p>
+  </div><aside>1 count of drag = 0.0001. The drag lies between about 87 and 176 counts.<br><br>Gaussian process: three length scales, a size and a noise, all with the largest likelihood, as in the section of week 9.</aside></div>
 </section>
 
 <section class="slide" id="s-build" data-title="Build one, and compare">

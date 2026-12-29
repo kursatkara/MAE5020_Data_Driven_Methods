@@ -217,7 +217,8 @@ def score(y, mean, sd):
   </div><aside>Jones, Schonlau and Welch (1998) made this rule known in engineering design. The method is called <b>Bayesian optimization</b>.</aside></div>
   {{fig:hunt}}
   <div class="r"><div>
-    <p>After four runs the best value is {{v:h.t0}}. The rule asks for \({{v:h.x0}}^\circ\) and gets {{v:h.y0}}. Then it asks for \({{v:h.x1}}^\circ\) and gets {{v:h.y1}}, which is the maximum of all 19 runs. After that the expected gain is below 0.1 everywhere, and the search can stop. Six runs did the work of 19. The left half of the curve is still badly known, but that was not the question.</p>
+    <p>After four runs the best value is {{v:h.t0}}. The rule asks for \({{v:h.x0}}^\circ\) and gets {{v:h.y0}}. Then it asks for \({{v:h.x1}}^\circ\) and gets {{v:h.y1}}, which is the maximum of all 19 runs. After that the expected gain is below 0.1 everywhere, and the search can stop. The left half of the curve is still badly known, but that was not the question.</p>
+    <p><b>How typical is this?</b> We repeated the search from {{v:h.n}} other sets of four first runs, none of them with the best angle. With two more runs the rule found the maximum in {{v:h.hit}}% of the cases, and a value within 3% of it in {{v:h.near}}%. Two runs chosen at random find it in 13%. One good search proves little. Report the rate.
   </div><aside>Only whole degrees were allowed as new runs. Gray circles: runs that the search did not see.</aside></div>
 </section>
 

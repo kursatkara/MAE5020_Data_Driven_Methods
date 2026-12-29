@@ -254,7 +254,14 @@ for epoch in range(2000):
 net.load_state_dict(kept)
 print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
   <div class="r"><div>
-    <p>It stops after some 270 epochs with an error of about 2.0 dB on the tuning tests. The answer “always the mean” has 7.0 dB there. Seven seeds gave 1.8 to 2.0 dB. A second machine gives slightly different digits.</p>
+    <p>It stops after some 270 epochs. Is its error small? Only a table with simple models can say. All rows use the same training and tuning tests:</p>
+    <table><tr><th>Model</th><th>Coefficients</th><th>Error on the tuning tests</th></tr>
+      <tr><td>always the mean</td><td>1</td><td>7.0 dB</td></tr>
+      <tr><td>linear, ridge</td><td>6</td><td>4.4 dB</td></tr>
+      <tr><td>the most similar training row</td><td>–</td><td>4.1 dB</td></tr>
+      <tr><td><b>cubic, ridge</b></td><td>56</td><td><b>2.4 dB</b></td></tr>
+      <tr><td><b>this network</b>, five seeds</td><td>1281</td><td><b>1.8 to 2.0 dB</b></td></tr></table>
+    <p>The real rival is the cubic, and it needs one second. The network is better by about 0.5 dB, and even this is a little too good: the tuning tests told it when to stop. The cubic never saw them. With other tests held out, five groups of the training tests in turn, the cubic has 3.1 dB. So a difference of 0.5 dB on 21 tests is not yet a proof. The notebook makes this table.</p>
   </div><aside><b>3</b> Two hidden layers with 32 units: 1281 weights for 893 rows. Only 64 tests are independent.<br><br><b>4</b> <code>state_dict</code> holds the weights. Without <code>deepcopy</code> the kept copy would go on changing.</aside></div>
 </section>
 
