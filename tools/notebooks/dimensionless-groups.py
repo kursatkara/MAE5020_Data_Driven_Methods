@@ -201,19 +201,23 @@ plt.tight_layout(); plt.show()
 md(r"""
 At the low speed one group explains the peaks. At the high speed it does not.
 
-**What groups cannot do.** The logarithms of $\mathrm{St},\mathrm{Re},M,\delta^*/c$ are sums of those of $f,c,U,\delta^*$. A least-squares fit with all quadratic terms has the same error in both forms:
+**What groups cannot do.** The logarithms of $\mathrm{St},\mathrm{Re},M,\delta^*/c$ are sums of those of $f,c,U,\delta^*$. A least-squares fit with all quadratic terms has the same error in both forms. The fit uses the 64 training tests of the first notebook, since the sealed tests stay closed until week 9:
 """)
 code(r"""
+test = df.groupby(["alpha", "c", "U", "delta"]).ngroup()
+part = pd.read_csv(find("airfoil_noise_split.csv"))["part"].to_numpy()[test]
+known = df[part == "training"]
+
 def fit_error(columns):
-    Z = np.column_stack([np.log(df[c]) if c != "alpha" else df[c] for c in columns])
+    Z = np.column_stack([np.log(known[c]) if c != "alpha" else known[c] for c in columns])
     Z = (Z - Z.mean(axis=0)) / Z.std(axis=0)
     k = Z.shape[1]
     A = np.column_stack([np.ones(len(Z)), Z, *(Z[:, i] * Z[:, j] for i in range(k) for j in range(i, k))])
-    r = df.L - A @ np.linalg.lstsq(A, df.L, rcond=None)[0]
+    r = known.L - A @ np.linalg.lstsq(A, known.L, rcond=None)[0]
     return np.sqrt(np.mean(r**2))
 
 raw, grouped = fit_error(["f", "c", "U", "delta", "alpha"]), fit_error(["St", "Re", "M", "dc", "alpha"])
-print(f"error of the fit: {raw:.3f} dB with the quantities, {grouped:.3f} dB with the groups")
+print(f"{len(known)} rows; error of the fit: {raw:.3f} dB with the quantities, {grouped:.3f} dB with the groups")
 assert np.isclose(raw, grouped)
 for left_out in ["Re", "M", "dc"]:
     print(f"without {left_out:2s}: {fit_error([c for c in ['St', 'Re', 'M', 'dc', 'alpha'] if c != left_out]):.3f} dB")

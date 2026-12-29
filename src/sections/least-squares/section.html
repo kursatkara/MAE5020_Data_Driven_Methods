@@ -212,7 +212,7 @@
 <section class="page" id="n-fair" data-title="A fair test: whole groups">
   <h2>A fair test: whole groups</h2>
   <div class="r"><div>
-    <p>Leaving out one row is fair when the rows are independent. In the airfoil noise of week 1 they are not: {{v:g.rows}} rows came from {{v:g.tests}} tests, and a test is one whole spectrum. Remove one row, and its neighbors in frequency remain. They almost tell the answer.</p>
+    <p>Leaving out one row is fair when the rows are independent. In the airfoil noise of week 1 they are not. We use the {{v:g.tests}} tests that are not sealed. Their {{v:g.rows}} rows are {{v:g.tests}} whole spectra, one for each test. Remove one row, and its neighbors in frequency remain. They almost tell the answer.</p>
     <p>So we remove a whole <b>group</b>, fit again, predict all rows of the group, and repeat this for every group. Four models of the level in dB, with the inputs \(\log f\), angle, chord, speed and \(\log\delta^*\), each with mean 0 and variance 1:</p>
   </div><aside>\(\delta^*\) is the displacement thickness. The nearest row is the one with the smallest distance in the five scaled inputs. If several are equally near, we take their mean.</aside></div>
   <table class="words"><thead><tr><th scope="col">Model, error in dB</th><th scope="col">At the rows used</th><th scope="col">One row left out</th><th scope="col">One test left out</th><th scope="col">One chord left out</th></tr></thead><tbody>
@@ -238,7 +238,7 @@
     <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
     <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
     <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
-  <p class="foot">{{v:g.rows}} rows, {{v:g.tests}} tests, {{v:g.chords}} chords</p>
+  <p class="foot">{{v:g.rows}} rows, {{v:g.tests}} open tests, {{v:g.chords}} chords. The sealed tests are not used.</p>
   <p class="ask">Which model wins in each column? Which column belongs to your project?</p>
 </section>
 

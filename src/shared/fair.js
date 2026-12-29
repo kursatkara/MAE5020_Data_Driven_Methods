@@ -1,9 +1,10 @@
 /* Three ways to test models of the airfoil noise: leave out one row, one whole test (one spectrum), or all tests of one chord. Used by the numbers
    and a figure of the section on least squares. Inputs: log f, angle, chord, speed, log thickness, each scaled to mean 0 and variance 1.
+   Only the 85 tests that are not sealed (p of noise.js) are used: the other 21 wait for week 9.
    Each model is fitted again for every group that is left out. For the polynomials the normal equations of the group are subtracted from those of all rows. */
 const FAIR = (NOISE => {
-  const { log10, sqrt, abs } = Math, rows = [];
-  NOISE.tests.forEach((t, k) => t.f.forEach((f, i) => rows.push({ x: [log10(f), t.a, t.c, t.U, log10(t.d)], y: t.L[i], test: k, chord: t.c })));
+  const { log10, sqrt, abs } = Math, rows = [], open = NOISE.tests.filter(t => t.p !== 2);
+  open.forEach((t, k) => t.f.forEach((f, i) => rows.push({ x: [log10(f), t.a, t.c, t.U, log10(t.d)], y: t.L[i], test: k, chord: t.c })));
   const n = rows.length; for (let j = 0; j < 5; j++) { const m = rows.reduce((s, r) => s + r.x[j], 0) / n, d = sqrt(rows.reduce((s, r) => s + (r.x[j] - m) ** 2, 0) / n); rows.forEach(r => { r.x[j] = (r.x[j] - m) / d; }); }
   const terms = { mean: () => [1], line: x => [1, ...x], square: x => [1, ...x, ...x.flatMap((a, i) => x.slice(i).map(b => a * b))] };
   function solve(M, b) {              // Cholesky

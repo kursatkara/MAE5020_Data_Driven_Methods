@@ -184,7 +184,7 @@
   </div></div>
   <table class="words"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">A first choice</th></tr></thead><tbody>
     <tr><th scope="row">Batch</th><td>A small random part of the training rows. One step uses the gradient of one batch. It is noisy but cheap.</td><td>64 rows</td></tr>
-    <tr><th scope="row">Epoch</th><td>One pass through all training rows. 923 rows in batches of 64 are 15 steps.</td><td>until the tuning error stops falling</td></tr>
+    <tr><th scope="row">Epoch</th><td>One pass through all training rows. 893 rows in batches of 64 are 14 steps.</td><td>until the tuning error stops falling</td></tr>
     <tr><th scope="row">Adam</th><td>Gradient descent that adapts the step for each weight, from the recent gradients.</td><td>step size \(10^{-3}\)</td></tr>
     <tr><th scope="row">Tuning error</th><td>The error on tests that do not enter the gradient. We use it to choose the network and the time to stop.</td><td>whole tests, about 20%</td></tr>
     <tr><th scope="row">Early stopping</th><td>Keep the weights with the smallest tuning error, and stop when it has not improved for some time.</td><td>100 epochs</td></tr>
@@ -209,16 +209,16 @@
 import numpy as np, torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
-web = "https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/"
-D = np.loadtxt(web + "main/notebooks/data/airfoil_self_noise.dat")
-torch.manual_seed(0); rng = np.random.default_rng(0)
-# 1  whole tests into three groups
+web = ("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/"
+       "main/notebooks/data/")
+D = np.loadtxt(web + "airfoil_self_noise.dat")
+torch.manual_seed(0)
+# 1  whole tests in the three groups of week 1
 X, y = D[:, :5].copy(), D[:, 5:]
 X[:, 0], X[:, 4] = np.log10(X[:, 0]), np.log10(X[:, 4])
 test = np.unique(D[:, 1:5], axis=0, return_inverse=True)[1].ravel()
-order = rng.permutation(test.max() + 1)
-part = np.empty(len(order), int); part[order] = np.repeat([0, 1, 2], [64, 21, 21])
-train, tune, sealed = (part[test] == k for k in range(3))
+split = np.loadtxt(web + "airfoil_noise_split.csv", str, delimiter=",", skiprows=1)
+train, tune = (split[test, -1] == k for k in ("training", "tuning"))
 # 2  scales from the training rows only
 m, s = X[train].mean(0), X[train].std(0)
 my, sy = y[train].mean(), y[train].std()
@@ -227,8 +227,8 @@ put = lambda rows: TensorDataset(*(torch.tensor(a, dtype=torch.float32)
 batches = DataLoader(put(train), batch_size=64, shuffle=True)
 Xt, yt = put(tune).tensors</pre>
   <div class="r"><div>
-    <p>The third group, <code>sealed</code>, is not used here. It is for the one final test.</p>
-  </div><aside><b>1</b> Rows of one test stay together.<br><br><b>2</b> The mean and the scatter come from the training rows only.<br><br>The frequency and the thickness enter as logarithms, because they span a factor of 100 and more.</aside></div>
+    <p>The file has one line for each of the 106 tests: 64 for training, 21 for tuning, and the 21 that week 1 has <b>sealed</b>. The program does not touch the sealed ones. They are for the one final test in week 9.</p>
+  </div><aside><b>1</b> Rows of one test stay together. Everybody uses the same file, so results can be compared, and no sealed test slips into a training.<br><br><b>2</b> The mean and the scatter come from the training rows only.<br><br>The frequency and the thickness enter as logarithms, because they span a factor of 100 and more.</aside></div>
   <div class="lines"><span>The groups and the scales in my own data</span></div>
 </section>
 
@@ -254,8 +254,8 @@ for epoch in range(2000):
 net.load_state_dict(kept)
 print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
   <div class="r"><div>
-    <p>It stops after some 270 epochs with an error of about 3.1 dB on the tuning tests. The answer “always the mean” has 7.0 dB there. A second machine gives slightly different digits.</p>
-  </div><aside><b>3</b> Two hidden layers with 32 units: 1281 weights for 923 rows. Only 64 tests are independent.<br><br><b>4</b> <code>state_dict</code> holds the weights. Without <code>deepcopy</code> the kept copy would go on changing.</aside></div>
+    <p>It stops after some 270 epochs with an error of about 2.0 dB on the tuning tests. The answer “always the mean” has 7.0 dB there. Seven seeds gave 1.8 to 2.0 dB. A second machine gives slightly different digits.</p>
+  </div><aside><b>3</b> Two hidden layers with 32 units: 1281 weights for 893 rows. Only 64 tests are independent.<br><br><b>4</b> <code>state_dict</code> holds the weights. Without <code>deepcopy</code> the kept copy would go on changing.</aside></div>
 </section>
 
 <section class="slide" id="s-starts" data-title="A poor minimum">
