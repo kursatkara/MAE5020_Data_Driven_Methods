@@ -185,7 +185,7 @@
     <p>It can be evaluated at any \(x\), also on irregular meshes. An approximation theorem of Chen and Chen (1995) for operators stands behind it. But the shapes are the <b>same for all inputs</b>. Whatever the branch does, the output stays in the space of the shapes:</p>
     {{eq:bound}}
     <p>We know the best shapes: they are the POD modes of the outputs. So we can compute the limit before any training.</p>
-  </div><aside>The theorem says that some network exists. It does not say how large it is, or that a training finds it.<br><br>POD: proper orthogonal decomposition, see the part on data-driven aerodynamics.</aside></div>
+  </div><aside>The theorem says that some network exists. It does not say how large it is, or that a training finds it.<br><br>POD: proper orthogonal decomposition, see the section on it from week 5.</aside></div>
   {{fig:shapes}}
   <div class="r"><div>
     <p>With 10 shapes at least {{v:p.10}}% error remain, with 40 shapes {{v:p.40}}%. The reason is the front. It can stand anywhere, and a sum of a few fixed shapes cannot move it. The same holds for shocks, wakes and vortices. For smooth fields with fast decreasing singular values, a DeepONet needs few shapes, and is simple and good.</p>
@@ -268,7 +268,7 @@
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/leave-the-training-set.html">Leave the Training Set</a>: change the input until the operator fails.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">Neural operators in PyTorch</a>: a Fourier operator, tests outside of the data, the symmetry, and a DeepONet.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Neural operators in PyTorch</a>: a Fourier operator, tests outside of the data, the symmetry, and the limit of a DeepONet. Building one is an exercise.</li>
     <li>Z. Li et al., “Fourier neural operator for parametric partial differential equations,” <i>ICLR</i>, 2021.</li>
     <li>L. Lu, P. Jin, G. Pang, Z. Zhang and G. E. Karniadakis, “Learning nonlinear operators via DeepONet based on the universal approximation theorem of operators,” <i>Nature Machine Intelligence</i> 3, 2021.</li>
     <li>H. Wu, H. Luo, H. Wang, J. Wang and M. Long, “Transolver: A fast transformer solver for PDEs on general geometries,” <i>ICML</i>, 2024.</li>

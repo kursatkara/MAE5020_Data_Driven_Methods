@@ -8,5 +8,6 @@ module.exports = ({ FIG, NOISE, SPHERE, SIM }) => {
   { const sp = (U, k) => { const p = NOISE.chords.map(c => NOISE.peak(NOISE.at(c, U, 0))[k]); return Math.max(...p) / Math.min(...p); }, [a, , , b] = NOISE.speeds; put('n.f1', sp(a, 'f'), 1); put('n.s1', sp(a, 'St'), 1); put('n.f2', sp(b, 'f'), 1); put('n.s2', sp(b, 'St'), 1);
     const Re = NOISE.tests.map(t => t.U * t.c / 1.5e-5); put('n.R1', Math.min(...Re) / 1000, 0); put('n.R2', Math.max(...Re) / 1e6, 1); put('n.M1', NOISE.speeds[0] / 340, 2); put('n.M2', NOISE.speeds[3] / 340, 2); }
   put('p2.Re', 1.225 * 30 * 0.25 / 1.8e-5 / 1e5, 2); put('p2.C', 1.1 / (0.5 * 1.225 * 900 * 0.05), 3); put('p3.U', 12 * 4 * 1.0 / 15, 1); put('p3.F', (1000 * 3.2 ** 2 * 1) / (1.2 * 12 ** 2 * 16), 2); put('p4.f', 0.2 * 15 / 0.05, 0); put('p4.g', 0.2 * 15 / 0.1, 0); put('p5.J', 20 / (100 * 0.3), 3); put('p5.T', 0.1 * 1.2 * 1e4 * 0.3 ** 4, 2);
+  put('t.qw', 0.5 * 998 * (250 / 15) ** 2 / 1000, 0); put('t.qf', 0.5 * 1.225 * 2500 / 1000, 1);
   return v;
 };

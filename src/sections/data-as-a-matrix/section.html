@@ -14,7 +14,7 @@
   <div class="r"><div>
     <h2>The idea</h2>
     <p>Every method of this course begins with a table of numbers. The method does not know what the numbers mean. You do. So the first question is never “Which network do I use?” It is “What is a row, what is a column, and how was it measured?”</p>
-    <p>This table comes from a wind tunnel. An airfoil makes noise, even in a smooth stream, because the eddies in its boundary layer pass the trailing edge. NASA measured this noise for airfoils of different size. The table has {{v:rows}} rows. We use it in weeks 1, 3, 7, 8 and 9.</p>
+    <p>An airfoil makes noise, even in a smooth stream, because the eddies in its boundary layer pass the trailing edge. NASA measured this noise in a wind tunnel for airfoils of different size. The table has {{v:rows}} rows. We use it in weeks 1, 3, 7, 8 and 9.</p>
   </div><aside>T. F. Brooks, D. S. Pope and M. A. Marcolini, NASA RP-1218, 1989. NACA 0012 airfoils. The table is in the UCI repository under the license CC BY 4.0.</aside></div>
   {{fig:table}}
   <div class="r"><div>
@@ -45,9 +45,9 @@
     <tr><th scope="row">What does a quantity depend on?</th><td>dimensionless groups, least squares, ridge</td><td>1, 3</td></tr>
     <tr><th scope="row">What patterns do the data have?</th><td>SVD, PCA, POD, k-means, autoencoders</td><td>4, 5, 8, 13</td></tr>
     <tr><th scope="row">Which class is it, or is it a fault?</th><td>logistic regression, forests, convolutional networks</td><td>7, 8, 13</td></tr>
-    <tr><th scope="row">What happens between my costly runs, and how sure am I?</th><td>Gaussian processes, networks, surrogate models</td><td>6, 7, 9, 15</td></tr>
+    <tr><th scope="row">What happens between my costly runs, and how sure am I?</th><td>Gaussian processes, networks, surrogate models, neural operators</td><td>6, 7, 9, 15</td></tr>
     <tr><th scope="row">How does the system move, and what is its state now?</th><td>spectra, state space, DMD, Kalman filter, SINDy, sequence models</td><td>10 to 12, 14</td></tr>
-    <tr><th scope="row">How do I use an equation that I know?</th><td>Bayesian estimation, physics-informed networks, neural operators, digital twins</td><td>8, 14, 15</td></tr>
+    <tr><th scope="row">How do I use an equation that I know?</th><td>Bayesian estimation, physics-informed networks, digital twins</td><td>8, 14, 15</td></tr>
   </tbody></table>
   <div class="r"><div>
     <h3>Four habits for every method</h3>
@@ -68,9 +68,9 @@
     <tr><td>What does it depend on?</td><td>groups, least squares, ridge</td></tr>
     <tr><td>What patterns are there?</td><td>SVD, PCA, POD, autoencoders</td></tr>
     <tr><td>Which class, or a fault?</td><td>logistic regression, forests, CNN</td></tr>
-    <tr><td>What is between my runs?</td><td>Gaussian processes, networks</td></tr>
+    <tr><td>What is between my runs?</td><td>Gaussian processes, networks, neural operators</td></tr>
     <tr><td>How does it move?</td><td>spectra, DMD, Kalman filter, SINDy</td></tr>
-    <tr><td>How do I use my equation?</td><td>Bayes, PINN, neural operators</td></tr>
+    <tr><td>How do I use my equation?</td><td>Bayes, physics-informed networks</td></tr>
   </tbody></table>
   <p class="ask">Which question does your research ask?</p>
 </section>
@@ -80,10 +80,10 @@
   <div class="c2 w"><div>
     <p class="tag">Every week</p>
     <ul><li>Two classes: an idea, work in pairs, an aerospace case</li><li>One homework and, in most weeks, one paper</li><li>The core for everyone, an extension if you want more</li></ul>
-    <p class="tag">Four habits</p>
-    <ul><li>Baseline, fair test, error bar, limit</li></ul>
+    <p class="tag">Grade</p>
+    <ul><li>Project 60%, homework 25%, papers 5%, two short checks 10%. No exams</li></ul>
   </div><div>
-    <p class="tag">Your project</p>
+    <p class="tag">Your project, alone and on your own question</p>
     <table class="words"><tbody><tr><td>Feb 3</td><td>Proposal, one page</td></tr><tr><td>Feb 17</td><td>Revision 1</td></tr><tr><td>Mar 3</td><td>Final proposal</td></tr><tr><td>Mar 24, Apr 14</td><td>Progress reports</td></tr><tr><td>May 5</td><td>Report and recorded talk</td></tr></tbody></table>
   </div></div>
 </section>
@@ -100,17 +100,34 @@
   </div><aside>Statistics, scikit-learn and PyTorch store samples as rows. We do the same in all sections on regression, classification and networks.</aside></div>
   <h3>A data table belongs to every data set</h3>
   <table class="words"><thead><tr><th scope="col">Column</th><th scope="col">Meaning</th><th scope="col">Unit</th><th scope="col">Range</th></tr></thead><tbody>
-    <tr><th scope="row">\(f\)</th><td>middle of a one-third octave band</td><td>Hz</td><td>{{v:f.lo}} to {{v:f.hi}}</td></tr>
-    <tr><th scope="row">\(\alpha\)</th><td>angle of attack</td><td>degrees</td><td>0 to {{v:a.hi}}</td></tr>
+    <tr><th scope="row">\(f\)</th><td>middle of a one-third octave band: each band ends at 1.26 times the frequency where it starts</td><td>Hz</td><td>{{v:f.lo}} to {{v:f.hi}}</td></tr>
+    <tr><th scope="row">\(\alpha\)</th><td>effective angle of attack, corrected for the open jet of the tunnel</td><td>degrees</td><td>0 to {{v:a.hi}}</td></tr>
     <tr><th scope="row">\(c\)</th><td>chord, {{v:chords}} different values</td><td>m</td><td>0.0254 to 0.3048</td></tr>
     <tr><th scope="row">\(U\)</th><td>speed of the stream, {{v:speeds}} different values</td><td>m/s</td><td>{{v:U.lo}} to {{v:U.hi}}</td></tr>
-    <tr><th scope="row">\(\delta^*\)</th><td>displacement thickness, suction side</td><td>m</td><td>0.0004 to 0.058</td></tr>
+    <tr><th scope="row">\(\delta^*\)</th><td>displacement thickness, suction side, <b>calculated</b> with a fit of the report</td><td>m</td><td>0.0004 to 0.058</td></tr>
     <tr><th scope="row">\(L\)</th><td>scaled sound pressure level, the output</td><td>dB</td><td>{{v:L.lo}} to {{v:L.hi}}</td></tr>
   </tbody></table>
+  <p class="note">Two columns need a second look: the thickness and the output. The next page says why.</p>
+  <div class="lines"><span>The data table of my own data: name, unit, range of each column</span></div>
+</section>
+
+<section class="page" id="n-origin" data-title="Where the columns come from">
+  <h2>Where the columns come from</h2>
   <div class="r"><div>
+    <h3>Which columns were measured?</h3>
+    <p>Not all. With the formulas of the report we found every \(\delta^*\) in the table from \(c\), \(U\) and \(\alpha\), within {{v:dfit}}%. So this column brings no new information, and only four inputs are independent. The angles look odd, such as 4.8° or 12.7°, because the same set of angles was corrected for each chord.</p>
     <h3>Read the name of the output</h3>
-    <p>The name says <i>scaled</i> level. This one word matters. Raw noise of this kind grows with about the fifth power of the speed. From {{v:U.lo}} to {{v:U.hi}} m/s this would be \(50\log_{10}(71.3/31.7)={{v:fifth}}\) dB. In the table the peak of a spectrum at \(\alpha=0^\circ\) changes by at most {{v:peak}} dB with the speed. So the authors have already divided out most of the effect of the speed. A model that is trained on \(L\) does not predict what a microphone hears.</p>
-  </div><aside>The data page of the repository does not say how the level was scaled. For that you have to open the report. A gap in the description is normal. Write it into your data table.</aside></div>
+    <p>The name says <i>scaled</i> level. Raw noise of this kind grows with about the fifth power of the speed. From {{v:U.lo}} to {{v:U.hi}} m/s this would be \(50\log_{10}(71.3/31.7)={{v:fifth}}\) dB. In the table the peak of a spectrum at \(\alpha=0^\circ\) changes by at most {{v:peak}} dB with the speed. So the authors have already divided out most of the effect of the speed. A model that is trained on \(L\) does not predict what a microphone hears.</p>
+  </div><aside>The data page of the repository does not say how the level was scaled. For that you have to open the report. Write each gap into your data table.</aside></div>
+  <div class="r"><div>
+    <h3>What this changes for a model</h3>
+    <ul>
+      <li>A fit that uses \(\delta^*\) together with \(c\), \(U\) and \(\alpha\) cannot say which of them matters, because one follows from the others.</li>
+      <li>If you use the model for a new airfoil, you need its \(\delta^*\) in the same way, from the same fit.</li>
+      <li>A calculated column carries the errors of its formula. Nobody has measured them here.</li>
+    </ul>
+  </div><aside>Ask of every column: was it measured, set by the operator, or calculated from the others?</aside></div>
+  <div class="lines"><span>In my own data, these columns were measured, set or calculated</span></div>
 </section>
 
 <section class="slide" id="s-table" data-title="Rows, columns and units">
@@ -121,7 +138,7 @@
     <p class="ask">What is hidden in \(\varepsilon_i\)?</p>
   </div><div>
     <p class="tag">Airfoil noise: {{v:rows}} rows</p>
-    <table class="words"><tbody><tr><td>\(f\)</td><td>frequency, Hz</td></tr><tr><td>\(\alpha\)</td><td>angle of attack, degrees</td></tr><tr><td>\(c\)</td><td>chord, m</td></tr><tr><td>\(U\)</td><td>speed, m/s</td></tr><tr><td>\(\delta^*\)</td><td>displacement thickness, m</td></tr><tr><td>\(L\)</td><td><b>scaled</b> level, dB</td></tr></tbody></table>
+    <table class="words"><tbody><tr><td>\(f\)</td><td>frequency, Hz</td></tr><tr><td>\(\alpha\)</td><td>angle of attack, degrees</td></tr><tr><td>\(c\)</td><td>chord, m</td></tr><tr><td>\(U\)</td><td>speed, m/s</td></tr><tr><td>\(\delta^*\)</td><td>displacement thickness, m, calculated</td></tr><tr><td>\(L\)</td><td><b>scaled</b> level, dB</td></tr></tbody></table>
   </div></div>
 </section>
 
@@ -130,10 +147,10 @@
   <h2>Rows that belong together</h2>
   <div class="r"><div>
     <p>{{v:rows}} rows sound like {{v:rows}} experiments. They are not. The microphones record a whole spectrum at once, and each spectrum fills {{v:n.lo}} to {{v:n.hi}} rows. The table holds only <b>{{v:tests}} tests</b>.</p>
-  </div><aside>We call rows with the same chord, speed, angle and thickness one test, or one configuration. The table itself has no column for it. We found the groups by looking for equal values.</aside></div>
+  </div><aside>We call rows with the same chord, speed, angle and thickness one test, or one configuration. We found the groups by looking for equal values.</aside></div>
   {{fig:spectra}}
   <div class="r"><div>
-    <p>The points of one test lie on a smooth curve. If you take one of them away, its neighbors tell you where it was. This is why a model that is tested on random rows looks better than it is: it has seen the neighbors. An honest test leaves out <b>whole tests</b>. We do this in week 3, and again with whole engines, whole flights and whole structures.</p>
+    <p>The points of one test lie on a smooth curve. If you take one of them away, its neighbors tell you where it was. This is why a model that is tested on random rows looks better than it is: it has seen the neighbors. An honest test leaves out <b>what will be new when the model is used</b>: a whole test, or even all tests of one chord if the model must work for a new size. We do this in week 3.</p>
     <table class="words"><thead><tr><th scope="col">Data</th><th scope="col">One row</th><th scope="col">Rows that belong together</th></tr></thead><tbody>
       <tr><td>Airfoil noise</td><td>one frequency band</td><td>one wind-tunnel test</td></tr>
       <tr><td>Turbofan engines</td><td>one flight</td><td>one engine</td></tr>
@@ -182,6 +199,13 @@
   <p class="ask">Shape, units, range, missing values, copies, groups, a plot: which of these checks finds the error?</p>
 </section>
 
+<section class="slide" id="s-colab" data-title="Open the notebook">
+  <h2>Open the notebook, in pairs</h2>
+  <div class="c2 w"><div>
+    <ol><li>On this page: Contents, then “Colab notebook”</li><li>File, Save a copy in Drive</li><li>Run the cells up to part 2</li><li>Change one thing: count the rows at 71.3 m/s</li></ol>
+  </div><div class="space"><span>Never used Python? Sit with someone who has, and you type</span></div></div>
+</section>
+
 <!-- ===================================================== matrix ===================================================== -->
 <section class="page" id="n-columns" data-title="Working with whole columns">
   <h2>Working with whole columns</h2>
@@ -204,7 +228,6 @@
   <h2>One expression for all rows</h2>
   <div class="c2 w"><div>
     {{eq:mean}}
-    {{eq:scale}}
     <p>First baseline: always answer the mean, {{v:L.m}} dB. Typical error: {{v:L.s}} dB.</p>
   </div><div>
     <p class="tag">In NumPy</p>
@@ -214,6 +237,7 @@
 </section>
 
 <section class="page" id="n-snap" data-title="Fields as columns">
+  <p class="eyebrow">For week 5</p>
   <h2>Fields as columns: the other convention</h2>
   <div class="r"><div>
     <p>A simulation or a camera gives a whole field at each time. Write all values of the field below each other as one long column, a <b>snapshot</b>. The snapshots at \(K\) times stand side by side:</p>
@@ -234,14 +258,6 @@
   <div class="lines"><span>The shape of my own data</span></div>
 </section>
 
-<section class="slide" id="s-snap" data-title="Fields as columns">
-  <h2>A field at one time is one long column</h2>
-  <div class="c2 w"><div>
-    {{eq:snap}}
-    {{eq:bytes}}
-  </div><div class="space"><span>Example 3: 5000 points, \(u\) and \(v\), 200 times, 8 bytes. How large is \(\mathbf S\)?</span></div></div>
-  <p class="foot">Answer: {{v:snap.MB}} MB</p>
-</section>
 
 <!-- ===================================================== tools ===================================================== -->
 <section class="page" id="n-tools" data-title="Colab and AI tools">
@@ -299,7 +315,7 @@
     <p><b>Memory.</b> The result has \(m^2\) entries. For the noise table these are {{v:D.MB}} MB. For 100,000 rows they are {{v:p5.GB}} GB. Then work through blocks of rows.</p>
     <p><b>Rounding.</b> For two rows that are almost equal, the formula subtracts large numbers of nearly the same size. The result can even be slightly negative. Set negative values to zero before you take the root, and calculate very small distances directly.</p>
     <h3>What it shows for our table</h3>
-    <p>Take the logarithm of the frequency, scale the columns, and look for the nearest neighbor of each row. For {{v:nn}}% of the rows it is a row of the same test. This is the leak of the random split, seen in another way.</p>
+    <p>Take the logarithm of the frequency, scale the columns, and look for the nearest neighbor of each row. For {{v:nn}}% of the rows it is a row of the same test. So a model that copies the nearest row looks very good in a test with random rows, and much worse when whole tests are left out. The notebook shows both numbers.</p>
   </div></div>
   <div class="lines"><span>Notes</span></div>
 </section>
@@ -315,8 +331,8 @@
 
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
-  <ul><li>A row is a sample, a column is a quantity with a unit.</li><li>Ask how the rows were made. {{v:rows}} rows are {{v:tests}} tests.</li><li>Shape, units, range, missing values, copies, groups, a plot.</li><li>For fields, one snapshot is one column.</li><li>Baseline, fair test, error bar, limit.</li></ul>
-  <p class="ask">Before Wednesday: take the starting check, and bring one data set that you would like to use.</p>
+  <ul><li>A row is a sample, a column is a quantity with a unit.</li><li>Ask how the rows were made. {{v:rows}} rows are {{v:tests}} tests.</li><li>Shape, units, range, missing values, copies, groups, a plot.</li><li>Baseline, fair test, error bar, limit.</li></ul>
+  <p class="ask">Before Wednesday: take the starting check, run the notebook of this class, and think of a question from your research.</p>
 </section>
 
 <section class="slide" id="s-board" data-title="Empty slide">

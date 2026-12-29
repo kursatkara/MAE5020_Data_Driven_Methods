@@ -3,7 +3,7 @@
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
   <div class="first">
-    <p class="eyebrow">Data-driven aerodynamics</p>
+    <p class="eyebrow">Data-driven methods</p>
     <h1>Proper Orthogonal Decomposition</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>Graduate. The first four pages are also for advanced undergraduates.</dd></div>
@@ -22,7 +22,7 @@
 </section>
 
 <section class="slide title" id="s-title" data-title="Proper orthogonal decomposition">
-  <p class="eyebrow">Data-driven aerodynamics</p>
+  <p class="eyebrow">Data-driven methods</p>
   <h2>Proper Orthogonal Decomposition</h2>
   <p class="big">The few velocity fields that carry most of the kinetic energy</p>
   {{fig:split}}
@@ -43,7 +43,7 @@
     {{eq:inner}}
     <p>On a grid, \(\mathbf W\) is diagonal and holds the size of each cell. With it, \(\tfrac12\langle\boldsymbol u',\boldsymbol u'\rangle\) is the kinetic energy of the fluctuation per unit density. We look for the field \(\boldsymbol\phi\) on which the flow has, on average, the largest projection:</p>
     {{eq:max}}
-    <p>The bar is the mean over time. Let the columns of \(\mathbf X\) be \(M\) snapshots of \(\boldsymbol u'\). A Lagrange multiplier \(\lambda\) for the condition turns the search into an eigenvalue problem:</p>
+    <p>The bar is the mean over time. Let the <b>columns</b> of \(\mathbf X\) be \(M\) snapshots of \(\boldsymbol u'\), so each <b>row</b> is one velocity component at one point. A Lagrange multiplier \(\lambda\) for the condition turns the search into an eigenvalue problem:</p>
     {{eq:space}}
     <p>The matrix \(\mathbf X\mathbf X^{\mathsf T}/M\) holds the correlations between all pairs of points, the Reynolds stresses among them. The modes come out perpendicular in the product above, and the coefficients follow by projection:</p>
     {{eq:coef}}
@@ -52,6 +52,17 @@
   </div><aside>The weights matter. Without \(\mathbf W\), a region with a fine grid counts more only because it has more points.<br><br>For compressible flow, a product with velocity and speed of sound is common. The choice belongs in every report of POD results.</aside></div>
   <h3>The link to the SVD</h3>
   <p>\(\mathbf W^{1/2}\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) gives everything at once: \(\boldsymbol\phi_j=\mathbf W^{-1/2}\boldsymbol u_j\) and \(\lambda_j=\sigma_j^2/M\). By the Eckart–Young theorem no other \(r\) modes keep more energy.</p>
+</section>
+
+<section class="slide" id="s-snap" data-title="Fields as columns">
+  <h2>A field at one time is one long column</h2>
+  <div class="c2 w"><div>
+    <div class="eq">\[ \mathbf X=\begin{bmatrix}\boldsymbol u^{\prime}(t_1)&amp;\boldsymbol u^{\prime}(t_2)&amp;\cdots&amp;\boldsymbol u^{\prime}(t_M)\end{bmatrix} \]</div>
+    <p>Rows: all points, first \(u\), then \(v\)</p>
+    <p>Columns: the times</p>
+    <p>bytes = rows × columns × bytes per number</p>
+  </div><div class="space"><span>5000 points, \(u\) and \(v\), 200 times, 8 bytes. How large is \(\mathbf X\)?</span></div></div>
+  <p class="foot">Answer: 16 MB</p>
 </section>
 
 <section class="slide" id="s-definition" data-title="Modes with the most energy">

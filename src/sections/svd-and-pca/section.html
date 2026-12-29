@@ -3,7 +3,7 @@
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
   <div class="first">
-    <p class="eyebrow">Data-driven aerodynamics</p>
+    <p class="eyebrow">Data-driven methods</p>
     <h1>Patterns in Data: SVD and PCA</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
@@ -13,17 +13,18 @@
   </div>
   <div class="r"><div>
     <h2>The idea</h2>
+    <p>Images of faces, spectra of engines, orbits of temperatures, pressures on a wing: tables from very different fields have rows and columns that resemble each other. We take one small case and count how many patterns it really has.</p>
     <p>We compute the pressure at 100 points on an airfoil at {{v:n}} angles of attack and write the results as the columns of a matrix. That is 1700 numbers. But the curves look alike. How many different patterns do they really contain?</p>
   </div><aside>NACA 2412, inviscid panel method, \(\alpha=-4^\circ\) to \(12^\circ\) in steps of \(1^\circ\). Thick lines are the upper surface.</aside></div>
   {{fig:stack}}
   <div class="r"><div>
     <p>The <b>singular value decomposition</b> (SVD) answers this. It writes any matrix as a sum of simple patterns, ordered by size. The size of pattern \(j\) is the <b>singular value</b> \(\sigma_j\). Here three are not zero. All {{v:n}} curves are combinations of three patterns, and three weights per curve replace 100 numbers.</p>
-    <p>The SVD is behind least squares on the computer, behind modes of unsteady flows, and behind the reduced models of the next sections.</p>
+    <p>The SVD is behind least squares on the computer, behind modes of unsteady flows, and behind the reduced models of later sections.</p>
   </div></div>
 </section>
 
 <section class="slide title" id="s-title" data-title="Patterns in data: SVD and PCA">
-  <p class="eyebrow">Data-driven aerodynamics</p>
+  <p class="eyebrow">Data-driven methods</p>
   <h2>Patterns in Data: SVD and PCA</h2>
   <p class="big">How many different patterns does a table of data contain?</p>
   {{fig:stack}}
@@ -200,13 +201,45 @@
 </section>
 
 <!-- ===================================================== least squares ===================================================== -->
+<section class="page" id="n-rows" data-title="Samples in rows, or samples in columns?">
+  <h2>Samples in rows, or samples in columns?</h2>
+  <div class="r"><div>
+    <p>Up to here each <b>column</b> was one sample: the pressures at one angle. In week 1 the airfoil noise had one sample in each <b>row</b>, and <code>scikit-learn</code>, PyTorch and most tables do the same. Both are right. They are transposes of each other, and \(\mathbf U\) and \(\mathbf V\) change their places:</p>
+    {{eq:turn}}
+  </div><aside>The singular values are the same in both cases. Only the names of the two sides change.</aside></div>
+  <table class="words"><thead><tr><th scope="col">PCA</th><th scope="col">Samples are columns (fields, POD, DMD)</th><th scope="col">Samples are rows (tables, regression)</th></tr></thead><tbody>
+    <tr><th scope="row">Shape</th><td>quantities × samples</td><td>samples × quantities</td></tr>
+    <tr><th scope="row">Take off</th><td>the mean of each row<br><code>X - X.mean(axis=1, keepdims=True)</code></td><td>the mean of each column<br><code>X - X.mean(axis=0)</code></td></tr>
+    <tr><th scope="row">Covariance, \(n\) samples</th><td>\(\mathbf X'\mathbf X'^{\mathsf T}/(n-1)\)</td><td>\(\mathbf X'^{\mathsf T}\mathbf X'/(n-1)\)</td></tr>
+    <tr><th scope="row">Directions</th><td>columns of \(\mathbf U\)</td><td>columns of \(\mathbf V\), the rows of <code>Vt</code></td></tr>
+    <tr><th scope="row">Scores</th><td>\(\mathbf U^{\mathsf T}\mathbf X'=\boldsymbol\Sigma\mathbf V^{\mathsf T}\)</td><td>\(\mathbf X'\mathbf V=\mathbf U\boldsymbol\Sigma\)</td></tr></tbody></table>
+  <h3>Example 3: the same data both ways</h3>
+  <div class="r"><div>
+    <p class="problem">Three samples of two quantities are \((1,2)\), \((3,2)\) and \((5,5)\). Find the variances and the covariance with both conventions.</p>
+    <p>The means are 3 and 3. With samples as columns,</p>
+    <div class="eq">\[ \mathbf X'=\begin{bmatrix}-2&amp;0&amp;2\\-1&amp;-1&amp;2\end{bmatrix},\qquad\tfrac12\mathbf X'\mathbf X'^{\mathsf T}=\begin{bmatrix}4&amp;3\\3&amp;3\end{bmatrix} \]</div>
+    <p>With samples as rows, the table is \(\mathbf X'^{\mathsf T}\), and the product \(\tfrac12(\mathbf X'^{\mathsf T})^{\mathsf T}\,\mathbf X'^{\mathsf T}\) is the same matrix. The wrong product, \(\tfrac12\mathbf X'^{\mathsf T}\mathbf X'\), has the size \(3\times3\): one row for each sample. <b>The size tells you which one you have:</b> a covariance matrix has one row for each quantity.</p>
+    <div class="key"><b>Before every SVD,</b> write next to the matrix what a column is and what a row is. A mean taken along the wrong axis gives no error message, only a wrong result.</div>
+  </div><aside>For scikit-learn: <code>PCA().fit(X)</code> expects samples in rows and subtracts the mean itself. If your columns are snapshots, give it <code>X.T</code>.</aside></div>
+</section>
+
+<section class="slide" id="s-rows" data-title="Samples in rows or columns?">
+  <h2>What is a row, what is a column?</h2>
+  <table class="words"><thead><tr><th scope="col">PCA</th><th scope="col">Samples are columns</th><th scope="col">Samples are rows</th></tr></thead><tbody>
+    <tr><td>Used for</td><td>fields, POD, DMD</td><td>tables, regression, scikit-learn</td></tr>
+    <tr><td>Take off the mean of</td><td>each row</td><td>each column</td></tr>
+    <tr><td>Directions</td><td>columns of \(\mathbf U\)</td><td>columns of \(\mathbf V\)</td></tr>
+    <tr><td>Scores</td><td>\(\boldsymbol\Sigma\mathbf V^{\mathsf T}\)</td><td>\(\mathbf U\boldsymbol\Sigma\)</td></tr></tbody></table>
+  <p class="ask">Your covariance matrix has the size 1503 × 1503, and the table has 5 quantities. What happened?</p>
+</section>
+
 <section class="page" id="n-lsq" data-title="Linear systems and the condition number">
   <h2>Linear systems and the condition number</h2>
   <div class="r"><div>
-    <p>A system \(\mathbf A\boldsymbol c\approx\boldsymbol y\) with more equations than unknowns has in general no exact solution. We take the \(\boldsymbol c\) with the smallest error \(\|\mathbf A\boldsymbol c-\boldsymbol y\|_2\). This is <b>least squares</b>, the subject of the next section. With \(\mathbf A=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) the solution can be read off term by term:</p>
+    <p>A system \(\mathbf A\boldsymbol c\approx\boldsymbol y\) with more equations than unknowns has in general no exact solution. We take the \(\boldsymbol c\) with the smallest error \(\|\mathbf A\boldsymbol c-\boldsymbol y\|_2\). This is <b>least squares</b>, the subject of week 3. With \(\mathbf A=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) the solution can be read off term by term:</p>
     {{eq:pinv}}
     <p>The data are projected on \(\boldsymbol u_j\), divided by \(\sigma_j\), and turned into coefficients along \(\boldsymbol v_j\). A small \(\sigma_j\) amplifies every error in \(\boldsymbol y\). This is why the condition number \(\kappa=\sigma_1/\sigma_n\) matters. If some \(\sigma_j\) is zero, leave its term out. The result is the shortest of all solutions, and the matrix that produces it is the <b>pseudoinverse</b>.</p>
-  </div><aside>Ridge regression, in the next section, multiplies each term by \(\sigma_j^2/(\sigma_j^2+\lambda)\). Leaving out small \(\sigma_j\) is the same idea with a sharp limit.</aside></div>
+  </div><aside>Ridge regression, in the section on least squares, multiplies each term by \(\sigma_j^2/(\sigma_j^2+\lambda)\). Leaving out small \(\sigma_j\) is the same idea with a sharp limit.</aside></div>
   <div class="key"><b>To remember.</b>
     <ol><li>The SVD writes a matrix as \(\sum\sigma_j\boldsymbol u_j\boldsymbol v_j^{\mathsf T}\), the largest pattern first.</li><li>The first \(r\) terms are the best approximation of rank \(r\), and the error is \(\sqrt{\sum_{j&gt;r}\sigma_j^2}\).</li><li>PCA is the SVD after the mean has been subtracted. The variances are \(\sigma_j^2/(n-1)\).</li><li>The patterns are directions of large variance. They need not be separate physical mechanisms.</li></ol></div>
   <h3>What the patterns are not</h3>

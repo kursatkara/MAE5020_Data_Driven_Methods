@@ -1,0 +1,61 @@
+<section class="page" id="n-idea" data-title="The project and its dates">
+  <div class="first">
+  <p class="eyebrow">Course information</p>
+  <h1>Your Project</h1>
+  <dl class="facts"><div><dt>Who</dt><dd>Each student alone, if possible on a question from their own research.</dd></div><div><dt>Aim</dt><dd>Test an algorithm or an idea that is meant for large, realistic problems on a small version of one.</dd></div><div><dt>Data</dt><dd>Public, synthetic or released in writing. About 100 MB or less.</dd></div></dl>
+  </div>
+  <h2>The steps</h2>
+  <table class="words"><thead><tr><th scope="col">Due</th><th scope="col">Step</th><th scope="col">What you hand in</th></tr></thead><tbody>
+    <tr><td>Wed, Feb 3</td><th scope="row">Proposal</th><td>one page with the questions of the <a class="inl" href="#n-template">template</a>. The method is only a candidate</td></tr>
+    <tr><td>Wed, Feb 17</td><th scope="row">Revision 1</th><td>answers to the comments, the data loaded and plotted in a notebook, the score of one simple baseline</td></tr>
+    <tr><td>Wed, Mar 3</td><th scope="row">Final proposal</th><td>the method, the baseline to beat, the measure of error, the division of the data. For a method that is taught after week 9, also a small working example</td></tr>
+    <tr><td>Wed, Mar 24</td><th scope="row">Progress report 1</th><td>the result of the baseline and the first run of the method, or the small example of a later method</td></tr>
+    <tr><td>Wed, Apr 14</td><th scope="row">Progress report 2</th><td>the comparison with the baseline on data that were not used for training</td></tr>
+    <tr><td>Wed, Apr 28</td><th scope="row">Check in class</th><td>failures, uncertainty and what is left. Nothing to hand in</td></tr>
+    <tr><td>Wed, May 5</td><th scope="row">Report and talk</th><td>the report, a notebook that makes its figures, and a recording of about 10 minutes</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The final report states the valid range, the uncertainty, the total cost including the training data, and what would change at full size: cost, memory, noise and missing physics.</p>
+    <div class="key">A method that does not beat the baseline is a good result if the comparison is fair.</div>
+  </div><aside>Everything is submitted in Canvas. Project data and talks never go on this public site.</aside></div>
+</section>
+
+<section class="page" id="n-template" data-title="The proposal on one page">
+  <h2>The proposal on one page</h2>
+  <p>Answer each question in one to three sentences. On the right is an example.</p>
+  <table class="words"><thead><tr><th scope="col">Question</th><th scope="col">Example</th></tr></thead><tbody>
+    <tr><td><b>Question.</b> What do you want to predict, find or explain?</td><td>How many flights are left before a turbofan fails?</td></tr>
+    <tr><td><b>Use and risk.</b> Who acts on the result, how much error is acceptable, what does a wrong answer cause?</td><td>A maintenance planner. About 15 flights. A prediction that is too late can mean a failure in service, one that is too early a wasted overhaul.</td></tr>
+    <tr><td><b>Data source and type.</b> Where from? Measured or simulated? Table, series, images, fields?</td><td>C-MAPSS, NASA Open Data Portal. Simulated time series of sensors.</td></tr>
+    <tr><td><b>Size and format.</b> Samples, variables, MB, subset?</td><td>Text files, 45 MB in total. I use the subset FD001 with 100 engines.</td></tr>
+    <tr><td><b>Permission.</b> Which license, or whose written release?</td><td>Public page of NASA, license “not specified”. I use the data, link to the page and share no copy.</td></tr>
+    <tr><td><b>Existing work.</b> What exists, who made it, what will be new?</td><td>Many published models. New: a test with few labeled engines.</td></tr>
+    <tr><td><b>Baseline.</b> Which simple method must the new one beat?</td><td>A linear regression on averages of the last 30 flights.</td></tr>
+    <tr><td><b>Method,</b> a candidate, and the large problem that it is meant for.</td><td>A random forest, then a small network. Meant for a fleet with thousands of engines.</td></tr>
+    <tr><td><b>Success.</b> Which error, and which whole group is held out?</td><td>Root mean square error in flights, on 20 whole engines.</td></tr>
+    <tr><td><b>Plan and fallback.</b> What is done by each date, and what remains if it fails?</td><td>Baseline by Feb 17, forest by Mar 24. Fallback: a study of the baseline with fewer engines.</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>A proposal is manageable if you can download the data today, if the baseline runs within two weeks, and if one training fits in a Colab session.</p>
+  </div></div>
+</section>
+
+<section class="page" id="n-ideas" data-title="Ideas, if you have none">
+  <h2>Ideas, if you have none</h2>
+  <table class="words"><thead><tr><th scope="col">Idea</th><th scope="col">Baseline, then method</th><th scope="col">Data</th></tr></thead><tbody>
+    <tr><th scope="row">Remaining life of a turbofan</th><td>linear regression, then a forest and a small network</td><td>C-MAPSS</td></tr>
+    <tr><th scope="row">Bearing faults from vibration</th><td>a threshold on the level, then spectra with a forest</td><td>synthetic vibration with a known fault</td></tr>
+    <tr><th scope="row">A foundation model for time series on engine data</th><td>trees on features made by hand, then a regression on the frozen features of Chronos-2 (<a class="inl" href="https://arxiv.org/abs/2510.15821">Ansari et al. 2025</a>)</td><td>C-MAPSS</td></tr>
+    <tr><th scope="row">A flow field from few sensors with a diffusion model</th><td>gappy POD, then a diffusion model guided by the sensors (<a class="inl" href="https://doi.org/10.1016/j.jcp.2023.111972">Shu et al. 2023</a>)</td><td>two-dimensional turbulence, cut to a small set</td></tr></tbody></table>
+  <p class="note">The last two are close to current research. Expect a negative result, and plan for it.</p>
+  <p>More topics: aging of batteries with error bars that hold on new cells; anomalies in the telemetry of a satellite by PCA and by an autoencoder; fatigue damage in panels of carbon fiber; land cover from satellite images. Where to find data is in <a class="inl" href="../learn/dimensionless-groups.html#n-sources">Units and Dimensionless Groups</a>.</p>
+  <h2>If your method comes late in the course</h2>
+  <div class="r"><div>
+    <p>Some methods are taught after the final proposal of March 3. If you choose one of them, read its section early and show a small working example by then:</p>
+  </div><aside>These sections are written and open now. Sequence models and convolutional networks are still in preparation. Ask before you choose one.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Method</th><th scope="col">Taught</th><th scope="col">Read by the end of February</th></tr></thead><tbody>
+    <tr><td>Dynamic mode decomposition</td><td>Mar 29</td><td><a class="inl" href="../learn/dynamic-mode-decomposition.html">Dynamic Mode Decomposition</a></td></tr>
+    <tr><td>Equations from data, SINDy</td><td>Apr 5</td><td><a class="inl" href="../learn/governing-equations.html">Discovering Governing Equations</a></td></tr>
+    <tr><td>Autoencoders</td><td>Apr 14</td><td><a class="inl" href="../learn/autoencoders.html">Autoencoders</a></td></tr>
+    <tr><td>Physics-informed networks, neural operators (extension)</td><td>Apr 21</td><td><a class="inl" href="../learn/physics-informed-networks.html">Physics-Informed Networks</a>, <a class="inl" href="../learn/neural-operators.html">Neural Operators</a></td></tr>
+    <tr><td>Surrogate models, digital twins</td><td>Apr 26</td><td><a class="inl" href="../learn/surrogate-models.html">Surrogate Models</a>, <a class="inl" href="../learn/data-assimilation.html">Digital Twins and Data Assimilation</a></td></tr></tbody></table>
+  <div class="lines"><span>My question, my data, my baseline</span></div>
+</section>

@@ -3,7 +3,7 @@
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
   <div class="first">
-    <p class="eyebrow">Data-driven aerodynamics</p>
+    <p class="eyebrow">Data-driven methods</p>
     <h1>Gaussian Processes and Multifidelity Models</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>Graduate. The first five pages are also for advanced undergraduates.</dd></div>
@@ -23,7 +23,7 @@
 </section>
 
 <section class="slide title" id="s-title" data-title="Gaussian processes and multifidelity models">
-  <p class="eyebrow">Data-driven aerodynamics</p>
+  <p class="eyebrow">Data-driven methods</p>
   <h2>Gaussian Processes and Multifidelity Models</h2>
   <p class="big">A curve through a few points that knows where it is guessing</p>
   {{fig:four}}
@@ -66,7 +66,7 @@
     {{eq:mean}}
     {{eq:var}}
     <p>The estimate is a <b>weighted sum of the data</b>, with weights that depend on the distances. The variance does not contain \(\boldsymbol y\) at all. It depends only on where we measured, so it can be computed before the measurement.</p>
-  </div><aside>\(m_0\) is the expected value before the data, here the mean of the runs. \(\delta_{ij}\) is 1 for \(i=j\) and otherwise 0.</aside></div>
+  </div><aside>\(m_0\) is the expected value before the data, here the mean of the runs. \(\delta_{ij}\) is 1 for \(i=j\) and otherwise 0.<br><br>\(v\) is the variance of the curve without noise, and the bands in the figures show \(\pm2\sqrt v\). A new <b>measurement</b> has the variance \(v+\sigma^2\). Use this one to check a band with new data.</aside></div>
   <div class="key">
     <h3>To remember</h3>
     <p>Close to data, \(v\approx\sigma^2\) or less. Far from data, \(m\to m_0\) and \(v\to s^2\): the process forgets the data and says so.</p>
@@ -232,6 +232,38 @@
 
 <section class="slide" id="s-board" data-title="Empty slide">
   <div class="space all"><span>Work space</span></div>
+</section>
+
+<section class="page" id="n-package" data-title="Extension: with a library">
+  <p class="eyebrow">Extension</p>
+  <h2>The same with GPyTorch</h2>
+  <div class="r"><div>
+    <p>GPyTorch builds Gaussian processes from PyTorch, so it can use a GPU and be combined with networks. For small tables scikit-learn is simpler. Install it with <code>!pip install gpytorch==1.15.2</code>.</p>
+  </div></div>
+<pre class="code">import torch, gpytorch
+torch.manual_seed(0)
+x = torch.linspace(0, 1, 30)
+y = torch.sin(6*x) + 0.1*torch.randn(30)
+class GP(gpytorch.models.ExactGP):
+    def __init__(self, x, y, noise):
+        super().__init__(x, y, noise)
+        self.mean = gpytorch.means.ConstantMean()
+        self.cov = gpytorch.kernels.ScaleKernel(gpytorch.kernels.RBFKernel())
+    def forward(self, x):
+        return gpytorch.distributions.MultivariateNormal(self.mean(x), self.cov(x))
+noise = gpytorch.likelihoods.GaussianLikelihood(); gp = GP(x, y, noise)
+loss = gpytorch.mlls.ExactMarginalLogLikelihood(noise, gp)
+step = torch.optim.Adam(gp.parameters(), lr=0.1)
+for _ in range(200):
+    step.zero_grad(); L = -loss(gp(x), y); L.backward(); step.step()
+gp.eval(); noise.eval()
+with torch.no_grad():
+    f = gp(torch.tensor([0.5])); new = noise(f)
+print(f.mean, f.stddev, new.stddev, noise.noise.sqrt())</pre>
+  <div class="r"><div>
+    <p>At \(x=0.5\) the mean is 0.154 and the true value \(\sin3=0.141\). The standard deviation is 0.031 for the curve and 0.089 for a new reading, which contains the noise. Report the one that belongs to your question.</p>
+  </div><aside>Write the method yourself first, then use the library. Test both on data with a known answer, as here.<br><br>The points are a sine with noise of standard deviation 0.1.</aside></div>
+  <div class="lines"><span>What I compared with my own code</span></div>
 </section>
 
 <!-- ===================================================== practice ===================================================== -->

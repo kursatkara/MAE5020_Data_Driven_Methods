@@ -14,5 +14,6 @@ module.exports = ({ FIG, NU, LADSON }) => {
   { const k = M => { const s = NU.svd(M).s; return s[0] / s[1]; }; put('p4.k', k([[1, 10], [1, 11], [1, 12]]), 0); put('p4.c', k([[1, -1], [1, 0], [1, 1]]), 3); }
   { const F = fit([0, 2, 4, 6], [0.21, 0.44, 0.64, 0.87], 1); put('p5.loo', F.loo, 4); put('p5.rms', F.rms, 4); }
   put('p6.a', 2.18 / 22, 4);
+  { const F = require('../../shared/fair.js'), t = F.table(); for (const k in t) t[k].forEach((e, j) => put(`g.${k}${j}`, e, 2)); v['g.rows'] = String(F.rows.length).replace(/(\d)(\d{3})$/, '$1,$2'); put('g.tests', F.groups('test').length, 0); put('g.chords', F.groups('chord').length, 0); }
   return v;
 };

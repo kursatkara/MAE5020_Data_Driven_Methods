@@ -1,37 +1,128 @@
 [
  {
-  "title": "The shape of a table", "level": "warm-up",
+  "title": "The shape of a table",
+  "level": "warm-up",
   "text": "<p>A flight test records seven signals, 20 times per second for two minutes. Each sampling time is one row. How many rows does the table have, and how many kilobytes does it need with 8 bytes for each number (1 kB = 1000 bytes)?</p>",
-  "parts": [ { "label": "\\(m\\)", "unit": "", "ans": 2400, "tol": 0.001 }, { "label": "Size", "unit": "kB", "ans": 134.4, "tol": 0.01 } ],
-  "hints": [ "Two minutes are 120 s.", "Size = rows × columns × bytes per number." ],
+  "parts": [
+   {
+    "label": "\\(m\\)",
+    "unit": "",
+    "ans": 2400,
+    "tol": 0.001
+   },
+   {
+    "label": "Size",
+    "unit": "kB",
+    "ans": 134.4,
+    "tol": 0.01
+   }
+  ],
+  "hints": [
+   "Two minutes are 120 s.",
+   "Size = rows × columns × bytes per number."
+  ],
   "solution": "<p>\\(m=20\\cdot120=\\mathbf{2400}\\) rows and \\(n=7\\) columns. The size is \\(2400\\cdot7\\cdot8\\) bytes \\(=\\mathbf{{{v:p1.k}}}\\) kB. If the time is stored as well, it is an eighth column. Say so in the data table.</p>"
  },
  {
-  "title": "A code for a missing value", "level": "warm-up",
+  "title": "A code for a missing value",
+  "level": "warm-up",
   "text": "<p>A file has 20 pressure readings in kPa. Eighteen of them are 101.3. Two sensors did not answer, and the logger wrote \\(-999\\). Which mean does a program give that does not know this code? How many readings should it use?</p>",
-  "parts": [ { "label": "Wrong mean", "unit": "kPa", "ans": -8.73, "tol": 0.005 }, { "label": "Readings to use", "unit": "", "ans": 18, "tol": 0.001 } ],
-  "hints": [ "Add all 20 numbers as they stand in the file.", "\\(18(101.3)+2(-999)=-174.6\\)" ],
+  "parts": [
+   {
+    "label": "Wrong mean",
+    "unit": "kPa",
+    "ans": -8.73,
+    "tol": 0.005
+   },
+   {
+    "label": "Readings to use",
+    "unit": "",
+    "ans": 18,
+    "tol": 0.001,
+    "slips": [
+     [
+      20,
+      "This is the number of all readings. The readings with the code are not measured values."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Add all 20 numbers as they stand in the file.",
+   "\\(18(101.3)+2(-999)=-174.6\\)"
+  ],
   "solution": "<p>The wrong mean is \\(-174.6/20=\\mathbf{{{v:p2.m}}}\\) kPa. A negative absolute pressure is impossible, so this error is easy to see. With one missing value in 1000 the mean would be 100.2 kPa, and nobody would notice. The right mean uses the <b>18</b> real readings. Replace the code by “not a number” as soon as you read the file, and count how many there were.</p>"
  },
  {
-  "title": "Snapshots of a simulation", "level": "standard",
+  "title": "Snapshots of a simulation",
+  "level": "standard",
   "text": "<p>A large eddy simulation stores three velocity components and the pressure at 20 million cells, 600 times, with 4 bytes for each number. You want the snapshot matrix \\(\\mathbf S\\). How many rows does it have, in millions, and how large is it in gigabytes (1 GB = \\(10^9\\) bytes)?</p>",
-  "parts": [ { "label": "\\(N\\)", "unit": "million", "ans": 80, "tol": 0.001 }, { "label": "Size", "unit": "GB", "ans": 192, "tol": 0.01 } ],
-  "hints": [ "Each snapshot is one column. All its variables stand below each other.", "Four variables at 20 million cells." ],
+  "parts": [
+   {
+    "label": "\\(N\\)",
+    "unit": "million",
+    "ans": 80,
+    "tol": 0.001
+   },
+   {
+    "label": "Size",
+    "unit": "GB",
+    "ans": 192,
+    "tol": 0.01
+   }
+  ],
+  "hints": [
+   "Each snapshot is one column. All its variables stand below each other.",
+   "Four variables at 20 million cells."
+  ],
   "solution": "<p>\\(N=4\\cdot20\\) million \\(=\\mathbf{80}\\) million rows and \\(K=600\\) columns. The size is \\(80\\cdot10^6\\cdot600\\cdot4\\) bytes \\(=\\mathbf{{{v:p3.GB}}}\\) GB. This does not fit into the memory of a free Colab machine. But \\(\\mathbf S\\) has only 600 columns, and the matrix \\(\\mathbf S^{\\mathsf T}\\mathbf S\\) is \\(600\\times600\\). The method of snapshots in week 5 uses this. The pressure and the velocity have different units, so they have to be scaled before they stand in one column.</p>"
  },
  {
-  "title": "Hold out tests, not rows", "level": "standard",
+  "title": "Hold out tests, not rows",
+  "level": "standard",
   "text": "<p>We keep 20 of the 106 tests of the noise table for the final check of our models. Which share of the tests is this? A classmate keeps 20 percent of the rows, chosen at random, instead. A test has 14 rows on average. What is the chance that all 14 rows of one test land in the training data, so that this test is not split?</p>",
-  "parts": [ { "label": "Share", "unit": "%", "ans": 18.868, "tol": 0.01 }, { "label": "Chance", "unit": "%", "ans": 4.398, "tol": 0.02 } ],
-  "hints": [ "Each row stays in the training data with the probability 0.8.", "All 14 rows: \\(0.8^{14}\\)." ],
+  "parts": [
+   {
+    "label": "Share",
+    "unit": "%",
+    "ans": 18.868,
+    "tol": 0.01
+   },
+   {
+    "label": "Chance",
+    "unit": "%",
+    "ans": 4.398,
+    "tol": 0.02
+   }
+  ],
+  "hints": [
+   "Each row stays in the training data with the probability 0.8.",
+   "All 14 rows: \\(0.8^{14}\\)."
+  ],
   "solution": "<p>The share is \\(20/106=\\mathbf{{{v:p4.b}}}\\)%. For the random rows the chance is \\(0.8^{14}=\\mathbf{4.4}\\)%. So about 95% of the tests have rows on both sides. A model then only has to fill the gap in a curve of which it knows most points. We return to this in week 3.</p>"
  },
  {
-  "title": "All distances at once", "level": "challenge",
+  "title": "All distances at once",
+  "level": "challenge",
   "text": "<p>Extension. The matrix of all distances between \\(m\\) rows has \\(m^2\\) entries of 8 bytes. How large is it in gigabytes for \\(m=100{,}000\\) (1 GB = \\(10^9\\) bytes)? What is the largest \\(m\\), in thousands, for which it fits into 8 GB?</p>",
-  "parts": [ { "label": "Size", "unit": "GB", "ans": 80, "tol": 0.005 }, { "label": "Largest \\(m\\)", "unit": "thousand", "ans": 31.623, "tol": 0.01 } ],
-  "hints": [ "\\(m^2=10^{10}\\)", "\\(8m^2=8\\cdot10^9\\)" ],
+  "parts": [
+   {
+    "label": "Size",
+    "unit": "GB",
+    "ans": 80,
+    "tol": 0.005
+   },
+   {
+    "label": "Largest \\(m\\)",
+    "unit": "thousand",
+    "ans": 31.623,
+    "tol": 0.01
+   }
+  ],
+  "hints": [
+   "\\(m^2=10^{10}\\)",
+   "\\(8m^2=8\\cdot10^9\\)"
+  ],
   "solution": "<p>\\(8\\cdot10^{10}\\) bytes \\(=\\mathbf{{{v:p5.GB}}}\\) GB. For 8 GB, \\(m=\\sqrt{10^9}=\\mathbf{31.6}\\) thousand. Ten times as many rows need 100 times as much memory. Code without loops is fast, but it builds the whole matrix at once. For more rows, work through blocks of rows and keep only what you need, such as the nearest neighbor of each row.</p>"
  }
 ]

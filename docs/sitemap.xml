@@ -2,10 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/about.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/course.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/project.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/starting-check.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/python-primer.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/averages-and-scatter.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/matrices-and-oscillations.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/derivatives-and-gradients.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/four-cases.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/paths/mae-5020.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/data-as-a-matrix.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/dimensionless-groups.html</loc></url>

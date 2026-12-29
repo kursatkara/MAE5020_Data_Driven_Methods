@@ -1,7 +1,7 @@
 {
  "airfoil-noise": {
   "missing": "The levels are scaled values in one-third octave bands. The table does not contain the errors of the measurement, and not every chord was tested at every angle.",
-  "compared": "All points are measured values of a wind-tunnel test. Nothing is fitted."
+  "compared": "The frequencies and levels are measured values of a wind-tunnel test. The angles are corrected for the open jet, and the displacement thickness was calculated with a fit of the report."
  },
  "match-the-model": {
   "missing": "Walls, supports, the roughness of the model and the turbulence of the tunnel are left out. They matter in a real test, also when both groups agree.",

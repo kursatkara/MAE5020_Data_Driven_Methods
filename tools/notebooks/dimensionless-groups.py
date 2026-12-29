@@ -7,8 +7,8 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 
 1. Units: a test that a program can do
 2. Four spheres, one curve
-3. Groups from the null space
-4. The same with the SVD
+3. Extension: groups from the null space
+4. Extension: the same with the SVD
 5. Model and flight
 6. The groups of airfoil noise
 7. Homework 1, part B
@@ -110,7 +110,9 @@ assert np.allclose(w[:2], 2, atol=0.1)
 md(r"""
 The data find nearly 2 and 2. The units say exactly 2 and 2, and without any test.
 
-## 3. Groups from the null space
+## 3. Extension: groups from the null space
+
+Parts 3 and 4 belong to the extension page of the notes. For the core, run the cells and read only the printed groups: they are the ones that you find by hand.
 
 A product of powers $\prod_j q_j^{w_j}$ has no dimension exactly when $\mathbf A\boldsymbol w=\boldsymbol 0$. The number of groups is $k-r$, with $r=\operatorname{rank}\mathbf A$. SymPy calculates with fractions, so that the exponents can be read.
 """)
@@ -135,7 +137,7 @@ _ = groups("rho", "U", "D", "F", "mu", "a")   # the sphere at high speed: a is t
 md(r"""
 The order matters: the quantities at the front are used to remove the dimensions. Every basis is correct, but some are easier to interpret.
 
-## 4. The same with the SVD
+## 4. Extension: the same with the SVD
 
 `null_space` of SciPy uses the SVD. It gives an orthonormal basis, which spans the same space but has no whole numbers. It is good for checks.
 """)
@@ -180,7 +182,7 @@ Pressure raises the Reynolds number and the load on the model. Cold gas raises t
 
 ## 6. The groups of airfoil noise
 
-We take $\nu=1.5\times10^{-5}$ m²/s and $a=340$ m/s. The table does not give them.
+We take $\nu=1.5\times10^{-5}$ m²/s and $a=340$ m/s. The values of the thickness, which were calculated, fit best with $\nu=1.45\times10^{-5}$ m²/s.
 """)
 code(r"""
 df = pd.read_csv(find("airfoil_self_noise.dat"), sep=r"\s+", header=None, names=["f", "alpha", "c", "U", "delta", "L"])
@@ -199,7 +201,7 @@ plt.tight_layout(); plt.show()
 md(r"""
 At the low speed one group explains the peaks. At the high speed it does not.
 
-**What groups cannot do.** The logarithms of $\mathrm{St},\mathrm{Re},M,\delta^*/c$ are sums of those of $f,c,U,\delta^*$. A fit with all quadratic terms has the same error in both forms:
+**What groups cannot do.** The logarithms of $\mathrm{St},\mathrm{Re},M,\delta^*/c$ are sums of those of $f,c,U,\delta^*$. A least-squares fit with all quadratic terms has the same error in both forms:
 """)
 code(r"""
 def fit_error(columns):
@@ -221,10 +223,18 @@ Only the last lines can teach us something: which group can be left out, and at 
 
 ## 7. Homework 1, part B
 
-1. **By hand, then by code.** The drag $F$ of a flat plate depends on its length $L$, width $W$, the density, the viscosity and the speed. Find the groups on paper. Add `L` and `W` to `DIM` and check them.
+**Core**
+
+0. **In the playground.** Solve the challenge of [Match the Model](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/match-the-model.html#challenge). Write one sentence that says which change you made and what it costs.
+
+1. **By hand, then by code.** The drag $F$ of a flat plate depends on its length $L$, width $W$, the density, the viscosity and the speed. Find the groups on paper. Then add `L` and `W` to `DIM` and check each group with `dimension`.
 2. **A forgotten quantity.** Leave the viscosity out of the sphere problem. How many groups remain, and what does the result say about the drag coefficient? For which range of the plot in part 2 is this nearly true?
+
+**Extension**
+
 3. **Another basis.** Find the exponents that turn the two groups of the sphere into $F/(\mu UD)$. Plot this group against $\mathrm{Re}$ for the synthetic data.
 4. **Your own problem.** List the quantities of a problem from your research with their dimensions, and find the groups. Which one could you leave out?
-5. **A data source.** Choose one public data set of less than 100 MB. State its source, type, size, units, groups of rows, and license.
-6. **Extension.** Search for $b$ and $c$ in part 2 by least squares with errors of 30% instead of 3%, for 200 random starts of the generator. How much do they scatter? What do the units give you that the data cannot?
+5. **Units against data.** Search for $b$ and $c$ in part 2 by least squares with errors of 30% instead of 3%, for 200 random starts of the generator. How much do they scatter? What do the units give you that the data cannot?
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it.
 """)
