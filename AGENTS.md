@@ -220,6 +220,7 @@ Some notes below still describe parts that only Open Aerodynamics has.
 ## Added for this course
 
 - `src/schedule.json`: one entry per week. `classes` holds `[date, topic]` pairs, `pages` the slugs from "Basics", `soon` what is not written yet; also `homework`, `paper`, `project`, `due`, `note`,
+  `homework_due` at the top is the time on Friday of the same week; the date is calculated in `build.js`.
   `read` (what to read before which class), `book` (sections of Brunton and Kutz), `order`, `tasks` (where the homework stands), `checks` (what the short checks cover), `extensions` (optional pages of the week).
   The box above a section ("Week 3. Core, with …") and the levels in the menu are calculated from it in `build.js`.
 - **One set of column names** (`f_Hz`, `alpha_deg`, `chord_m`, `speed_m_s`, `delta_m`, `level_dB`) in every page and notebook, and one table of symbols: `src/start/course.html#n-notation`.
