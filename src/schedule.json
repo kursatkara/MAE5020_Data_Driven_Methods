@@ -129,9 +129,9 @@
     ]
    ],
    "sections": [
+    "eigenvalues-and-eigenvectors",
     "svd-and-pca"
    ],
-   "soon": "eigenvalues and eigenvectors",
    "homework": "Short: one 2 × 2 eigenvalue problem by hand, and a photo of shock waves compressed by the SVD",
    "due": "Project proposal, Feb 3",
    "paper": "Tibshirani 1996, the lasso",
@@ -144,7 +144,7 @@
      "svd-and-pca"
     ]
    ],
-   "order": "Patterns in Data up to “How many modes?” before Wednesday, the rest after it, with its notebook. The core tasks of homework 4. The paper. Submit the project proposal."
+   "order": "Eigenvalues and Eigenvectors, with its notebook, before Wednesday. Patterns in Data up to “How many modes?”. The core tasks of homework 4; the first one is an eigenvalue problem by hand. The paper. Submit the project proposal."
   },
   {
    "week": 5,
@@ -461,6 +461,7 @@
     "dimensionless-groups": "units, the number of groups, what a group says",
     "averages-and-noise": "mean, standard deviation, covariance, standard error",
     "least-squares": "a line by hand, training and test on whole groups, a leak",
+    "eigenvalues-and-eigenvectors": "eigenvalues of a 2 × 2 matrix, symmetric matrices",
     "svd-and-pca": "the SVD of a 2 × 2 matrix, energy and rank"
    },
    "sections": [
@@ -468,6 +469,7 @@
     "dimensionless-groups",
     "averages-and-noise",
     "least-squares",
+    "eigenvalues-and-eigenvectors",
     "svd-and-pca"
    ]
   },

@@ -75,7 +75,14 @@
   ["How long is the final report?","start/project#n-report"],
   ["Do I know enough Python for this course?","start/starting-check#n-python"],
   ["How do I read a CSV file with pandas?","start/python-primer#n-pandas"],
-  ["What is an eigenvalue?","start/matrices-and-oscillations"],
+  ["What is an eigenvalue?","learn/eigenvalues-and-eigenvectors"],
+  ["How do I find eigenvalues by hand?","learn/eigenvalues-and-eigenvectors#n-find"],
+  ["Why are the eigenvectors of a symmetric matrix perpendicular?","learn/eigenvalues-and-eigenvectors#n-symmetric"],
+  ["Principal stresses and Mohr's circle","learn/eigenvalues-and-eigenvectors#n-stress"],
+  ["What is a unitary transformation?","learn/eigenvalues-and-eigenvectors#n-turns"],
+  ["What are the phugoid and the short period of an airplane?","learn/eigenvalues-and-eigenvectors#n-jet"],
+  ["Should I use eig or eigh in NumPy?","learn/eigenvalues-and-eigenvectors#n-computer"],
+  ["Why can a stable system grow first?","learn/eigenvalues-and-eigenvectors#n-transient"],
   ["What does the bold letter X mean, list of symbols?","start/course#n-notation"]
  ],
  "short": [

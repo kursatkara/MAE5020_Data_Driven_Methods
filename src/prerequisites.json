@@ -14,8 +14,13 @@
   "matrix multiplication": "start/matrices-and-oscillations",
   "derivatives": "start/derivatives-and-gradients"
  },
+ "eigenvalues-and-eigenvectors": {
+  "Matrix multiplication": "start/matrices-and-oscillations",
+  "complex numbers": "start/matrices-and-oscillations#n-complex"
+ },
  "svd-and-pca": {
-  "Matrix multiplication": "start/matrices-and-oscillations"
+  "Matrix multiplication": "start/matrices-and-oscillations",
+  "Eigenvalues": "eigenvalues-and-eigenvectors"
  },
  "proper-orthogonal-decomposition": {
   "The SVD and principal components": "svd-and-pca"
@@ -23,7 +28,7 @@
  "dynamic-mode-decomposition": {
   "Least squares": "least-squares",
   "the SVD": "svd-and-pca",
-  "eigenvalues": "start/matrices-and-oscillations",
+  "eigenvalues": "eigenvalues-and-eigenvectors",
   "complex numbers": "start/matrices-and-oscillations#n-complex"
  },
  "flow-from-sensors": {

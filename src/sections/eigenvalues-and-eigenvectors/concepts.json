@@ -1,0 +1,28 @@
+{
+ "questions": [
+  {
+   "ask": "You multiply many different vectors by the same matrix. What happens to most of them?",
+   "choices": [
+    {"text": "They keep their direction and get longer or shorter.", "reply": "This happens only to a few special ones. They are the subject of this section."},
+    {"text": "They are turned and change their length.", "reply": "Both at once. The few that are not turned tell us what the matrix does.", "right": true},
+    {"text": "They are turned, but keep their length.", "reply": "Only rotations and reflections do this. We meet them on the way."}
+   ]
+  },
+  {
+   "ask": "A rule takes the state of today to the state of tomorrow. You use it 100 times. What decides how the state looks in the end?",
+   "choices": [
+    {"text": "Mostly the state of the first day.", "reply": "The first day fixes how much of each direction there is. After 100 steps the direction with the largest factor has left all others behind."},
+    {"text": "The largest entry of the matrix.", "reply": "One entry says little. The entries work together, and the eigenvalues say how."},
+    {"text": "The direction that grows the most in one step without being turned.", "reply": "Its factor is the eigenvalue of the largest size, and it is raised to the power 100.", "right": true}
+   ]
+  },
+  {
+   "ask": "An airplane has eigenvalues with negative real parts only. Can a small disturbance still become larger for a while?",
+   "choices": [
+    {"text": "No, negative means that everything decays.", "reply": "Each eigenvector decays. But a sum of two that nearly cancel can grow while one of them fades faster than the other."},
+    {"text": "Yes, if the eigenvectors are far from perpendicular.", "reply": "The last part of the section shows a case that grows to ten times its size first.", "right": true},
+    {"text": "Only if the disturbance is large.", "reply": "The equation is linear, so the size of the disturbance plays no role. Its direction does."}
+   ]
+  }
+ ]
+}

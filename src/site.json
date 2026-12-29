@@ -160,6 +160,18 @@
    "summary": "A table of measurements as a matrix, and the few patterns inside it.",
    "sections": [
     {
+     "slug": "eigenvalues-and-eigenvectors",
+     "title": "Eigenvalues and Eigenvectors",
+     "summary": "The directions that a matrix only stretches, and what they say about stresses, repeated steps, growth and oscillation.",
+     "description": "Eigenvalues and eigenvectors for data-driven methods: by hand, powers of a matrix, symmetric matrices, principal stresses, orthogonal and unitary transformations, stability, and the modes of a Boeing 747. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "which-directions-stay",
+     "notebook": "notebooks/eigenvalues-and-eigenvectors.ipynb",
+     "scripts": [
+      "numerics.js",
+      "rule.js"
+     ]
+    },
+    {
      "slug": "svd-and-pca",
      "title": "Patterns in Data: SVD and PCA",
      "summary": "How to split a table of data into patterns ordered by size, keep the few that matter, and tell them from noise.",
@@ -510,6 +522,17 @@
    "scripts": [
     "numerics.js",
     "ladson.js"
+   ]
+  },
+  {
+   "slug": "which-directions-stay",
+   "title": "Which Directions Stay?",
+   "summary": "Change a matrix and turn a vector. Find the directions that are only stretched, and see when there are none.",
+   "description": "Interactive eigenvectors of a matrix with two rows: drag a vector around the circle, watch its image, find the directions that stay, and see what happens for symmetric matrices, turns and shears.",
+   "image_alt": "A circle and the ellipse that a matrix makes of it, with a vector, its image, and the two directions that stay",
+   "section": "eigenvalues-and-eigenvectors",
+   "scripts": [
+    "rule.js"
    ]
   },
   {

@@ -15,8 +15,8 @@ Some notes below still describe parts that only Open Aerodynamics has.
 - Examples from the courses of 2024, 2025 and 2026 (`kursatkara/MAE_5020_S24`, `MAE_5020_Spring_2025`, `MAE_5020_Spring_2026`), asked for by Kursat Kara on December 29, 2026:
   - On the site: bearings, blood samples, randomized SVD of Jupiter, eigenfaces and rotated rectangle (`svd-and-pca`); outlier with three norms, cement, minimum norm and L1 (`least-squares`); standing
     waves, complex toy, unknown record (`dynamic-mode-decomposition`); 2-3-2 network by hand, pitching moment (`neural-networks`); Lorenz (`governing-equations`); steady heat conduction and damped
-    oscillator (`physics-informed-networks`). `tools/make-classics.py` writes the data of the first group (`src/shared/classics.js`, `notebooks/data/bearings.csv`).
-  - Wait for their sections: 2 x 2 eigenvectors and unitary transformations (eigenvalues, week 4); gradient descent on convex and other surfaces, training as a dynamical system (optimization, week 6);
+    oscillator (`physics-informed-networks`); 2 x 2 eigenvectors, symmetric matrix from its eigenvectors and ball to ellipsoid (`eigenvalues-and-eigenvectors`). `tools/make-classics.py` writes the data of the first group (`src/shared/classics.js`, `notebooks/data/bearings.csv`).
+  - Wait for their sections: gradient descent on convex and other surfaces, training as a dynamical system (optimization, week 6);
     logistic map and double pendulum (signals and dynamical systems, week 10); MNIST with a plain and a convolutional network (convolutional networks, week 13).
   - Left out: Boston housing (removed from scikit-learn for its variable "B"), image alignment (the moving front shows the same), Pyro, the flow solver, Lightning.
 - Never put grades, student data or solutions of graded work into this repository.
@@ -37,7 +37,7 @@ Some notes below still describe parts that only Open Aerodynamics has.
 - `src/shared/`: `ink.js` (pen, other tools and storage), `insert.js` (dialogs for figures, equations and pictures), `aero.js` (the computed aerodynamics figures of the toolbox), `eq.js` (its list of equations, and LaTeX to outlines), `export.js` (PDFs with marks), `answer.js` (reads a typed answer), `draw.js` (axes in which a reader draws a guess), `reader.js` (the page around them), `fig.js` (figures),
   `style.css`, `nav.js` (list of topics, search, on every page), the home page (`home.js`, `home.css`, `flowmap.js`, `thumbs.js`), and the flow models: `entry.js` (entry paths, Newtonian forces and pitching motion of capsules), `airfoil.js` (thin airfoil theory, panel method, Joukowski airfoil), `potential.js` (cylinder, vortices),
   `unsteady.js` (oscillating airfoils, gusts, a vortex method in time, dynamic stall), `sound.js` (point sources, rotating forces),
-  `control.js` (boundary layer with suction, jet flap, wake oscillator),
+  `rule.js` (matrices with two rows, longitudinal motion of a Boeing 747), `control.js` (boundary layer with suction, jet flap, wake oscillator),
   `boundary.js` (boundary layers), `plate.js` (laminar flat plates with constant density and at high speed, a marching solver for grid studies) and `plates.js` (parts of their two playgrounds), `stability.js` (waves in laminar layers), `viscous.js` (panel method coupled with integral boundary layers), `polars.js` (its results, written by
   `tools/make-polars.js` in about three minutes), `layers.js` (parts of two playgrounds),
   `flight.js` (drag of an airplane from its parts, glide, climb, ceiling, range, an airliner in cruise),

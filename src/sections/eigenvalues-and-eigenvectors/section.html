@@ -1,0 +1,395 @@
+<!-- One source for the notes and the slides. Class 6 of the course (Monday, February 1, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Matrices and decompositions</p>
+    <h1>Eigenvalues and Eigenvectors</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Matrix multiplication, and complex numbers for the pages on time.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>find eigenvalues by hand and by computer, say why symmetric matrices are the easy ones, and read growth, decay and frequency from a matrix.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>A square matrix takes a vector and gives a new one. Most vectors are <b>turned</b> and change their length. A few are only <b>stretched</b>. They are the <b>eigenvectors</b> of the matrix, and the factor of each is its <b>eigenvalue</b>:</p>
+    {{eq:eigen}}
+    <p>Along these directions the matrix is as simple as a number. So we describe everything else with them. This one step is behind principal stresses, the modes of an airplane, principal components, and dynamic mode decomposition.</p>
+  </div><aside>\(\mathbf A\) has \(n\) rows and \(n\) columns. If \(\boldsymbol v\) is an eigenvector, so is \(3\boldsymbol v\) or \(-\boldsymbol v\): only the direction counts. Programs give vectors of length 1.</aside></div>
+  {{fig:turn}}
+  <div class="r"><div>
+    <p>The matrix here is \(\mathbf A=\begin{pmatrix}2&amp;1\\0.5&amp;1.5\end{pmatrix}\). Check it: \(\mathbf A(2,1)=(5,\,2.5)=2.5\,(2,1)\), and \(\mathbf A(1,-1)=(1,-1)\).</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Eigenvalues and eigenvectors">
+  <p class="eyebrow">MAE 5020, class 6</p>
+  <h2>Eigenvalues and Eigenvectors</h2>
+  <p class="big">Which directions does a matrix leave alone?</p>
+  {{fig:turn}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== by hand ===================================================== -->
+<section class="page" id="n-find" data-title="Find them by hand">
+  <h2>Find them by hand</h2>
+  <div class="r"><div>
+    <p>Write the definition as \((\mathbf A-\lambda\mathbf I)\boldsymbol v=\boldsymbol 0\). This matrix sends a vector that is not zero to zero. So it has no inverse, and its determinant is zero:</p>
+    {{eq:det}}
+    <p>For \(n\) rows this is a polynomial of degree \(n\) in \(\lambda\). It has \(n\) roots if we count double ones twice and allow complex ones. For \(\mathbf A=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\) it is \(\lambda^2-(a+d)\lambda+(ad-bc)=0\), and</p>
+    {{eq:two}}
+  </div><aside>\(\mathbf I\) is the identity matrix. For large matrices nobody solves the polynomial. Its coefficients are too sensitive to rounding. Programs turn the matrix step by step instead.</aside></div>
+  <h3>Example 1: two rows</h3>
+  <div class="r"><div>
+    <p class="problem">Find the eigenvalues and eigenvectors of \(\mathbf A=\begin{pmatrix}1&amp;2\\3&amp;4\end{pmatrix}\).</p>
+    <p><b>Eigenvalues.</b> The sum of the diagonal is 5 and the determinant is \(4-6=-2\), so \(\lambda^2-5\lambda-2=0\):</p>
+    <div class="eq">\[ \lambda=\tfrac52\pm\sqrt{\tfrac{25}4+2}\quad\Rightarrow\quad\lambda_1=\mathbf{ {{v:e1.a}} },\qquad\lambda_2=\mathbf{ {{v:e1.b}} } \]</div>
+    <p><b>Eigenvectors.</b> The first row of \((\mathbf A-\lambda\mathbf I)\boldsymbol v=\boldsymbol 0\) says \((1-\lambda)v_1+2v_2=0\). Take \(v_1=2\), then \(v_2=\lambda-1\):</p>
+    <div class="eq">\[ \boldsymbol v_1=(2,\;{{v:e1.v1}}),\qquad\boldsymbol v_2=(2,\;{{v:e1.v2}}) \]</div>
+    <p>The second row gives the same, because the rows of a matrix without an inverse depend on each other. The angle between the two vectors is {{v:e1.ang}}°, not 90°.</p>
+  </div><aside>Divided by their lengths they are \(({{v:e1.u1}},\,{{v:e1.u2}})\) and \(({{v:e1.w1}},\,{{v:e1.w2}})\). NumPy may give both with the opposite sign.</aside></div>
+  <h3>Two checks that cost nothing</h3>
+  <div class="r"><div>
+    {{eq:tracedet}}
+    <p>Here \({{v:e1.a}}-{{v:e1.bb}}=5\) and \({{v:e1.a}}\cdot({{v:e1.b}})=-2\). The sum of the diagonal, \(\operatorname{tr}\mathbf A\), is called the <b>trace</b>.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-find" data-title="Example 1: by hand">
+  <h2>Example 1: find them by hand</h2>
+  <div class="c2 w"><div>
+    {{eq:eigen}}
+    {{eq:det}}
+    <div class="eq">\[ \mathbf A=\begin{pmatrix}1&2\\3&4\end{pmatrix} \]</div>
+    <p>Check: \(\lambda_1+\lambda_2=\operatorname{tr}\mathbf A\) and \(\lambda_1\lambda_2=\det\mathbf A\)</p>
+  </div><div class="space"><span>Eigenvalues first, then one eigenvector for each</span></div></div>
+  <p class="foot">Answers: \(\lambda={{v:e1.a}}\) with \((2,\,{{v:e1.v1}})\), and \(\lambda={{v:e1.b}}\) with \((2,\,{{v:e1.v2}})\)</p>
+</section>
+
+<!-- ===================================================== used again and again ===================================================== -->
+<section class="page" id="n-repeat" data-title="A rule that is used again and again">
+  <h2>A rule that is used again and again</h2>
+  <div class="r"><div>
+    <p>Suppose that \(\mathbf A\) takes the state of a system to its next state. After \(k\) steps the state is \(\mathbf A^k\boldsymbol x\). Write \(\boldsymbol x\) as a sum of eigenvectors, \(\boldsymbol x=c_1\boldsymbol v_1+c_2\boldsymbol v_2+\dots\) Each part is only multiplied by its own factor, every time:</p>
+    {{eq:power}}
+    <p>The part with the largest \(\lvert\lambda\rvert\) wins, whatever the start. If this factor is below 1, everything dies out. If it is above 1, the state grows.</p>
+  </div><aside>With the eigenvectors as the columns of \(\mathbf V\) and the eigenvalues on the diagonal of \(\boldsymbol\Lambda\), all this is one equation, \(\mathbf A=\mathbf V\boldsymbol\Lambda\mathbf V^{-1}\), and \(\mathbf A^k=\mathbf V\boldsymbol\Lambda^k\mathbf V^{-1}\).</aside></div>
+  {{fig:repeat}}
+  <h3>Example 2: five steps at once</h3>
+  <div class="r"><div>
+    <p class="problem">\(\mathbf A=\begin{pmatrix}2&amp;1\\0.5&amp;1.5\end{pmatrix}\) has \(\lambda_1=2.5\) with \((2,1)\) and \(\lambda_2=1\) with \((1,-1)\). Find \(\mathbf A^5\boldsymbol x\) for \(\boldsymbol x=(0,1)\).</p>
+    <p>We need \(2c_1+c_2=0\) and \(c_1-c_2=1\). This gives \(c_1=\tfrac13\) and \(c_2=-\tfrac23\), so</p>
+    <div class="eq">\[ \mathbf A^5\boldsymbol x=\tfrac13\,2.5^5\,(2,1)-\tfrac23\,(1,-1)=\mathbf{({{v:e2.x}},\;{{v:e2.y}})} \]</div>
+    <p>The ratio of the two entries is {{v:e2.r}}, already close to the \(\tfrac12\) of \(\boldsymbol v_1\). The rest shrinks by \(\lambda_2/\lambda_1=0.4\) in each step.</p>
+    <p>This is also how a computer finds \(\boldsymbol v_1\) of a very large matrix: multiply, divide by the length, repeat. The method is called <b>power iteration</b>. It is slow when \(\lvert\lambda_2/\lambda_1\rvert\) is close to 1.</p>
+  </div><aside><b>When it fails.</b> \(\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\) has \(\lambda=1\) twice, but only one direction, \((1,0)\). Then the eigenvectors cannot describe every \(\boldsymbol x\). Such a matrix is <b>defective</b>. If all \(\lambda\) are different, this cannot happen.</aside></div>
+</section>
+
+<section class="slide" id="s-repeat" data-title="A rule that is used again and again">
+  <h2>Use the rule again and again</h2>
+  {{eq:power}}
+  {{fig:repeat}}
+  <p class="ask">What would the right plot look like for \(\lambda_1=2.5\) and \(\lambda_2=2.4\)?</p>
+</section>
+
+<section class="slide" id="s-example2" data-title="Example 2: five steps at once">
+  <h2>Example 2: five steps at once</h2>
+  <div class="c2 w"><div>
+    <div class="eq">\[ \mathbf A=\begin{pmatrix}2&1\\0.5&1.5\end{pmatrix},\qquad\boldsymbol x=\begin{pmatrix}0\\1\end{pmatrix} \]</div>
+    <p>\(\lambda_1=2.5\) with \((2,1)\), \(\lambda_2=1\) with \((1,-1)\)</p>
+    <p class="ask">Find \(\mathbf A^5\boldsymbol x\) without multiplying five times.</p>
+  </div><div class="space"><span>1. Split \(\boldsymbol x\). 2. Multiply each part by its \(\lambda^5\). 3. Add.</span></div></div>
+  <p class="foot">Answer: \(({{v:e2.x}},\;{{v:e2.y}})\)</p>
+</section>
+
+<!-- ===================================================== symmetric ===================================================== -->
+<section class="page" id="n-symmetric" data-title="Symmetric matrices">
+  <h2>Symmetric matrices: the easy and the common case</h2>
+  {{fig:sym}}
+  <div class="r"><div>
+    <p>If \(\mathbf C=\mathbf C^{\mathsf T}\), three things are certain. All eigenvalues are <b>real</b>. The eigenvectors can be chosen <b>perpendicular</b>. And there are always enough of them. With unit eigenvectors as the columns of \(\mathbf Q\),</p>
+    {{eq:sym}}
+    <p><b>Why perpendicular?</b> Let \(\mathbf C\boldsymbol q_1=\lambda_1\boldsymbol q_1\) and \(\mathbf C\boldsymbol q_2=\lambda_2\boldsymbol q_2\). Because of the symmetry, \(\boldsymbol q_2^{\mathsf T}\mathbf C\boldsymbol q_1\) can be read in two ways, as \(\lambda_1\boldsymbol q_2^{\mathsf T}\boldsymbol q_1\) and as \(\lambda_2\boldsymbol q_2^{\mathsf T}\boldsymbol q_1\). If \(\lambda_1\ne\lambda_2\), both can be true only if \(\boldsymbol q_2^{\mathsf T}\boldsymbol q_1=0\).</p>
+  </div><aside>The inverse of \(\mathbf Q\) is its transpose. Nothing has to be solved to find the \(c_j\) of a vector: \(c_j=\boldsymbol q_j^{\mathsf T}\boldsymbol x\).</aside></div>
+  <h3>Example 3: a symmetric matrix</h3>
+  <div class="r"><div>
+    <p class="problem">Find the eigenvalues and unit eigenvectors of \(\mathbf C=\begin{pmatrix}3&amp;-2\\-2&amp;3\end{pmatrix}\).</p>
+    <p>\(\lambda=3\pm2\), so \(\lambda_1=\mathbf5\) with \(\boldsymbol q_1=(1,-1)/\sqrt2\) and \(\lambda_2=\mathbf1\) with \(\boldsymbol q_2=(1,1)/\sqrt2\). Their product is \((1\cdot1-1\cdot1)/2=0\).</p>
+  </div><aside>Both eigenvalues are positive, so \(\boldsymbol x^{\mathsf T}\mathbf C\boldsymbol x&gt;0\) for every \(\boldsymbol x\ne\boldsymbol 0\). Such a matrix is called <b>positive definite</b>.</aside></div>
+  <h3>The largest eigenvalue is a maximum</h3>
+  <div class="r"><div>
+    {{eq:rayleigh}}
+    <p>The two limits are reached at the eigenvectors. So “in which direction is this quantity largest?” is an eigenvalue problem whenever the quantity is \(\boldsymbol x^{\mathsf T}\mathbf C\boldsymbol x\) with a symmetric \(\mathbf C\). The next page uses this for stresses, week 5 for data.</p>
+  </div><aside>With \(\boldsymbol x=\sum c_j\boldsymbol q_j\) the fraction is \(\sum\lambda_jc_j^2/\sum c_j^2\), a weighted mean of the eigenvalues.</aside></div>
+</section>
+
+<section class="slide" id="s-symmetric" data-title="Symmetric matrices">
+  <h2>Symmetric: real eigenvalues, right angles</h2>
+  {{fig:sym}}
+  {{eq:sym}}
+</section>
+
+<section class="slide" id="s-example3" data-title="Example 3: a symmetric matrix">
+  <h2>Example 3: a symmetric matrix</h2>
+  <div class="c2 w"><div>
+    <div class="eq">\[ \mathbf C=\begin{pmatrix}3&-2\\-2&3\end{pmatrix} \]</div>
+    {{eq:rayleigh}}
+    <p class="ask">Why must the eigenvectors be perpendicular? Read \(\boldsymbol q_2^{\mathsf T}\mathbf C\boldsymbol q_1\) in two ways.</p>
+  </div><div class="space"><span>Eigenvalues, unit eigenvectors, and their dot product</span></div></div>
+  <p class="foot">Answers: 5 with \((1,-1)/\sqrt2\), and 1 with \((1,1)/\sqrt2\)</p>
+</section>
+
+<section class="page" id="n-stress" data-title="Principal stresses">
+  <h2>Where is the stress largest?</h2>
+  <div class="r"><div>
+    <p>In a skin panel of a fuselage we know the stresses on two sides of a small square: \(\sigma_x=90\), \(\sigma_y=30\) and \(\tau_{xy}=40\) MPa. A crack does not know our axes. It opens where the normal stress is largest. For a cut with the unit normal \(\boldsymbol n\) this stress is \(\boldsymbol n^{\mathsf T}\mathbf S\boldsymbol n\), with the symmetric matrix</p>
+    <div class="eq">\[ \mathbf S=\begin{pmatrix}\sigma_x&\tau_{xy}\\\tau_{xy}&\sigma_y\end{pmatrix}=\begin{pmatrix}90&40\\40&30\end{pmatrix}\ \text{MPa} \]</div>
+  </div><aside>The stress vector on the cut is \(\mathbf S\boldsymbol n\). At an eigenvector it is parallel to \(\boldsymbol n\), so there is no shear stress.<br><b>Try this.</b> Add the normal stresses of two perpendicular cuts. Why is it always 120?</aside></div>
+  {{fig:stress}}
+  <h3>Example 4: principal stresses</h3>
+  <div class="r"><div>
+    <p>\(\lambda=60\pm\sqrt{30^2+40^2}=60\pm50\), so the principal stresses are <b>110</b> and <b>10</b> MPa. For 110 the first row says \(-20\,n_1+40\,n_2=0\), so \(\boldsymbol n=(2,1)/\sqrt5\), {{v:st.a}}° from the \(x\) axis. This is {{v:st.p}}% above the largest entry.</p>
+  </div><aside>This is Mohr’s circle, with its center at 60 and the radius 50.</aside></div>
+  <h3>The same calculation elsewhere</h3>
+  <table class="words"><thead><tr><th scope="col">Symmetric matrix</th><th scope="col">Eigenvectors</th><th scope="col">Eigenvalues</th></tr></thead><tbody>
+    <tr><td>stress</td><td>principal directions</td><td>principal stresses</td></tr>
+    <tr><td>inertia of a satellite</td><td>axes of a steady turn</td><td>principal moments of inertia</td></tr>
+    <tr><td>covariance of data</td><td>principal components</td><td>variances along them</td></tr>
+    <tr><td>curvature of a loss</td><td>steepest, flattest direction</td><td>curvatures, they limit the step</td></tr></tbody></table>
+</section>
+
+<section class="slide" id="s-stress" data-title="Live: principal stresses">
+  <h2>Turn the cut until the shear stress is gone</h2>
+  {{fig:stress}}
+  <p class="ask">What do \(\lambda_1\), \(\lambda_2\) and the two directions mean for a crack?</p>
+</section>
+
+<section class="slide" id="s-example4" data-title="Example 4: principal stresses">
+  <h2>Example 4: principal stresses</h2>
+  <div class="c2 w"><div>
+    <div class="eq">\[ \mathbf S=\begin{pmatrix}90&40\\40&30\end{pmatrix}\ \text{MPa} \]</div>
+    <p>Normal stress on a cut with the unit normal \(\boldsymbol n\): \(\boldsymbol n^{\mathsf T}\mathbf S\boldsymbol n\)</p>
+    <p class="ask">Largest and smallest normal stress, and their directions?</p>
+  </div><div class="space"><span>Solution</span></div></div>
+  <p class="foot">Answers: 110 MPa at {{v:st.a}}° and 10 MPa at {{v:st.b}}°</p>
+</section>
+
+<!-- ===================================================== rotations ===================================================== -->
+<section class="page" id="n-turns" data-title="Matrices that only turn">
+  <h2>Matrices that only turn</h2>
+  <div class="r"><div>
+    <p>A real matrix with \(\mathbf U^{\mathsf T}\mathbf U=\mathbf I\) is called <b>orthogonal</b>. Its columns have length 1 and are perpendicular. It turns or mirrors, and nothing else. Lengths and angles stay:</p>
+    {{eq:keep}}
+    <p>With complex entries the transpose also takes the conjugate, and the matrix is called <b>unitary</b>. The Fourier transform is such a matrix, up to a factor.</p>
+  </div><aside>Proof: \(\lVert\mathbf U\boldsymbol x\rVert^2=\boldsymbol x^{\mathsf T}\mathbf U^{\mathsf T}\mathbf U\boldsymbol x=\boldsymbol x^{\mathsf T}\boldsymbol x\). So an orthogonal matrix keeps the energy of a signal, and it does not make rounding errors larger.</aside></div>
+  {{fig:ball}}
+  <div class="r"><div>
+    <p>The matrix of the middle picture is diagonal, \(\boldsymbol\Sigma=\operatorname{diag}(2,\tfrac12,1)\). It makes the ball an ellipsoid. The second matrix turns the ellipsoid by 90°. The length of its axes stays 2, \(\tfrac12\) and 1. On Wednesday we see that <b>every</b> matrix is a turn, a stretch and another turn, with a mirror image if needed. This is the singular value decomposition.</p>
+    <h3>What are the eigenvectors of a turn?</h3>
+    <p>In the plane a turn by \(\theta\) leaves no direction alone. The formula says so by giving complex numbers:</p>
+    {{eq:rot}}
+    <p>Their size is 1, because nothing grows. Their angle is the angle of the turn. <b>Complex eigenvalues always mean that something turns or oscillates.</b> For a real matrix they come in pairs \(\lambda\) and \(\lambda^*\).</p>
+  </div><aside>In three dimensions one real eigenvalue remains, \(\lambda=1\). Its eigenvector is the axis of the turn.<br><br>Try \(\theta=90^\circ\): \(\mathbf R=\begin{pmatrix}0&amp;-1\\1&amp;0\end{pmatrix}\), \(\lambda^2+1=0\), \(\lambda=\pm i\).</aside></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-turns" data-title="Matrices that only turn">
+  <h2>Stretch, then turn: the axes keep their length</h2>
+  {{fig:ball}}
+  {{eq:rot}}
+  <p class="ask">Which direction does a turn in the plane leave alone? And a turn in space?</p>
+</section>
+
+<!-- ===================================================== time ===================================================== -->
+<section class="page" id="n-time" data-title="Growth, decay and frequency">
+  <h2>Growth, decay and frequency</h2>
+  <div class="r"><div>
+    <p>Near a steady state most systems follow a linear equation, \(\dot{\boldsymbol x}=\mathbf A\boldsymbol x\). Now \(\mathbf A\) gives the <b>rate</b> of change, not the next state. Try \(\boldsymbol x=e^{\lambda t}\boldsymbol v\): it is a solution exactly if \(\mathbf A\boldsymbol v=\lambda\boldsymbol v\). If there are enough eigenvectors, all solutions are sums of these:</p>
+    {{eq:time}}
+    <p>Write \(\lambda=g+i\omega\). The real part \(g\) is the growth rate, and \(\omega\) the angular frequency. A pair \(g\pm i\omega\) makes one real oscillation, \(e^{gt}\cos(\omega t+\varphi)\).</p>
+  </div><aside><b>Stable</b> means that every \(g\) is negative. One positive \(g\) is enough to make a state unstable, since almost every disturbance has a little of each mode.</aside></div>
+  {{fig:plane}}
+  <div class="r"><div>
+    <p>Two times say more than \(g\) and \(\omega\): the <b>period</b>, and the time to <b>half</b> the size.</p>
+    {{eq:times}}
+    <div class="key"><b>Rate or step?</b><table class="words"><tr><th></th><th>\(\dot{\boldsymbol x}=\mathbf A\boldsymbol x\)</th><th>\(\boldsymbol x_{k+1}=\mathbf A\boldsymbol x_k\)</th></tr><tr><td>dies out</td><td>real part below 0</td><td>size below 1</td></tr><tr><td>oscillates</td><td>imaginary part not 0</td><td>angle not 0</td></tr></table></div>
+  </div><aside>The two belong together: over one step \(\Delta t\) the rate \(\lambda\) becomes the factor \(e^{\lambda\Delta t}\). Week 11 finds such factors from data (dynamic mode decomposition).</aside></div>
+</section>
+
+<section class="slide" id="s-time" data-title="Growth, decay and frequency">
+  <h2>Read the future from the matrix</h2>
+  {{eq:time}}
+  {{fig:plane}}
+</section>
+
+<section class="page" id="n-jet" data-title="The modes of a Boeing 747">
+  <h2>Two modes of a Boeing 747</h2>
+  <div class="r"><div>
+    <p>A Boeing 747 cruises at Mach 0.8 and 40,000 ft. Small changes of its forward speed \(u\) and vertical speed \(w\) in m/s, pitch rate \(q\) in rad/s and pitch angle \(\theta\) in rad follow</p>
+    {{eq:jet}}
+    <p>Four numbers change at once, and the matrix does not show what will happen. Its eigenvalues do. They are \({{v:j.sg}}\pm{{v:j.sw}}\,i\) and \({{v:j.lg}}\pm{{v:j.lw}}\,i\) per second:</p>
+  </div><aside>Numbers rounded, after the course 16.61 of MIT. The controls do not move. \(\theta\) enters \(\dot u\) through gravity, \(-9.81\), and \(q\) enters \(\dot w\) through the flight speed, 235.9 m/s.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Mode</th><th scope="col">Period</th><th scope="col">Half of it is gone after</th><th scope="col">Speed, for 1° of pitch</th><th scope="col">Angle of attack, for 1° of pitch</th></tr></thead><tbody>
+    <tr><td><b>Short period</b></td><td>{{v:j.sT}} s</td><td>{{v:j.sh}} s</td><td>{{v:j.su}} m/s</td><td>{{v:j.sa}}°</td></tr>
+    <tr><td><b>Phugoid</b></td><td>{{v:j.lT}} s</td><td>{{v:j.lh}} s</td><td>{{v:j.lu}} m/s</td><td>{{v:j.la}}°</td></tr></tbody></table>
+  {{fig:jet}}
+  <div class="r"><div>
+    <p>The last two columns come from the <b>eigenvectors</b>. In the short period the nose swings and the angle of attack swings with it, at nearly constant speed. It is over in seconds. In the phugoid the angle of attack stays, and the airplane slowly trades height for speed.</p>
+    <p>So the two modes hardly touch each other, and each can be described by a smaller model. <b>Finding a few modes that explain a large system</b> is the theme of the next weeks. There the modes come from data.</p>
+  </div><aside>After the gust: the angle of attack is the vertical speed divided by the flight speed, \(w/U\).<br><br>The sum of the four eigenvalues is {{v:j.tr}} per second, the sum of the diagonal.</aside></div>
+</section>
+
+<section class="slide" id="s-jet" data-title="Two modes of a Boeing 747">
+  <h2>A Boeing 747 after a gust: two modes, two clocks</h2>
+  {{fig:jet}}
+  <table class="words"><thead><tr><th scope="col">Eigenvalues, 1/s</th><th scope="col">Period</th><th scope="col">Half after</th><th scope="col">What moves</th></tr></thead><tbody>
+    <tr><td>\({{v:j.sg}}\pm{{v:j.sw}}\,i\)</td><td>{{v:j.sT}} s</td><td>{{v:j.sh}} s</td><td>angle of attack and pitch</td></tr>
+    <tr><td>\({{v:j.lg}}\pm{{v:j.lw}}\,i\)</td><td>{{v:j.lT}} s</td><td>{{v:j.lh}} s</td><td>speed and height</td></tr></tbody></table>
+</section>
+
+<!-- ===================================================== on the computer ===================================================== -->
+<section class="page" id="n-computer" data-title="On the computer">
+  <h2>On the computer</h2>
+<pre class="code">import numpy as np
+A = np.array([[1.0, 2.0], [3.0, 4.0]])
+lam, V = np.linalg.eig(A)              # any square matrix
+print(np.allclose(A @ V, V * lam))     # the check: A v = lambda v
+
+C = np.array([[3.0, -2.0], [-2.0, 3.0]])
+lam, Q = np.linalg.eigh(C)             # symmetric matrices only
+print(lam, np.allclose(Q.T @ Q, np.eye(2)))</pre>
+  <div class="r"><div>
+    <h3>What goes wrong most often</h3>
+    <ul>
+      <li><b>Rows and columns.</b> The eigenvectors are the <b>columns</b>, <code>V[:, 0]</code> and not <code>V[0]</code>.</li>
+      <li><b>Order.</b> <code>eig</code> returns the eigenvalues in no useful order. <code>eigh</code> sorts them from small to large, so the largest is the last. The SVD sorts from large to small.</li>
+      <li><b>Sign.</b> \(\boldsymbol v\) and \(-\boldsymbol v\) are both right. Another computer may give the other one. Never compare entries before you have fixed the sign.</li>
+      <li><b>The wrong function.</b> <code>eigh</code> reads only one half of the matrix. Give it a matrix that is not symmetric, and it returns a wrong answer <b>without a warning</b>.</li>
+      <li><b>Complex numbers.</b> New versions of NumPy (2.6, for example) always return complex numbers from <code>eig</code>, older ones only if needed. <code>np.real_if_close(lam)</code> removes imaginary parts that are zero.</li>
+      <li><b>Equal eigenvalues.</b> Then only the plane is fixed, not the two directions in it.</li>
+    </ul>
+    <h3>How large?</h3>
+    <p>All eigenvalues of an \(n\times n\) matrix take about \(n^3\) operations: about a second for two thousand rows, but years for a million, and the matrix would need 8 TB of memory. For large matrices ask only for the few that you need. <code>scipy.sparse.linalg.eigsh(C, k=6)</code> needs only products \(\mathbf C\boldsymbol x\), like the power iteration.</p>
+  </div><aside>For symmetric matrices <code>eigh</code> is faster, gives real numbers and exactly perpendicular vectors up to rounding. For a covariance matrix always use it, or the SVD of the data.<br><br><code>V * lam</code> multiplies column \(j\) by \(\lambda_j\).</aside></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-computer" data-title="On the computer">
+  <h2>On the computer: <code>eig</code> or <code>eigh</code>?</h2>
+  <table class="words"><thead><tr><th scope="col"></th><th scope="col"><code>np.linalg.eig</code></th><th scope="col"><code>np.linalg.eigh</code></th></tr></thead><tbody>
+    <tr><td>for</td><td>any square matrix</td><td>symmetric matrices only</td></tr>
+    <tr><td>eigenvalues</td><td>complex numbers, no order</td><td>real, from small to large</td></tr>
+    <tr><td>eigenvectors</td><td>columns, any angle</td><td>columns, perpendicular</td></tr>
+    <tr><td>wrong matrix?</td><td></td><td><b>no warning</b></td></tr></tbody></table>
+  <p class="ask">Which line of code tests the result in both cases?</p>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Turn \(\boldsymbol x\) until both arrows lie on one line. How many such lines are there? What are the two factors?</li>
+      <li>Set \(b=c\). Watch the angle between the dashed lines.</li>
+      <li>Set \(a=d=1\), \(b=-1\) and \(c=1\). Where have the lines gone? By how much is every vector turned?</li>
+      <li>Set \(a=d=1\), \(b=1\), and move \(c\) from 1 to \(-1\). What happens at \(c=0\)?</li>
+      <li>Find a matrix whose ellipse is a line. What is one of its eigenvalues?</li>
+    </ol>
+  </div><aside>\(\mathbf A=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\)<br><br>Dotted: all vectors of length 1. Solid: their images.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-live" data-title="Live: turn the vector">
+  <h2>Hunt for the directions that stay</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-transient" data-title="Extension: stable, and still growing first">
+  <p class="eyebrow">Extension</p>
+  <h2>Stable, and still growing first</h2>
+  <div class="r"><div>
+    <p>Eigenvalues tell what happens in the end. They do not always tell what happens on the way. A small model of a shear flow shows it. A weak upward motion \(v\) lifts slow fluid from the wall and so feeds a streak \(u\), while viscosity damps both:</p>
+    {{eq:lift}}
+    <p>The matrix is \(\begin{pmatrix}-1/Re&amp;1\\0&amp;-2/Re\end{pmatrix}\). Its eigenvalues are \(-1/Re\) and \(-2/Re\), both negative. Start with \(u=0\) and \(v=1\). The solution is</p>
+    <div class="eq">\[ u=Re\left(e^{-t/Re}-e^{-2t/Re}\right),\qquad v=e^{-2t/Re} \]</div>
+    <p>The streak grows to \(Re/4\) at the time \(Re\ln2\). For \(Re=40\) this is \({{v:l.u}}\), at the time {{v:l.t}}, although every mode decays from the first moment on.</p>
+  </div><aside>The model follows Trefethen et al. (1993). The energy grows like \(Re^2\). This is one way in which pipe and channel flows become turbulent although their linear theory says “stable”.</aside></div>
+  {{fig:lift}}
+  <div class="r"><div>
+    <p><b>The reason is the angle.</b> The two eigenvectors are only {{v:l.a}}° apart. The start is a difference of two long and nearly equal vectors. One of them fades faster, and what is left is long. With perpendicular eigenvectors the size can only fall.</p>
+    <p>The same angle makes eigenvalues <b>sensitive</b>. If the entries of a symmetric matrix are wrong by a matrix of the norm \(\varepsilon\), no eigenvalue moves by more than \(\varepsilon\). If the eigenvectors are nearly parallel, it can be much more: up to \(\kappa(\mathbf V)\,\varepsilon\), with the condition number \(\kappa(\mathbf V)={{v:l.k}}\) here.</p>
+    <p><b>So report more than eigenvalues</b> when a matrix is not symmetric: the condition number of \(\mathbf V\), or the largest possible growth \(\max_t\lVert e^{\mathbf At}\rVert\).</p>
+  </div><aside>The two limits are known as the theorems of Weyl and of Bauer and Fike.<br><br>A matrix with perpendicular eigenvectors, real or complex, is called <b>normal</b>. Symmetric matrices and turns are normal.</aside></div>
+</section>
+
+<section class="slide" id="s-transient" data-title="Extension: stable, and still growing first">
+  <p class="eyebrow">Extension</p>
+  <h2>Both modes decay. The sum grows tenfold.</h2>
+  {{eq:lift}}
+  {{fig:lift}}
+  <p class="ask">What is different from a symmetric matrix?</p>
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{eq:eigen}}
+    {{eq:sym}}
+    <div class="eq">\[ \dot{\boldsymbol x}=\mathbf A\boldsymbol x\;\Rightarrow\;\boldsymbol x(t)=\sum_jc_je^{\lambda_jt}\boldsymbol v_j \]</div>
+  </div><div>
+    <ul><li>An eigenvector is stretched and not turned.</li><li>Used again and again, the largest \(\lvert\lambda\rvert\) wins.</li><li>Symmetric: real eigenvalues, right angles, maximum and minimum.</li><li>Complex: something turns or oscillates.</li><li>Always test \(\mathbf A\boldsymbol v=\lambda\boldsymbol v\).</li></ul>
+    <p class="ask">Wednesday: what if the matrix is a table of data and not square?</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: by hand">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: steps and rates">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: data and a small error">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Any square matrix</h3>{{tex:eigen}}{{tex:two}}{{tex:diag}}{{tex:power}}</div>
+    <div><h3>Symmetric, and in time</h3>{{tex:sym}}{{tex:rayleigh}}{{tex:times}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\lambda_j\), \(\boldsymbol v_j\)</td><td>eigenvalue, eigenvector</td><td>\(\boldsymbol\Lambda\), \(\mathbf V\)</td><td>all of them, in a diagonal and in columns</td></tr>
+    <tr><td>\(\mathbf C\), \(\mathbf Q\), \(\boldsymbol q_j\)</td><td>symmetric matrix, its unit eigenvectors</td><td>\(\mathbf U\), \(\mathbf R\)</td><td>orthogonal matrix, turn</td></tr>
+    <tr><td>\(g\), \(\omega\)</td><td>growth rate, angular frequency</td><td>\(T\), \(t_{1/2}\)</td><td>period, time to half the size</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/which-directions-stay.html">which directions stay?</a></li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">eigenvalues in Python</a>, with a ball that becomes an ellipsoid, the Boeing 747 and a matrix with a million rows. Task 1 of homework 4 is in the notebook of the next section.</li>
+    <li><b>Shorter:</b> <a href="../start/matrices-and-oscillations.html">Matrices and Oscillations</a>.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge, 2022.</li>
+    <li>G. Strang, <i>Introduction to Linear Algebra</i>, Wellesley-Cambridge Press.</li>
+    <li>B. Etkin and L. D. Reid, <i>Dynamics of Flight: Stability and Control</i>, 3rd ed., Wiley, 1996.</li>
+    <li>J. P. How, <a href="https://ocw.mit.edu/courses/16-61-aerospace-dynamics-spring-2003/">16.61 Aerospace Dynamics</a>, MIT OpenCourseWare, 2003, with the matrix of the Boeing 747.</li>
+    <li>L. N. Trefethen, A. E. Trefethen, S. C. Reddy and T. A. Driscoll, “Hydrodynamic stability without eigenvalues,” <i>Science</i> 261, 1993.</li>
+  </ul>
+</section>

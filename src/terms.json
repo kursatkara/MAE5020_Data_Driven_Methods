@@ -48,7 +48,7 @@
    "eigenvectors"
   ],
   "says": "The factor by which a matrix stretches a vector whose direction it keeps, the eigenvector.",
-  "at": "start/matrices-and-oscillations#n-idea"
+  "at": "eigenvalues-and-eigenvectors#n-idea"
  },
  {
   "term": "Matrix",
@@ -681,5 +681,83 @@
   ],
   "says": "Three simple equations whose solutions are chaotic: small errors grow until the forecast is useless, while the statistics stay the same.",
   "at": "governing-equations#n-lorenz"
+ },
+ {
+  "term": "Principal stress",
+  "also": [
+   "principal stresses",
+   "mohr circle",
+   "mohrs circle",
+   "shear stress"
+  ],
+  "says": "The largest and smallest normal stress in a point, the eigenvalues of the symmetric matrix of stresses.",
+  "at": "eigenvalues-and-eigenvectors#n-stress"
+ },
+ {
+  "term": "Power iteration",
+  "also": [
+   "power method",
+   "lanczos",
+   "arnoldi",
+   "dominant eigenvalue"
+  ],
+  "says": "Multiply by the matrix, divide by the length, repeat. The vector turns to the eigenvector with the largest eigenvalue.",
+  "at": "eigenvalues-and-eigenvectors#n-repeat"
+ },
+ {
+  "term": "Symmetric matrix",
+  "also": [
+   "positive definite",
+   "symmetric positive definite",
+   "spectral theorem",
+   "rayleigh quotient"
+  ],
+  "says": "A matrix that equals its transpose. Its eigenvalues are real, and its eigenvectors can be chosen perpendicular.",
+  "at": "eigenvalues-and-eigenvectors#n-symmetric"
+ },
+ {
+  "term": "Orthogonal matrix",
+  "also": [
+   "unitary",
+   "unitary matrix",
+   "unitary transformation",
+   "rotation",
+   "rotation matrix"
+  ],
+  "says": "A matrix that turns or mirrors and keeps all lengths and angles. With complex entries it is called unitary.",
+  "at": "eigenvalues-and-eigenvectors#n-turns"
+ },
+ {
+  "term": "Stability",
+  "also": [
+   "stable",
+   "unstable",
+   "growth rate",
+   "time to half"
+  ],
+  "says": "A steady state is stable if small disturbances die out: all eigenvalues of the linear equation have negative real parts.",
+  "at": "eigenvalues-and-eigenvectors#n-time"
+ },
+ {
+  "term": "Phugoid",
+  "also": [
+   "short period",
+   "boeing 747",
+   "airplane modes",
+   "flight dynamics"
+  ],
+  "says": "The slow exchange of height and speed of an airplane at nearly constant angle of attack, one of its two longitudinal modes.",
+  "at": "eigenvalues-and-eigenvectors#n-jet"
+ },
+ {
+  "term": "Transient growth",
+  "also": [
+   "non-normal",
+   "nonnormal",
+   "normal matrix",
+   "matrix exponential"
+  ],
+  "says": "A stable linear system whose disturbances first grow, because its eigenvectors are far from perpendicular.",
+  "at": "eigenvalues-and-eigenvectors#n-transient"
  }
 ]

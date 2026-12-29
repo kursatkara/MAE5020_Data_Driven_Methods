@@ -74,5 +74,9 @@
  "how-sure-is-the-mean": {
   "missing": "The signal has no drift and no bias, and its memory is known. In a real test the memory has to be found from the data, and a wrong calibration moves all means together.",
   "compared": "The scatter of the 100 means is compared with the exact formula for this signal. The data are synthetic."
+ },
+ "which-directions-stay": {
+  "missing": "Real problems have many more rows. Then nobody can see the directions, but the equation is the same.",
+  "compared": "The eigenvalues are compared with a second method in the checks of this site. There are no data in it."
  }
 }
