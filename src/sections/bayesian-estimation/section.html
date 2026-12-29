@@ -61,10 +61,10 @@
 <section class="page" id="n-damping" data-title="The damping of a swinging model">
   <h2>The damping of a swinging model</h2>
   <div class="r"><div>
-    <p>More often the unknown hides in a model. A capsule in a wind tunnel can turn freely in pitch. We release it and measure how it swings back. How strong is the damping? It decides whether small disturbances die out. For linear damping,</p>
+    <p>More often the unknown hides in a model. A capsule in a wind tunnel can turn freely in pitch. We release it and measure how it swings back. How strong is the damping?</p>
     {{eq:swing}}
     <p>with \(\omega_d=\omega\sqrt{1-\zeta^2}\). Let \(A\) and \(\omega=2\pi f\) be known for the moment. An earlier estimate says \(\zeta=5\pm1\%\):</p>
-  </div><aside>The data are synthetic: \(A=10^\circ\), \(f=2\) Hz, \(\zeta=3\%\), with normal errors of \(\sigma=0.5^\circ\). So we can compare with the truth.<br><br>\(\zeta\) contains the damping derivatives of the model and the friction of the bearing, which is measured without wind.</aside></div>
+  </div><aside>The data are synthetic: \(A=10^\circ\), \(f=2\) Hz, \(\zeta=3\%\), with normal errors of \(\sigma=0.5^\circ\). So we can compare with the truth.<br><br>\(\zeta\) holds the damping of the air and the friction of the bearing.</aside></div>
   {{fig:update}}
   <div class="r"><div>
     <p>After 10 angles the posterior is a compromise, \({{v:b10.m}}\pm{{v:b10.s}}\%\). After 40 it is \({{v:b40.m}}\pm{{v:b40.s}}\%\), and the prior no longer matters. With \(A\) and \(f\) unknown too, the rule gives many oscillations:</p>

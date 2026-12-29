@@ -127,7 +127,7 @@
 <section class="page" id="n-inverse" data-title="When something is unknown">
   <h2>When something is unknown</h2>
   <div class="r"><div>
-    <p>The method becomes interesting when a standard solver cannot start: a coefficient is unknown, or a boundary condition, but we have some measurements. Then the data and the equation share one loss. Take a model that swings in a wind tunnel:</p>
+    <p>A standard solver cannot start when a coefficient or a boundary condition is unknown. With some measurements, the data and the equation can share one loss. Take a model that swings in a wind tunnel:</p>
     {{eq:osc}}
     <p>We know 40 noisy angles, but neither the damping ratio \(\zeta\) nor the frequency \(\omega\). With \(g=2\zeta\omega\) and \(k=\omega^2\) as two more unknowns beside the weights, we minimize</p>
     {{eq:inv}}
@@ -139,7 +139,7 @@
       <tr><td>Network</td><td>the equation</td><td>{{v:t.nn}}</td><td>\({{v:t.zeta}}\pm{{v:t.zetas}}\)</td></tr>
       <tr><td>Fit of the formula</td><td>the solution</td><td>4</td><td>\({{v:t.direct}}\pm{{v:t.directs}}\)</td></tr>
       <tr><td>Fit with time integration</td><td>the equation</td><td>4</td><td>\({{v:t.shoot}}\pm{{v:t.shoots}}\)</td></tr></table>
-    <p>All three are equally good. The network is <b>not better</b>. The last row works for nonlinear damping too, with four unknowns in place of {{v:t.nn}}. Networks become interesting when the unknown is a whole field, or when no solver can start because boundary values are missing.</p>
+    <p>All three are equally good. The network is <b>not better</b>. The last row works for nonlinear damping too, with four unknowns in place of {{v:t.nn}}. Networks become interesting when the unknown is a whole field.</p>
   </div><aside><a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/damping-from-flight-data.html">Damping from Flight Data</a> in Open Aerodynamics treats the same question with real difficulties. Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
 </section>
 
