@@ -140,8 +140,8 @@
    "route": "calculus",
    "say": [
     "Calculus",
-    "https://kursatkara.github.io/open-aerodynamics/start/mathematics.html",
-    "The Mathematics You Need"
+    "derivatives-and-gradients.html",
+    "Derivatives, Gradients and Decay"
    ]
   },
   {
@@ -501,6 +501,80 @@
     {
      "text": "It multiplies each column by its weight.",
      "reply": "For this w would need 6 entries, one for each column."
+    }
+   ]
+  }
+ ],
+ "derivatives-and-gradients": [
+  {
+   "ask": "What is the derivative of \\(e^{-2x}\\)?",
+   "choices": [
+    {
+     "text": "\\(e^{-2x}\\)",
+     "reply": "This is only true for the exponent x. The inner derivative, \\(-2\\), is missing."
+    },
+    {
+     "text": "\\(-2e^{-2x}\\)",
+     "reply": "The outer function keeps its form, and the inner derivative comes in as a factor.",
+     "right": true
+    },
+    {
+     "text": "\\(-2x\\,e^{-2x-1}\\)",
+     "reply": "This is the rule for a power of x. Here the unknown stands in the exponent."
+    }
+   ]
+  },
+  {
+   "ask": "\\(L=(wx+b-y)^2\\) with \\(x=2\\), \\(y=1\\), \\(w=1\\), \\(b=0\\). What is \\(\\partial L/\\partial w\\)?",
+   "choices": [
+    {
+     "text": "2",
+     "reply": "This is the derivative with respect to b. For w there is one more factor, x."
+    },
+    {
+     "text": "4",
+     "reply": "The line gives 2, which is 1 too much, and \\(2\\cdot1\\cdot2=4\\).",
+     "right": true
+    },
+    {
+     "text": "\\(-4\\)",
+     "reply": "The size is right. The line lies above the point, so a larger w makes the error larger."
+    }
+   ]
+  },
+  {
+   "ask": "The step of a descent doubles the error in place of making it smaller. The gradient is right. What do you change?",
+   "choices": [
+    {
+     "text": "The sign of the gradient",
+     "reply": "The step already goes against the gradient. With the other sign the error would grow for every step size."
+    },
+    {
+     "text": "The size of the step",
+     "reply": "Close to the point the error falls against the gradient. A step that is too long jumps over the minimum.",
+     "right": true
+    },
+    {
+     "text": "The data",
+     "reply": "The same data have a minimum of the error. The step only failed to reach it."
+    }
+   ]
+  },
+  {
+   "ask": "A signal is multiplied by 0.9 from each sample to the next, and the samples are 0.1 s apart. What is \\(a\\) in \\(dx/dt=ax\\)?",
+   "choices": [
+    {
+     "text": "0.9 per second",
+     "reply": "This is the factor for one step. The rate is its logarithm, divided by the time of the step."
+    },
+    {
+     "text": "\\(-1.05\\) per second",
+     "reply": "\\(\\ln(0.9)/0.1=-1.05\\). It is negative, because the signal decays.",
+     "right": true
+    },
+    {
+     "text": "\\(-0.105\\) per second",
+     "reply": "This is the logarithm of the factor. It still has to be divided by the time between the samples."
     }
    ]
   }

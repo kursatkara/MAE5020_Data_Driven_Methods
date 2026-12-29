@@ -1,6 +1,6 @@
 {
   "white":     { "name": "White", "lines": "none",
-                 "l": { "paper": "#ffffff", "desk": "#e9edf1", "bar": "#fcfcfb", "barink": "#152029", "accent": "#c9450c", "soft": "#f3f6f8", "rule": "#8fa6bd" },
+                 "l": { "paper": "#ffffff", "desk": "#e9edf1", "bar": "#fcfcfb", "barink": "#152029", "accent": "#b83e0a", "soft": "#f3f6f8", "rule": "#8fa6bd" },
                  "d": { "paper": "#161c23", "desk": "#0c1014", "bar": "#12171d", "barink": "#e4e9ef", "accent": "#ff7d3b", "soft": "#1e2731", "rule": "#5b7187" } },
   "warm":      { "name": "Warm paper", "lines": "none",
                  "l": { "paper": "#fcf7ec", "desk": "#e9dfcb", "bar": "#fcf7ec", "barink": "#2a2117", "accent": "#9a3f0b", "soft": "#f3e9d5", "rule": "#b08a58" },

@@ -244,17 +244,17 @@ const FIG = (() => {
   const T1 = NOISE.tests[0], T2 = NOISE.tests[1];
 
   /* ---------- the table ---------- */
-  add('table', { w: 704, h: 330, label: 'The first rows of the airfoil noise table. Each row is one frequency band of one test, each column one quantity with its unit. The first five columns form the matrix X, the last column, the sound level, is the vector y. The rows of the first test share all values but the frequency and the level.', draw() {
+  add('table', { w: 704, h: 352, label: 'The first rows of the airfoil noise table. Each row is one frequency band of one test, each column one quantity with its unit. The first five columns form the matrix X, the last column, the sound level, is the vector y. The rows of the first test share all values but the frequency and the level.', draw() {
     const cols = [['f', 'Hz', 0], ['α', '°', 1], ['c', 'm', 4], ['U', 'm/s', 1], ['δ*', 'm', 5], ['L', 'dB', 1]], x = [170, 232, 304, 376, 468, 588], R = [...range(0, 3, 1).map(i => [T1, i]), null, [T1, T1.f.length - 1], ...range(0, 1, 1).map(i => [T2, i]), null], y0 = 84, h = 27; let s = '';
-    s += area([[100, 58], [480, 58], [480, y0 + h * 8 - 8], [100, y0 + h * 8 - 8]], 'soft', '', 0) + area([[526, 58], [602, 58], [602, y0 + h * 8 - 8], [526, y0 + h * 8 - 8]], 'soft', '', 0);
+    s += area([[100, 58], [480, 58], [480, y0 + h * 9 - 12], [100, y0 + h * 9 - 12]], 'soft', '', 0) + area([[526, 58], [602, 58], [602, y0 + h * 9 - 12], [526, y0 + h * 9 - 12]], 'soft', '', 0);
     cols.forEach(([n, u], j) => { s += text([x[j], 26], n, { at: 'end', c: j === 5 ? 'accent' : '' }) + text([x[j], 46], u, { at: 'end', cls: 'axlab' }); });
     R.forEach((r, i) => { const y = y0 + i * h; if (!r) { x.forEach(a => { s += text([a - 12, y], '⋮', { at: 'end' }); }); return; } const [t, k] = r; [t.f[k], t.a, t.c, t.U, t.d, t.L[k]].forEach((v, j) => { s += text([x[j], y], f(v, cols[j][2]), { at: 'end', cls: 'rowa', c: j === 5 ? 'accent' : j && t === T1 ? 'mach' : '' }); }); });
     s += line([84, y0 - 18], [84, y0 + 4 * h + 6], 'exp', 3) + text([76, y0 + 1.6 * h], 'test 1', { at: 'end', c: 'exp' }) + text([76, y0 + 2.4 * h], `${T1.f.length} rows`, { at: 'end', cls: 'axlab', c: 'exp' }) + line([84, y0 + 4 * h + 12], [84, y0 + 7 * h], 'comp', 3) + text([76, y0 + 6 * h], 'test 2', { at: 'end', c: 'comp' });
-    s += text([290, 312], `X: ${NOISE.rows} rows, 5 columns`, mid) + text([564, 312], 'y', { at: 'middle', c: 'accent' }); return s + text([616, y0 + 3], 'one row:', { cls: 'axlab' }) + text([616, y0 + 21], 'one band', { cls: 'axlab' }) + text([616, y0 + 39], 'of one test', { cls: 'axlab' }); } });
+    s += text([290, 340], `X: ${NOISE.rows} rows, 5 columns`, mid) + text([564, 340], 'y', { at: 'middle', c: 'accent' }); return s + text([616, y0 + 3], 'one row:', { cls: 'axlab' }) + text([616, y0 + 21], 'one band', { cls: 'axlab' }) + text([616, y0 + 39], 'of one test', { cls: 'axlab' }); } });
 
   /* ---------- rows of one test are one curve ---------- */
   add('spectra', { w: 704, h: 300, label: 'Measured spectra of three tests of the table. Each test is a smooth curve of 13 to 16 points. Left out, a single point can be guessed from its neighbors in the same test.', draw() {
-    const F = frame({ x0: 52, y0: 26, w: 470, h: 214, xmin: 2.6, xmax: 4.3, ymin: 108, ymax: 140, xt: [2.699, 3, 3.301, 3.699, 4], yt: [110, 120, 130, 140], fx: x => Math.round(10 ** x), xlab: 'frequency, Hz', ylab: 'scaled level, dB', dx: 34 }), l = [[0.0508, 31.7, 'exp', 0], [0.1524, 71.3, 'accent', 0], [0.3048, 39.6, 'comp', 2]]; let s = F.svg;
+    const F = frame({ x0: 52, y0: 26, w: 470, h: 214, xmin: 2.44, xmax: 4.3, ymin: 108, ymax: 140, xt: [2.699, 3, 3.301, 3.699, 4], yt: [110, 120, 130, 140], fx: x => Math.round(10 ** x), xlab: 'frequency, Hz', ylab: 'scaled level, dB', dx: 34 }), l = [[0.0508, 31.7, 'exp', 0], [0.1524, 71.3, 'accent', 0], [0.3048, 39.6, 'comp', 2]]; let s = F.svg;
     l.forEach(([c, U, col, i], k) => { const t = NOISE.at(c, U, i), P = t.f.map((q, j) => [log10(q), t.L[j]]); s += F.curve(P, col, 2) + P.map(p => (p[1] >= 108 ? dot([F.X(p[0]), F.Y(p[1])], col, 3.6) : '')).join('') + dot([544, 58 + k * 62], col, 5) + text([556, 62 + k * 62], `c = ${f(100 * c, 1)} cm`, { c: col }) + text([556, 80 + k * 62], `${f(U, 1)} m/s, ${f(t.a, 1)}°, ${t.f.length} rows`, { cls: 'axlab' }); });
     return s; } });
 
@@ -1408,9 +1408,11 @@ const Answer = (() => {
   }
   const near = (x, a, tol) => abs(x - a) <= abs(a) * tol, right = (v, a, tol) => v.some(x => near(x, a, tol));
   const by1 = (v, k, a, tol) => right(v.map(x => x / k), a, tol);
+  // a number that is counted, such as 18 readings: it is right or wrong, and not rounded
+  const count = (a, tol) => tol <= 0.001 && Number.isInteger(a) && abs(a) < 1e5;
   // nearly right: rounded too far, or a few percent off; '' if it is not. t is what the reader typed
   function close(t, v, a, tol) {
-    const x = v.find(x => near(x, a, 0.2)); if (!a || x === undefined || near(x, a, tol)) return ''; const n = plain(t).replace(/[eE].*$|\s*[×x*·⋅].*$/, '').replace(/[^\d.,]/g, ''), d = (/[.,]/.test(n) ? n.replace(/[.,]/g, '') : n.replace(/0+$/, '')).replace(/^0+/, '').length; let need = 3; while (need < 8 && !near(+a.toPrecision(need), a, tol)) need++;
+    const x = v.find(x => near(x, a, 0.2)); if (count(a, tol)) return ''; if (!a || x === undefined || near(x, a, tol)) return ''; const n = plain(t).replace(/[eE].*$|\s*[×x*·⋅].*$/, '').replace(/[^\d.,]/g, ''), d = (/[.,]/.test(n) ? n.replace(/[.,]/g, '') : n.replace(/0+$/, '')).replace(/^0+/, '').length; let need = 3; while (need < 8 && !near(+a.toPrecision(need), a, tol)) need++;
     if (d && d < need && abs(+a.toPrecision(d) - x) <= 1e-9 * abs(x)) return `Close, but rounded too far. Give ${['three', 'four', 'five', 'six', 'seven', 'eight'][need - 3]} digits.`;
     return near(x, a, min(0.05, 5 * tol)) ? 'Close, but a few percent off. Keep all digits until the last step, and compare your constants with those of the problem.'.replace('a few percent', near(x, a, 0.02) ? 'one or two percent' : 'a few percent') : '';
   }
@@ -1419,6 +1421,7 @@ const Answer = (() => {
     if (!a) return ''; if (right(v.map(x => -x), a, tol)) return 'The size is right. Check the sign.';
     const by = k => right(v.map(x => x / k), a, tol), D = 180 / PI; if (by(D)) return 'Too large by a factor of 57.3. Check degrees and radians.'; if (by(1 / D)) return unit === '°' ? 'This looks like radians. The answer is asked in degrees.' : 'Too small by a factor of 57.3. Check degrees and radians.';
     for (let e = 1; e < 10; e++) for (const s of [e, -e]) if (by(10 ** s)) return `The digits are right, but the number is too ${s > 0 ? 'large' : 'small'} by a factor of ${e > 3 ? '10' + [...String(e)].map(c => SUP[c]).join('') : 10 ** e}. Check ${e === 2 ? 'the units, and percent or fraction' : 'the units'}.`;
+    if (count(a, tol)) return '';
     const t = min(tol, 0.01), is = y => right(v, y, t), big = abs(log(abs(a))); if (/^m\/s$/.test(unit) && by1(v, 3.6, a, t)) return 'This looks like km/h. The answer is asked in m/s.'; if (unit === 'K' && is(a - 273.15)) return 'This looks like °C. The answer is asked in K.';
     if (by1(v, 9.81, a, t) || by1(v, 1 / 9.81, a, t)) return 'Off by a factor of 9.81. Check mass and weight.'; if (is(2 * a)) return 'This is twice the answer. Look for a missing ½, or a diameter in place of a radius.'; if (is(a / 2)) return 'This is half the answer. Look for a ½ too many, or a radius in place of a diameter.';
     if (big > 0.1 && is(1 / a)) return 'This is the inverse of the answer. Check which quantity is divided by which.'; if (big > 0.1 && is(a * a)) return 'This is the square of the answer. A root is missing.'; if (big > 0.1 && a > 0 && is(sqrt(a))) return 'This is the square root of the answer.';
@@ -1462,11 +1465,12 @@ const Answer = (() => {
   const here = () => { if (view === 'slides') return slides[at]; const mid = innerHeight * 0.4; return notes.find(s => s.el.getBoundingClientRect().bottom > mid) || notes[notes.length - 1]; };
   here.of = id => sheets.find(x => x.id === id).el;
   function setView(v) { if (v !== 'slides') overview(false, true); view = v; $('notes').hidden = v !== 'notes'; $('slides').hidden = v !== 'slides'; if (!$('look').hidden) $('lookFlow').hidden = v === 'slides'; if (slides.length) { $('vNotes').setAttribute('aria-pressed', v === 'notes'); $('vSlides').setAttribute('aria-pressed', v === 'slides'); } body.classList.toggle('deck', v === 'slides'); fit(); Phone.fit(); }
+  const said = Object.assign(document.createElement('p'), { className: 'said' }); said.setAttribute("role", "status"); body.append(said);      // tells a screen reader which slide is shown
   function go(id, quiet) {             // to a page or a slide
     const one = /^p\d+$/.test(id) && $(id); if (one) { const P = sheets.find(x => x.p.contains(one)); if (!go(P.id, true)) return false; one.scrollIntoView({ block: 'start' }); clearTimeout(fit.t); history.replaceState(null, '', '#' + id); go.last = scrollY; return true; }      // one practice problem
     const s = sheets.find(x => x.id === id); if (!s) return false; if (s.slide !== (view === 'slides') || !quiet) setView(s.slide ? 'slides' : 'notes');
     if (s.slide) { overview(false, true); at = slides.indexOf(s); slides.forEach(x => x.el.classList.toggle('on', x === s)); fit(); scrollTo(0, 0); $('slides').scrollTo(0, 0); } else s.el.scrollIntoView({ block: 'start' });
-    history.replaceState(null, '', '#' + id); Ink.settle(); mark(); return true;
+    history.replaceState(null, '', '#' + id); Ink.settle(); mark(); if (s.slide) said.textContent = `Slide ${at + 1} of ${slides.length}: ${titleOf(s)}`; return true;
   }
   /* All slides at once, with what is written on them: the slides themselves, drawn small. A button over each one leads to it. The toolbox waits meanwhile, and the
      tool in use is taken up again afterwards. After ml-to-genai by Sabit Ekin. */
@@ -1506,7 +1510,8 @@ const Answer = (() => {
   document.addEventListener('pointerdown', e => { if (drawer.classList.contains('open') && !drawer.contains(e.target) && !bMenu.contains(e.target)) openDrawer(false); if (!$('pop').hidden && $('pop').dataset.k !== 'sel' && !$('pop').contains(e.target) && !$('tools').contains(e.target)) $('pop').hidden = true; });
   addEventListener('keydown', e => {
     if (over && !document.querySelector('dialog[open]') && !e.ctrlKey && !e.metaKey && !e.altKey && (!e.target.closest('input') || e.key === 'Escape' || e.key === 'ArrowDown')) { overKeys(e, e.key.toLowerCase()); return; } if (over && (e.ctrlKey || e.metaKey)) return;
-    if (e.target.closest('input,select,textarea,dialog')) return; const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (view === 'slides' && e.target.matches('input[type=range]') && ['PageDown', 'PageUp', ' '].includes(e.key)) e.target.blur();      // a presenter remote turns the slide, also after a slider was moved
+    else if (e.target.closest('input,select,textarea,dialog')) return; const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
     const KEYS = { l: 'line', a: 'arrow', r: 'rect', o: 'ellipse', g: 'triangle' };
     if ((k === 'delete' || k === 'backspace') && Ink.picked().length) { e.preventDefault(); Ink.remove(); return; }
     const picked = Ink.picked().length; if (mod && !narrow() && !(getSelection() + '')) {
@@ -1586,6 +1591,12 @@ const Answer = (() => {
     fields.forEach(i => { if (newer('answers', i.id) && i.value !== text(plain(v.answers)[i.id])) { i.value = text(plain(v.answers)[i.id]); touched.add(i.closest('.prob')); } }); back.forEach(f => f(touched));
   }
 
+  /* ---------- the answer below an example on a slide: covered until it is asked for ---------- */
+  slides.forEach(s => s.p.querySelectorAll('.foot').forEach(p => {
+    if (!/^Answers?:/.test(p.textContent.trim())) return; const b = document.createElement('button'), box = document.createElement('div'); b.type = 'button'; b.className = 'btn cover'; b.textContent = 'Show the answer'; box.className = 'covered'; p.before(box); box.append(p, b); p.setAttribute('aria-hidden', 'true');
+    b.onclick = () => { box.classList.add('open'); p.removeAttribute('aria-hidden'); b.remove(); };
+  }));
+
   /* ---------- practice ---------- */
   const dlg = $('dlg'), show = (title, html) => { $('dlgT').textContent = title; $('dlgB').replaceChildren(html); dlg.showModal(); dlg.scrollTop = 0; }; $('dlgX').onclick = () => dlg.close(); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   const back = [];      // for each problem: forgets the judgment of an answer that was replaced, and shows that the answer on the page is right
@@ -1601,7 +1612,7 @@ const Answer = (() => {
       fb.textContent = ok.every(x => x) ? 'Correct.' : l.length === 1 ? said[0] || `Not yet. ${help}` : l.map((i, j) => which(i) + (said[j] || 'not yet.')).join(' ') + (said.includes('') ? ' ' + help : '');
     };
     back.push(touched => { if (touched.has(p)) clear(); if (l.every(i => i.value.trim() && right(i))) { l.forEach(i => i.classList.add('ok')); fb.textContent = 'Correct.'; } });
-    p.querySelector('.go').onclick = judge; l.forEach(i => { i.oninput = () => { i.classList.remove('ok', 'no'); i.removeAttribute('aria-invalid'); fb.textContent = ''; keepFigs(i.id); }; i.onkeydown = e => { if (e.key === 'Enter') judge(); }; });
+    p.querySelector('.go').onclick = () => { judge(); fb.scrollIntoView({ block: 'nearest' }); }; l.forEach(i => { i.oninput = () => { i.classList.remove('ok', 'no'); i.removeAttribute('aria-invalid'); fb.textContent = ''; keepFigs(i.id); }; i.onkeydown = e => { if (e.key === 'Enter') judge(); }; });
     p.querySelector('.hint').onclick = () => { k = min(k + 1, hints.length); const d = document.createElement('div'); d.className = 'in'; hints.slice(0, k).forEach(h => d.append(h.cloneNode(true))); show(`${name}: hint ${k} of ${hints.length}`, d); };
     const solution = () => { const d = document.createElement('div'); d.className = 'in'; d.append($('sol' + n).content.cloneNode(true)); show(`${name}: solution`, d); };
     p.querySelector('.sol').onclick = () => {      // after one attempt, or at once if the reader insists
@@ -1843,26 +1854,49 @@ const Answer = (() => {
   window.Reader = { ready, setValues, make, go, jobs, figs, notes, slides, savePdf, here, addPage, dropPage, setLook: Look.set, layout, setDock };      // for the checks in tools/
 })();
 
-/* Questions with a few choices and a reply to each of them. A wrong choice says why, and the reader can choose again. Nothing is kept. */
-document.querySelectorAll('.quiz').forEach(q => {
-  const l = [...q.querySelectorAll('button')], out = q.querySelector('.rep');
-  const set = q.closest('.qset'); l.forEach(b => { b.onclick = () => {
-    const right = b.dataset.right != null; if (!q.dataset.first) q.dataset.first = right ? 'yes' : 'no'; if (set) score(set); l.forEach(o => { o.setAttribute('aria-pressed', o === b); }); b.classList.add(right ? 'ok' : 'no');
-    const w = document.createElement('b'); w.textContent = right ? 'Right. ' : 'Not quite. '; out.replaceChildren(w, b.nextElementSibling.content.cloneNode(true)); }; });
-});
-// the questions of the starting check stand in sets. The first choice of each one counts, and the line below a set says whether to repeat this part
-function score(set) {
-  const all = [...set.querySelectorAll('.quiz')], done = all.filter(q => q.dataset.first).length, good = all.filter(q => q.dataset.first === 'yes').length, out = set.querySelector('.score'); if (done < all.length) { out.textContent = `${done} of ${all.length} answered.`; return; }
-  const a = Object.assign(document.createElement('a'), { className: 'inl', href: set.dataset.to, textContent: set.dataset.page }), b = document.createElement('b'); b.textContent = `${set.dataset.title}: ${good} of ${all.length} at the first try. `;
-  out.replaceChildren(b, good >= all.length - 1 ? 'You can skip this module, or use it to look things up: ' : 'Take this module first: ', a, '.');
-}
+/* Questions with a few choices and a reply to each of them. A wrong choice says why, and the reader can choose again.
+   The answers of the starting check (the questions in a .qset) are kept in this browser; those of the other questions are not. */
+(() => {
+  const KEY = 'mae5020-check', all = [...document.querySelectorAll('.quiz')], sets = [...document.querySelectorAll('.qset')]; let kept = {};
+  if (sets.length) try { kept = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* none */ }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private window: the answers stay until the page is closed */ } };
+  const el = (tag, text, more) => Object.assign(document.createElement(tag), { textContent: text }, more);
+  all.forEach(q => {
+    const l = [...q.querySelectorAll('button')], out = q.querySelector('.rep'), set = q.closest('.qset'), id = set && q.dataset.b;
+    if (set) { const b = el('button', 'I do not know', { type: 'button' }), t = document.createElement('template'); b.setAttribute('aria-pressed', 'false'); b.dataset.pass = ''; t.content.append('This is useful to know. The module of this part explains it. Choose an answer now, if you like, and read the reply.'); q.querySelector('.picks').append(b, t); l.push(b); }
+    const show = i => {
+      const b = l[i], right = b.dataset.right != null, w = el('b', right ? 'Right. ' : b.dataset.pass != null ? 'Noted. ' : 'Not quite. ');
+      l.forEach(o => { o.setAttribute('aria-pressed', o === b); }); if (b.dataset.pass == null) b.classList.add(right ? 'ok' : 'no'); out.replaceChildren(w, b.nextElementSibling.content.cloneNode(true));
+    };
+    l.forEach((b, i) => { b.onclick = () => { if (!q.dataset.first) q.dataset.first = b.dataset.right != null ? 'yes' : 'no'; show(i); out.scrollIntoView({ block: 'nearest' }); if (set) { kept[id] = [q.dataset.first, i]; keep(); score(set); plan(); } }; });
+    const was = id && kept[id]; if (Array.isArray(was) && l[was[1]]) { q.dataset.first = was[0] === 'yes' ? 'yes' : 'no'; show(was[1]); }
+  });
+  // the first choice of each question counts, and the line below a part says whether to repeat it
+  const link = set => el('a', set.dataset.page, { className: 'inl', href: set.dataset.to });
+  function count(set) { const l = [...set.querySelectorAll('.quiz')]; return { of: l.length, done: l.filter(q => q.dataset.first).length, good: l.filter(q => q.dataset.first === 'yes').length }; }
+  function score(set) {
+    const c = count(set), out = set.querySelector('.score'); if (!c.done) return; if (c.done < c.of) { out.textContent = `${c.done} of ${c.of} answered.`; return; }
+    out.replaceChildren(el('b', `${set.dataset.title}: ${c.good} of ${c.of} at the first try. `), c.good >= c.of - 1 ? 'You can skip this module, or use it to look things up: ' : 'Work through this module: ', link(set), '.');
+  }
+  // the plan: the modules to repeat, in the order in which the course needs them
+  const WHEN = { Python: 'this week, before homework 1', Statistics: 'before homework 2', 'Linear algebra': 'before Monday of week 3', Calculus: 'before Monday of week 3' };
+  function plan() {
+    const box = document.getElementById('plan'); if (!box) return; const l = sets.map(set => ({ set, ...count(set) })), open = l.filter(x => x.done < x.of); if (!l.some(x => x.done)) return;
+    const weak = Object.keys(WHEN).map(k => l.find(x => x.set.dataset.title === k)).filter(x => x && x.done === x.of && x.good < x.of - 1), p = el('p', ''), again = el('button', 'Clear my answers', { type: 'button', className: 'btn' }), kids = [p];
+    p.append(el('b', open.length ? 'Your plan so far. ' : 'Your plan. '), open.length ? `Not finished yet: ${open.map(x => x.set.dataset.title).join(', ')}. ` : '', weak.length ? `Repeat ${weak.length === 1 ? 'one module' : weak.length + ' modules'}, about one to two hours each:` : open.length ? '' : 'You need no module. Go on with the sections of week 1.');
+    if (weak.length) { const ol = document.createElement('ol'); weak.forEach(x => { const li = document.createElement('li'); li.append(link(x.set), ', ' + WHEN[x.set.dataset.title]); ol.append(li); }); kids.push(ol); }
+    again.onclick = () => { if (!confirm('Clear all answers of this check?')) return; kept = {}; try { localStorage.removeItem(KEY); } catch (e) { /* none */ } location.reload(); };
+    box.replaceChildren(...kids, again);
+  }
+  sets.forEach(score); plan();
+})();
 
 /* The rank of the pages for a question. Only calculation, so that it can be tested without a page (tools/check-search.js).
    An entry is [title, address, kind, where, theme, more words or the definition, other names]. A word of the question has to be in the
    title, the entry or the text of the page, at the beginning of a word. When no page has all the words, those with the rarest of them
    come first, and the reader is told so. */
 const Find = (() => {
-  const KIND = { Definition: 6, 'Start here': 6, Topic: 5, Section: 4, Playground: 3, Review: 3, Path: 2, Tool: 2, Notebook: 0, Page: 1 };
+  const KIND = { Definition: 6, 'Start here': 6, Topic: 5, Section: 4, Playground: 3, Review: 3, Path: 2, Course: 7, Basics: 5, Tool: 2, Notebook: 0, Page: 1 };
   const SMALL = new Set('a an and are as at be between by calculate can compute could derive did difference do does explain find for formula from function get give has have how i in interactive is it its large many mean means me most much my of off on one or really should so solve some step that the their there this to vs versus was what when where which why will with would you your'.split(' '));
   // other spellings and other words for the same thing
   const ALSO = { aerofoil: 'airfoil', aeroplane: 'airplane', airliner: 'airplane', aircraft: 'airplane', swept: 'sweep', centre: 'center', modelling: 'modeling', vapour: 'vapor', colour: 'color', metre: 'meter', optimisation: 'optimization', linearised: 'linearized', discretisation: 'discretization', behaviour: 'behavior', komega: 'k-ω', kω: 'k-ω', minimise: 'minimize', maximise: 'maximize', rho: 'density', yplus: 'y+', delays: 'delay' };

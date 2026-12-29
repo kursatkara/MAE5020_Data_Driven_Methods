@@ -3,7 +3,7 @@
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
   <div class="first">
-    <p class="eyebrow">Data-driven aerodynamics</p>
+    <p class="eyebrow">Data-driven methods</p>
     <h1>Fitting Data with Least Squares</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
@@ -28,7 +28,7 @@
 </section>
 
 <section class="slide title" id="s-title" data-title="Fitting data with least squares">
-  <p class="eyebrow">Data-driven aerodynamics</p>
+  <p class="eyebrow">Data-driven methods</p>
   <h2>Fitting Data with Least Squares</h2>
   <p class="big">From a table of measurements to a law with known uncertainty</p>
   {{fig:residuals}}
@@ -171,7 +171,7 @@
   <h2>Which model? A drag polar</h2>
   <div class="r"><div>
     <p>The {{v:n}} points of the NACA 0012 up to \(\alpha=12^\circ\) can be fitted with a line, a parabola, or a polynomial of any degree. Each added term makes the residuals smaller, down to zero when there are as many coefficients as points. So small residuals do not prove that a model is good.</p>
-    <p>A fair test uses points that the fit has not seen. <b>Leave-one-out cross-validation</b> removes one point, fits the others, predicts the removed one, and repeats this for every point.</p>
+    <p>A fair test uses points that the fit has not seen. <b>Leave-one-out cross-validation</b> removes one point, fits the others, predicts the removed one, and repeats this for every point. If several rows belong to one test, remove the whole test.</p>
     <table><tr><th>Degree</th><th>Error at the points used, counts</th><th>Leave-one-out error, counts</th></tr>
       <tr><td>1</td><td>{{v:r1}}</td><td>{{v:l1}}</td></tr>
       <tr><td><b>2</b></td><td><b>{{v:r2}}</b></td><td><b>{{v:l2}}</b></td></tr>

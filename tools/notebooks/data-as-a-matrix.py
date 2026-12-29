@@ -8,7 +8,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 1. Load a table and give it names and units
 2. First checks
 3. Rows that belong together
-4. Whole columns at once, and a baseline
+4. Whole columns at once, and a baseline with its spread
 5. Codes for missing values
 6. Extension: all distances without loops
 7. Homework 1, part A
@@ -76,7 +76,7 @@ for name in names[1:4]:
     print(f"{name:10s}", np.unique(df[name]))
 """)
 md(r"""
-The chords are 1, 2, 4, 6, 9 and 12 inches. The angles are not round numbers. A table often shows how the experiment was planned, and where someone corrected the values.
+The chords are 1, 2, 4, 6, 9 and 12 inches. The angles are not round numbers, and each chord has its own. They are corrected for the open jet of the tunnel. The thickness was calculated with a fit of the report. A table often shows how the experiment was planned, and what was done to the values.
 
 ## 3. Rows that belong together
 
@@ -97,14 +97,26 @@ ax.legend(); plt.show()
 assert size.size == 106
 """)
 md(r"""
-Each curve is smooth. If one point of a test is in the training data, its neighbor is nearly known. A fair test of a model holds out **whole tests**. We only prepare it here and use it in week 3:
+Each curve is smooth. If one point of a test is in the training data, its neighbor is nearly known. So we divide **whole tests**, not rows, into three parts:
+
+- **training**, to fit models,
+- **tuning**, to compare models and to choose settings, as often as you like,
+- **sealed**, to score the final models **once**, in week 9. Until then, no model is fitted to them or scored with them.
 """)
 code(r"""
-rng = np.random.default_rng(0)
-held = rng.choice(size.size, 21, replace=False)            # about 20% of the tests
-test = df["test"].isin(held).to_numpy()
-print(f"training: {(~test).sum()} rows of {size.size - 21} tests,  sealed: {test.sum()} rows of 21 tests")
-assert not set(df["test"][test]) & set(df["test"][~test])   # no test is on both sides
+order = np.random.default_rng(0).permutation(size.size)    # the numbers of the tests in random order
+part = np.full(size.size, "training", dtype=object)
+part[order[:21]], part[order[21:42]] = "sealed", "tuning"
+df["part"] = part[df["test"].to_numpy()]
+print(df.groupby("part").agg(tests=("test", "nunique"), rows=("test", "size")))
+train, tune = (df["part"] == "training").to_numpy(), (df["part"] == "tuning").to_numpy()
+""")
+md(r"""
+**Read this line of pandas slowly.** `df.groupby("part")` makes one small table for each value of the column `part`. What follows is done for each of them: `.size()` counts rows, `["level_dB"].mean()` averages one column, `["test"].nunique()` counts different values. You need it in the homework:
+""")
+code(r"""
+print(df.groupby("chord_m")["level_dB"].mean().round(1))     # one mean level for each chord
+print(df.groupby("chord_m")["test"].nunique())               # the number of tests with each chord
 """)
 md(r"""
 ## 4. Whole columns at once, and a baseline
@@ -117,16 +129,29 @@ code(r"""
 one = np.ones(m)
 assert np.allclose(X.T @ one / m, X.mean(axis=0))          # the equation and the function agree
 
-mean, std = X[~test].mean(axis=0), X[~test].std(axis=0, ddof=1)
+mean, std = X[train].mean(axis=0), X[train].std(axis=0, ddof=1)
 Z = (X - mean) / std                                       # one mean and one factor for each column
-print("training rows: mean", Z[~test].mean(axis=0).round(3), " std", Z[~test].std(axis=0, ddof=1).round(3))
-print("sealed rows:   mean", Z[test].mean(axis=0).round(3), " (close to zero, but not zero)")
+print("training rows: mean", Z[train].mean(axis=0).round(3), " std", Z[train].std(axis=0, ddof=1).round(3))
+print("tuning rows:   mean", Z[tune].mean(axis=0).round(3), " (close to zero, but not zero)")
 
-guess = y[~test].mean()
-rms = np.sqrt(np.mean((y[test] - guess)**2))
-print(f"baseline: always {guess:.1f} dB, typical error on the sealed tests {rms:.1f} dB")
+guess = y[train].mean()
+rms = np.sqrt(np.mean((y[tune] - guess)**2))
+print(f"baseline: always {guess:.1f} dB, typical error on the tuning tests {rms:.1f} dB")
 """)
 md(r"""
+Is this number reliable? It depends on which tests happen to be left out. We repeat it with 200 other divisions, without the sealed tests:
+""")
+code(r"""
+rng, label, open_tests, errors = np.random.default_rng(1), df["test"].to_numpy(), order[21:], []
+usable = ~np.isin(label, order[:21])
+for _ in range(200):
+    out = np.isin(label, rng.choice(open_tests, 21, replace=False))
+    errors.append(np.sqrt(np.mean((y[out] - y[usable & ~out].mean())**2)))
+print(f"baseline error: {np.mean(errors):.1f} dB, 95% of the divisions between {np.quantile(errors, 0.025):.1f} and {np.quantile(errors, 0.975):.1f} dB")
+""")
+md(r"""
+A score has an error bar too. Two models that differ by less than this spread have to be compared on the same divisions.
+
 ## 5. Codes for missing values
 
 Many loggers write $-999$ if a sensor does not answer. We put two such codes into 40 synthetic temperatures.
@@ -170,20 +195,40 @@ assert np.allclose(A, Bk)
 
 D2 = product(W); np.fill_diagonal(D2, np.inf)
 near = D2.argmin(axis=1)
-label = df["test"].to_numpy()
 print(f"the nearest neighbor is a row of the same test for {100 * np.mean(label[near] == label):.0f}% of the rows")
 """)
 md(r"""
-This number shows why a random split of the rows is no fair test: nearly every row that you hold out has a close relative in the training data.
+The fair question is what a model gains from these neighbors. The model here copies the level of the nearest row. We leave out 20% of the rows, or 20% of the tests, 20 times each, again without the sealed tests.
+""")
+code(r"""
+def copy_error(left_out):
+    known = np.flatnonzero(usable & ~left_out)
+    guess = y[known[D2[np.ix_(left_out, known)].argmin(axis=1)]]
+    return np.sqrt(np.mean((guess - y[left_out])**2))
+
+rng = np.random.default_rng(2)
+rows = [copy_error(usable & (rng.random(m) < 0.2)) for _ in range(20)]
+tests = [copy_error(np.isin(label, rng.choice(open_tests, 17, replace=False))) for _ in range(20)]
+print(f"copy the nearest row: {np.mean(rows):.1f} dB with random rows left out, {np.mean(tests):.1f} dB with whole tests left out")
+assert np.mean(rows) < np.mean(tests)
+""")
+md(r"""
+The model is the same. Only the second number says how good it is for a test that nobody has measured.
 
 ## 7. Homework 1, part A
 
-Write your answers into new cells. Add the statement “How I used AI” at the end.
+Hand in this notebook with your answers in new cells. It must run from top to bottom. Parts A and B together are planned for about three hours. Core tasks count for full marks, and one extension of your choice can become a depth task.
 
-1. **Data table.** Make a table with name, unit, meaning, smallest and largest value of each column. What does the data page not tell you?
-2. **Groups.** For how many tests does the table have at each speed? Is each chord tested at each speed and angle? What follows for a model?
+**Core**
+
+1. **Data table.** Make a table with name, unit, meaning, smallest and largest value of each column. What does the data page not tell you? (Two columns were not measured directly. Which ones?)
+2. **Tests.** For how many tests does the table have at each speed? Check that your numbers add up to 106. Which angles were used for each chord? What follows for a model that should work for all chords at 15 degrees?
 3. **A trap.** Compute the mean level of all rows, and then the mean of the 106 means of the tests. Why do they differ? Which one would you report?
-4. **A baseline that uses one column.** For each chord, answer the mean level of the training rows with this chord. Is the error on the sealed tests smaller than that of the first baseline?
-5. **Your own data.** Load one data set that could fit your project. State what a row is and which rows belong together, and run the first checks.
-6. **Extension.** Find the memory that `product` needs for 100,000 rows. Write a version that finds the nearest neighbors in blocks of 1000 rows.
+
+**Extension**
+
+4. **A baseline that uses one column.** For each chord, answer the mean level of the training rows with this chord. Compare it with the first baseline on 200 divisions, as in part 4. How often is it better, and by how much?
+5. **Blocks.** Find the memory that `product` needs for 100,000 rows. Write a version that finds the nearest neighbors in blocks of 1000 rows.
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
 """)

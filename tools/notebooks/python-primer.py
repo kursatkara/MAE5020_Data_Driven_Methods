@@ -11,7 +11,9 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 4. Rows by a question
 5. Functions and loops
 6. A plot
-7. Exercises with tests
+7. The same table with names: pandas
+8. Exercises with tests
+9. If you know MATLAB
 """)
 md(r"""
 Choose **File, Save a copy in Drive** first. Run each cell with **Shift and Enter**, from top to bottom. Before each cell, guess what it prints.
@@ -30,7 +32,7 @@ Change `chord` to 0.1524 and run only the cell above. Then run it again after a 
 ## 2. Lists and arrays
 """)
 code(r"""
-# !pip install -q "numpy==@numpy@" "matplotlib==@matplotlib@"
+# !pip install -q "numpy==@numpy@" "pandas==@pandas@" "matplotlib==@matplotlib@"
 import os, urllib.request, urllib.error, zipfile
 import numpy as np
 import matplotlib.pyplot as plt
@@ -116,41 +118,109 @@ ax.grid(alpha=0.3); ax.legend()
 plt.show()
 """)
 md(r"""
-## 7. Exercises with tests
+## 7. The same table with names: pandas
 
-Replace each `...` by your code. Write the first version yourself, without an AI tool. Then run the cell below the exercises. It tells you which answers are right.
+The class notebooks read tables with **pandas**. A pandas table, a `DataFrame`, has names in place of column numbers.
 """)
 code(r"""
-# 1. The third column (chord) in centimeters, for all rows
-chord_cm = ...
+import pandas as pd
 
+names = ["f_Hz", "alpha_deg", "chord_m", "speed_m_s", "delta_m", "level_dB"]
+df = pd.DataFrame(D, columns=names)          # from the array; pd.read_csv reads a file directly
+print(df.head(3))                            # the first three rows
+print(df["speed_m_s"].max())                 # one column, by its name
+print(len(df[df["speed_m_s"] > 50]))         # rows by a question, as before
+print(df["level_dB"].to_numpy()[:3])         # back to an array
+""")
+md(r"""
+`df[:, 3]` does not work here and gives an `InvalidIndexError`. Use the name, or go back to an array with `.to_numpy()`.
+
+**One number for each group.** `groupby` makes one small table for each value of a column and does the same with all of them. It replaces the loop of part 5:
+""")
+code(r"""
+print(df.groupby("chord_m").size())                          # number of rows for each chord
+print(df.groupby("chord_m")["level_dB"].mean().round(1))     # mean level for each chord
+""")
+md(r"""
+## 8. Exercises with tests
+
+Replace each `...` by your code. Write the first version yourself, without an AI tool. Run the next cell once, and then each exercise. It tells you at once whether the answer is right.
+""")
+code(r"""
+def check(answer, right, slips=()):
+    "Compares an answer with the right one, and names some usual slips."
+    if answer is Ellipsis:
+        print("still open"); return
+    try:
+        same = lambda a, b: np.shape(a) == np.shape(b) and np.allclose(np.asarray(a, float), np.asarray(b, float), rtol=1e-3)
+        if same(answer, right): print("right"); return
+        for wrong, hint in slips:
+            if same(answer, wrong): print("not yet:", hint); return
+        print(f"not yet: the shape is {np.shape(answer)}, and it should be {np.shape(right)}" if np.shape(answer) != np.shape(right) else "not yet: the shape is right, the value is not")
+    except Exception as e:
+        print(f"not yet: {type(e).__name__}: {e}")
+""")
+code(r"""
+# 1. The chord (third column) in centimeters, for all rows
+chord_cm = ...
+check(chord_cm, 100 * D[:, 2], [(100 * D[:, 3], "this is column 4. Python counts from 0"), (D[:, 2], "this is still in meters"), (100 * D[2], "this is a row. Write D[:, 2]")])
+""")
+code(r"""
 # 2. The number of rows with an angle of attack of exactly 0
 zero_angle = ...
-
+check(zero_angle, np.count_nonzero(D[:, 1] == 0), [(D[:, 1] == 0, "this is True or False for each row. Add .sum()"), (np.count_nonzero(D[:, 1]), "these are the rows where the angle is not 0")])
+""")
+code(r"""
 # 3. The largest level in the table, in dB
 loudest = ...
-
+check(loudest, D[:, 5].max(), [(D.max(), "this is the largest number of the whole table. Choose the column first"), (D.max(axis=0), "this is one number for each column. Choose the last one")])
+""")
+code(r"""
 # 4. The frequency of the row with the largest level (hint: np.argmax)
 f_loudest = ...
-
+check(f_loudest, D[D[:, 5].argmax(), 0], [(D[:, 5].argmax(), "this is the number of the row. Use it to look up the frequency"), (D[:, 0].max(), "this is the largest frequency of the table, not that of the loudest row")])
+""")
+code(r"""
 # 5. A function: dynamic pressure in Pa, from the speed in knots and the density in kg/m^3 (1 knot = 1852 m per hour)
 def dynamic_pressure(knots, rho=1.225):
     return ...
+
+try:
+    check(dynamic_pressure(120), 2334.4, [(8820, "the speed is still in knots"), (4668.8, "a factor of 1/2 is missing")])
+except Exception as e:
+    print(f"not yet: {type(e).__name__}: {e}. A power is written ** in Python, not ^")
 """)
 code(r"""
-def check(name, answer, test):
-    "Says whether an exercise is open, right or not right yet."
-    if answer is Ellipsis:
-        print(f"{name}: open"); return
-    try:
-        print(f"{name}: {'right' if test(answer) else 'not right yet'}")
-    except Exception as e:
-        print(f"{name}: not right yet ({type(e).__name__}: {e})")
+# 6. With pandas: the mean level for each speed (four numbers)
+level_by_speed = ...
+check(level_by_speed, df.groupby("speed_m_s")["level_dB"].mean(), [(df.groupby("speed_m_s").size(), "these are the numbers of rows"), (df.groupby("chord_m")["level_dB"].mean(), "these are the means for each chord")])
+""")
+md(r"""
+<details><summary><b>One possible solution</b>, after you have tried</summary>
 
-row = D[D[:, 5].argsort()[-1]]
-check("1", chord_cm, lambda a: np.shape(a) == (1503,) and np.isclose(np.sum(a), 100 * D[:, 2].sum()))
-check("2", zero_angle, lambda a: a == len(D) - np.count_nonzero(D[:, 1]))
-check("3", loudest, lambda a: np.isclose(a, row[5]))
-check("4", f_loudest, lambda a: np.isclose(a, row[0]))
-check("5", dynamic_pressure(120), lambda a: abs(a - 2334) < 1)
+```python
+chord_cm = 100 * D[:, 2]
+zero_angle = (D[:, 1] == 0).sum()
+loudest = D[:, 5].max()
+f_loudest = D[np.argmax(D[:, 5]), 0]
+def dynamic_pressure(knots, rho=1.225):
+    return 0.5 * rho * (knots * 1852 / 3600)**2
+level_by_speed = df.groupby("speed_m_s")["level_dB"].mean()
+```
+
+</details>
+
+## 9. If you know MATLAB
+
+| MATLAB | Python |
+|---|---|
+| `A(1, 3)` | `A[0, 2]` |
+| `A(:, end)` | `A[:, -1]` |
+| `x(2:4)` | `x[1:4]` |
+| `x.^2`, `x.*y` | `x**2`, `x * y` |
+| `A*B` | `A @ B` |
+| `mean(A, 1)` | `A.mean(axis=0)` |
+| `size(A)` | `A.shape` |
+| `% comment` | `# comment` |
+| `end` closes a loop | the indentation ends |
 """)

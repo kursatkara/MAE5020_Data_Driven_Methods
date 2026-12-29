@@ -11,5 +11,7 @@ module.exports = ({ FIG, NOISE }) => {
   { const R = tests.flatMap((t, i) => t.f.map(q => [i, Math.log(q), t.a, t.c, t.U, t.d])), s = [1, 2, 3, 4, 5].map(j => { const l = R.map(r => r[j]), m = l.reduce((a, b) => a + b) / rows; return Math.sqrt(l.reduce((a, x) => a + (x - m) ** 2, 0) / (rows - 1)); }); let same = 0;
     R.forEach((a, i) => { let best = Infinity, who = -1; R.forEach((b, k) => { if (k === i) return; let d = 0; for (let j = 0; j < 5; j++) d += ((a[j + 1] - b[j + 1]) / s[j]) ** 2; if (d < best) { best = d; who = b[0]; } }); if (who === a[0]) same++; }); put('nn', 100 * same / rows, 0); }
   put('p1.k', 2400 * 7 * 8 / 1000, 1); put('p2.m', (18 * 101.3 + 2 * -999) / 20, 2); put('p3.GB', 2e7 * 4 * 600 * 4 / 1e9, 0); put('p4.b', 100 * 20 / 106, 1); put('p5.GB', 1e5 ** 2 * 8 / 1e9, 0);
+  // the fit of the report for a tripped boundary layer: thickness at zero angle, then its growth on the suction side. The viscosity is the one that fits best
+  { const lg = Math.log10, d = (c, U, a, nu) => { const Re = U * c / nu, l = lg(Re), d0 = Re <= 3e5 ? 0.0601 * Re ** -0.114 : 10 ** (3.411 - 1.5397 * l + 0.1059 * l * l); return c * d0 * (a <= 5 ? 10 ** (0.0679 * a) : a <= 12.5 ? 0.381 * 10 ** (0.1516 * a) : 14.296 * 10 ** (0.0258 * a)); }; put('dfit', Math.ceil(1e4 * Math.max(...tests.map(t => Math.abs(d(t.c, t.U, t.a, 1.453e-5) / t.d - 1)))) / 100, 2); }
   return v;
 };

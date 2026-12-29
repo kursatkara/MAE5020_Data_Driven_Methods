@@ -29,5 +29,13 @@
  "real": "x(t)=\\operatorname{Re}\\left(\\hat x\\,e^{i\\omega t}\\right)=\\lvert\\hat x\\rvert\\cos(\\omega t+\\varphi),\\qquad\\varphi=\\arg\\hat x",
  "rate": "\\frac{d\\boldsymbol x}{dt}=\\mathbf A\\,\\boldsymbol x\\quad\\Rightarrow\\quad\\boldsymbol x(t)=\\sum_jb_j\\,\\boldsymbol v_j\\,e^{\\lambda_jt},\\qquad\\lambda_j=g_j+i\\omega_j",
  "damped": "\\ddot x+2\\zeta\\omega_0\\,\\dot x+\\omega_0^2x=0,\\qquad\\lambda=-\\zeta\\omega_0\\pm i\\,\\omega_0\\sqrt{1-\\zeta^2}",
- "step": "\\mu=e^{\\lambda\\,\\Delta t},\\qquad g=\\frac{\\ln\\lvert\\mu\\rvert}{\\Delta t},\\qquad\\omega=\\frac{\\arg\\mu}{\\Delta t}"
+ "step": "\\mu=e^{\\lambda\\,\\Delta t},\\qquad g=\\frac{\\ln\\lvert\\mu\\rvert}{\\Delta t},\\qquad\\omega=\\frac{\\arg\\mu}{\\Delta t}",
+ "cal-near": "f(x+h)\\approx f(x)+f^{\\prime}(x)\\,h",
+ "cal-chain": "\\frac{d}{dx}\\,f\\bigl(g(x)\\bigr)=f^{\\prime}\\bigl(g(x)\\bigr)\\,g^{\\prime}(x)",
+ "cal-loss": "L(w,b)=(wx+b-y)^2",
+ "cal-grad": "\\nabla L=\\begin{bmatrix}\\partial L/\\partial w\\\\ \\partial L/\\partial b\\end{bmatrix},\\qquad\\begin{bmatrix}w\\\\b\\end{bmatrix}\\leftarrow\\begin{bmatrix}w\\\\b\\end{bmatrix}-\\eta\\,\\nabla L",
+ "cal-ls": "L(\\boldsymbol w)=\\lVert\\mathbf X\\boldsymbol w-\\boldsymbol y\\rVert^2,\\qquad\\nabla L=2\\,\\mathbf X^{\\mathsf T}(\\mathbf X\\boldsymbol w-\\boldsymbol y)",
+ "cal-decay": "\\frac{dx}{dt}=ax\\quad\\Rightarrow\\quad x(t)=x_0\\,e^{at}",
+ "cal-step": "x_{k+1}=e^{a\\Delta t}\\,x_k\\qquad\\text{and, nearly,}\\qquad x_{k+1}\\approx(1+a\\Delta t)\\,x_k",
+ "cal-part": "\\frac{\\partial L}{\\partial w}=2(wx+b-y)\\,x,\\qquad\\frac{\\partial L}{\\partial b}=2(wx+b-y)"
 }

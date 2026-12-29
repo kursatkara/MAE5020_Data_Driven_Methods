@@ -18,7 +18,7 @@
   </div><aside><b>Synthetic data.</b> The curve is a fit to 480 measured values by Brown and Lawler, 2003. We added random errors of 3%, with a fixed start.</aside></div>
   {{fig:collapse}}
   <div class="r"><div>
-    <p>For a data-driven method this is worth a lot. To try 10 values of each of four inputs takes 10,000 experiments. To try 10 values of the Reynolds number takes 10. And the curve also holds for a sphere and a fluid that nobody has tested.</p>
+    <p>For a data-driven method this is worth a lot. To try 10 values of each of four inputs takes 10,000 experiments. To try 10 values of the Reynolds number takes 10. And the curve also holds for a smooth sphere and a fluid that nobody has tested, as long as the flow is slow compared with sound and the Reynolds number stays in the range of the data.</p>
   </div></div>
 </section>
 
@@ -49,7 +49,7 @@
     <tr><th scope="row">viscosity \(\mu\)</th><td>Pa s</td><td>\(\mathrm{M\,L^{-1}\,T^{-1}}\)</td></tr>
     <tr><th scope="row">angle, strain, Mach number</th><td>none</td><td>1</td></tr></tbody></table>
   <div class="r"><div>
-    <p>Two terms can only be added if they have the same dimension. This is the cheapest test of an equation, of a program, and of the answer of an AI tool. The argument of a logarithm, an exponential function or a sine must have no unit at all.</p>
+    <p>Two terms can only be added if they have the same dimension. This is the cheapest test of an equation, of a program, and of the answer of an AI tool. The argument of a logarithm, an exponential function or a sine must have no unit. If we write \(\log f\), we mean \(\log(f/1\,\mathrm{Hz})\).</p>
     <h3>Example 1: a speed in knots</h3>
     <p class="problem">An airplane flies at 120 knots near sea level. What is the dynamic pressure? What does a program give that takes the 120 as m/s?</p>
     <p>One knot is 1852 m per hour, so \(U=120\cdot1852/3600={{v:kt.U}}\) m/s and \(\tfrac12(1.225)U^2=\mathbf{{{v:kt.q}}}\) Pa. The program gives {{v:kt.w}} Pa, {{v:kt.r}} times too much. It runs without an error. Convert every column to SI units when you read the file, and write the unit into its name: <code>speed_m_s</code>.</p>
@@ -103,9 +103,9 @@
     <ol>
       <li>Change only \(b\). Can you bring the series together with \(c=1\)?</li>
       <li>Set \(b=c=2\). How large is the scatter, and where does it come from?</li>
-      <li>Try \(b=c=1\). Which unit does the result have? Why can this never give one curve?</li>
+      <li>Go back to \(b=c=1\). The three spheres in air lie on one curve, and the one in water does not. Which unit is left, and why does it matter only between two fluids?</li>
     </ol>
-    <p>With \(b=c=1\) the points scatter by {{v:s.11}}% about one curve, with \(b=c=2\) by {{v:s.22}}%. This is the random error of the data, so nothing is left to explain. The units knew the answer before the data did.</p>
+    <p>With \(b=c=1\) the points scatter by {{v:s.11}}% about one curve, with \(b=c=2\) by {{v:s.22}}%. This is the random error of the data, so nothing is left to explain. With \(b=c\) the unit that is left is a power of m²/s, the unit of the kinematic viscosity. All tests in air share it, so tests in one fluid cannot show the error.</p>
   </div><aside>One can also search for the exponents with an algorithm. Bakarji and others, 2022, and Xie and others, 2022, find groups from data in this way, with the units as a constraint.</aside></div>
   <div class="lines"><span>What I found</span></div>
 </section>
@@ -131,12 +131,12 @@
     <tr><th scope="row">\(C_L\), \(C_D\), \(C_p\)</th><td>force or pressure and dynamic pressure</td><td>aircraft of any size</td></tr></tbody></table>
   <div class="r"><div>
     <h2>Model and flight</h2>
-    <p>Two flows of the same shape are <b>similar</b> if all groups agree. Then every coefficient agrees too, and a test of a small model tells us about the aircraft. For a wing in cruise two groups matter:</p>
+    <p>Two flows of the same shape are <b>similar</b> if all groups agree, and also the roughness, the turbulence of the stream and the gas law. Then every coefficient agrees too, and a test of a small model tells us about the aircraft. For a wing in cruise two groups matter:</p>
     {{eq:similar}}
     <h3>Example 3: a small model in ordinary air</h3>
     <p class="problem">A light airplane flies at 50 m/s with a chord of 1.6 m. A model of one fifth of the size stands in air of the same state, with \(\nu=1.5\times10^{-5}\) m²/s and \(a=340\) m/s. Which speed gives the same Reynolds number? What is wrong with this test?</p>
     <p>The product \(Uc\) must stay the same, so \(U=5\cdot50=\mathbf{ {{v:t.U}} }\) m/s, and \(\mathrm{Re}={{v:t.Re}}\times10^6\). But the Mach number is now {{v:t.M}} instead of {{v:t.M0}}. The model feels compressed air, and the airplane does not. In the same air one cannot match both groups with a small model.</p>
-  </div><aside>In water the model would need only {{v:t.w}} m/s, because the kinematic viscosity of water is 15 times smaller.</aside></div>
+  </div><aside>In water the model would need only {{v:t.w}} m/s, because the kinematic viscosity of water is 15 times smaller. But the dynamic pressure is then {{v:t.qw}} kPa in place of {{v:t.qf}} kPa in flight, and the water may cavitate.</aside></div>
 </section>
 
 <section class="slide" id="s-meaning" data-title="Model and flight">
@@ -181,16 +181,16 @@
 <section class="page" id="n-noise" data-title="The groups of airfoil noise">
   <h2>The groups of airfoil noise</h2>
   <div class="r"><div>
-    <p>Back to our table. The level depends on \(f\), \(\alpha\), \(c\), \(U\) and \(\delta^*\), and on the viscosity and the speed of sound, which hardly changed in the tests. Four groups and the angle describe the same conditions: \(\mathrm{St}=f\delta^*/U\), \(\mathrm{Re}=Uc/\nu\), \(M=U/a\), \(\delta^*/c\) and \(\alpha\). The Reynolds number goes from {{v:n.R1}} thousand to {{v:n.R2}} million, and the Mach number from {{v:n.M1}} to {{v:n.M2}}.</p>
+    <p>Back to our table. The level depends on \(f\), \(\alpha\), \(c\), \(U\) and \(\delta^*\), and on the viscosity and the speed of sound, which hardly changed in the tests. Four groups and the angle can replace the five columns: \(\mathrm{St}=f\delta^*/U\), \(\mathrm{Re}=Uc/\nu\), \(M=U/a\), \(\delta^*/c\) and \(\alpha\). Since \(\delta^*\) was calculated from the others, \(\delta^*/c\) follows from Re and \(\alpha\). The Reynolds number goes from {{v:n.R1}} thousand to {{v:n.R2}} million, and the Mach number from {{v:n.M1}} to {{v:n.M2}}.</p>
     <p>Does the Strouhal number help? Look at the loudest band of the tests at \(\alpha=0^\circ\):</p>
-  </div><aside>We took \(\nu=1.5\times10^{-5}\) m²/s and \(a=340\) m/s. The table does not give them.</aside></div>
+  </div><aside>We took \(\nu=1.5\times10^{-5}\) m²/s and \(a=340\) m/s. The values of \(\delta^*\) fit best with \(\nu=1.45\times10^{-5}\) m²/s.</aside></div>
   {{fig:peaks}}
   <div class="r"><div>
-    <p>At 31.7 m/s the peak frequencies of the six chords lie a factor of {{v:n.f1}} apart, and their Strouhal numbers only {{v:n.s1}}. One group explains nearly all. At 71.3 m/s the factors are {{v:n.f2}} and {{v:n.s2}}. The group does not help there. Something else changes from chord to chord, and the Reynolds number is a candidate. <b>A group is a hypothesis, and the data test it.</b></p>
+    <p>At 31.7 m/s the peak frequencies of the six chords lie a factor of {{v:n.f1}} apart, and their Strouhal numbers only {{v:n.s1}}. One group explains nearly all. At 71.3 m/s the factors are {{v:n.f2}} and {{v:n.s2}}. The group does not help there. At one speed and zero angle only the Reynolds number is left to explain the difference. Some of these spectra also have two humps of nearly the same height, so the loudest band can jump. <b>A group is a hypothesis, and the data test it.</b></p>
     <h3>What groups cannot do</h3>
     <p>Take the logarithm of a group:</p>
     {{eq:logs}}
-    <p>It is a sum of logarithms that we already have. In our table there are five inputs, and five independent groups with the angle. So a fit with all quadratic terms of the logarithms has exactly the same error in both forms. The groups pay off only if we can <b>leave one out</b>, or if the result has to hold for <b>another size or fluid</b>. We test this in week 3.</p>
+    <p>It is a sum of logarithms that we already have. So a least-squares fit with all quadratic terms of the logarithms has exactly the same error in both forms. For such a fit the groups pay off only if we can <b>leave one out</b>, or if the result has to hold for <b>another size or fluid</b>. A method that uses distances or a penalty does change with the choice of the inputs. We test this in week 3.</p>
   </div><aside>With \(\nu\) and \(a\) constant, the data cannot separate an effect of the Mach number from one of the speed. Only another gas or another temperature could.</aside></div>
 </section>
 
@@ -225,7 +225,7 @@
 <section class="slide" id="s-sources" data-title="Public data sources">
   <h2>Where to find data</h2>
   <table class="words"><tbody><tr><td>UCI</td><td>airfoil noise, 59 KB</td></tr><tr><td>Hugging Face</td><td>airfoil lift and drag from RANS, 86 KB</td></tr><tr><td>NASA Open Data</td><td>turbofan engines until failure, 45 MB</td></tr><tr><td>Zenodo</td><td>satellite images of land, 95 MB</td></tr><tr><td>4TU</td><td>F-16 ground vibration test, 148 MB</td></tr><tr><td>Dataverse</td><td>satellite telemetry, about 50 MB a month</td></tr></tbody></table>
-  <p class="ask">Open one of them. What is a row? Which rows belong together? May we use it?</p>
+  <p class="ask">In pairs, 5 minutes: open one from the page <a class="inl" href="#n-sources">Public data sources</a>. What is a row? Which rows belong together? May we use it?</p>
 </section>
 
 <section class="page" id="n-license" data-title="Before you download">
@@ -279,7 +279,7 @@
     <p>Change the units of mass, length and time by the factors \(e^{s_1}\), \(e^{s_2}\), \(e^{s_3}\). The logarithms of all quantities then move by \(\mathbf A^{\mathsf T}\boldsymbol s\). A law of nature cannot depend on \(\boldsymbol s\). So in the space of the logarithms the function is constant along the \(r\) directions of the row space of \(\mathbf A\). Only the \(k-r\) directions at right angles to them are left, and these span the null space.</p>
     <h3>On the computer</h3>
     <p>The SVD gives an orthonormal basis of the null space, and the SVD of week 4 explains how. Its entries are not whole numbers, so it is useful for a check of the rank but not to read. For exponents that one can read, solve with exact fractions, as in the notebook.</p>
-    <p>For data the same idea is a tool: transform the logarithms of the inputs with a basis of the null space, and every model that you train on them is free of units by construction.</p>
+    <p>For data the same idea is a tool: transform the logarithms of the inputs with a basis of the null space, and every model that you train on them, with a group as its output too, is free of units by construction.</p>
   </div></div>
 </section>
 
@@ -295,7 +295,7 @@
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
   <ul><li>Convert to SI units when you read the file. Test the units of every equation.</li><li>\(k\) quantities with rank \(r\) give \(k-r\) groups.</li><li>Same groups, same coefficients. In the same air a small model cannot match both Re and Mach.</li><li>A group helps if it lets you leave one out, or go to another size or fluid.</li><li>Source, type, size, units, groups, permission.</li></ul>
-  <p class="ask">For next Wednesday: homework 1, the paper by Harris and others, and an area for your project.</p>
+  <p class="ask">For next Wednesday: the core of homework 1 (part 7 of both notebooks), the paper by Harris and others, and an area for your project.</p>
 </section>
 
 <section class="slide" id="s-board" data-title="Empty slide">

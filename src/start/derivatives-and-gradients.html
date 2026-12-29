@@ -1,0 +1,70 @@
+<section class="page" id="n-idea" data-title="A derivative is a sensitivity">
+  <div class="first">
+  <p class="eyebrow">Basics</p>
+  <h1>Derivatives, Gradients and Decay</h1>
+  <dl class="facts"><div><dt>For</dt><dd>Readers who have not used calculus for some time.</dd></div><div><dt>Before you start</dt><dd>Functions and their graphs. A pencil.</dd></div><div><dt>Afterwards you can</dt><dd>differentiate an error by the chain rule, take a step of gradient descent, and say how fast something decays.</dd></div></dl>
+  </div>
+  <h2>A derivative is a sensitivity</h2>
+  <div class="r"><div>
+    <p>If we change the input \(x\) of a function by a small amount \(h\), its value changes by nearly \(h\) times the derivative:</p>
+    {{eq:cal-near}}
+    <p>The unit of \(f^{\prime}\) is the unit of \(f\) divided by the unit of \(x\). A lift coefficient that rises by 0.11 per degree has the derivative 0.11 per degree.</p>
+  </div><aside>This course needs few rules: \((x^n)^{\prime}=nx^{n-1}\), \((e^{ax})^{\prime}=a\,e^{ax}\), \((\ln x)^{\prime}=1/x\), \((\sin ax)^{\prime}=a\cos ax\). Sums are differentiated term by term.</aside></div>
+  <h2>The chain rule</h2>
+  <div class="r"><div>
+    <p>A model calculates in steps: first a prediction, then its error, then the square of the error. If \(g\) comes first and \(f\) second, the sensitivities multiply:</p>
+    {{eq:cal-chain}}
+    <p><b>Example 1.</b> For \((3x-1)^2\) the inner function is \(3x-1\) with the derivative 3. The outer one is a square. Together: \(2(3x-1)\cdot3=6(3x-1)\).</p>
+  </div><aside>A network has hundreds of such steps in a row. “Backpropagation” is the chain rule, calculated from the last step to the first.</aside></div>
+  <div class="lines"><span>Differentiate \((1-2x)^3\) and \(e^{-x^2}\)</span></div>
+</section>
+
+<section class="page" id="n-gradient" data-title="Several inputs: the gradient">
+  <h2>Several inputs: the gradient</h2>
+  <div class="r"><div>
+    <p>For a function of several inputs, a <b>partial derivative</b> changes one of them and holds the others constant. Take the simplest model, a line \(wx+b\), and one measured point \((x,y)\). The squared error and its partial derivatives are</p>
+    {{eq:cal-loss}}
+    {{eq:cal-part}}
+    <p>The two derivatives, written below each other, are the <b>gradient</b>. It points to where the function rises fastest. To make the error smaller, we take a small step the other way, with a step size \(\eta\):</p>
+    {{eq:cal-grad}}
+  </div><aside>Here \(w\) and \(b\) are the unknowns. The data \(x\) and \(y\) are fixed numbers. This is the opposite of a usual calculus class, where \(x\) is the unknown.</aside></div>
+  <div class="r"><div>
+    <p><b>Example 2.</b> \(x=3\), \(y=5\), and we start with \(w=2\), \(b=1\). The line gives 7, which is 2 too much, so \(L=4\). The derivatives are \(2\cdot2\cdot3=12\) and \(2\cdot2=4\).</p>
+    <p>A step with \(\eta=0.01\) leads to \(w=1.88\) and \(b=0.96\). The line now gives 6.6 and \(L=2.56\). The error fell.</p>
+    <p>A step with \(\eta=0.2\) leads to \(w=-0.4\) and \(b=0.2\). The line gives \(-1\) and \(L=36\). The direction was right, but the step was too long.</p>
+    <p><b>How to test a derivative.</b> Change \(w\) from 2 to 2.001. Then \(L\) becomes 4.012009, so \(L\) grew by 0.012009 for a change of 0.001. The ratio is 12.009, close to 12. Do this test for every derivative that you or an AI tool have derived.</p>
+  </div><aside>Networks are trained in this way, with millions of unknowns and a mean over many points.</aside></div>
+  <h3>The same for a whole table</h3>
+  <div class="r"><div>
+    {{eq:cal-ls}}
+    <p>With 100 rows and 5 columns, \(\mathbf X^{\mathsf T}\) has the size \(5\times100\) and the bracket has 100 entries. The gradient has 5 entries, one for each unknown. In week 3 we set it to zero and find the best fit in one step.</p>
+  </div><aside><a class="inl" href="../learn/least-squares.html">Fitting Data with Least Squares</a> starts here.</aside></div>
+</section>
+
+<section class="page" id="n-decay" data-title="Growth and decay">
+  <h2>Growth and decay</h2>
+  <div class="r"><div>
+    <p>Many systems change at a rate that is proportional to what is there: a motion that friction slows down, a charge that leaks away, a small disturbance that grows. Then</p>
+    {{eq:cal-decay}}
+    <p>For \(a\lt0\) the solution decays, for \(a\gt0\) it grows. The number \(a\) has the unit 1/s, and \(1/|a|\) is the time in which \(x\) falls to 37% of its value. It never crosses zero.</p>
+    <p><b>Example 3.</b> \(a=-0.5\) per second and \(x_0=4\). After 2 s, \(x=4e^{-1}=1.47\). Half of it is gone after \(\ln2/0.5=1.39\) s.</p>
+  </div><aside>With two or more unknowns, \(a\) becomes a matrix, and its eigenvalues take the place of \(a\): <a class="inl" href="matrices-and-oscillations.html">Matrices and Oscillations</a>.</aside></div>
+  <h3>From a rate to steps</h3>
+  <div class="r"><div>
+    <p>Data come at separate times, \(\Delta t\) apart. From one sample to the next,</p>
+    {{eq:cal-step}}
+    <p>With \(a=-0.5\) and \(\Delta t=0.1\) s the exact factor is 0.9512 and the nearly right one is 0.95. With \(\Delta t=5\) s they are 0.082 and \(-1.5\): the short formula now changes the sign at each step and grows, although the true solution decays. A step has to be short compared with \(1/|a|\).</p>
+  </div><aside>The factor for one step is what <a class="inl" href="../learn/dynamic-mode-decomposition.html">dynamic mode decomposition</a> finds from data. The logarithm of the factor, divided by \(\Delta t\), gives \(a\).</aside></div>
+  <h3>An integral is a sum</h3>
+  <div class="r"><div>
+    <p>The integral of samples is the sum of the mean values of neighbors, each multiplied by the distance between them. In NumPy: <code>np.trapezoid(y, x)</code>. Its unit is the unit of \(y\) times the unit of \(x\).</p>
+    <div class="key"><b>To remember.</b> A derivative says how much the result changes if one input changes. The chain rule multiplies sensitivities. Against the gradient, the error falls, if the step is small.</div>
+  </div></div>
+</section>
+
+<section class="page" id="n-check" data-title="Check yourself">
+  <h2>Check yourself</h2>
+  <p class="intro">Choose an answer to each question. The reply says why it is right or wrong.</p>
+  {{questions}}
+  <p>{{more}}</p>
+</section>
