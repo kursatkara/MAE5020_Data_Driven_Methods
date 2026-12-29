@@ -8,14 +8,14 @@
     <dl class="facts">
       <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
       <div><dt>Before you start</dt><dd>Matrix multiplication, derivatives, and the lift and drag coefficients of an airfoil.</dd></div>
-      <div><dt>Afterwards you can</dt><dd>fit a model to measurements, say how uncertain its coefficients are, and choose a model that is neither too simple nor too flexible.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>fit a model to measurements, say how uncertain its coefficients are, choose a model that is neither too simple nor too flexible, and test it on whole groups.</dd></div>
     </dl>
   </div>
   <div class="r"><div>
     <h2>The idea</h2>
-    <p>A wind-tunnel test gives a table of numbers. We want a law: a lift slope, a drag polar, a formula that a flight simulator can use. A model with a few coefficients is written down, and the coefficients are chosen so that the model comes as close to the data as it can.</p>
+    <p>The stiffness of a beam, the control power of an aileron, the drift of a gyroscope, the lift slope of a wing: each time a table of measurements must become a law. We choose its coefficients so that it comes as close to the data as it can.</p>
     <p>“Close” needs a definition. The difference between a measured value and the model is a <b>residual</b>. <b>Least squares</b> chooses the coefficients with which the sum of the squared residuals is smallest.</p>
-  </div><aside>Data in this figure: NACA 0012 at a Reynolds number of 6 million, \(\alpha\) from \(-4^\circ\) to \(12^\circ\), transition fixed near the nose (Ladson, 1988). With natural transition the drag is lower. One <b>drag count</b> is \(c_d=0.0001\).</aside></div>
+  </div><aside><a class="inl" href="../start/four-cases.html">Four cases</a> from other fields. Data in this figure: NACA 0012 at a Reynolds number of 6 million, \(\alpha\) from \(-4^\circ\) to \(12^\circ\), transition fixed near the nose (Ladson, 1988). With natural transition the drag is lower. One <b>drag count</b> is \(c_d=0.0001\).</aside></div>
   {{fig:residuals}}
   <div class="r"><div>
     <p>Why squares? There are three reasons:</p>
@@ -207,6 +207,39 @@
     {{eq:loo}}
     <p class="ask">The error at the points can only fall with the degree. Why?</p>
   </div></div>
+</section>
+
+<section class="page" id="n-fair" data-title="A fair test: whole groups">
+  <h2>A fair test: whole groups</h2>
+  <div class="r"><div>
+    <p>Leaving out one row is fair when the rows are independent. In the airfoil noise of week 1 they are not: {{v:g.rows}} rows came from {{v:g.tests}} tests, and a test is one whole spectrum. Remove one row, and its neighbors in frequency remain. They almost tell the answer.</p>
+    <p>So we remove a whole <b>group</b>, fit again, predict all rows of the group, and repeat this for every group. Four models of the level in dB, with the inputs \(\log f\), angle, chord, speed and \(\log\delta^*\), each with mean 0 and variance 1:</p>
+  </div><aside>\(\delta^*\) is the displacement thickness. The nearest row is the one with the smallest distance in the five scaled inputs. If several are equally near, we take their mean.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Model, error in dB</th><th scope="col">At the rows used</th><th scope="col">One row left out</th><th scope="col">One test left out</th><th scope="col">One chord left out</th></tr></thead><tbody>
+    <tr><th scope="row">The mean of all</th><td>{{v:g.mean0}}</td><td>{{v:g.mean1}}</td><td>{{v:g.mean2}}</td><td>{{v:g.mean3}}</td></tr>
+    <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line0}}</td><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
+    <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square0}}</td><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
+    <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest0}}</td><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>With single rows left out, the nearest row seems to be the best model. With whole tests left out, the quadratic model is better. <b>The way of testing chose the winner.</b> The simple mean hardly notices the difference, because it learns nothing from neighbors.</p>
+    <p>Which column is right? It depends on the question that the model must answer:</p>
+    <ul><li>a missing frequency in a spectrum that was measured: one row left out,</li><li>a new angle or speed for a chord that was tested: one test left out,</li><li>an airfoil of a new size: one chord left out.</li></ul>
+    <p>For a new size, the errors of the other three come closer to the {{v:g.mean3}} dB of the mean. There are only {{v:g.chords}} chords.</p>
+    <h3>Three parts, three purposes</h3>
+    <p><b>Training</b> data determine the coefficients. <b>Tuning</b> data choose among models: the degree, the penalty, the inputs. <b>Sealed</b> data are opened once, for the final number. When many models are compared on the same left-out groups, the smallest error is a little too good. Each part holds whole groups.</p>
+    <div class="key"><b>Before the first fit,</b> write down what will be new when the model is used: a new flight, engine, specimen or orbit. That is the group to leave out.</div>
+  </div><aside>In scikit-learn: <code>cross_val_predict(model, X, y, groups=test, cv=LeaveOneGroupOut())</code>.<br><br>The scales of the inputs were computed from all rows. That is harmless here: the linear and the quadratic fit do not depend on them. In general, compute them from the training rows.</aside></div>
+</section>
+
+<section class="slide" id="s-fair" data-title="A fair test: whole groups">
+  <h2>What do we leave out?</h2>
+  <table class="words"><thead><tr><th scope="col">Airfoil noise, error in dB</th><th scope="col">One row</th><th scope="col">One test</th><th scope="col">One chord</th></tr></thead><tbody>
+    <tr><th scope="row">The mean of all</th><td>{{v:g.mean1}}</td><td>{{v:g.mean2}}</td><td>{{v:g.mean3}}</td></tr>
+    <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
+    <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
+    <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
+  <p class="foot">{{v:g.rows}} rows, {{v:g.tests}} tests, {{v:g.chords}} chords</p>
+  <p class="ask">Which model wins in each column? Which column belongs to your project?</p>
 </section>
 
 <section class="page" id="n-explore" data-title="See it change">

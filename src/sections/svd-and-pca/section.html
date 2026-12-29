@@ -13,6 +13,7 @@
   </div>
   <div class="r"><div>
     <h2>The idea</h2>
+    <p>Images of faces, spectra of engines, orbits of temperatures, pressures on a wing: tables from very different fields have rows and columns that resemble each other. We take one small case and count how many patterns it really has.</p>
     <p>We compute the pressure at 100 points on an airfoil at {{v:n}} angles of attack and write the results as the columns of a matrix. That is 1700 numbers. But the curves look alike. How many different patterns do they really contain?</p>
   </div><aside>NACA 2412, inviscid panel method, \(\alpha=-4^\circ\) to \(12^\circ\) in steps of \(1^\circ\). Thick lines are the upper surface.</aside></div>
   {{fig:stack}}
@@ -200,6 +201,38 @@
 </section>
 
 <!-- ===================================================== least squares ===================================================== -->
+<section class="page" id="n-rows" data-title="Samples in rows, or samples in columns?">
+  <h2>Samples in rows, or samples in columns?</h2>
+  <div class="r"><div>
+    <p>Up to here each <b>column</b> was one sample: the pressures at one angle. In week 1 the airfoil noise had one sample in each <b>row</b>, and <code>scikit-learn</code>, PyTorch and most tables do the same. Both are right. They are transposes of each other, and \(\mathbf U\) and \(\mathbf V\) change their places:</p>
+    {{eq:turn}}
+  </div><aside>The singular values are the same in both cases. Only the names of the two sides change.</aside></div>
+  <table class="words"><thead><tr><th scope="col">PCA</th><th scope="col">Samples are columns (fields, POD, DMD)</th><th scope="col">Samples are rows (tables, regression)</th></tr></thead><tbody>
+    <tr><th scope="row">Shape</th><td>quantities × samples</td><td>samples × quantities</td></tr>
+    <tr><th scope="row">Take off</th><td>the mean of each row<br><code>X - X.mean(axis=1, keepdims=True)</code></td><td>the mean of each column<br><code>X - X.mean(axis=0)</code></td></tr>
+    <tr><th scope="row">Covariance, \(n\) samples</th><td>\(\mathbf X'\mathbf X'^{\mathsf T}/(n-1)\)</td><td>\(\mathbf X'^{\mathsf T}\mathbf X'/(n-1)\)</td></tr>
+    <tr><th scope="row">Directions</th><td>columns of \(\mathbf U\)</td><td>columns of \(\mathbf V\), the rows of <code>Vt</code></td></tr>
+    <tr><th scope="row">Scores</th><td>\(\mathbf U^{\mathsf T}\mathbf X'=\boldsymbol\Sigma\mathbf V^{\mathsf T}\)</td><td>\(\mathbf X'\mathbf V=\mathbf U\boldsymbol\Sigma\)</td></tr></tbody></table>
+  <h3>Example 3: the same data both ways</h3>
+  <div class="r"><div>
+    <p class="problem">Three samples of two quantities are \((1,2)\), \((3,2)\) and \((5,5)\). Find the variances and the covariance with both conventions.</p>
+    <p>The means are 3 and 3. With samples as columns,</p>
+    <div class="eq">\[ \mathbf X'=\begin{bmatrix}-2&amp;0&amp;2\\-1&amp;-1&amp;2\end{bmatrix},\qquad\tfrac12\mathbf X'\mathbf X'^{\mathsf T}=\begin{bmatrix}4&amp;3\\3&amp;3\end{bmatrix} \]</div>
+    <p>With samples as rows, the table is \(\mathbf X'^{\mathsf T}\), and the product \(\tfrac12(\mathbf X'^{\mathsf T})^{\mathsf T}\,\mathbf X'^{\mathsf T}\) is the same matrix. The wrong product, \(\tfrac12\mathbf X'^{\mathsf T}\mathbf X'\), has the size \(3\times3\): one row for each sample. <b>The size tells you which one you have:</b> a covariance matrix has one row for each quantity.</p>
+    <div class="key"><b>Before every SVD,</b> write next to the matrix what a column is and what a row is. A mean taken along the wrong axis gives no error message, only a wrong result.</div>
+  </div><aside>For scikit-learn: <code>PCA().fit(X)</code> expects samples in rows and subtracts the mean itself. If your columns are snapshots, give it <code>X.T</code>.</aside></div>
+</section>
+
+<section class="slide" id="s-rows" data-title="Samples in rows or columns?">
+  <h2>What is a row, what is a column?</h2>
+  <table class="words"><thead><tr><th scope="col">PCA</th><th scope="col">Samples are columns</th><th scope="col">Samples are rows</th></tr></thead><tbody>
+    <tr><td>Used for</td><td>fields, POD, DMD</td><td>tables, regression, scikit-learn</td></tr>
+    <tr><td>Take off the mean of</td><td>each row</td><td>each column</td></tr>
+    <tr><td>Directions</td><td>columns of \(\mathbf U\)</td><td>columns of \(\mathbf V\)</td></tr>
+    <tr><td>Scores</td><td>\(\boldsymbol\Sigma\mathbf V^{\mathsf T}\)</td><td>\(\mathbf U\boldsymbol\Sigma\)</td></tr></tbody></table>
+  <p class="ask">Your covariance matrix has the size 1503 × 1503, and the table has 5 quantities. What happened?</p>
+</section>
+
 <section class="page" id="n-lsq" data-title="Linear systems and the condition number">
   <h2>Linear systems and the condition number</h2>
   <div class="r"><div>

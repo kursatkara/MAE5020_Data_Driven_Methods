@@ -578,5 +578,61 @@
     }
    ]
   }
+ ],
+ "four-cases": [
+  {
+   "ask": "A model predicts the flights left for an engine. How do you divide the data of 100 engines?",
+   "choices": [
+    {
+     "text": "A random 20% of all rows",
+     "reply": "Then flight 100 of an engine trains the model and flight 101 tests it. The error looks far too small."
+    },
+    {
+     "text": "20 whole engines for the test",
+     "reply": "In use, the engine is new. The test must be new in the same way.",
+     "right": true
+    },
+    {
+     "text": "The last flights of every engine",
+     "reply": "This tests the end of lives whose beginning the model knows. A new engine has no known beginning."
+    }
+   ]
+  },
+  {
+   "ask": "On a hot day the measured air flow of an engine is 4% lower, but the corrected flow is the same. What do you conclude?",
+   "choices": [
+    {
+     "text": "The engine has lost performance",
+     "reply": "Then the corrected flow would have changed. It compares all days with the same standard day."
+    },
+    {
+     "text": "The weather explains the change",
+     "reply": "The correction for temperature and pressure removes it, so the engine is as before.",
+     "right": true
+    },
+    {
+     "text": "The flow sensor drifts",
+     "reply": "A drift would remain in the corrected flow too, since it is calculated from the measured one."
+    }
+   ]
+  },
+  {
+   "ask": "Two beams have the same section. The second is twice as long. How does its first bending frequency compare?",
+   "choices": [
+    {
+     "text": "One half",
+     "reply": "This would hold for a frequency proportional to 1/L, as for a string. The group contains the square of L."
+    },
+    {
+     "text": "One quarter",
+     "reply": "The product of f and the square of L stays constant.",
+     "right": true
+    },
+    {
+     "text": "The same",
+     "reply": "The section is the same, but the length is part of the group as well."
+    }
+   ]
+  }
  ]
 }

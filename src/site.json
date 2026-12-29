@@ -781,6 +781,15 @@
     "neural-networks",
     "dynamic-mode-decomposition"
    ]
+  },
+  {
+   "slug": "four-cases",
+   "title": "The Same Steps in Four Fields",
+   "summary": "Roll control, beams, engines and a satellite: the table, the baseline and the fair test of each, worked by hand.",
+   "more": [
+    "least-squares",
+    "dimensionless-groups"
+   ]
   }
  ],
  "start": [],

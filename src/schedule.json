@@ -74,7 +74,7 @@
    "classes": [
     [
      "2027-01-25",
-     "Size of an error; least squares"
+     "Scaling of columns; size of an error; least squares"
     ],
     [
      "2027-01-27",
@@ -89,7 +89,8 @@
    "project": "Find the data: answer the six questions for one data set",
    "pages": [
     "matrices-and-oscillations",
-    "derivatives-and-gradients"
+    "derivatives-and-gradients",
+    "four-cases"
    ],
    "paper_url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x"
   },
@@ -123,7 +124,7 @@
    "classes": [
     [
      "2027-02-08",
-     "Principal components and proper orthogonal decomposition"
+     "Snapshots as columns; principal components and proper orthogonal decomposition"
     ],
     [
      "2027-02-10",
@@ -177,9 +178,10 @@
    ],
    "sections": [],
    "theme": "Neural networks",
-   "soon": "training in PyTorch; logistic regression",
+   "soon": "logistic regression",
    "homework": "Backpropagation by hand, then a network in PyTorch for airfoil noise",
-   "project": "Improve the baseline"
+   "project": "Improve the baseline",
+   "note": "The training program is in the section on neural networks: <a class=\"inl\" href=\"learn/neural-networks.html#n-routine\">how networks are trained in practice</a>."
   },
   {
    "week": 8,
@@ -328,7 +330,7 @@
    "week": 14,
    "starts": "2027-04-19",
    "title": "Sequences, physics and networks",
-   "about": "Attention for sensor records, networks trained on an equation, and operators.",
+   "about": "Attention for sensor records, and networks trained on an equation. Operators are an extension.",
    "classes": [
     [
      "2027-04-19",
@@ -336,7 +338,7 @@
     ],
     [
      "2027-04-21",
-     "Physics-informed networks and neural operators"
+     "Physics-informed networks, and when a classical solver is better"
     ]
    ],
    "sections": [
@@ -347,7 +349,8 @@
    "homework": "Remaining life of a turbofan with whole engines held out",
    "paper": "Raissi et al. 2019, Physics-informed neural networks, selected pages",
    "project": "Write the report",
-   "paper_url": "https://doi.org/10.1016/j.jcp.2018.10.045"
+   "paper_url": "https://doi.org/10.1016/j.jcp.2018.10.045",
+   "note": "Neural operators are an extension, for reading and for a depth task."
   },
   {
    "week": 15,

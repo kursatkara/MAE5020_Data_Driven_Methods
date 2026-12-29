@@ -1,0 +1,57 @@
+<section class="page" id="n-idea" data-title="Control: a rolling aircraft">
+  <div class="first">
+  <p class="eyebrow">Basics</p>
+  <h1>The Same Steps in Four Fields</h1>
+  <dl class="facts"><div><dt>For</dt><dd>Readers whose research is not in aerodynamics, and all who look for a project.</dd></div><div><dt>Aim</dt><dd>See the table, the first baseline and the fair test of a case from control, structures, propulsion and space.</dd></div><div><dt>Data</dt><dd>The few numbers here are invented so that you can follow them by hand.</dd></div></dl>
+  </div>
+  <p>Four questions come before every method. What is a row? What is a column, with its unit? Which simple answer must be beaten? What will be new when the result is used?</p>
+  <h2>Control: how fast does the aircraft roll?</h2>
+  <div class="r"><div>
+    <p>A short model of the roll rate \(p\) for an aileron deflection \(\delta\) has two unknown constants, the damping \(L_p\) and the control power \(L_\delta\):</p>
+    {{eq:roll}}
+    <table><thead><tr><th scope="col">\(p\), °/s</th><th scope="col">\(\delta\), °</th><th scope="col">\(\dot p\), °/s²</th></tr></thead><tbody><tr><td>0</td><td>5</td><td>61</td></tr><tr><td>10</td><td>5</td><td>39</td></tr><tr><td>20</td><td>5</td><td>22</td></tr><tr><td>10</td><td>−5</td><td>−81</td></tr></tbody></table>
+    <p>A row is one instant. The two normal equations of least squares are</p>
+    {{eq:roll-ls}}
+    <p>So \(L_p={{v:f.Lp}}\) per second and \(L_\delta={{v:f.Ld}}\) per second squared. A step of the aileron takes effect with the time constant \(-1/L_p={{v:f.tau}}\) s.</p>
+  </div><aside><b>Baseline:</b> the roll rate stays as it is.<br><br><b>Hold out:</b> a whole maneuver. Two instants 0.01 s apart are nearly copies.<br><br><b>In the course:</b> week 3, then DMD with control in week 11.</aside></div>
+  <div class="lines"><span>Which constants would I look for in my own field?</span></div>
+</section>
+
+<section class="page" id="n-groups" data-title="Structures and propulsion">
+  <h2>Structures: one law for many beams</h2>
+  <div class="r"><div>
+    <p>The first bending frequency \(f\) of a clamped beam depends on its length \(L\), bending stiffness \(EI\) and mass per length \(m\). Four quantities in three basic units (mass, length, time) leave a single dimensionless group, so it must be a constant:</p>
+    {{eq:beam}}
+    <p>Three beams with the same section have \(L=0.30,\,0.40,\,0.50\) m and \(f=91,\,51,\,33\) Hz. The product \(fL^2\) is {{v:f.b1}}, {{v:f.b2}} and {{v:f.b3}} m²/s. With the mean {{v:f.bm}}, a beam of 0.80 m has \(f={{v:f.b8}}\) Hz.</p>
+    <p>A straight line through the frequencies over \(L\) gives {{v:f.bl}} Hz for the same beam, which is impossible. The group knows more than the line.</p>
+  </div><aside><b>Baseline:</b> beam theory, \(C=0.560\).<br><br><b>Hold out:</b> a whole beam, best the longest.<br><br><b>In the course:</b> week 1, then week 3.</aside></div>
+  <h2>Propulsion: compare engines on different days</h2>
+  <div class="r"><div>
+    <p>The air flow of an engine changes with the weather and the altitude, although the engine is the same. Dimensional analysis gives the <b>corrected flow</b>, with the temperature \(T\) and the pressure \(P\) at the inlet compared with a standard day:</p>
+    {{eq:corr}}
+    <p>With \(W=50\) kg/s at 250 K and 60 kPa, \(\theta={{v:f.th}}\), \(\delta={{v:f.de}}\) and \(W_{\mathrm c}={{v:f.W}}\) kg/s. If the corrected flow at the same corrected speed falls slowly from flight to flight, the engine ages. If only \(W\) falls, it was a warm day.</p>
+    <p>A row is one flight of one engine, the columns are sensors. The question may be: how many flights are left?</p>
+  </div><aside><b>Baseline:</b> the mean life minus the flights flown.<br><br><b>Hold out:</b> whole engines. Flight 101 of an engine is almost flight 100.<br><br><b>In the course:</b> weeks 1, 3 and 6. The <a class="inl" href="../learn/dimensionless-groups.html#n-sources">data sources</a> name simulated engines of NASA.</aside></div>
+</section>
+
+<section class="page" id="n-space" data-title="Space, and all four side by side">
+  <h2>Space: is this temperature strange?</h2>
+  <div class="r"><div>
+    <p>A satellite passes through sun and shadow in each orbit, so its temperatures repeat. With an orbit of 95 minutes and a reading every 30 s, write each orbit as one row: {{v:f.oc}} columns. A month of 30 days gives {{v:f.or}} whole orbits. The mean row is the usual orbit, and a few principal components describe how it changes with the season and the load.</p>
+    <p>The rest that they do not explain has a standard deviation of 0.4 K in normal months. A reading that lies 2.1 K off is {{v:f.sig}} standard deviations away, so somebody should look. It is not yet a fault: a new operating mode does the same.</p>
+  </div><aside><b>Baseline:</b> the same place in the orbit before.<br><br><b>Hold out:</b> whole weeks, later than the training data.<br><br><b>In the course:</b> weeks 5 and 6. A month of real telemetry is in the <a class="inl" href="../learn/dimensionless-groups.html#n-sources">data sources</a>.</aside></div>
+  <h3>Side by side</h3>
+  <table class="words"><thead><tr><th scope="col">Field</th><th scope="col">Row</th><th scope="col">Columns</th><th scope="col">Hold out</th></tr></thead><tbody>
+    <tr><th scope="row">Control</th><td>an instant</td><td>rates, deflections</td><td>a maneuver</td></tr>
+    <tr><th scope="row">Structures</th><td>a beam</td><td>size, stiffness, mass, frequency</td><td>a beam</td></tr>
+    <tr><th scope="row">Propulsion</th><td>a flight of an engine</td><td>corrected sensor values</td><td>an engine</td></tr>
+    <tr><th scope="row">Space</th><td>an orbit</td><td>temperatures along the orbit</td><td>later weeks</td></tr></tbody></table>
+  <div class="lines"><span>The same four answers for my own data</span></div>
+</section>
+
+<section class="page" id="n-check" data-title="Check yourself">
+  <h2>Check yourself</h2>
+  <p class="intro">Choose an answer to each question. The reply says why it is right or wrong.</p>
+  {{questions}}
+  <p>{{more}}</p>
+</section>

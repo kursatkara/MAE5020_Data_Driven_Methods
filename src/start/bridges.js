@@ -44,5 +44,9 @@ module.exports = ({ FIG }) => {
     let s = P.svg + line([P.X(0), P.Y(-9)], [P.X(0), P.Y(9)], 'mach', 1.4); c.forEach(([g, k]) => { s += dot([P.X(g), P.Y(2 * PI)], k, 6) + dot([P.X(g), P.Y(-2 * PI)], k, 6); }); s += text([P.X(-0.3), P.Y(0.5)], 'stable', { at: 'middle', c: 'exp' }) + text([P.X(0.32), P.Y(0.5)], 'unstable', { at: 'middle', c: 'comp' });
     c.forEach(([g, k, name, d], i) => { const A = frame({ x0: 330, y0: 22 + i * 78, w: 310, h: 56, xmin: 0, xmax: 6, ymin: -3.4, ymax: 3.4, xt: [0, 1, 2, 3, 4, 5, 6], yt: [], fx: x => (i === 2 ? x : ''), xlab: i === 2 ? 'time, s' : '', ylab: '' }), a = i === 0 ? 3 : i === 1 ? 2 : 1; s += A.svg + A.curve(range(0, 6, 0.02).map(t => [t, a * exp(g * t) * cos(2 * PI * t)]), k, 2, d) + text([330, 16 + i * 78], name, { c: k }); });
     add('growth', 660, 276, 'Left: the complex plane with three pairs of eigenvalues, at growth rates of minus 0.31, 0 and 0.2 per second and an angular frequency of 6.28. Right: the oscillations that belong to them. One decays, one keeps its size, one grows.', s); }
+  /* ---------- four cases ---------- */
+  put('f.Lp', (20 * 100 - 100 * 1015) / 5e4, 2); put('f.Ld', (600 * 1015 - 100 * 20) / 5e4, 1); put('f.tau', 5e4 / (100 * 1015 - 20 * 100), 2);
+  { const b = [[0.3, 91], [0.4, 51], [0.5, 33]], g = b.map(([L, h]) => h * L * L), m = (g[0] + g[1] + g[2]) / 3; g.forEach((q, i) => put('f.b' + (i + 1), q, 2)); put('f.bm', m, 2); put('f.b8', m / 0.64, 1); put('f.bl', 175 / 3 - 290 * 0.4, 0); }
+  { const t = 250 / 288.15, d = 60 / 101.325; put('f.th', t, 3); put('f.de', d, 3); put('f.W', 50 * sqrt(t) / d, 1); } put('f.oc', 95 * 2, 0); put('f.or', Math.floor(30 * 1440 / 95), 0); put('f.sig', 2.1 / 0.4, 1);
   return { v, fig, spread };
 };

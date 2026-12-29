@@ -174,7 +174,7 @@
   <div class="c2 w"><div>
     {{eq:qdyn}}
     <ul><li>Larger model: a larger tunnel</li><li>More pressure: more load on the model</li><li>Cold gas: {{v:c.k}} times the Re at 110 K, same load</li></ul>
-  </div><div class="space"><span>Open the playground “Match the Model” and solve its challenge in pairs</span></div></div>
+  </div><div class="space"><span>Which of the three would you pay for?</span></div></div>
 </section>
 
 <!-- ===================================================== the noise data ===================================================== -->
@@ -211,8 +211,9 @@
     <tr><td><a class="inl" href="https://huggingface.co/datasets/PINNeAPPle-Labs/airfoil-rans-cst-re4e6">Hugging Face</a></td><td>lift and drag of airfoils from RANS, a table</td><td>86 KB</td><td>CC BY 4.0</td></tr>
     <tr><td><a class="inl" href="https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data">NASA Open Data Portal</a></td><td>C-MAPSS: turbofan engines until failure, simulated, time series</td><td>45 MB</td><td>“not specified”</td></tr>
     <tr><td><a class="inl" href="https://zenodo.org/records/7711810">Zenodo</a></td><td>EuroSAT: land cover from Sentinel-2, 27,000 images</td><td>95 MB</td><td>MIT</td></tr>
-    <tr><td><a class="inl" href="https://doi.org/10.4121/12954911">4TU.ResearchData</a></td><td>ground vibration test of an F-16, measured signals</td><td>148 MB</td><td>CC BY-SA 4.0</td></tr>
-    <tr><td><a class="inl" href="https://doi.org/10.18419/darus-451">Dataverse</a> (DaRUS)</td><td>telemetry of the satellite Flying Laptop, one month</td><td>29 to 63 MB</td><td>CC BY 4.0</td></tr></tbody></table>
+    <tr><td><a class="inl" href="https://doi.org/10.4121/12954911">4TU.ResearchData</a></td><td>ground vibration test of an F-16, measured signals</td><td>148 MB, use one file</td><td>CC BY-SA 4.0</td></tr>
+    <tr><td><a class="inl" href="https://doi.org/10.18419/darus-451">Dataverse</a> (DaRUS)</td><td>telemetry of the satellite Flying Laptop, one month</td><td>29 to 63 MB</td><td>CC BY 4.0</td></tr>
+    <tr><td><a class="inl" href="https://github.com/kursatkara/MAE5020_Data_Driven_Methods/tree/main/notebooks/data">This course</a></td><td>velocity behind a cylinder at Re = 100, simulated, one period as a mean and harmonics</td><td>0.2 MB</td><td>CC BY 4.0</td></tr></tbody></table>
   <p class="note">Sizes and licenses were read on the data pages on December 28, 2026. The size of C-MAPSS comes from a public code repository.</p>
   <div class="r"><div>
     <h3>Smaller is better</h3>
@@ -224,7 +225,7 @@
 
 <section class="slide" id="s-sources" data-title="Public data sources">
   <h2>Where to find data</h2>
-  <table class="words"><tbody><tr><td>UCI</td><td>airfoil noise, 59 KB</td></tr><tr><td>Hugging Face</td><td>airfoil lift and drag from RANS, 86 KB</td></tr><tr><td>NASA Open Data</td><td>turbofan engines until failure, 45 MB</td></tr><tr><td>Zenodo</td><td>satellite images of land, 95 MB</td></tr><tr><td>4TU</td><td>F-16 ground vibration test, 148 MB</td></tr><tr><td>Dataverse</td><td>satellite telemetry, about 50 MB a month</td></tr></tbody></table>
+  <table class="words"><tbody><tr><td>UCI</td><td>airfoil noise, 59 KB</td></tr><tr><td>Hugging Face</td><td>airfoil lift and drag from RANS, 86 KB</td></tr><tr><td>NASA Open Data</td><td>turbofan engines until failure, 45 MB</td></tr><tr><td>Zenodo</td><td>satellite images of land, 95 MB</td></tr><tr><td>4TU</td><td>F-16 ground vibration test, 148 MB, use one file</td></tr><tr><td>Dataverse</td><td>satellite telemetry, about 50 MB a month</td></tr></tbody></table>
   <p class="ask">In pairs, 5 minutes: open one from the page <a class="inl" href="#n-sources">Public data sources</a>. What is a row? Which rows belong together? May we use it?</p>
 </section>
 
@@ -295,7 +296,7 @@
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
   <ul><li>Convert to SI units when you read the file. Test the units of every equation.</li><li>\(k\) quantities with rank \(r\) give \(k-r\) groups.</li><li>Same groups, same coefficients. In the same air a small model cannot match both Re and Mach.</li><li>A group helps if it lets you leave one out, or go to another size or fluid.</li><li>Source, type, size, units, groups, permission.</li></ul>
-  <p class="ask">For next Wednesday: the core of homework 1 (part 7 of both notebooks), the paper by Harris and others, and an area for your project.</p>
+  <p class="ask">For next Wednesday: the core of homework 1 (part 7 of both notebooks), the challenge in the playground “Match the Model”, the paper by Harris and others, and an area for your project.</p>
 </section>
 
 <section class="slide" id="s-board" data-title="Empty slide">

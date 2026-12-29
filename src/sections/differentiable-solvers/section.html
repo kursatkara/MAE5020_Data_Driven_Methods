@@ -166,7 +166,7 @@
       <li><b>Differences of long averages,</b> or a surrogate built from them. Slow, but it asks the right question.</li>
       <li><b>RANS.</b> The equations of the mean flow are not chaotic. Most adjoint design uses them.</li>
     </ul>
-  </div><aside>Growth of the median size for 12 starting points: \(e^{ {{v:c.rate}}\,T}\) between \(T=14\) and 40.<br><br>Lea, Allen and Haine described this problem in 2000 for models of the climate.<br><br>Blonigan et al. (2017) discuss an adjoint for LES. We read this paper through an automatic summary.</aside></div>
+  </div><aside>Growth of the median size for 12 starting points: \(e^{ {{v:c.rate}}\,T}\) between \(T=14\) and 40.<br><br>Lea, Allen and Haine described this problem in 2000 for models of the climate.<br><br>Blonigan et al. (2017) discuss an adjoint for LES: its cost grows with the number of positive Lyapunov exponents.</aside></div>
 </section>
 
 <section class="slide" id="s-chaos" data-title="When the flow is chaotic">
@@ -192,9 +192,9 @@
     <h2>Training a network inside the solver</h2>
     <p>In the section on learned closures a network learned a closure from given stresses. With a differentiable solver it can learn from the <b>flow</b> that the solver computes with it:</p>
     {{eq:nets}}
-    <p>List, Chen and Thuerey (2022) trained subgrid models for turbulent flows in two dimensions in this way. In their isotropic turbulence, training through one step gave an error eight times smaller <b>at late times</b> than training on given stresses. Part of this is no praise: the network trained on given stresses was then far worse than no model at all, and at early times one step brought no gain. Longer windows helped up to the integral time scale of the flow. Gradients through 60 steps made the training of one flow unstable, and pieces of 30 steps repaired it: this is the chaos of the last page.</p>
+    <p>List, Chen and Thuerey (2022) trained subgrid models for turbulent flows in two dimensions in this way. In their isotropic turbulence, training through one step gave an error eight times smaller <b>at late times</b> than training on given stresses. But the network trained on given stresses was then far worse than no model at all, and in longer runs both became unstable. Longer windows helped up to the integral time scale of the flow. Gradients through 60 steps made the training of one flow unstable, and pieces of 30 steps repaired it: this is the chaos of the last page.</p>
     <p>Must the solver be differentiable? List et al. (2025) compared both. Letting the network run together with the solver brings much of the gain, even if no gradient passes through the solver. With the gradient the result is best.</p>
-  </div><aside>\(N_{\boldsymbol\theta}\): the network with its weights \(\boldsymbol\theta\).<br><br>Mean squared errors at the late time: 0.369 with given stresses, 0.046 with one step, 0.057 without a model. We read both papers through automatic summaries of their text.<br><br>Kochkov et al. (2021) trained parts of the numerical scheme itself, for coarse grids.<br><br>State of the literature: December 2026.</aside></div>
+  </div><aside>\(N_{\boldsymbol\theta}\): the network with its weights \(\boldsymbol\theta\).<br><br>Mean squared errors at the late time: 0.369 with given stresses, 0.046 with one step, 0.057 without a model. We read both papers in the versions on arXiv.<br><br>Kochkov et al. (2021) trained parts of the numerical scheme itself, for coarse grids.<br><br>State of the literature: December 2026.</aside></div>
 </section>
 
 <section class="slide" id="s-loop" data-title="Training in the loop">

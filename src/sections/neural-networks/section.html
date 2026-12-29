@@ -177,6 +177,87 @@
   <div class="lines"><span>Notes</span></div>
 </section>
 
+<section class="page" id="n-routine" data-title="How networks are trained in practice">
+  <h2>How networks are trained in practice</h2>
+  <div class="r"><div>
+    <p>The networks of this section have one input and a few weights, and each step used all points. In class we train larger ones in PyTorch. The idea stays the same. These words are added:</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">A first choice</th></tr></thead><tbody>
+    <tr><th scope="row">Batch</th><td>A small random part of the training rows. One step uses the gradient of one batch. It is noisy but cheap.</td><td>64 rows</td></tr>
+    <tr><th scope="row">Epoch</th><td>One pass through all training rows. 923 rows in batches of 64 are 15 steps.</td><td>until the tuning error stops falling</td></tr>
+    <tr><th scope="row">Adam</th><td>Gradient descent that adapts the step for each weight, from the recent gradients.</td><td>step size \(10^{-3}\)</td></tr>
+    <tr><th scope="row">Tuning error</th><td>The error on tests that do not enter the gradient. We use it to choose the network and the time to stop.</td><td>whole tests, about 20%</td></tr>
+    <tr><th scope="row">Early stopping</th><td>Keep the weights with the smallest tuning error, and stop when it has not improved for some time.</td><td>100 epochs</td></tr>
+    <tr><th scope="row">Weight decay</th><td>A price for large weights, as in ridge regression.</td><td>none, then \(10^{-4}\)</td></tr>
+    <tr><th scope="row">Seed</th><td>The start of the random generator. Another seed gives another network.</td><td>five seeds, report all</td></tr></tbody></table>
+  <h3>Read the two errors</h3>
+  <table class="words"><thead><tr><th scope="col">Training error</th><th scope="col">Tuning error</th><th scope="col">Meaning</th><th scope="col">Try first</th></tr></thead><tbody>
+    <tr><td>high</td><td>high</td><td>the network does not learn</td><td>check the scales, one batch of 10 rows must be fitted exactly, then change the step size</td></tr>
+    <tr><td>low</td><td>high</td><td>overfitting, or groups that differ</td><td>more tests, a smaller network, weight decay</td></tr>
+    <tr><td>low</td><td>low</td><td>good so far</td><td>compare with the simple baseline</td></tr>
+    <tr><td>jumps or NaN</td><td>jumps or NaN</td><td>steps too long</td><td>a step size ten times smaller</td></tr></tbody></table>
+  <div class="key"><b>To remember.</b> The tuning error chose the network, so it is slightly too good. The sealed tests are opened once, at the end, for the model that you chose.</div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="page" id="n-workflow" data-title="A training program to start from">
+  <h2>A training program to start from</h2>
+  <div class="r"><div>
+    <p>Airfoil noise from five inputs. Copy it, understand it, and change it for your project. First the data:</p>
+  </div></div>
+<pre class="code">import copy
+import numpy as np, torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+web = "https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/"
+D = np.loadtxt(web + "main/notebooks/data/airfoil_self_noise.dat")
+torch.manual_seed(0); rng = np.random.default_rng(0)
+# 1  whole tests into three groups
+X, y = D[:, :5].copy(), D[:, 5:]
+X[:, 0], X[:, 4] = np.log10(X[:, 0]), np.log10(X[:, 4])
+test = np.unique(D[:, 1:5], axis=0, return_inverse=True)[1].ravel()
+order = rng.permutation(test.max() + 1)
+part = np.empty(len(order), int); part[order] = np.repeat([0, 1, 2], [64, 21, 21])
+train, tune, sealed = (part[test] == k for k in range(3))
+# 2  scales from the training rows only
+m, s = X[train].mean(0), X[train].std(0)
+my, sy = y[train].mean(), y[train].std()
+put = lambda rows: TensorDataset(*(torch.tensor(a, dtype=torch.float32)
+                         for a in ((X[rows] - m) / s, (y[rows] - my) / sy)))
+batches = DataLoader(put(train), batch_size=64, shuffle=True)
+Xt, yt = put(tune).tensors</pre>
+  <div class="r"><div>
+    <p>The third group, <code>sealed</code>, is not used here. It is for the one final test.</p>
+  </div><aside><b>1</b> Rows of one test stay together.<br><br><b>2</b> The mean and the scatter come from the training rows only.<br><br>The frequency and the thickness enter as logarithms, because they span a factor of 100 and more.</aside></div>
+  <div class="lines"><span>The groups and the scales in my own data</span></div>
+</section>
+
+<section class="page" id="n-loop" data-title="The network and its training">
+  <h2>The network and its training</h2>
+<pre class="code"># 3  model, loss, optimizer
+net = nn.Sequential(nn.Linear(5, 32), nn.Tanh(), nn.Linear(32, 32), nn.Tanh(),
+                    nn.Linear(32, 1))
+loss = nn.MSELoss()
+opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+# 4  train, and keep the weights that are best on the tuning tests
+best, kept, wait = np.inf, None, 0
+for epoch in range(2000):
+    net.train()
+    for xb, yb in batches:
+        opt.zero_grad(); loss(net(xb), yb).backward(); opt.step()
+    net.eval()
+    with torch.no_grad(): e = loss(net(Xt), yt).item()
+    if e &lt; best:
+        best, kept, wait = e, copy.deepcopy(net.state_dict()), 0
+    else: wait += 1
+    if wait == 100: break
+net.load_state_dict(kept)
+print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
+  <div class="r"><div>
+    <p>It stops after some 270 epochs with an error of about 3.1 dB on the tuning tests. The answer “always the mean” has 7.0 dB there. A second machine gives slightly different digits.</p>
+  </div><aside><b>3</b> Two hidden layers with 32 units: 1281 weights for 923 rows. Only 64 tests are independent.<br><br><b>4</b> <code>state_dict</code> holds the weights. Without <code>deepcopy</code> the kept copy would go on changing.</aside></div>
+</section>
+
 <section class="slide" id="s-starts" data-title="A poor minimum">
   <h2>Same network, same data, other random start</h2>
   {{fig:starts}}

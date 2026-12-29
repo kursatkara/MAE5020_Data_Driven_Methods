@@ -13,5 +13,6 @@
   "pinv": "\\hat{\\boldsymbol c}=\\sum_{j}\\frac{\\boldsymbol u_j^{\\mathsf T}\\boldsymbol y}{\\sigma_j}\\,\\boldsymbol v_j",
   "floor": "\\sigma_{\\text{noise}}\\approx s\\left(\\sqrt m+\\sqrt n\\right)",
   "gd": "\\tau=\\omega(\\beta)\\,\\sqrt m\\,s",
-  "omega": "\\omega(\\beta)=\\sqrt{2(\\beta+1)+\\frac{8\\beta}{\\beta+1+\\sqrt{\\beta^2+14\\beta+1}}}"
+  "omega": "\\omega(\\beta)=\\sqrt{2(\\beta+1)+\\frac{8\\beta}{\\beta+1+\\sqrt{\\beta^2+14\\beta+1}}}",
+  "turn": "\\mathbf X=\\mathbf U\\boldsymbol\\Sigma\\mathbf V^{\\mathsf T}\\qquad\\Longleftrightarrow\\qquad\\mathbf X^{\\mathsf T}=\\mathbf V\\boldsymbol\\Sigma\\mathbf U^{\\mathsf T}"
 }

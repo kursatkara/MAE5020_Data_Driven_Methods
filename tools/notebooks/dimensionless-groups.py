@@ -225,6 +225,8 @@ Only the last lines can teach us something: which group can be left out, and at 
 
 **Core**
 
+0. **In the playground.** Solve the challenge of [Match the Model](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/match-the-model.html#challenge). Write one sentence that says which change you made and what it costs.
+
 1. **By hand, then by code.** The drag $F$ of a flat plate depends on its length $L$, width $W$, the density, the viscosity and the speed. Find the groups on paper. Then add `L` and `W` to `DIM` and check each group with `dimension`.
 2. **A forgotten quantity.** Leave the viscosity out of the sphere problem. How many groups remain, and what does the result say about the drag coefficient? For which range of the plot in part 2 is this nearly true?
 

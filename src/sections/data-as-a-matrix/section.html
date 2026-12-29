@@ -228,7 +228,6 @@
   <h2>One expression for all rows</h2>
   <div class="c2 w"><div>
     {{eq:mean}}
-    {{eq:scale}}
     <p>First baseline: always answer the mean, {{v:L.m}} dB. Typical error: {{v:L.s}} dB.</p>
   </div><div>
     <p class="tag">In NumPy</p>
@@ -238,6 +237,7 @@
 </section>
 
 <section class="page" id="n-snap" data-title="Fields as columns">
+  <p class="eyebrow">For week 5</p>
   <h2>Fields as columns: the other convention</h2>
   <div class="r"><div>
     <p>A simulation or a camera gives a whole field at each time. Write all values of the field below each other as one long column, a <b>snapshot</b>. The snapshots at \(K\) times stand side by side:</p>
@@ -258,14 +258,6 @@
   <div class="lines"><span>The shape of my own data</span></div>
 </section>
 
-<section class="slide" id="s-snap" data-title="Fields as columns">
-  <h2>A field at one time is one long column</h2>
-  <div class="c2 w"><div>
-    {{eq:snap}}
-    {{eq:bytes}}
-  </div><div class="space"><span>Example 3: 5000 points, \(u\) and \(v\), 200 times, 8 bytes. How large is \(\mathbf S\)?</span></div></div>
-  <p class="foot">Answer: {{v:snap.MB}} MB</p>
-</section>
 
 <!-- ===================================================== tools ===================================================== -->
 <section class="page" id="n-tools" data-title="Colab and AI tools">
@@ -339,7 +331,7 @@
 
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
-  <ul><li>A row is a sample, a column is a quantity with a unit.</li><li>Ask how the rows were made. {{v:rows}} rows are {{v:tests}} tests.</li><li>Shape, units, range, missing values, copies, groups, a plot.</li><li>For fields, one snapshot is one column.</li><li>Baseline, fair test, error bar, limit.</li></ul>
+  <ul><li>A row is a sample, a column is a quantity with a unit.</li><li>Ask how the rows were made. {{v:rows}} rows are {{v:tests}} tests.</li><li>Shape, units, range, missing values, copies, groups, a plot.</li><li>Baseline, fair test, error bar, limit.</li></ul>
   <p class="ask">Before Wednesday: take the starting check, run the notebook of this class, and think of a question from your research.</p>
 </section>
 
