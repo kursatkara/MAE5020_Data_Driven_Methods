@@ -17,7 +17,7 @@
    "correlation coefficient"
   ],
   "says": "Says how far two quantities rise and fall together, from −1 to 1.",
-  "at": "start/averages-and-scatter#n-products"
+  "at": "averages-and-noise#n-cov"
  },
  {
   "term": "Standard error",
@@ -28,7 +28,7 @@
    "effective number of samples"
   ],
   "says": "The scatter of a mean if the measurement were repeated. It falls with the length of the record.",
-  "at": "start/averages-and-scatter#n-error"
+  "at": "averages-and-noise#n-error"
  },
  {
   "term": "Normal distribution",
@@ -256,5 +256,56 @@
   ],
   "says": "Two flows of the same shape are similar if all their dimensionless groups agree. Then all their coefficients agree too.",
   "at": "dimensionless-groups#n-meaning"
+ },
+ {
+  "term": "Bootstrap",
+  "also": [
+   "resampling",
+   "percentile interval"
+  ],
+  "says": "The scatter of any statistic, found by drawing new samples from the measured one with replacement.",
+  "at": "averages-and-noise#n-bootstrap"
+ },
+ {
+  "term": "Propagation of errors",
+  "also": [
+   "uncertainty propagation",
+   "error propagation"
+  ],
+  "says": "How the uncertainties of the inputs combine in a calculated result. Independent ones add as squares.",
+  "at": "averages-and-noise#n-noise"
+ },
+ {
+  "term": "RMSE",
+  "also": [
+   "mean absolute error",
+   "MAE",
+   "bias",
+   "R squared",
+   "size of an error"
+  ],
+  "says": "The root of the mean squared error. It has the unit of the quantity and counts large errors more.",
+  "at": "least-squares#n-error"
+ },
+ {
+  "term": "Leakage",
+  "also": [
+   "data leak",
+   "leak",
+   "data leakage"
+  ],
+  "says": "Information that a model has in its test but will not have in use.",
+  "at": "least-squares#n-leak"
+ },
+ {
+  "term": "Training, tuning and sealed data",
+  "also": [
+   "validation set",
+   "test set",
+   "held-out data",
+   "hyperparameter"
+  ],
+  "says": "Three sets of whole groups: to fit, to choose a model, and to report one final error.",
+  "at": "least-squares#n-tune"
  }
 ]

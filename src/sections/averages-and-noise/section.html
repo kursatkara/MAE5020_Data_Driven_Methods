@@ -1,0 +1,294 @@
+<!-- One source for the notes and the slides. Class 3 of the course (Wednesday, January 20, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Foundations</p>
+    <h1>Averages, Scatter and Noise</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>Core. One page near the end is an extension.</dd></div>
+      <div><dt>Before you start</dt><dd>Rows and columns of a data matrix, sums and square roots.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>calculate a mean, a variance and a covariance, explain where the scatter comes from, and say how sure a mean is, also when the readings are not independent.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Set a small electric motor to the same command five times and read the thrust: 4.9, 5.3, 5.1, 5.0 and 5.2 N. Which one is the thrust? None of them. A measurement is one draw from many possible ones. What we want to report is the center of these possible values, how far they scatter, and how well we know the center.</p>
+    <p>These are three different questions, and they have three different answers:</p>
+    <ul><li>the <b>mean</b>: where do the values lie?</li><li>the <b>standard deviation</b>: how far is one reading from the mean?</li><li>the <b>standard error</b>: how far may the mean itself be from the true mean?</li></ul>
+  </div><aside>All thrust data in this section are synthetic. We made them, so we know the true values and can test each method.</aside></div>
+  {{fig:record}}
+  <div class="r"><div>
+    <p>The second and the third answer are often confused. More readings do not make the motor steadier, so the standard deviation does not shrink. They make the mean more certain, but only as far as they bring something new.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Averages, scatter and noise">
+  <p class="eyebrow">MAE 5020, class 3</p>
+  <h2>Averages, Scatter and Noise</h2>
+  <p class="big">Five readings, five values. What do we report?</p>
+  {{fig:record}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, also if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== mean and variance ===================================================== -->
+<section class="page" id="n-mean" data-title="Mean and variance">
+  <h2>Mean and variance</h2>
+  <div class="r"><div>
+    <p>One column of a data matrix holds the \(N\) readings \(x_1,\dots,x_N\) of one quantity. Its <b>mean</b> and its <b>variance</b> are</p>
+    {{eq:mean}}
+    <p>The <b>standard deviation</b> \(s\) is the root of the variance. It has the unit of the readings, and the variance has the square of this unit.</p>
+  </div><aside><b>Why \(N-1\)?</b> The mean was calculated from the same readings and lies as close to them as possible. Distances from it are a little too small. Dividing by \(N-1\) repairs this on average. In NumPy: <code>x.std(ddof=1)</code>. Without <code>ddof</code> it divides by \(N\).</aside></div>
+  <h3>Example 1: five runs of a motor</h3>
+  <div class="r"><div>
+    <p class="problem">Find the mean and the standard deviation of 4.9, 5.3, 5.1, 5.0 and 5.2 N.</p>
+    <p>The sum is 25.5 N, so \(\bar x={{v:m.T}}\) N. The deviations are \(-0.2\), \(0.2\), \(0\), \(-0.1\) and \(0.1\) N. They add up to zero, as they always do. Their squares add up to {{v:m.sum}} N². So</p>
+    <div class="eq">\[ s^2=\frac{ {{v:m.sum}} }{4}={{v:m.var}}\ \text{N}^2,\qquad s=\mathbf{ {{v:m.sd}} }\ \text{N} \]</div>
+  </div></div>
+  <h3>One bad reading</h3>
+  <div class="r"><div>
+    <p>Suppose that somebody types 52 in place of 5.2. The mean jumps to {{v:m.bad}} N, a thrust that the motor never had. The <b>median</b>, the middle value after sorting, stays at {{v:m.med}} N. If the mean and the median differ much, look at a plot before you go on.</p>
+    <p>Do not remove a reading only because it looks wrong. Look for the cause first: a typing error, a loose wire, a code such as \(-999\) for “missing”. If you leave it out, say so in the report. A strange reading may also be the most important one.</p>
+  </div><aside>The mean uses the size of every value, and the median only the order. For clean normal data the mean is the better estimate: its scatter is about 20% smaller.</aside></div>
+</section>
+
+<section class="slide" id="s-mean" data-title="Mean and variance">
+  <h2>Where do the values lie, and how far apart?</h2>
+  <div class="c2 w"><div>
+    <div class="eq">\[ \bar x=\frac1N\sum_{i=1}^Nx_i \]</div><div class="eq">\[ s^2=\frac1{N-1}\sum_{i=1}^N\left(x_i-\bar x\right)^2 \]</div>
+    <p class="tag">In NumPy</p>
+    <p><code>x.mean()</code> and <code>x.std(ddof=1)</code></p>
+    <p class="ask">Someone types 52 for 5.2. What do the mean and the median do?</p>
+  </div><div class="space"><span>Example 1: 4.9, 5.3, 5.1, 5.0, 5.2 N</span></div></div>
+  <p class="foot">Answers: {{v:m.T}} N and {{v:m.sd}} N. With the error: mean {{v:m.bad}} N, median {{v:m.med}} N</p>
+</section>
+
+<!-- ===================================================== covariance ===================================================== -->
+<section class="page" id="n-cov" data-title="Covariance">
+  <h2>Do two columns move together?</h2>
+  <div class="r"><div>
+    <p>Beside the thrust we wrote down the voltage of the battery. The <b>covariance</b> of two columns multiplies their deviations row by row. Divided by both standard deviations it becomes the <b>correlation coefficient</b> \(r\), a number without a unit between \(-1\) and \(1\):</p>
+    {{eq:cov}}
+  </div><aside>The covariance has a unit, here N V. If we give the thrust in mN it grows a thousandfold. \(r\) does not change.</aside></div>
+  <h3>Example 2: thrust and voltage</h3>
+  <div class="r"><div>
+    <table><thead><tr><th scope="col">Run</th><th scope="col">Thrust \(T\), N</th><th scope="col">Voltage \(V\), V</th><th scope="col">Product of the deviations, N V</th></tr></thead><tbody>
+      <tr><td>1</td><td>4.9</td><td>11.8</td><td>\((-0.2)(-0.3)=0.06\)</td></tr><tr><td>2</td><td>5.3</td><td>12.4</td><td>\((0.2)(0.3)=0.06\)</td></tr><tr><td>3</td><td>5.1</td><td>12.1</td><td>0</td></tr><tr><td>4</td><td>5.0</td><td>12.0</td><td>\((-0.1)(-0.1)=0.01\)</td></tr><tr><td>5</td><td>5.2</td><td>12.2</td><td>\((0.1)(0.1)=0.01\)</td></tr></tbody></table>
+    <p>The products add up to {{v:c.sum}} N V, so the covariance is \({{v:c.sum}}/4={{v:c.cov}}\) N V. With \(s_V={{v:c.sV}}\) V the correlation is \(r=\mathbf{ {{v:c.r}} }\).</p>
+    <p>So most of the scatter is not noise. The battery was not equally full. After a correction of {{v:c.slope}} N per volt the five readings scatter by only {{v:c.left}} N instead of {{v:m.sd}} N. <b>What we call noise is often a quantity that we did not write down.</b></p>
+  </div><aside>We find this correction with least squares in week 3. The slope is the covariance divided by the variance of \(V\).</aside></div>
+  <h3>All columns at once</h3>
+  <div class="r"><div>
+    <p>Take the mean off every column of a data matrix with samples in rows, and call the result \(\mathbf X'\). One product holds all variances on its diagonal and all covariances beside it:</p>
+    {{eq:matrix}}
+  </div><aside>\(\mathbf C\) is symmetric and has one row for each quantity. Its eigenvectors are the principal components of week 5.</aside></div>
+</section>
+
+<section class="slide" id="s-cov" data-title="Covariance">
+  <h2>Is it noise, or a column that we forgot?</h2>
+  <div class="c2 w"><div>
+    <div class="eq">\[ s_{xy}=\frac1{N-1}\sum_{i=1}^N\left(x_i-\bar x\right)\left(y_i-\bar y\right) \]</div><div class="eq">\[ r=\frac{s_{xy}}{s_xs_y} \]</div>
+    <table><tbody><tr><td>\(T\), N</td><td>4.9</td><td>5.3</td><td>5.1</td><td>5.0</td><td>5.2</td></tr><tr><td>\(V\), V</td><td>11.8</td><td>12.4</td><td>12.1</td><td>12.0</td><td>12.2</td></tr></tbody></table>
+  </div><div class="space"><span>Example 2: the covariance and the correlation of thrust and battery voltage</span></div></div>
+  <p class="foot">Answers: {{v:c.cov}} N V, \(r={{v:c.r}}\)</p>
+</section>
+
+<section class="page" id="n-table" data-title="The correlations of a real table">
+  <h2>The correlations of a real table</h2>
+  <p>The airfoil noise table of week 1 has six columns, and so 15 pairs.</p>
+  {{fig:corr}}
+  <div class="r"><div>
+    <h3>How to read it</h3>
+    <ul>
+      <li><b>Thickness and angle, {{v:t.ad}}.</b> A larger angle thickens the boundary layer. The two columns carry partly the same information, and a fit cannot separate their effects well.</li>
+      <li><b>Chord and angle, {{v:t.ac}}.</b> No physics connects them. The small airfoils were tested at larger angles. This correlation belongs to the <b>test plan</b>, and a model will learn it as if it were nature.</li>
+      <li><b>Chord and speed, {{v:t.cU}}.</b> The plan has every chord at about the same speeds, so the two effects can be told apart.</li>
+      <li><b>Level and frequency, {{v:t.fL}}.</b> The spectra rise and then fall. One number cannot say this. Plot it.</li>
+    </ul>
+    <h3>What a correlation does not say</h3>
+    <ul>
+      <li>\(r=0\) does not mean “no relation”. For the points \(x=-1,0,1\) and \(y=x^2\), \(r\) is zero, and \(y\) follows from \(x\) without any error.</li>
+      <li>A large \(r\) does not name the cause. Both may follow a third column.</li>
+    </ul>
+  </div><aside>Rows of the same test are not independent. The table has {{v:t.rows}} rows but only {{v:t.tests}} tests, so do not take these numbers as exact for other airfoils.</aside></div>
+  <div class="lines"><span>Which columns of my own data move together, and why?</span></div>
+</section>
+
+<section class="slide" id="s-table" data-title="The correlations of a real table">
+  <h2>Nature, or our test plan?</h2>
+  {{fig:corr}}
+  <p class="ask">Chord and angle have \(r={{v:t.ac}}\). Does a longer chord turn the airfoil?</p>
+</section>
+
+<!-- ===================================================== noise ===================================================== -->
+<section class="page" id="n-noise" data-title="Where noise comes from">
+  <h2>Where noise comes from</h2>
+  <div class="r"><div>
+    <p>A useful model of a reading is a sum of three parts:</p>
+    {{eq:noise}}
+    <p>The <b>bias</b> \(b\) is the same each time: a wrong calibration, a zero that was not set. The <b>random error</b> \(\varepsilon_i\) has the mean zero and changes from reading to reading. Averaging removes the second and leaves the first. <b>No statistic of your own readings shows the bias.</b> You need a known weight, another instrument or another method.</p>
+  </div><aside>A <b>drift</b>, such as a sensor that warms up, lies between the two. Plot the readings in the order in which they were taken, and change the order of the test points.</aside></div>
+  <h3>Errors add as squares</h3>
+  <div class="r"><div>
+    <p>For the sum of two quantities, the variance contains their covariance:</p>
+    {{eq:sum}}
+    <p>If the errors are independent, the last term is zero, and the standard deviations combine like the sides of a right triangle: 3 and 4 give 5, not 7. The largest error dominates. So improve this one first.</p>
+    <p>For a result \(g(x,y)\) and small independent errors, each error is multiplied by the slope of \(g\):</p>
+    {{eq:prop}}
+    <p>For a product of powers this becomes simple: <b>relative</b> errors, each multiplied by its exponent, add as squares.</p>
+  </div><aside>The rule keeps only the first term of the Taylor series. For large errors or a strongly curved \(g\), draw many random inputs and look at the scatter of the results. The notebook does both.</aside></div>
+  <h3>Example 3: a thrust coefficient</h3>
+  <div class="r"><div>
+    <p class="problem">\(C_T=T/(\rho n^2D^4)\). The standard uncertainties are 1% for the thrust, 0.5% for the rotational speed, 0.2% for the diameter and 0.3% for the density. How uncertain is \(C_T\)?</p>
+    <div class="eq">\[ \sqrt{(1)^2+(0.3)^2+(2\cdot0.5)^2+(4\cdot0.2)^2}=\mathbf{ {{v:n.CT}} }\,\% \]</div>
+    <p>A diameter known to 0.2% matters nearly as much as a thrust known to 1%. With a perfect thrust sensor {{v:n.CT0}}% would remain.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-noise" data-title="Where noise comes from">
+  <h2>Averaging removes the random part, not the bias</h2>
+  <div class="c2 w"><div>
+    {{eq:noise}}
+    {{eq:prop}}
+    <p>Products of powers: relative errors times exponents, added as squares.</p>
+  </div><div class="space"><span>Example 3: \(C_T=T/(\rho n^2D^4)\) with 1% for \(T\), 0.3% for \(\rho\), 0.5% for \(n\), 0.2% for \(D\)</span></div></div>
+  <p class="foot">Answer: {{v:n.CT}}%</p>
+</section>
+
+<!-- ===================================================== standard error ===================================================== -->
+<section class="page" id="n-error" data-title="How sure is a mean?">
+  <h2>How sure is a mean?</h2>
+  <div class="r"><div>
+    <p>Repeat the whole experiment, and the mean comes out a little different. Its standard deviation is the <b>standard error</b>. For \(N\) <b>independent</b> readings the rule for sums gives</p>
+    {{eq:se}}
+    <p>For the five runs it is \({{v:m.sd}}/\sqrt5={{v:m.se}}\) N. For few readings \(s\) itself is uncertain, and a range that holds the true mean in 95% of all cases needs the factor of Student’s distribution, {{v:m.t}} for five readings: \({{v:m.T}}\pm{{v:m.ci}}\) N. For more than 30 readings the factor is about 2.</p>
+  </div><aside>The variance of the sum of \(N\) independent readings is \(N\sigma^2\). Divide the sum by \(N\), and the variance by \(N^2\).<br><br>This interval treats the voltage as noise. The value corrected to 12.1 V is much more certain.</aside></div>
+  <h3>When the readings remember</h3>
+  <div class="r"><div>
+    <p>A sensor that reads 1000 times per second sees almost the same thrust each time. The error of now is still there a moment later. The <b>autocorrelation</b> \(R(\tau)\) is the correlation of a record with itself, a time \(\tau\) later. It begins at 1 and falls. The area under it is the <b>integral time scale</b> \(\mathcal T\), the memory of the signal. A record of the length \(T_r\) contains only about</p>
+    {{eq:neff}}
+    <p>independent readings, if it is much longer than \(\mathcal T\).</p>
+  </div><aside>Here \(R(\tau)=e^{-\tau/\mathcal T}\), the simplest case. For readings that lie further apart than a few \(\mathcal T\), count the readings themselves.</aside></div>
+  <h3>Example 4: twenty seconds of thrust</h3>
+  <div class="r"><div>
+    <p class="problem">The thrust fluctuates with \(s=0.30\) N and \(\mathcal T=0.05\) s. We record 20 s at 1000 readings per second. How sure is the mean?</p>
+    <p>\(N_{\text{eff}}=20/(2\cdot0.05)={{v:r.N}}\), so the standard error is \(0.30/\sqrt{ {{v:r.N}} }=\mathbf{ {{v:r.se}} }\) N. Who counts all 20,000 readings gets {{v:r.naive}} N, {{v:r.ratio}} times too small. For half the error the record must be four times as long. A faster sensor does not help.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-error" data-title="How sure is a mean?">
+  <h2>How sure is a mean?</h2>
+  <div class="c2 w"><div>
+    {{eq:se}}
+    {{eq:neff}}
+    <p class="ask">We buy a sensor that reads ten times faster. What do we gain?</p>
+  </div><div class="space"><span>Example 4: \(s=0.30\) N, \(\mathcal T=0.05\) s, 20 s at 1000 readings per second</span></div></div>
+  <p class="foot">Answer: {{v:r.se}} N, not {{v:r.naive}} N</p>
+</section>
+
+<section class="page" id="n-blocks" data-title="Find the memory from the data">
+  <h2>Find the memory from the data</h2>
+  <div class="r"><div>
+    <p>In practice nobody tells us \(\mathcal T\). A simple test needs only means. Cut the record into <b>blocks</b> of equal length, take the mean of each block, and use {{ref:se}} for the block means. Short blocks are still correlated, and the error comes out too small. Make the blocks longer. When they are much longer than the memory, the result stops growing. This level is the honest standard error.</p>
+  </div><aside>With very long blocks only a few are left, and the result scatters. Keep at least 20 blocks. If the curve never becomes level, the record is too short, or it drifts.</aside></div>
+  {{fig:blocks}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Set the blocks to one reading. This is the formula for independent readings. How far is it below the dashed line? (It gives {{v:b.1}} N.)</li>
+      <li>Make them longer. From which length on does the error change little? (Blocks of 0.5 s give {{v:b.500}} N.)</li>
+      <li>Change the memory from 0.05 s to 0.2 s. How much larger is the true error? What does the formula give?</li>
+    </ol>
+    <div class="key"><b>To remember.</b> Write each mean with its standard error, the number of <b>independent</b> readings, and the errors that averaging cannot show.</div>
+  </div></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-blocks" data-title="Live: find the memory">
+  <h2>Longer blocks, until the error stops growing</h2>
+  {{fig:blocks}}
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-bootstrap" data-title="Extension: the bootstrap">
+  <p class="eyebrow">Extension</p>
+  <h2>The bootstrap: an error bar for any statistic</h2>
+  <div class="r"><div>
+    <p>For the mean there is a formula. What about the median, a correlation or the largest eigenvalue? The <b>bootstrap</b> lets the data stand for the population that they came from:</p>
+    <ol>
+      <li>From the \(N\) readings draw \(N\) readings <b>with replacement</b>. Some come twice, some not at all.</li>
+      <li>Calculate the statistic from this new sample.</li>
+      <li>Repeat this some thousand times. The standard deviation of the results estimates the standard error, and the range between the 2.5th and the 97.5th percentile is an interval of about 95%.</li>
+    </ol>
+  </div><aside>B. Efron, 1979. The book by Efron and Tibshirani, listed at the end, is easy to read.</aside></div>
+  {{fig:boot}}
+  <div class="r"><div>
+    <h3>Example 5: twelve runs</h3>
+    <p>Twelve runs of another motor gave the mean {{v:x.m}} N and the median {{v:x.med}} N, with \(s={{v:x.s}}\) N. The formula gives a standard error of {{v:x.se}} N for the mean. The bootstrap gives {{v:x.bm}} N, nearly the same. For the median, where we have no simple formula, it gives {{v:x.bmed}} N.</p>
+    <h3>Where it fails</h3>
+    <ul>
+      <li><b>Rows that belong together.</b> Drawing single rows breaks a record or a spectrum apart, and the error comes out too small, as with \(s/\sqrt N\). Draw whole tests or whole blocks instead.</li>
+      <li><b>Very few readings.</b> With five readings there are only 126 different samples. The mean interval is then too narrow.</li>
+      <li><b>The largest value.</b> A new sample can never exceed the largest reading.</li>
+      <li><b>A bias.</b> It is in every reading, and so in every new sample.</li>
+    </ul>
+  </div><aside>For the mean the exact result of infinitely many draws is \(s\sqrt{N-1}/N\), here {{v:x.exact}} N.<br><br>The number of samples follows from \(\binom{2N-1}{N}\).</aside></div>
+</section>
+
+<section class="slide" id="s-bootstrap" data-title="Extension: the bootstrap">
+  <p class="eyebrow">Extension</p>
+  <h2>Draw again from your own data</h2>
+  {{fig:boot}}
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <ul><li>Mean: where. Standard deviation: how far one reading scatters. Standard error: how sure the mean is.</li><li>Look at the covariance before you call it noise.</li><li>Averaging does not remove a bias.</li><li>Independent errors add as squares.</li><li>Count independent readings, not all readings.</li></ul>
+  <p class="ask">Before Monday: homework 2, and the first idea for your project. What is a repeated measurement in your research?</p>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: a mean and a correlation">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: an uncertain drag and a long record">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: differences">
+  {{prob:5}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>One and two columns</h3>{{tex:mean}}{{tex:cov}}{{tex:matrix}}</div>
+    <div><h3>Errors</h3>{{tex:prop}}{{tex:se}}{{tex:neff}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\bar x\), \(s\)</td><td>mean and standard deviation of the readings</td><td>\(\mu\), \(\sigma\)</td><td>the true ones</td></tr>
+    <tr><td>\(s_{xy}\), \(r\)</td><td>covariance and correlation coefficient</td><td>\(\mathbf X'\), \(\mathbf C\)</td><td>data without their means, covariance matrix</td></tr>
+    <tr><td>\(b\), \(\varepsilon_i\)</td><td>bias and random error</td><td>\(\mathcal T\), \(T_r\)</td><td>integral time scale, length of the record</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/how-sure-is-the-mean.html">how many error bars hold the true mean?</a></li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">averages, covariance and noise in Python</a>, with homework 2.</li>
+    <li><b>Shorter, with a turbulent wind:</b> <a href="../start/averages-and-scatter.html">Averages and Scatter</a>.</li>
+    <li>JCGM 100:2008, <i>Evaluation of measurement data: Guide to the expression of uncertainty in measurement</i> (GUM).</li>
+    <li>B. Efron and R. J. Tibshirani, <i>An Introduction to the Bootstrap</i>, Chapman and Hall, 1993.</li>
+    <li>H. W. Coleman and W. G. Steele, <i>Experimentation, Validation, and Uncertainty Analysis for Engineers</i>, 4th ed., Wiley, 2018.</li>
+  </ul>
+</section>

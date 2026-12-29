@@ -55,7 +55,9 @@
      "Mean, variance, covariance and noise"
     ]
    ],
-   "sections": [],
+   "sections": [
+    "averages-and-noise"
+   ],
    "pages": [
     "averages-and-scatter"
    ],
@@ -64,7 +66,14 @@
    "homework": "Average, scatter and covariance of repeated measurements",
    "paper": "Brunton et al. 2021, Data-driven aerospace engineering",
    "project": "Choose an area",
-   "paper_url": "https://doi.org/10.2514/1.J060131"
+   "paper_url": "https://doi.org/10.2514/1.J060131",
+   "tasks": [
+    [
+     "tasks",
+     "averages-and-noise"
+    ]
+   ],
+   "order": "Averages and Scatter, if statistics is new to you. Averages, Scatter and Noise with its notebook. The core tasks of homework 2. The paper."
   },
   {
    "week": 3,
@@ -92,7 +101,14 @@
     "derivatives-and-gradients",
     "four-cases"
    ],
-   "paper_url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x"
+   "paper_url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x",
+   "tasks": [
+    [
+     "tasks",
+     "least-squares"
+    ]
+   ],
+   "order": "The two Basics pages on matrices and on derivatives, if these are new to you. Least Squares up to “On the computer” before Wednesday, the rest after it, with its notebook. The core tasks of homework 3. The paper."
   },
   {
    "week": 4,

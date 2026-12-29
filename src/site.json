@@ -107,10 +107,10 @@
   {
    "n": 1,
    "group": "Foundations",
-   "title": "Data, units and groups",
+   "title": "Data, units and noise",
    "short": "Data",
    "picture": "airfoil-noise",
-   "summary": "A table that can be trusted, and the few combinations of its columns that carry the physics.",
+   "summary": "A table that can be trusted, the few combinations of its columns that carry the physics, and how sure an average is.",
    "sections": [
     {
      "slug": "data-as-a-matrix",
@@ -137,6 +137,19 @@
       "noise.js",
       "sphere.js",
       "similar.js"
+     ]
+    },
+    {
+     "slug": "averages-and-noise",
+     "title": "Averages, Scatter and Noise",
+     "level": "Core, with one extension page",
+     "summary": "Mean, variance and covariance of repeated measurements, where noise comes from, and how sure a mean is when the readings are not independent.",
+     "description": "Statistics for data-driven methods: mean, variance, covariance matrix, propagation of errors, standard error, correlated samples, block means and the bootstrap. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "how-sure-is-the-mean",
+     "notebook": "notebooks/averages-and-noise.ipynb",
+     "scripts": [
+      "noise.js",
+      "stand.js"
      ]
     }
    ]
@@ -175,14 +188,16 @@
     {
      "slug": "least-squares",
      "title": "Fitting Data with Least Squares",
-     "level": "Undergraduate, with two graduate pages",
-     "summary": "From a table of measurements to a lift slope or a drag polar, with the uncertainty of every coefficient and a fair test of the model.",
-     "description": "Least squares for aerodynamic data: notes and slides to write on, live figures, practice problems with worked solutions, a playground and a Colab notebook. Normal equations, projection, confidence intervals, overfitting and cross-validation, QR factorization and ridge regression, with NACA 0012 wind-tunnel data.",
+     "level": "Core, with two extension pages",
+     "summary": "The size of an error, a line derived by hand and coded, a penalty chosen on tuning data, and tests on whole groups that find a leak.",
+     "description": "Least squares and fair tests for engineering data: thrust-stand calibration, normal equations, projection, scaling, overfitting, ridge regression, whole groups held out, training, tuning and sealed data, and data leakage. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
      "playground": "curve-fitting",
      "notebook": "notebooks/least-squares.ipynb",
      "scripts": [
       "numerics.js",
-      "ladson.js"
+      "ladson.js",
+      "noise.js",
+      "fair.js"
      ]
     }
    ]
@@ -492,6 +507,17 @@
    ]
   },
   {
+   "slug": "how-sure-is-the-mean",
+   "title": "How Sure Is the Mean?",
+   "summary": "Repeat a measurement one hundred times. How many error bars hold the true mean, if the readings remember each other?",
+   "description": "Interactive error bars of a mean: choose the length of the record, the sampling rate and the memory of the signal, and count how many of one hundred intervals hold the true mean.",
+   "image_alt": "One hundred means with error bars around the true mean, and a piece of one record",
+   "section": "averages-and-noise",
+   "scripts": [
+    "stand.js"
+   ]
+  },
+  {
    "slug": "curve-fitting",
    "title": "Curve Fitting",
    "summary": "Fit a polynomial to measured lift or drag, move a point, add a penalty, and see which degree predicts best.",
@@ -795,6 +821,8 @@
  "start": [],
  "own": [
   "data-as-a-matrix",
-  "dimensionless-groups"
+  "dimensionless-groups",
+  "averages-and-noise",
+  "least-squares"
  ]
 }

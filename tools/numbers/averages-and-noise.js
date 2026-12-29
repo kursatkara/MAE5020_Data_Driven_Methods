@@ -1,0 +1,28 @@
+/* Checks of the section on averages and noise: variances from all pairs of readings, correlations from the file itself, the errors in
+   logarithms, the record with another generator, and the bootstrap of the median from the exact probabilities of an ordered sample. */
+const fs = require('fs'), path = require('path');
+module.exports = ({ near, num, shown, answers, STAND }) => {
+  const { sqrt, log, exp } = Math, pairs = (a, b = a) => { let s = 0; for (let i = 0; i < a.length; i++) for (let j = 0; j < i; j++) s += (a[i] - a[j]) * (b[i] - b[j]); return s / a.length; };      // = the sum of the products of the deviations
+  const T = [4.9, 5.3, 5.1, 5, 5.2], V = [11.8, 12.4, 12.1, 12, 12.2], a = pairs(T), b = pairs(T, V), c = pairs(V);
+  shown('m.T', 25.5 / 5); shown('m.sum', a); shown('m.var', a / 4); shown('m.sd', sqrt(a / 4)); shown('m.bad', (4.9 + 5.3 + 5.1 + 5 + 52) / 5); shown('m.med', [...T].sort()[2]); near([4.9, 5, 5.1, 5.3, 52][2], num('m.med'), 0, 'median with the error'); shown('m.se', sqrt(a / 20)); shown('m.ci', 2.77645 * sqrt(a / 20));
+  { // Student's t for 4 degrees of freedom has a closed form for its share inside
+    const inside = t => { const x = t / sqrt(4 + t * t); return 1.5 * (x - x ** 3 / 3); }; near(inside(2.776), 0.95, 1e-4, 'factor of Student'); shown('m.t', 2.77645); }
+  shown('c.sum', b); shown('c.cov', b / 4); shown('c.sV', sqrt(c / 4)); shown('c.r', b / sqrt(a * c)); shown('c.slope', b / c); shown('c.left', sqrt((a - b * b / c) / 4));
+  { const D = fs.readFileSync(path.join(__dirname, '../../notebooks/data/airfoil_self_noise.dat'), 'utf8').trim().split('\n').map(l => l.trim().split(/\s+/).map(Number)), n = D.length, S = (i, j) => D.reduce((s, r) => s + r[i] * r[j], 0) / n - D.reduce((s, r) => s + r[i], 0) / n * D.reduce((s, r) => s + r[j], 0) / n, r = (i, j) => S(i, j) / sqrt(S(i, i) * S(j, j)); shown('t.ad', r(1, 4)); shown('t.ac', r(1, 2)); shown('t.cU', r(2, 3)); shown('t.fL', r(0, 5)); near(n, 1503, 0, 'rows'); near(num('t.rows'), 1, 0, 'rows'); shown('t.tests', new Set(D.map(q => q.slice(1, 5).join())).size);
+    let most = 0; for (let i = 0; i < 6; i++) for (let j = 0; j < i; j++) most = Math.max(most, Math.abs(r(i, j))); near(most, 0.75, 0.005, 'the largest correlation of the figure'); }
+  // C_T with each input changed by its error, one after the other
+  { const g = (T, rho, n, D) => log(T / rho / n ** 2 / D ** 4), d = 1e-4, e = [[1, 0, 0, 0, 1], [0, 1, 0, 0, 0.3], [0, 0, 1, 0, 0.5], [0, 0, 0, 1, 0.2]].map(q => q[4] * (g(...q.slice(0, 4).map(x => 1 + d * x)) - g(1, 1, 1, 1)) / d); shown('n.CT', Math.hypot(...e)); shown('n.CT0', Math.hypot(...e.slice(1))); }
+  shown('r.N', 20 / 0.1); shown('r.se', 0.3 / sqrt(200)); shown('r.naive', 0.3 / sqrt(20 * 1000)); shown('r.ratio', sqrt(20000 / 200));
+  { // the exact error of the mean of a record: the sum over all pairs of readings
+    const n = 20000, q = exp(-0.02); let v = n; for (let k = 1; k < 3000; k++) v += 2 * (n - k) * q ** k; near(0.3 * STAND.sure(n, 0.001, 0.05), 0.3 * sqrt(v) / n, 1e-8, 'error of the record'); near(num('r.se'), 0.3 * sqrt(v) / n, 5e-4, 'the short formula');
+    // block means of any such record: naive for one reading, level for long blocks
+    near(num('b.1'), 0.3 / sqrt(n), 1e-4, 'blocks of one reading'); near(num('b.500'), 0.3 * sqrt(v) / n, 0.0065, 'blocks of 0.5 s');
+    let hits = 0; const M = 400; for (let s = 0; s < M; s++) { const x = STAND.record(5000 + s, 1000, 0.01, 0.05), m = x.reduce((a, b) => a + b, 0) / 1000; hits += m * m; } near(sqrt(hits / M) / STAND.sure(1000, 0.01, 0.05), 1, 0.12, 'scatter of 400 records'); }
+  { const l = [...STAND.runs].sort((a, b) => a - b), n = 12, m = l.reduce((a, b) => a + b) / n, A = pairs(l); shown('x.m', m); shown('x.med', (l[5] + l[6]) / 2); shown('x.s', sqrt(A / 11)); shown('x.se', sqrt(A / 132)); shown('x.exact', sqrt(A) / 12); near(num('x.bm'), sqrt(A) / 12, 1e-3, 'bootstrap of the mean');
+    // the joint probability of the 6th and the 7th value of a new sample: at least 6 values up to i and at least 6 from j on
+    const F = []; let C = [1]; for (let k = 1; k <= 12; k++) C.push(C[k - 1] * (13 - k) / k); let e = 0, e2 = 0; for (let i = 0; i < 12; i++) { const below = i / 12, upto = (i + 1) / 12; for (let j = i + 1; j < 12; j++) { const p = C[6] * (upto ** 6 - below ** 6) * (((12 - j) / 12) ** 6 - ((11 - j) / 12) ** 6), q = (l[i] + l[j]) / 2; e += p * q; e2 += p * q * q; F.push(p); } } const rest = 1 - F.reduce((a, b) => a + b, 0); let same = 0;
+    for (let i = 0; i < 12; i++) { const below = i / 12, at = 1 / 12, over = (11 - i) / 12; let p = 0; for (let a = 0; a <= 5; a++) for (let o = 0; o <= 5; o++) { const c = 12 - a - o; p += fact(12) / fact(a) / fact(o) / fact(c) * below ** a * over ** o * at ** c; } same += p; e += p * l[i]; e2 += p * l[i] ** 2; } near(same, rest, 1e-9, 'probabilities add up to one'); near(num('x.bmed'), sqrt(e2 - e * e), 1.2e-3, 'bootstrap of the median'); near(fact(9) / fact(5) / fact(4), 126, 0, 'samples of five'); }
+  function fact(n) { return n < 2 ? 1 : n * fact(n - 1); }
+  shown('p1.s', sqrt(pairs([18, 21, 19, 22]) / 3)); shown('p1.se', sqrt(pairs([18, 21, 19, 22]) / 12)); const x = [1, 2, 3, 4], y = [105, 195, 310, 390], r = pairs(x, y) / sqrt(pairs(x) * pairs(y)); shown('p2.c', pairs(x, y) / 3); shown('p2.r', r); shown('p3.a', Math.hypot(1.5, 2, 0.5, 0.5)); shown('p3.b', Math.hypot(2, 0.5, 0.5)); shown('p4.se', 0.8 * sqrt(0.5 / 60)); shown('p4.T', 0.5 * 256); shown('p5.s', 4 * sqrt(0.2)); shown('p5.se', 4 * sqrt(0.2 / 6)); shown('p5.i', 4 * sqrt(1 / 3));
+  answers([[20, sqrt(10 / 3), sqrt(10 / 12)], [485 / 3, r], [Math.hypot(1.5, 2, 0.5, 0.5), Math.hypot(2, 0.5, 0.5)], [0.8 * sqrt(0.5 / 60), 128], [4 * sqrt(0.2), 4 * sqrt(0.2 / 6), 4 * sqrt(1 / 3)]]);
+};

@@ -3,12 +3,12 @@
 <!-- ===================================================== the idea ===================================================== -->
 <section class="page" id="n-idea" data-title="The idea">
   <div class="first">
-    <p class="eyebrow">Data-driven methods</p>
+    <p class="eyebrow">Regression</p>
     <h1>Fitting Data with Least Squares</h1>
     <dl class="facts">
-      <div><dt>Level</dt><dd>Undergraduate. Two pages near the end are for graduate students.</dd></div>
-      <div><dt>Before you start</dt><dd>Matrix multiplication, derivatives, and the lift and drag coefficients of an airfoil.</dd></div>
-      <div><dt>Afterwards you can</dt><dd>fit a model to measurements, say how uncertain its coefficients are, choose a model that is neither too simple nor too flexible, and test it on whole groups.</dd></div>
+      <div><dt>Level</dt><dd>Core, two classes. The pages marked “Extension” are not needed for the core.</dd></div>
+      <div><dt>Before you start</dt><dd>Mean, variance and covariance, derivatives, and matrix multiplication.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>derive, code and check a fit, say how large its errors are, choose a model on tuning data, find a leak, and report one honest number from sealed groups.</dd></div>
     </dl>
   </div>
   <div class="r"><div>
@@ -28,7 +28,7 @@
 </section>
 
 <section class="slide title" id="s-title" data-title="Fitting data with least squares">
-  <p class="eyebrow">Data-driven methods</p>
+  <p class="eyebrow">MAE 5020, class 4</p>
   <h2>Fitting Data with Least Squares</h2>
   <p class="big">From a table of measurements to a law with known uncertainty</p>
   {{fig:residuals}}
@@ -42,12 +42,90 @@
   {{questions}}
 </section>
 
+<!-- ===================================================== size of an error ===================================================== -->
+<section class="page" id="n-error" data-title="How large is an error?">
+  <h2>How large is an error?</h2>
+  <div class="r"><div>
+    <p>Before we make errors small, we must say how large they are. A model answers \(\hat y_i\) where the measurement says \(y_i\). With \(r_i=y_i-\hat y_i\), four numbers are common:</p>
+    {{eq:sizes}}
+    <p>the mean absolute error and the root mean square error, then the largest \(|r_i|\), and the <b>bias</b> \(\bar r\), the mean of the residuals. All have the unit of \(y\).</p>
+  </div><aside>The standard deviation of the residuals is not the RMSE, if there is a bias: \(\text{RMSE}^2=\text{bias}^2+\text{variance}\), with a variance divided by \(m\).</aside></div>
+  <h3>Example 1: two models of the same thrust</h3>
+  <div class="r"><div>
+    <p class="problem">Two models predict five thrusts. Their errors, in N, are in the table. Which model is better?</p>
+    <table><thead><tr><th scope="col">Model</th><th scope="col">Errors, N</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">Largest</th><th scope="col">Bias</th></tr></thead><tbody>
+      <tr><td>A</td><td>0.1, −0.1, 0.1, −0.1, 0.1</td><td>{{v:s.maeA}}</td><td>{{v:s.rmsA}}</td><td>0.10</td><td>{{v:s.biasA}}</td></tr>
+      <tr><td>B</td><td>0, 0, 0, 0, 0.5</td><td>{{v:s.maeB}}</td><td>{{v:s.rmsB}}</td><td>0.50</td><td>{{v:s.biasB}}</td></tr></tbody></table>
+    <p>The MAE sees no difference. The RMSE is more than twice as large for B, because a square makes large errors count more. If one large error loses the aircraft, A is better. If B only had one bad sensor reading, B may be better. <b>The use decides, not the statistic.</b></p>
+  </div></div>
+  <h3>Large compared with what?</h3>
+  <div class="r"><div>
+    <p>An error of 5 dB says little alone. Compare it with</p>
+    <ul>
+      <li><b>a baseline</b>, the simplest answer that costs nothing. For the airfoil noise it is the mean of all levels, with an RMSE of {{v:g.mean0}} dB. A linear model has {{v:g.line0}} dB. The share of the variance that it explains is \(R^2=1-({{v:g.line0}}/{{v:g.mean0}})^2={{v:s.R2}}\);</li>
+      <li><b>the noise</b> of the measurement. An error below the scatter of repeated runs is too good to be true;</li>
+      <li><b>the need</b>: how exact must the answer be for the decision that follows?</li>
+    </ul>
+    <div class="key"><b>Report</b> an error with its unit, its baseline, and the data on which it was found.</div>
+  </div><aside>Be careful with errors in percent. Near \(y=0\) they become infinite, and a drag error in percent looks better on a bad airfoil.</aside></div>
+</section>
+
+<section class="slide" id="s-error" data-title="How large is an error?">
+  <h2>How large is an error?</h2>
+  <div class="c2 w"><div>
+    <div class="eq">\[ \text{MAE}=\frac1m\sum|r_i| \]</div><div class="eq">\[ \text{RMSE}=\sqrt{\frac1m\sum r_i^2} \]</div>
+    <table><tbody><tr><td>A</td><td>0.1, −0.1, 0.1, −0.1, 0.1 N</td></tr><tr><td>B</td><td>0, 0, 0, 0, 0.5 N</td></tr></tbody></table>
+    <p class="ask">Which model would you fly with? And 5 dB: is this a large error?</p>
+  </div><div class="space"><span>Example 1: MAE and RMSE of both models</span></div></div>
+  <p class="foot">Answers: MAE {{v:s.maeA}} and {{v:s.maeB}} N, RMSE {{v:s.rmsA}} and {{v:s.rmsB}} N</p>
+</section>
+
+<!-- ===================================================== a line by hand ===================================================== -->
+<section class="page" id="n-line" data-title="A line by hand">
+  <h2>A line by hand</h2>
+  <div class="r"><div>
+    <p>Take the smallest useful model, \(\hat y=c_0+c_1x\). The sum of the squared residuals is a function of two numbers:</p>
+    {{eq:J2}}
+    <p><b>First derivative.</b> \(\partial J/\partial c_0=-2\sum(y_i-c_0-c_1x_i)=0\). The residuals add up to zero, and division by \(m\) gives \(c_0=\bar y-c_1\bar x\). The line passes through the point of the means.</p>
+    <p><b>Second derivative.</b> Insert this \(c_0\). Then \(r_i=(y_i-\bar y)-c_1(x_i-\bar x)\), and \(\partial J/\partial c_1=-2\sum r_i(x_i-\bar x)=0\) gives</p>
+    {{eq:line}}
+    <p>The slope is the covariance of \(x\) and \(y\) divided by the variance of \(x\).</p>
+  </div><aside><b>Check the units.</b> \(c_1\) has the unit of \(y\) per unit of \(x\), and \(c_0\) the unit of \(y\). Coefficients with different units cannot be compared by size.<br><br>The line for \(x\) from \(y\) is another line, because it makes other residuals small.</aside></div>
+  <h3>Example 2: calibration of a thrust stand</h3>
+  <div class="r"><div>
+    <p class="problem">Known weights load a stand with 0, 2, 4 and 6 N. The load cell shows 0.21, 0.44, 0.64 and 0.87 mV. Find the sensitivity and the zero offset. Which thrust belongs to 0.50 mV?</p>
+    <table><thead><tr><th scope="col">Quantity</th><th scope="col">From</th><th scope="col">Result</th></tr></thead><tbody>
+      <tr><td>\(\bar x\), \(\bar y\)</td><td>means</td><td>3 N, 0.54 mV</td></tr>
+      <tr><td>\(\sum(x_i-\bar x)(y_i-\bar y)\)</td><td>\(0.99+0.10+0.10+0.99\)</td><td>2.18 N mV</td></tr>
+      <tr><td>\(\sum(x_i-\bar x)^2\)</td><td>\(9+1+1+9\)</td><td>20 N²</td></tr>
+      <tr><td>\(c_1\), sensitivity</td><td>\(2.18/20\)</td><td>{{v:e1.a}} mV/N</td></tr>
+      <tr><td>\(c_0\), zero offset</td><td>\(0.54-{{v:e1.a}}(3)\)</td><td>{{v:e1.b}} mV</td></tr>
+      <tr><td>thrust at 0.50 mV</td><td>\((0.50-{{v:e1.b}})/{{v:e1.a}}\)</td><td><b>{{v:e1.F}} N</b></td></tr></tbody></table>
+  </div><aside>The residuals are \(-0.003\), \(0.009\), \(-0.009\) and \(0.003\) mV. They add up to zero, and so do their products with \(x_i\).<br><br>Who forgets the offset and divides 0.50 by {{v:e1.a}} gets {{v:e1.bad}} N.</aside></div>
+</section>
+
+<section class="slide" id="s-line" data-title="A line by hand">
+  <h2>Two derivatives, two coefficients</h2>
+  <div class="c2 w"><div class="space"><span>Set \(\partial J/\partial c_0\) and \(\partial J/\partial c_1\) of \(J=\sum(y_i-c_0-c_1x_i)^2\) to zero</span></div><div>
+    <div class="eq">\[ c_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2} \]</div>
+    <div class="eq">\[ c_0=\bar y-c_1\bar x \]</div>
+    <p class="ask">\(x\) in N and \(y\) in mV. Which units do \(c_0\) and \(c_1\) have?</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-example1" data-title="Example 2">
+  <h2>Example 2: calibration of a thrust stand</h2>
+  <p>Loads 0, 2, 4, 6 N give 0.21, 0.44, 0.64, 0.87 mV. Find the sensitivity and the zero offset. Which thrust belongs to 0.50 mV?</p>
+  <div class="space tall"><span>Solution</span></div>
+  <p class="foot">Answers: {{v:e1.a}} mV/N, {{v:e1.b}} mV, {{v:e1.F}} N</p>
+</section>
+
 <section class="page" id="n-problem" data-title="A model as a matrix">
   <h2>A model as a matrix</h2>
   <div class="r"><div>
     <p>We have \(m\) measurements \(y_i\) at the values \(x_i\). The model is a sum of known functions \(f_j\) with unknown coefficients \(c_j\):</p>
     {{eq:model}}
-    <p>For a lift curve, \(f_0=1\) and \(f_1=\alpha\). For a drag polar we add \(f_2=c_l^2\). The model may be curved in \(x\). What matters is that it is <b>linear in the coefficients</b>. Written for all measurements at once:</p>
+    <p>For a calibration, \(f_0=1\) and \(f_1=x\). For a drag polar we add \(f_2=c_l^2\). The model may be curved in \(x\). What matters is that it is <b>linear in the coefficients</b>. Written for all measurements at once:</p>
     {{eq:system}}
     <p>\(\mathbf A\) has one row for each measurement and one column for each function. With \(p=n+1\) coefficients and \(m&gt;p\) measurements, there are more equations than unknowns, and in general no \(\boldsymbol c\) satisfies all of them. We take the best one:</p>
     {{eq:problem}}
@@ -70,8 +148,8 @@
     <p>One row for each measurement, one column for each function.</p>
     {{eq:problem}}
   </div><div>
-    <p class="tag">Lift curve</p>
-    <p>\(f_0=1,\quad f_1=\alpha\)</p>
+    <p class="tag">Calibration</p>
+    <p>\(f_0=1,\quad f_1=x\)</p>
     <p class="tag">Drag polar</p>
     <p>\(f_0=1,\quad f_1=c_l,\quad f_2=c_l^2\)</p>
     <p class="ask">Is \(\hat y=c_0+c_1x+c_2\sin x\) a linear model? And \(\hat y=c_0+\sin(c_1x)\)?</p>
@@ -96,22 +174,21 @@
   </div></div>
   <div class="r"><div>
     <p>This is the normal equations again, without a derivative. When the first column is all ones, it also says that the residuals add up to zero.</p>
-    <h3>A straight line</h3>
-    <p>For \(\hat y=c_0+c_1x\) the two normal equations can be solved by hand. With the means \(\bar x\) and \(\bar y\):</p>
-    {{eq:line}}
-    <p>The line passes through the point of the means.</p>
   </div><aside>“Normal” means perpendicular here. It has nothing to do with the normal distribution.</aside></div>
-  <h3>Example 1: a lift slope from four measurements</h3>
+  <h3>The same calibration with matrices</h3>
   <div class="r"><div>
-    <p class="problem">An airfoil has \(c_l=0.21,\ 0.44,\ 0.64,\ 0.87\) at \(\alpha=0^\circ,\ 2^\circ,\ 4^\circ,\ 6^\circ\). Find the lift slope and the zero-lift angle.</p>
-    <table><tr><th>Quantity</th><th>From</th><th>Result</th></tr>
-      <tr><td>\(\bar\alpha\), \(\bar c_l\)</td><td>means</td><td>3°, 0.54</td></tr>
-      <tr><td>\(\sum(\alpha_i-\bar\alpha)(c_{l,i}-\bar c_l)\)</td><td>\(0.99+0.10+0.10+0.99\)</td><td>2.18</td></tr>
-      <tr><td>\(\sum(\alpha_i-\bar\alpha)^2\)</td><td>\(9+1+1+9\)</td><td>20</td></tr>
-      <tr><td>\(c_1=dc_l/d\alpha\)</td><td>\(2.18/20\)</td><td>{{v:e1.a}} per degree</td></tr>
-      <tr><td>\(c_0\)</td><td>\(0.54-{{v:e1.a}}(3)\)</td><td>{{v:e1.b}}</td></tr>
-      <tr><td>\(\alpha_{L=0}\)</td><td>\(-c_0/c_1\)</td><td>{{v:e1.a0}}°</td></tr></table>
-  </div><aside>The residuals are \(-0.003\), \(0.009\), \(-0.009\) and \(0.003\). They add up to zero, and so do their products with \(\alpha_i\). The slope is {{v:e1.rad}} per radian, {{v:e1.2pi%}}% below \(2\pi\).</aside></div>
+    <p>For the thrust stand of Example 2 the normal equations are</p>
+    <div class="eq">\[ \begin{bmatrix}4&12\\12&56\end{bmatrix}\begin{bmatrix}c_0\\c_1\end{bmatrix}=\begin{bmatrix}2.16\\8.66\end{bmatrix} \]</div>
+    <p>with the solution \(c_0={{v:e1.b}}\) mV and \(c_1={{v:e1.a}}\) mV/N, as before. In Python:</p>
+  </div><aside>Four entries: the number of rows, \(\sum x_i\) twice, and \(\sum x_i^2\). On the right are \(\sum y_i\) and \(\sum x_iy_i\).</aside></div>
+  <pre class="code"><code>x = np.array([0, 2, 4, 6.0]);  y = np.array([0.21, 0.44, 0.64, 0.87])  # N, mV
+A = np.column_stack([np.ones_like(x), x])       # one row for each measurement
+c, *_ = np.linalg.lstsq(A, y, rcond=None)       # c0 in mV, c1 in mV/N
+r = y - A @ c
+print(c, A.T @ r)                               # the second must be zero</code></pre>
+  <div class="r"><div>
+    <p>The last line is a test that works for every linear fit. If \(\mathbf A^{\mathsf T}\boldsymbol r\) is not zero up to rounding, there is an error in the code.</p>
+  </div></div>
 </section>
 
 <section class="slide" id="s-geometry" data-title="A projection">
@@ -124,49 +201,84 @@
   </div></div>
 </section>
 
-<section class="slide" id="s-example1" data-title="Example 1">
-  <h2>Example 1: a lift slope from four measurements</h2>
-  <p>\(\alpha=0^\circ,\ 2^\circ,\ 4^\circ,\ 6^\circ\) and \(c_l=0.21,\ 0.44,\ 0.64,\ 0.87\). Find \(dc_l/d\alpha\) and \(\alpha_{L=0}\).</p>
-  <div class="space tall"><span>Solution</span></div>
-  <p class="foot">Answers: {{v:e1.a}} per degree, \({{v:e1.a0}}^\circ\)</p>
-</section>
-
 <!-- ===================================================== uncertainty ===================================================== -->
-<section class="page" id="n-uncertainty" data-title="How sure are we?">
+<section class="page" id="n-uncertainty" data-title="Extension: how sure are we?">
+  <p class="eyebrow">Extension</p>
   <h2>How sure are we?</h2>
   <div class="r"><div>
-    <p>Another test would give slightly different values, and another slope. Suppose that the model is right and that the errors of the measurements are independent, with the same standard deviation \(\sigma\). The residuals tell how large \(\sigma\) is:</p>
+    <p>Another calibration would give slightly different values, and another slope. Suppose that the model is right and that the errors of the measurements are independent, with the same standard deviation \(\sigma\). The residuals tell how large \(\sigma\) is:</p>
     {{eq:s2}}
     <p>We divide by \(m-p\), not by \(m\): the \(p\) coefficients were fitted to the same points. The coefficients are linear in the data, so their covariance follows directly:</p>
     {{eq:cov}}
-    <p>The square roots of its diagonal are the <b>standard errors</b> of the coefficients. For a straight line, the one of the slope is \(s/\sqrt{\sum(x_i-\bar x)^2}\). A wide range of \(x\) and more points make it smaller. The fitted curve has the standard error</p>
+    <p>The square roots of its diagonal are the <b>standard errors</b> of the coefficients. For a straight line, the one of the slope is \(s/\sqrt{\sum(x_i-\bar x)^2}\). A wide range of \(x\) makes it small. The fitted curve has the standard error</p>
     {{eq:band}}
   </div><aside>From \(\hat{\boldsymbol c}=(\mathbf A^{\mathsf T}\mathbf A)^{-1}\mathbf A^{\mathsf T}\boldsymbol y\) and \(\operatorname{cov}(\boldsymbol y)=\sigma^2\mathbf I\), the factor \(\mathbf A^{\mathsf T}\mathbf A\) cancels once.</aside></div>
   {{fig:band}}
-  <h3>Example 2: the uncertainty of the lift slope</h3>
+  <h3>Example 3: the uncertainty of the sensitivity</h3>
   <div class="r"><div>
-    <p class="problem">Find the standard error and the 95% confidence interval of the slope in Example 1.</p>
-    <p>\(\lVert\boldsymbol r\rVert^2={{v:e3.ss}}\times10^{-4}\), and \(m-p=2\), so \(s={{v:e3.s}}\). The standard error is \({{v:e3.s}}/\sqrt{20}=\mathbf{{{v:e3.se}}}\). For 2 degrees of freedom the factor of Student’s distribution is {{v:e3.t}}, and the interval is \({{v:e1.a}}\pm{{v:e3.ci}}\): from {{v:e3.lo}} to {{v:e3.hi}} per degree. Thin airfoil theory, 0.1097, lies inside.</p>
+    <p class="problem">Find the standard error and the 95% confidence interval of the sensitivity in Example 2.</p>
+    <p>\(\lVert\boldsymbol r\rVert^2={{v:e3.ss}}\times10^{-4}\) mV², and \(m-p=2\), so \(s={{v:e3.s}}\) mV. The standard error is \({{v:e3.s}}/\sqrt{20}=\mathbf{ {{v:e3.se}} }\) mV/N. With Student’s factor {{v:e3.t}} for 2 degrees of freedom the interval is \({{v:e1.a}}\pm{{v:e3.ci}}\): from {{v:e3.lo}} to {{v:e3.hi}} mV/N. The data sheet says 0.110, which lies inside.</p>
   </div></div>
 </section>
 
-<section class="slide" id="s-uncertainty" data-title="Uncertainty">
+<section class="slide" id="s-uncertainty" data-title="Extension: uncertainty">
+  <p class="eyebrow">Extension</p>
   <h2>The residuals tell how uncertain the coefficients are</h2>
   <div class="c2"><div>
     {{eq:s2}}
     {{eq:cov}}
     <p>For a straight line: \(s_{c_1}=s\big/\sqrt{\sum(x_i-\bar x)^2}\)</p>
-    <p class="ask">Four measurements are allowed. At which angles would you place them to find the slope?</p>
-  </div><div class="space"><span>Example 2: the 95% interval of the lift slope</span></div></div>
+    <p class="ask">Four measurements are allowed. Which loads would you choose to find the slope?</p>
+  </div><div class="space"><span>Example 3: the 95% interval of the sensitivity</span></div></div>
 </section>
 
-<section class="slide" id="s-band" data-title="The confidence band">
+<section class="slide" id="s-band" data-title="Extension: the confidence band">
+  <p class="eyebrow">Extension</p>
   <h2>Outside of the data the uncertainty grows fast</h2>
   {{fig:band}}
-  <p>The band assumes that the model is right. It knows nothing about stall.</p>
+  <p>The band assumes that the model is right. It knows nothing about the load at which the cell yields.</p>
+</section>
+
+<!-- ===================================================== numbers ===================================================== -->
+<section class="page" id="n-qr" data-title="On the computer">
+  <h2>On the computer: do not form \(\boldsymbol{\mathbf A^{\mathsf T}\mathbf A}\)</h2>
+  <div class="r"><div>
+    <p>The normal equations are right, but they lose accuracy. How much a solution suffers from rounding is measured by the <b>condition number</b>, the ratio of the largest to the smallest singular value. Forming \(\mathbf A^{\mathsf T}\mathbf A\) squares it:</p>
+    {{eq:kappa}}
+    <p>With numbers of 16 digits, about \(\log_{10}\kappa\) of them are lost. For the drag polar of the first page and a polynomial of degree 7, the matrix with powers of \(c_l\) has \(\kappa={{v:k7}}\), and its square is \({{v:k7s}}\times10^7\). Higher degrees soon leave nothing.</p>
+    <p>A <b>QR factorization</b> avoids the square. \(\mathbf Q\) has perpendicular columns of length one, and \(\mathbf R\) is upper triangular:</p>
+    {{eq:qr}}
+    <p>Python’s <code>numpy.linalg.lstsq</code> uses a related method, the SVD.</p>
+  </div><aside>Insert \(\mathbf A=\mathbf Q\mathbf R\) into {{ref:normal}}. With \(\mathbf Q^{\mathsf T}\mathbf Q=\mathbf I\) the factor \(\mathbf R^{\mathsf T}\) cancels on both sides.</aside></div>
+  <h3>Scale and shift first</h3>
+  <div class="r"><div>
+    <p>Much of the trouble comes from the choice of the variable. If \(\alpha\) runs from \(10^\circ\) to \(12^\circ\), the columns \(1\) and \(\alpha\) point almost in the same direction. With \((\alpha-11^\circ)\) in place of \(\alpha\) they are perpendicular (problem 4). A good habit: map every variable to the range from \(-1\) to \(1\), or give every column the mean 0 and the standard deviation 1. For plain least squares this changes no prediction. For a penalty, a nearest neighbor or a neural network it does.</p>
+    <div class="key"><b>A checklist for every fit.</b>
+      <ol><li>Plot the residuals. A pattern in them means that the model misses something.</li><li>Compare the coefficients with their standard errors, and with physics.</li><li>Test the model on data that it has not seen.</li><li>State the range of the data. Do not use the model outside of it.</li></ol></div>
+  </div></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-qr" data-title="On the computer">
+  <h2>Forming \(\boldsymbol{\mathbf A^{\mathsf T}\mathbf A}\) squares the condition number</h2>
+  <div class="c2"><div>
+    {{eq:kappa}}
+    {{eq:qr}}
+    <p>About \(\log_{10}\kappa\) digits are lost.</p>
+  </div><div>
+    <p class="tag">Good habits</p>
+    <ul><li>Map each variable to \(-1\dots1\)</li><li>Use QR or the SVD, not the normal equations</li><li>Plot the residuals</li><li>Compare each coefficient with its standard error</li><li>Test on data that the fit has not seen</li></ul>
+  </div></div>
 </section>
 
 <!-- ===================================================== polar ===================================================== -->
+<section class="slide title" id="s-title5" data-title="Fair tests">
+  <p class="eyebrow">MAE 5020, class 5</p>
+  <h2>Fair Tests</h2>
+  <p class="big">A model reaches 2.4 dB in its test. In use it misses by 9 dB. Nobody made an error in the code. What happened?</p>
+  <ul><li>Monday: fit, size of an error, scaling</li><li>Today: which model, tested on what, and what may leak</li></ul>
+</section>
+
 <section class="page" id="n-polar" data-title="Which model?">
   <h2>Which model? A drag polar</h2>
   <div class="r"><div>
@@ -181,7 +293,7 @@
     <p>The error at the points used always falls. The leave-one-out error has its minimum at the parabola. With degree 7 the curve follows the scatter of the measurements. This is called <b>overfitting</b>.</p>
   </div><aside>No refitting is needed. With the leverage \(h_i=\boldsymbol a_i^{\mathsf T}(\mathbf A^{\mathsf T}\mathbf A)^{-1}\boldsymbol a_i\), where \(\boldsymbol a_i\) is row \(i\) of \(\mathbf A\), one fit gives {{ref:loo}}. Problem 5 uses it.</aside></div>
   {{eq:loo}}
-  <h3>Example 3: the parabola</h3>
+  <h3>Example 4: the parabola</h3>
   <div class="r"><div>
     <p class="problem">Interpret the coefficients of the parabola, in counts, and their standard errors.</p>
     <table><tr><th>Coefficient</th><th>Meaning</th><th>Value</th></tr>
@@ -209,39 +321,6 @@
   </div></div>
 </section>
 
-<section class="page" id="n-fair" data-title="A fair test: whole groups">
-  <h2>A fair test: whole groups</h2>
-  <div class="r"><div>
-    <p>Leaving out one row is fair when the rows are independent. In the airfoil noise of week 1 they are not: {{v:g.rows}} rows came from {{v:g.tests}} tests, and a test is one whole spectrum. Remove one row, and its neighbors in frequency remain. They almost tell the answer.</p>
-    <p>So we remove a whole <b>group</b>, fit again, predict all rows of the group, and repeat this for every group. Four models of the level in dB, with the inputs \(\log f\), angle, chord, speed and \(\log\delta^*\), each with mean 0 and variance 1:</p>
-  </div><aside>\(\delta^*\) is the displacement thickness. The nearest row is the one with the smallest distance in the five scaled inputs. If several are equally near, we take their mean.</aside></div>
-  <table class="words"><thead><tr><th scope="col">Model, error in dB</th><th scope="col">At the rows used</th><th scope="col">One row left out</th><th scope="col">One test left out</th><th scope="col">One chord left out</th></tr></thead><tbody>
-    <tr><th scope="row">The mean of all</th><td>{{v:g.mean0}}</td><td>{{v:g.mean1}}</td><td>{{v:g.mean2}}</td><td>{{v:g.mean3}}</td></tr>
-    <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line0}}</td><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
-    <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square0}}</td><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
-    <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest0}}</td><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
-  <div class="r"><div>
-    <p>With single rows left out, the nearest row seems to be the best model. With whole tests left out, the quadratic model is better. <b>The way of testing chose the winner.</b> The simple mean hardly notices the difference, because it learns nothing from neighbors.</p>
-    <p>Which column is right? It depends on the question that the model must answer:</p>
-    <ul><li>a missing frequency in a spectrum that was measured: one row left out,</li><li>a new angle or speed for a chord that was tested: one test left out,</li><li>an airfoil of a new size: one chord left out.</li></ul>
-    <p>For a new size, the errors of the other three come closer to the {{v:g.mean3}} dB of the mean. There are only {{v:g.chords}} chords.</p>
-    <h3>Three parts, three purposes</h3>
-    <p><b>Training</b> data determine the coefficients. <b>Tuning</b> data choose among models: the degree, the penalty, the inputs. <b>Sealed</b> data are opened once, for the final number. When many models are compared on the same left-out groups, the smallest error is a little too good. Each part holds whole groups.</p>
-    <div class="key"><b>Before the first fit,</b> write down what will be new when the model is used: a new flight, engine, specimen or orbit. That is the group to leave out.</div>
-  </div><aside>In scikit-learn: <code>cross_val_predict(model, X, y, groups=test, cv=LeaveOneGroupOut())</code>.<br><br>The scales of the inputs were computed from all rows. That is harmless here: the linear and the quadratic fit do not depend on them. In general, compute them from the training rows.</aside></div>
-</section>
-
-<section class="slide" id="s-fair" data-title="A fair test: whole groups">
-  <h2>What do we leave out?</h2>
-  <table class="words"><thead><tr><th scope="col">Airfoil noise, error in dB</th><th scope="col">One row</th><th scope="col">One test</th><th scope="col">One chord</th></tr></thead><tbody>
-    <tr><th scope="row">The mean of all</th><td>{{v:g.mean1}}</td><td>{{v:g.mean2}}</td><td>{{v:g.mean3}}</td></tr>
-    <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
-    <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
-    <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
-  <p class="foot">{{v:g.rows}} rows, {{v:g.tests}} tests, {{v:g.chords}} chords</p>
-  <p class="ask">Which model wins in each column? Which column belongs to your project?</p>
-</section>
-
 <section class="page" id="n-explore" data-title="See it change">
   <h2>See it change</h2>
   <p>Raise the degree and watch the curve between and beyond the points. Both errors on the right have a logarithmic scale.</p>
@@ -263,42 +342,39 @@
   {{fig:degree}}
 </section>
 
-<!-- ===================================================== numbers ===================================================== -->
-<section class="page" id="n-qr" data-title="On the computer">
-  <h2>On the computer: do not form \(\boldsymbol{\mathbf A^{\mathsf T}\mathbf A}\)</h2>
+<section class="page" id="n-fair" data-title="A fair test: whole groups">
+  <h2>A fair test: whole groups</h2>
   <div class="r"><div>
-    <p>The normal equations are right, but they lose accuracy. How much a solution suffers from rounding is measured by the <b>condition number</b>, the ratio of the largest to the smallest singular value. Forming \(\mathbf A^{\mathsf T}\mathbf A\) squares it:</p>
-    {{eq:kappa}}
-    <p>With numbers of 16 digits, about \(\log_{10}\kappa\) of them are lost. For the drag polar, the matrix for degree 7 in powers of \(c_l\) has \(\kappa={{v:k7}}\), and its square is \({{v:k7s}}\times10^7\). Higher degrees soon leave nothing.</p>
-    <p>A <b>QR factorization</b> avoids the square. \(\mathbf Q\) has perpendicular columns of length one, and \(\mathbf R\) is upper triangular:</p>
-    {{eq:qr}}
-    <p>Python’s <code>numpy.linalg.lstsq</code> uses a related method, the SVD.</p>
-  </div><aside>Insert \(\mathbf A=\mathbf Q\mathbf R\) into {{ref:normal}}. With \(\mathbf Q^{\mathsf T}\mathbf Q=\mathbf I\) the factor \(\mathbf R^{\mathsf T}\) cancels on both sides.</aside></div>
-  <h3>Scale and shift first</h3>
+    <p>Leaving out one row is fair when the rows are independent. In the airfoil noise of week 1 they are not: {{v:g.rows}} rows came from {{v:g.tests}} tests, and a test is one whole spectrum. Remove one row, and its neighbors in frequency remain. They almost tell the answer.</p>
+    <p>So we remove a whole <b>group</b>, fit again, predict all rows of the group, and repeat this for every group. Four models of the level in dB, with the inputs \(\log f\), angle, chord, speed and \(\log\delta^*\), each with mean 0 and variance 1:</p>
+  </div><aside>\(\delta^*\) is the displacement thickness. The nearest row is the one with the smallest distance in the five scaled inputs. If several are equally near, we take their mean.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Model, error in dB</th><th scope="col">At the rows used</th><th scope="col">One row left out</th><th scope="col">One test left out</th><th scope="col">One chord left out</th></tr></thead><tbody>
+    <tr><th scope="row">The mean of all</th><td>{{v:g.mean0}}</td><td>{{v:g.mean1}}</td><td>{{v:g.mean2}}</td><td>{{v:g.mean3}}</td></tr>
+    <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line0}}</td><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
+    <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square0}}</td><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
+    <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest0}}</td><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
   <div class="r"><div>
-    <p>Much of the trouble comes from the choice of the variable. If \(\alpha\) runs from \(10^\circ\) to \(12^\circ\), the columns \(1\) and \(\alpha\) point almost in the same direction. With \((\alpha-11^\circ)\) in place of \(\alpha\) they are perpendicular (problem 4). A good habit: map every variable to the range from \(-1\) to \(1\) before fitting.</p>
-    <div class="key"><b>A checklist for every fit.</b>
-      <ol><li>Plot the residuals. A pattern in them means that the model misses something.</li><li>Compare the coefficients with their standard errors, and with physics.</li><li>Test the model on data that it has not seen.</li><li>State the range of the data. Do not use the model outside of it.</li></ol></div>
-  </div></div>
-  <div class="lines"><span>Notes</span></div>
+    <p>With single rows left out, the nearest row seems to be the best model. With whole tests left out, the quadratic model is better. <b>The way of testing chose the winner.</b> The simple mean hardly notices the difference, because it learns nothing from neighbors.</p>
+    <p>Which column is right? It depends on the question that the model must answer:</p>
+    <ul><li>a missing frequency in a spectrum that was measured: one row left out,</li><li>a new angle or speed for a chord that was tested: one test left out,</li><li>an airfoil of a new size: one chord left out.</li></ul>
+    <p>For a new size, the errors of the other three come closer to the {{v:g.mean3}} dB of the mean. There are only {{v:g.chords}} chords.</p>
+    <div class="key"><b>Before the first fit,</b> write down what will be new when the model is used: a new flight, engine, specimen or orbit. That is the group to leave out.</div>
+  </div><aside>In scikit-learn: <code>cross_val_predict(model, X, y, groups=test, cv=LeaveOneGroupOut())</code>.<br><br>The scales of the inputs were computed from all rows. That is harmless here: the linear and the quadratic fit do not depend on them. In general, compute them from the training rows.</aside></div>
 </section>
 
-<section class="slide" id="s-qr" data-title="On the computer">
-  <h2>Forming \(\boldsymbol{\mathbf A^{\mathsf T}\mathbf A}\) squares the condition number</h2>
-  <div class="c2"><div>
-    {{eq:kappa}}
-    {{eq:qr}}
-    <p>About \(\log_{10}\kappa\) digits are lost.</p>
-  </div><div>
-    <p class="tag">Good habits</p>
-    <ul><li>Map each variable to \(-1\dots1\)</li><li>Use QR or the SVD, not the normal equations</li><li>Plot the residuals</li><li>Compare each coefficient with its standard error</li><li>Test on data that the fit has not seen</li></ul>
-  </div></div>
+<section class="slide" id="s-fair" data-title="A fair test: whole groups">
+  <h2>What do we leave out?</h2>
+  <table class="words"><thead><tr><th scope="col">Airfoil noise, error in dB</th><th scope="col">One row</th><th scope="col">One test</th><th scope="col">One chord</th></tr></thead><tbody>
+    <tr><th scope="row">The mean of all</th><td>{{v:g.mean1}}</td><td>{{v:g.mean2}}</td><td>{{v:g.mean3}}</td></tr>
+    <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
+    <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
+    <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
+  <p class="foot">{{v:g.rows}} rows, {{v:g.tests}} tests, {{v:g.chords}} chords</p>
+  <p class="ask">Which model wins in each column? Which column belongs to your project?</p>
 </section>
 
-<!-- ===================================================== graduate ===================================================== -->
-<section class="page" id="n-ridge" data-title="Graduate: regularization">
-  <p class="eyebrow">Graduate</p>
-  <h2>Regularization: a price for large coefficients</h2>
+<section class="page" id="n-ridge" data-title="Ridge regression">
+  <h2>Ridge: a price for large coefficients</h2>
   <div class="r"><div>
     <p>An overfitted polynomial has large coefficients of both signs that nearly cancel at the points and not between them. <b>Ridge regression</b>, or Tikhonov regularization, adds a price for their size:</p>
     {{eq:ridge}}
@@ -311,14 +387,98 @@
   </div><aside>The error at the chosen \(\lambda\) is slightly too optimistic, because the same points were used for the choice. For an honest number, keep some data aside.</aside></div>
 </section>
 
-<section class="slide" id="s-ridge" data-title="Graduate: ridge regression">
-  <p class="eyebrow">Graduate</p>
+<section class="slide" id="s-ridge" data-title="Ridge regression">
   <h2>A small price on the coefficients calms degree 7</h2>
   {{fig:ridge}}
 </section>
 
-<section class="page" id="n-weights" data-title="Graduate: unequal and correlated errors">
-  <p class="eyebrow">Graduate</p>
+<section class="page" id="n-tune" data-title="Training, tuning, sealed">
+  <h2>Training, tuning, sealed</h2>
+  <div class="r"><div>
+    <p>Three jobs need three sets of data. <b>Training</b> data determine the coefficients. <b>Tuning</b> data choose among models: the degree, the penalty, the inputs. <b>Sealed</b> data are opened once, for the final number. Each part holds whole groups.</p>
+    <p>For the airfoil noise we put {{v:t.n0}} tests into training, {{v:t.n1}} into tuning and {{v:t.n2}} into the sealed part. The model is a polynomial of all five inputs with a ridge penalty \(\lambda\). Its means and scales come from the training rows only.</p>
+  </div><aside>We tried \(\lambda\) from 0.0001 to 10,000. Of five tests in a row, three go to training, the fourth to tuning, the fifth is sealed.<br><br>Many books say “validation” for tuning and “test” for sealed. In engineering, validation means a comparison with nature.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Degree</th><th scope="col">Coefficients</th><th scope="col">Best \(\lambda\)</th><th scope="col">Training, dB</th><th scope="col">Tuning, dB</th></tr></thead><tbody>
+    <tr><td>1</td><td>6</td><td>{{v:t.l1}}</td><td>{{v:t.a1}}</td><td>{{v:t.b1}}</td></tr><tr><td>2</td><td>21</td><td>{{v:t.l2}}</td><td>{{v:t.a2}}</td><td>{{v:t.b2}}</td></tr><tr><td><b>3</b></td><td><b>56</b></td><td><b>{{v:t.l3}}</b></td><td><b>{{v:t.a3}}</b></td><td><b>{{v:t.b3}}</b></td></tr><tr><td>4</td><td>126</td><td>{{v:t.l4}}</td><td>{{v:t.a4}}</td><td>{{v:t.b4}}</td></tr><tr><td>4</td><td>126</td><td>0.0001</td><td>{{v:t.a5}}</td><td>{{v:t.b5}}</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The tuning data choose degree 3 with \(\lambda={{v:t.l3}}\). Now we open the sealed part, once: <b>{{v:t.s3}} dB</b>. The mean of the training rows has {{v:t.base}} dB there.</p>
+    <p>Why is the sealed error larger than the tuning error of {{v:t.b3}} dB? First, we took the smallest of many tuning errors, so a part of it was luck. Second, {{v:t.n2}} tests are few: the standard error of the sealed result is about {{v:t.e3}} dB. The quadratic model would have had {{v:t.s2}} dB. The difference is far smaller than this uncertainty. We may say so, but we do not change the model any more. Then the seal would be worth nothing.</p>
+    <div class="key"><b>Write the final number like this:</b> RMSE {{v:t.s3}} ± {{v:t.e3}} dB on {{v:t.n2}} sealed tests, baseline {{v:t.base}} dB, model chosen on {{v:t.n1}} other tests.</div>
+  </div><aside><b>Extension.</b> With few groups, let the tuning part move: fit on four fifths of the groups, tune on the last fifth, five times, and take the mean. This is grouped <b>cross-validation</b>. The sealed part stays closed.<br><br>The standard error compares the tests with each other, not the rows.</aside></div>
+</section>
+
+<section class="page" id="n-tuning" data-title="See the penalty work">
+  <h2>See the penalty work</h2>
+  <p>The same polynomials, with whole tests apart and with single rows apart. The sealed errors are not shown. This is the purpose of a seal.</p>
+  {{fig:tune}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Degree 1: does the penalty help? A model with too few terms has nothing to calm.</li>
+      <li>Degree 4: which \(\lambda\) is best on the left, and which on the right? Why does the right side want no penalty?</li>
+      <li>Move \(\lambda\) to the far right. To which value do all errors go?</li>
+    </ol>
+    <p>With \(\lambda=0\) the polynomial of degree 4 has no unique answer at all. The tunnel ran at only four speeds, so the column \(U^4\) is a combination of \(1\), \(U\), \(U^2\) and \(U^3\). A small penalty chooses one solution, but not a good one.</p>
+  </div></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-tune" data-title="Training, tuning, sealed">
+  <h2>Three jobs, three sets of tests</h2>
+  <div class="c2 w"><div>
+    <table class="words"><thead><tr><th scope="col">Degree, \(\lambda\)</th><th scope="col">Training, dB</th><th scope="col">Tuning, dB</th></tr></thead><tbody>
+    <tr><td>1, {{v:t.l1}}</td><td>{{v:t.a1}}</td><td>{{v:t.b1}}</td></tr><tr><td>2, {{v:t.l2}}</td><td>{{v:t.a2}}</td><td>{{v:t.b2}}</td></tr><tr><td>3, {{v:t.l3}}</td><td>{{v:t.a3}}</td><td>{{v:t.b3}}</td></tr><tr><td>4, {{v:t.l4}}</td><td>{{v:t.a4}}</td><td>{{v:t.b4}}</td></tr><tr><td>4, 0.0001</td><td>{{v:t.a5}}</td><td>{{v:t.b5}}</td></tr></tbody></table>
+    <p class="ask">Which model do we take? Will the sealed error be larger or smaller than its tuning error?</p>
+  </div><div>
+    <ul><li><b>Training</b> finds the coefficients</li><li><b>Tuning</b> chooses the model</li><li><b>Sealed</b>: opened once</li></ul>
+    <p>{{v:t.n0}}, {{v:t.n1}} and {{v:t.n2}} whole tests of airfoil noise</p>
+  </div></div>
+  <p class="foot">Answer: degree 3. Sealed: {{v:t.s3}} ± {{v:t.e3}} dB. Baseline: {{v:t.base}} dB</p>
+</section>
+
+<section class="slide" id="s-tuning" data-title="Live: the penalty">
+  <h2>How much penalty? It depends on what is held out</h2>
+  {{fig:tune}}
+</section>
+
+<section class="page" id="n-leak" data-title="Find the leak">
+  <h2>Find the leak</h2>
+  <div class="r"><div>
+    <p>A <b>leak</b> is information that the model has in the test but will not have in use. The code runs, the error is small, and the number is worthless. It is the most common error in applied machine learning, and no library warns of it.</p>
+    <h3>Example 5: 2.4 dB or 9 dB?</h3>
+    <p class="problem">Somebody divides the {{v:g.rows}} rows of the airfoil noise one by one, without a look at the tests, chooses degree 4 with \(\lambda=0.0001\) on the tuning rows ({{v:k.b}} dB), and reports {{v:k.s}} dB on sealed rows. What happens with new tests?</p>
+    <p>The same model with whole tests apart misses the sealed tests by <b>{{v:k.new}} dB</b>, more than the {{v:t.base}} dB of the simple mean. The sealed rows were never used, and still they were not new: their neighbors in the same spectrum were in the training part.</p>
+  </div><aside>The {{v:k.s}} dB are not wrong. They answer another question: how well can we fill a gap in a spectrum that we measured?</aside></div>
+  <h3>Six leaks, and how to close them</h3>
+  <table class="words"><thead><tr><th scope="col">Leak</th><th scope="col">Example</th><th scope="col">Repair</th></tr></thead><tbody>
+    <tr><td>One group in two parts</td><td>Neighboring snapshots of one flow in training and test</td><td>Divide by groups or by long blocks of time</td></tr>
+    <tr><td>Preparation with all rows</td><td>Mean, scale or POD modes from all snapshots</td><td>Calculate them from the training part only</td></tr>
+    <tr><td>An input made from the answer</td><td>The mean level of a test as an input for its levels</td><td>Ask of each column: do I know it before I know \(y\)?</td></tr>
+    <tr><td>The future</td><td>A smoothed engine temperature that uses later flights to predict the remaining life</td><td>Use past values only</td></tr>
+    <tr><td>Copies</td><td>A mirrored case or a repeated run in the test part</td><td>Search for equal or nearly equal rows</td></tr>
+    <tr><td>Opening the seal again</td><td>Twenty models compared on the sealed part</td><td>Choose on tuning data, open once</td></tr></tbody></table>
+  <div class="r"><div>
+    <h3>Three quick tests</h3>
+    <ol><li>Is the error smaller than the scatter of repeated measurements? Then look for a leak.</li><li>Mix the answers \(y\) at random among the training rows and fit again. The test error must now be no better than that of the mean.</li><li>Divide by the largest group that makes sense. If the error jumps, find out why.</li></ol>
+  </div><aside>The second test finds leaks in the code. It does not find a wrong division into groups. The third one does.</aside></div>
+</section>
+
+<section class="slide" id="s-leak" data-title="Find the leak">
+  <h2>Find the leak</h2>
+  <ol>
+    <li>Snapshots of one simulation are divided at random into training and test.</li>
+    <li>All columns are scaled with the mean and the scatter of all rows. Then we divide.</li>
+    <li>A smoothed temperature, averaged over ten flights before <b>and</b> after, predicts the remaining life of an engine.</li>
+    <li>The lift coefficient, integrated from the pressures, predicts the pressures.</li>
+    <li>Twenty networks are compared on the test set, and the best one is reported.</li>
+  </ol>
+  <p class="ask">For each case: which information does the model have that it will not have in use? How do you repair it?</p>
+  <p class="foot">Airfoil noise, degree 4: {{v:k.s}} dB on single rows, {{v:k.new}} dB on new tests</p>
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-weights" data-title="Extension: unequal and correlated errors">
+  <p class="eyebrow">Extension</p>
   <h2>Unequal errors, correlated errors, outliers</h2>
   <div class="r"><div>
     <p><b>Unequal errors.</b> If measurement \(i\) has the standard deviation \(\sigma_i\), each residual is divided by it:</p>
@@ -337,10 +497,10 @@
   <h2>Summary</h2>
   <div class="c2"><div>
     {{eq:normal}}
-    {{eq:cov}}
-    {{eq:loo}}
+    <div class="eq">\[ \left(\mathbf A^{\mathsf T}\mathbf A+\lambda\mathbf I\right)\hat{\boldsymbol c}=\mathbf A^{\mathsf T}\boldsymbol y \]</div>
+    <p class="ask">Before Monday: homework 3, and the six questions about one data set for your project. What is a group in your data?</p>
   </div><div>
-    <ul><li>Least squares is a projection: the residual is perpendicular to the columns of \(\mathbf A\).</li><li>The residuals give the uncertainty of the coefficients, if the model is right.</li><li>Judge a model on data that it has not seen.</li><li>Scale the variables, and use QR or the SVD.</li><li>A fit is valid only within the range of its data.</li></ul>
+    <ul><li>An error needs a unit, a baseline and a test set.</li><li>The residual is perpendicular to the columns of \(\mathbf A\).</li><li>Small residuals do not prove a good model.</li><li>Hold out whole groups. Choose on tuning data, open the seal once.</li><li>An error that is too good is a reason to look for a leak.</li></ul>
   </div></div>
 </section>
 
@@ -359,7 +519,7 @@
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: graduate">
+<section class="page" id="n-practice3" data-title="Practice: leverage and a penalty">
   {{prob:5}}
   {{prob:6}}
 </section>
@@ -378,9 +538,11 @@
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/curve-fitting.html">fit lift and drag, move a point, and watch the errors</a>.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">least squares in Python</a>, from the normal equations to cross-validation and ridge regression.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">least squares in Python</a>, from the calibration to sealed tests, with homework 3.</li>
     <li>G. Strang, <i>Introduction to Linear Algebra</i>, Wellesley-Cambridge Press. Projections and least squares.</li>
     <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022. Regression and model selection.</li>
+    <li>R. Tibshirani, “Regression shrinkage and selection via the lasso,” <i>Journal of the Royal Statistical Society B</i> 58, 1996. The paper of this week.</li>
+    <li>S. Kapoor and A. Narayanan, “Leakage and the reproducibility crisis in machine-learning-based science,” <i>Patterns</i> 4, 2023.</li>
     <li>T. Hastie, R. Tibshirani and J. Friedman, <i>The Elements of Statistical Learning</i>, 2nd ed., Springer, 2009. Ridge, LASSO and cross-validation.</li>
     <li>A. E. Hoerl and R. W. Kennard, “Ridge regression: biased estimation for nonorthogonal problems,” <i>Technometrics</i> 12, 1970.</li>
     <li>C. L. Ladson, <i>Effects of Independent Variation of Mach and Reynolds Numbers on the Low-Speed Aerodynamic Characteristics of the NACA 0012 Airfoil Section</i>, NASA TM 4074, 1988. <a href="https://tmbwg.github.io/turbmodels/naca0012_val.html">Data files</a>.</li>
