@@ -30,7 +30,7 @@
         "label": "Amplification",
         "unit": "",
         "ans": 2.6874,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[7.22212, "This is the sum of the squares. Take the root."]]
       },
       {
         "label": "Error",
@@ -53,7 +53,7 @@
         "label": "Distance",
         "unit": "cm",
         "ans": 5,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[20, "This is the whole wavelength. Two sensors measure a wave best a quarter of it apart."], [10, "At half a wavelength the second sensor only repeats the first with the other sign."]]
       },
       {
         "label": "Factor",
@@ -76,13 +76,13 @@
         "label": "\\(\\alpha\\)",
         "unit": "°",
         "ans": 5.0134,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[10.0268, "The root is 2, so ΔCp=8α."]]
       },
       {
         "label": "Standard deviation",
         "unit": "°",
         "ans": 0.20257,
-        "tol": 0.02
+        "tol": 0.02, "slips": [[0.143239, "Both taps have an error. Their variances add."]]
       }
     ],
     "hints": [
@@ -99,7 +99,7 @@
         "label": "\\(K\\)",
         "unit": "",
         "ans": 0.85714,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[2, "This is one over φ, without the knowledge of the variance. The noise makes the gain smaller."]]
       },
       {
         "label": "Variance",
@@ -122,13 +122,13 @@
         "label": "\\(K\\)",
         "unit": "",
         "ans": 0.66667,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[0.444444, "Add Q first. The forecast is less certain than the last estimate."]]
       },
       {
         "label": "\\(P\\)",
         "unit": "",
         "ans": 0.0066667,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.02, "This is the variance before the reading. Multiply by 1-K."]]
       }
     ],
     "hints": [

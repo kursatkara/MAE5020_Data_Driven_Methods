@@ -7,13 +7,13 @@
     "label": "Encoder",
     "unit": "",
     "ans": 47,
-    "tol": 0.001
+    "tol": 0.001, "slips": [[40, "You left out the offsets, one for each unit."]]
    },
    {
     "label": "Network, \\(p\\)",
     "unit": "",
     "ans": 98,
-    "tol": 0.001
+    "tol": 0.001, "slips": [[94, "The halves are not equal: the decoder ends in 6 values, so it has more offsets."]]
    }
   ],
   "hints": [
@@ -30,7 +30,7 @@
     "label": "Factor",
     "unit": "",
     "ans": 3.815028901734104,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[6, "The weights of the decoder must be stored too."]]
    },
    {
     "label": "Snapshots",
@@ -53,13 +53,13 @@
     "label": "\\(w_\\text{new}\\)",
     "unit": "",
     "ans": 0.575,
-    "tol": 0.002
+    "tol": 0.002, "slips": [[0.425, "Go against the derivative. The loss must fall."]]
    },
    {
     "label": "\\(J\\)",
     "unit": "",
     "ans": 0.4480628906250001,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[0.669375, "Take the square."]]
    }
   ],
   "hints": [
@@ -100,7 +100,7 @@
     "label": "Against the true data",
     "unit": "",
     "ans": 0.040824829046386304,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[0.1, "This is the noise of the input. Only its part along the surface remains."], [0.0166667, "The mean square goes with c/n. The error goes with its root."]]
    },
    {
     "label": "Against the input",
@@ -129,13 +129,13 @@
     "label": "Modes",
     "unit": "",
     "ans": 4,
-    "tol": 0.001
+    "tol": 0.001, "slips": [[2, "The second wave needs two modes as well."]]
    },
    {
     "label": "Amplitude of \\(0.3\\cos2x\\)",
     "unit": "",
     "ans": -0.28,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[0.28, "Check the sign: cos 2θ=0.36-0.64."]]
    }
   ],
   "hints": [

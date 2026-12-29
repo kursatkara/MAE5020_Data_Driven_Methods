@@ -7,13 +7,13 @@
         "label": "Growth rate",
         "unit": "1/s",
         "ans": -1.481,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[-0.0296097, "Divide by the time step Δt."], [-2.56466, "Take the size of λ, not its real part."]]
       },
       {
         "label": "Frequency",
         "unit": "Hz",
         "ans": 1.651,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[10.3748, "This is the angular frequency. Divide by 2π."]]
       }
     ],
     "hints": [
@@ -30,7 +30,7 @@
         "label": "\\(\\lvert\\lambda\\rvert\\)",
         "unit": "",
         "ans": 2.236,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[5, "This is the determinant. For a pair a±bi it is |λ|²."]]
       },
       {
         "label": "\\(\\arg\\lambda\\)",
@@ -53,13 +53,13 @@
         "label": "Reported",
         "unit": "Hz",
         "ans": 20,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[120, "This is the true frequency. At 100 frames per second the sampling cannot show it."]]
       },
       {
         "label": "Frame rate",
         "unit": "1/s",
         "ans": 240,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[120, "One frame per period is not enough. More than two are needed."]]
       }
     ],
     "hints": [
@@ -82,7 +82,7 @@
         "label": "Frequency",
         "unit": "Hz",
         "ans": 14.758,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[92.7295, "This is the angular frequency. Divide by 2π."], [0.147584, "Divide by the time step."]]
       }
     ],
     "hints": [
@@ -99,7 +99,7 @@
         "label": "Eigenvalue",
         "unit": "",
         "ans": -1,
-        "tol": 0.005
+        "tol": 0.005, "slips": [[-0.5, "This is the eigenvalue of x₁. The square decays twice as fast."], [0.25, "In continuous time the eigenvalues add. They do not multiply."]]
       },
       {
         "label": "\\(b\\)",
@@ -122,7 +122,7 @@
         "label": "Growth rate",
         "unit": "1/s",
         "ans": -0.4879,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[-0.0487902, "Divide by the time step Δt."], [0.4879, "The noise makes the eigenvalue smaller, so the rate is negative."]]
       }
     ],
     "hints": [

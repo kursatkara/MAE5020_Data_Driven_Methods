@@ -7,13 +7,13 @@
         "label": "Covariance",
         "unit": "",
         "ans": 0.024261,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.0147152, "The exponent has the factor ½."], [0.121306, "Multiply by the variance s², not by s."]]
       },
       {
         "label": "Correlation",
         "unit": "",
         "ans": 0.60653,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.367879, "The exponent has the factor ½."]]
       }
     ],
     "hints": [
@@ -30,13 +30,13 @@
         "label": "\\(m\\)",
         "unit": "",
         "ans": 1.02131,
-        "tol": 0.004
+        "tol": 0.004, "slips": [[0.121306, "This is the change. Add the mean m₀=0.9."]]
       },
       {
         "label": "\\(\\sqrt v\\)",
         "unit": "",
         "ans": 0.159012,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.0252848, "This is the variance. Take the root."], [0.125454, "The correlation enters with its square."]]
       }
     ],
     "hints": [
@@ -53,13 +53,13 @@
         "label": "\\(m\\)",
         "unit": "",
         "ans": 1.06,
-        "tol": 0.003
+        "tol": 0.003, "slips": [[1.1, "With noise the curve does not go through the reading."], [1.03333, "The weights use the variances 0.04 and 0.01, not the standard deviations."]]
       },
       {
         "label": "\\(\\sqrt v\\)",
         "unit": "",
         "ans": 0.0894427,
-        "tol": 0.01
+        "tol": 0.01, "slips": [[0.008, "This is the variance. Take the root."], [0.1, "This is the reading alone. The prior knowledge makes it a little smaller."]]
       }
     ],
     "hints": [
@@ -99,7 +99,7 @@
         "label": "\\(\\rho\\)",
         "unit": "",
         "ans": 1.1,
-        "tol": 0.002
+        "tol": 0.002, "slips": [[1.11944, "This is the mean of the three ratios. Least squares gives the large values more weight."]]
       },
       {
         "label": "Estimate",
@@ -121,7 +121,7 @@
         "label": "\\(s\\)",
         "unit": "",
         "ans": 4.08248,
-        "tol": 0.004
+        "tol": 0.004, "slips": [[7.07107, "Divide the sum of the squares by the number of runs."], [5, "This is the standard deviation with n-1. The mean is given here, so divide by 3."], [16.6667, "This is s². Take the root."]]
       },
       {
         "label": "\\(\\ln p\\)",

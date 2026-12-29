@@ -10,7 +10,7 @@
   --flow-slow:#bcd5fa; --flow-sub:#f4f8ff; --flow-super:#fff0d6; --flow-fast:#f7966e; --water:#8db9f0; --laminar:#cfe1fb; --turbulent:#ffdcbc; --turbulent-ink:#b85500;
 }
 :root{
-  --f-display:"Source Serif 4",Georgia,"Times New Roman",serif; --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif; --f-num:"Source Serif 4",Georgia,serif;
+  --f-display:"Source Serif 4","Source Serif 4 until",Georgia,"Times New Roman",serif; --f-body:"Source Sans 3","Source Sans 3 until",system-ui,-apple-system,"Segoe UI",sans-serif; --f-num:"Source Serif 4","Source Serif 4 until",Georgia,serif;
   --bar:52px; --hlmix:multiply; --hlop:.85; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -301,10 +301,13 @@ body[data-dock=t] .tune{top:calc(var(--bar) + var(--th,54px) + 20px)}body[data-d
 @media (max-width:699px){body.reader .univ{margin-left:auto}}
 @media (max-width:469px){body.begin .univ{display:none}}
 @media (max-width:359px){body.reader .univ{display:none}}
+/* a toolbox that is put away: one small button brings it back */
+#bShow{display:none;position:fixed;z-index:32;right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));background:var(--bg);font-size:14px;height:36px;box-shadow:0 2px 8px rgb(0 0 0/.16)}
+@media screen{body.notools .tools{display:none!important}body.notools:not(.over) #bShow{display:inline-flex}}
 
 /* ---------- narrow screens: the notes reflow, the pen is off ---------- */
 @media (max-width:699px){
-  .brand{font-size:17px}#bSearch span{display:none}body.reader .bar{flex-wrap:wrap;padding-block:6px}:root:has(body.reader){--bar:92px}
+  .brand{font-size:17px}#bSearch span{display:none}@media (max-width:559px){body.reader .bar{flex-wrap:wrap;padding-block:6px}:root:has(body.reader){--bar:92px}}
   .reader .crumb{padding:6px 16px}.crumb .count{display:none}.reader .beside{padding:16px 16px 90px}.sitemap .cols{grid-template-columns:minmax(0,1fr)}.beside{gap:8px}
   #notes,.reader #notes{padding:0;height:auto!important}#roll{width:auto;transform:none!important;margin:0!important}#roll .sheet+.sheet{margin:0}
   .page,body.flow .page{position:static;width:auto;height:auto;padding:26px 16px;box-shadow:none;border-bottom:1px solid var(--line);overflow:visible}
@@ -347,7 +350,7 @@ body[data-dock=t] .tune{top:calc(var(--bar) + var(--th,54px) + 20px)}body[data-d
 }
 /* ---------- paper: tools/print.js makes the PDFs with these rules ---------- */
 @media print{
-  :root{--paper:#fff}#roll{width:auto;transform:none!important;margin:0!important}#roll .sheet+.sheet{margin:0}.page,.slide{background-image:none!important}.bar,.sitemap,.crumb,#overBar,p.state,.adapted,.said,.finish,.inpath,.cite,.beside,.drawer,.tools,.pop,.tune,.asker,.look,.toast,#live,.pad,.marks,.skip,dialog{display:none!important}
+  :root{--paper:#fff}#roll{width:auto;transform:none!important;margin:0!important}#roll .sheet+.sheet{margin:0}.page,.slide{background-image:none!important}.bar,.sitemap,.crumb,#overBar,p.state,.adapted,.said,.finish,.inpath,.cite,.beside,.drawer,.tools,#bShow,.pop,.tune,.asker,.look,.toast,#live,.pad,.marks,.skip,dialog{display:none!important}
   body.reader{background:#fff}#notes,.reader #notes,#slides{display:block;padding:0;height:auto!important;overflow:visible}#notes[hidden],#slides[hidden]{display:none!important}
   .sheet,#slides .sheet:not(.on){display:block;width:auto!important;height:auto!important;break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}
   .page,.slide{position:relative;transform:none!important;box-shadow:none}

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Checks the rank of the search (src/shared/find.js) on questions as readers write them, against the built list of pages.
-   The questions in search-questions.json come from an outside review of the site; each names the page that answers it. */
+   The questions in search-questions.json are written as a student of the course would type them, before their answers were looked up; each names the page that answers it. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), Find = require('../src/shared/find.js'), OUT = path.join(__dirname, '../docs/assets/'), box = { window: {} };
 for (const f of ['search.js', 'search-text.js']) vm.runInNewContext(fs.readFileSync(OUT + f, 'utf8'), box);
 const list = Find.prepare(box.window.OASEARCH), texts = {}; for (const k in box.window.OATEXT) texts[k] = Find.clean(box.window.OATEXT[k]);

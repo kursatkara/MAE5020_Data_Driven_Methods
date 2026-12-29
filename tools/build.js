@@ -38,6 +38,10 @@ function fonts() {
   for (const [fam, slug, sets] of [['Source Serif 4', 'source-serif-4', { normal: ['latin', 'latin-ext', 'greek'], italic: ['latin', 'greek'] }], ['Source Sans 3', 'source-sans-3', { normal: ['latin', 'latin-ext', 'greek'], italic: ['latin'] }]])
     for (const style in sets) { const css = fs.readFileSync(path.join(dir, slug, style === 'italic' ? 'wght-italic.css' : 'wght.css'), 'utf8');
       for (const set of sets[style]) { const file = `${slug}-${set}-wght-${style}.woff2`, i = css.indexOf(file), r = /unicode-range:\s*([^;]+);/.exec(css.slice(i))[1], a = asset(file, fs.readFileSync(path.join(dir, slug, 'files', file))); out.push(`@font-face{font-family:"${fam}";font-style:${style};font-display:swap;font-weight:200 900;src:url(${a.replace('assets/', '')}) format("woff2");unicode-range:${r}}`); } }
+  // The text is shown in a font of the computer until these files are here. That font is given the same width of a line and the same height, so that nothing on
+  // the page moves when they arrive. Widths of 6,000 letters of a section: Source Sans 3 against Arial, Source Serif 4 against Times New Roman
+  for (const [fam, up, down, faces] of [['Source Sans 3', 1.024, 0.4, [['200 500', ['Arial', 'Liberation Sans'], 0.919], ['600 900', ['Arial Bold', 'Liberation Sans Bold'], 0.887]]], ['Source Serif 4', 1.036, 0.335, [['200 500', ['Times New Roman', 'Liberation Serif'], 1.151], ['600 900', ['Times New Roman Bold', 'Liberation Serif Bold'], 1.104]]]])
+    for (const [weight, names, k] of faces) { const pc = x => (100 * x).toFixed(1) + '%'; out.push(`@font-face{font-family:"${fam} until";font-weight:${weight};src:${names.map(n => `local("${n}")`).join(',')};size-adjust:${pc(k)};ascent-override:${pc(up / k)};descent-override:${pc(down / k)};line-gap-override:0%}`); }
   return out.join('\n');
 }
 

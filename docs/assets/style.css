@@ -7,6 +7,10 @@
 @font-face{font-family:"Source Sans 3";font-style:normal;font-display:swap;font-weight:200 900;src:url(source-sans-3-latin-ext-wght-normal.woff2?v=a331b2f8) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Source Sans 3";font-style:normal;font-display:swap;font-weight:200 900;src:url(source-sans-3-greek-wght-normal.woff2?v=bbbb2ff8) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
 @font-face{font-family:"Source Sans 3";font-style:italic;font-display:swap;font-weight:200 900;src:url(source-sans-3-latin-wght-italic.woff2?v=509b3883) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3 until";font-weight:200 500;src:local("Arial"),local("Liberation Sans");size-adjust:91.9%;ascent-override:111.4%;descent-override:43.5%;line-gap-override:0%}
+@font-face{font-family:"Source Sans 3 until";font-weight:600 900;src:local("Arial Bold"),local("Liberation Sans Bold");size-adjust:88.7%;ascent-override:115.4%;descent-override:45.1%;line-gap-override:0%}
+@font-face{font-family:"Source Serif 4 until";font-weight:200 500;src:local("Times New Roman"),local("Liberation Serif");size-adjust:115.1%;ascent-override:90.0%;descent-override:29.1%;line-gap-override:0%}
+@font-face{font-family:"Source Serif 4 until";font-weight:600 900;src:local("Times New Roman Bold"),local("Liberation Serif Bold");size-adjust:110.4%;ascent-override:93.8%;descent-override:30.3%;line-gap-override:0%}
 /* Open Aerodynamics. Colors and type follow the MAE 3293 lessons: Source Serif 4 for headings and numbers, Source Sans 3 for text,
    square corners. Red = higher pressure, blue = lower pressure or clockwise vortices. Every color is a token, repeated for the dark
    theme; .lightscope holds the light tokens for what goes on paper (export.js). */
@@ -19,7 +23,7 @@
   --flow-slow:#bcd5fa; --flow-sub:#f4f8ff; --flow-super:#fff0d6; --flow-fast:#f7966e; --water:#8db9f0; --laminar:#cfe1fb; --turbulent:#ffdcbc; --turbulent-ink:#b85500;
 }
 :root{
-  --f-display:"Source Serif 4",Georgia,"Times New Roman",serif; --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif; --f-num:"Source Serif 4",Georgia,serif;
+  --f-display:"Source Serif 4","Source Serif 4 until",Georgia,"Times New Roman",serif; --f-body:"Source Sans 3","Source Sans 3 until",system-ui,-apple-system,"Segoe UI",sans-serif; --f-num:"Source Serif 4","Source Serif 4 until",Georgia,serif;
   --bar:52px; --hlmix:multiply; --hlop:.85; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -330,10 +334,13 @@ body[data-dock=t] .tune{top:calc(var(--bar) + var(--th,54px) + 20px)}body[data-d
 @media (max-width:699px){body.reader .univ{margin-left:auto}}
 @media (max-width:469px){body.begin .univ{display:none}}
 @media (max-width:359px){body.reader .univ{display:none}}
+/* a toolbox that is put away: one small button brings it back */
+#bShow{display:none;position:fixed;z-index:32;right:max(8px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));background:var(--bg);font-size:14px;height:36px;box-shadow:0 2px 8px rgb(0 0 0/.16)}
+@media screen{body.notools .tools{display:none!important}body.notools:not(.over) #bShow{display:inline-flex}}
 
 /* ---------- narrow screens: the notes reflow, the pen is off ---------- */
 @media (max-width:699px){
-  .brand{font-size:17px}#bSearch span{display:none}body.reader .bar{flex-wrap:wrap;padding-block:6px}:root:has(body.reader){--bar:92px}
+  .brand{font-size:17px}#bSearch span{display:none}@media (max-width:559px){body.reader .bar{flex-wrap:wrap;padding-block:6px}:root:has(body.reader){--bar:92px}}
   .reader .crumb{padding:6px 16px}.crumb .count{display:none}.reader .beside{padding:16px 16px 90px}.sitemap .cols{grid-template-columns:minmax(0,1fr)}.beside{gap:8px}
   #notes,.reader #notes{padding:0;height:auto!important}#roll{width:auto;transform:none!important;margin:0!important}#roll .sheet+.sheet{margin:0}
   .page,body.flow .page{position:static;width:auto;height:auto;padding:26px 16px;box-shadow:none;border-bottom:1px solid var(--line);overflow:visible}
@@ -376,7 +383,7 @@ body[data-dock=t] .tune{top:calc(var(--bar) + var(--th,54px) + 20px)}body[data-d
 }
 /* ---------- paper: tools/print.js makes the PDFs with these rules ---------- */
 @media print{
-  :root{--paper:#fff}#roll{width:auto;transform:none!important;margin:0!important}#roll .sheet+.sheet{margin:0}.page,.slide{background-image:none!important}.bar,.sitemap,.crumb,#overBar,p.state,.adapted,.said,.finish,.inpath,.cite,.beside,.drawer,.tools,.pop,.tune,.asker,.look,.toast,#live,.pad,.marks,.skip,dialog{display:none!important}
+  :root{--paper:#fff}#roll{width:auto;transform:none!important;margin:0!important}#roll .sheet+.sheet{margin:0}.page,.slide{background-image:none!important}.bar,.sitemap,.crumb,#overBar,p.state,.adapted,.said,.finish,.inpath,.cite,.beside,.drawer,.tools,#bShow,.pop,.tune,.asker,.look,.toast,#live,.pad,.marks,.skip,dialog{display:none!important}
   body.reader{background:#fff}#notes,.reader #notes,#slides{display:block;padding:0;height:auto!important;overflow:visible}#notes[hidden],#slides[hidden]{display:none!important}
   .sheet,#slides .sheet:not(.on){display:block;width:auto!important;height:auto!important;break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}
   .page,.slide{position:relative;transform:none!important;box-shadow:none}

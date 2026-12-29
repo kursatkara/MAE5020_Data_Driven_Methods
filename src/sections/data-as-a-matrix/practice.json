@@ -8,13 +8,13 @@
     "label": "\\(m\\)",
     "unit": "",
     "ans": 2400,
-    "tol": 0.001
+    "tol": 0.001, "slips": [[16800, "You counted the numbers. A row holds all seven signals."]]
    },
    {
     "label": "Size",
     "unit": "kB",
     "ans": 134.4,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[19.2, "This is one signal. The table has seven columns."]]
    }
   ],
   "hints": [
@@ -62,13 +62,13 @@
     "label": "\\(N\\)",
     "unit": "million",
     "ans": 80,
-    "tol": 0.001
+    "tol": 0.001, "slips": [[20, "Each cell stores four values, and all of them stand in the column."]]
    },
    {
     "label": "Size",
     "unit": "GB",
     "ans": 192,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[48, "This is one variable. A snapshot holds four."]]
    }
   ],
   "hints": [
@@ -92,7 +92,7 @@
     "label": "Chance",
     "unit": "%",
     "ans": 4.398,
-    "tol": 0.02
+    "tol": 0.02, "slips": [[80, "This is the chance for one row. All 14 rows have to land in the training data."], [95.602, "This is the chance that the test is split. The question is the opposite case."]]
    }
   ],
   "hints": [
@@ -116,7 +116,7 @@
     "label": "Largest \\(m\\)",
     "unit": "thousand",
     "ans": 31.623,
-    "tol": 0.01
+    "tol": 0.01, "slips": [[89.4427, "Each entry needs 8 bytes. Divide the 8 GB by 8 before you take the root."], [1000000, "Take the root: the matrix has m² entries, not m."]]
    }
   ],
   "hints": [
