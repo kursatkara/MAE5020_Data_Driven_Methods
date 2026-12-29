@@ -37,7 +37,7 @@ DEALINGS IN THE SOFTWARE.
 
 `notebooks/data/airfoil_self_noise.dat`, and `src/shared/noise.js` made from it: T. F. Brooks, D. S. Pope and M. A. Marcolini,
 *Airfoil Self-Noise*, UCI Machine Learning Repository, https://doi.org/10.24432/C5VW2C, CC BY 4.0. The values are unchanged.
-The JavaScript file has the rows grouped by test.
+The JavaScript file has the rows grouped by test. `airfoil_noise_split.csv` lists the tests with the part that this course gives them.
 
 ## Libraries and fonts
 

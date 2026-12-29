@@ -275,7 +275,7 @@ print(c, A.T @ r)                               # the second must be zero</code>
 <section class="slide title" id="s-title5" data-title="Fair tests">
   <p class="eyebrow">MAE 5020, class 5</p>
   <h2>Fair Tests</h2>
-  <p class="big">A model reaches 2.4 dB in its test. In use it misses by 9 dB. Nobody made an error in the code. What happened?</p>
+  <p class="big">A model reaches 2.5 dB in its test. In use it misses by 12 dB. Nobody made an error in the code. What happened?</p>
   <ul><li>Monday: fit, size of an error, scaling</li><li>Today: which model, tested on what, and what may leak</li></ul>
 </section>
 
@@ -345,7 +345,7 @@ print(c, A.T @ r)                               # the second must be zero</code>
 <section class="page" id="n-fair" data-title="A fair test: whole groups">
   <h2>A fair test: whole groups</h2>
   <div class="r"><div>
-    <p>Leaving out one row is fair when the rows are independent. In the airfoil noise of week 1 they are not: {{v:g.rows}} rows came from {{v:g.tests}} tests, and a test is one whole spectrum. Remove one row, and its neighbors in frequency remain. They almost tell the answer.</p>
+    <p>Leaving out one row is fair when the rows are independent. In the airfoil noise of week 1 they are not. We use the {{v:g.tests}} tests that are not sealed. Their {{v:g.rows}} rows are {{v:g.tests}} whole spectra, one for each test. Remove one row, and its neighbors in frequency remain. They almost tell the answer.</p>
     <p>So we remove a whole <b>group</b>, fit again, predict all rows of the group, and repeat this for every group. Four models of the level in dB, with the inputs \(\log f\), angle, chord, speed and \(\log\delta^*\), each with mean 0 and variance 1:</p>
   </div><aside>\(\delta^*\) is the displacement thickness. The nearest row is the one with the smallest distance in the five scaled inputs. If several are equally near, we take their mean.</aside></div>
   <table class="words"><thead><tr><th scope="col">Model, error in dB</th><th scope="col">At the rows used</th><th scope="col">One row left out</th><th scope="col">One test left out</th><th scope="col">One chord left out</th></tr></thead><tbody>
@@ -369,7 +369,7 @@ print(c, A.T @ r)                               # the second must be zero</code>
     <tr><th scope="row">Linear, 6 coefficients</th><td>{{v:g.line1}}</td><td>{{v:g.line2}}</td><td>{{v:g.line3}}</td></tr>
     <tr><th scope="row">Quadratic, 21 coefficients</th><td>{{v:g.square1}}</td><td>{{v:g.square2}}</td><td>{{v:g.square3}}</td></tr>
     <tr><th scope="row">Value of the nearest row</th><td>{{v:g.nearest1}}</td><td>{{v:g.nearest2}}</td><td>{{v:g.nearest3}}</td></tr></tbody></table>
-  <p class="foot">{{v:g.rows}} rows, {{v:g.tests}} tests, {{v:g.chords}} chords</p>
+  <p class="foot">{{v:g.rows}} rows, {{v:g.tests}} open tests, {{v:g.chords}} chords. The sealed tests are not used.</p>
   <p class="ask">Which model wins in each column? Which column belongs to your project?</p>
 </section>
 
@@ -396,13 +396,13 @@ print(c, A.T @ r)                               # the second must be zero</code>
   <h2>Training, tuning, sealed</h2>
   <div class="r"><div>
     <p>Three jobs need three sets of data. <b>Training</b> data determine the coefficients. <b>Tuning</b> data choose among models: the degree, the penalty, the inputs. <b>Sealed</b> data are opened once, for the final number. Each part holds whole groups.</p>
-    <p>For the airfoil noise we put {{v:t.n0}} tests into training, {{v:t.n1}} into tuning and {{v:t.n2}} into the sealed part. The model is a polynomial of all five inputs with a ridge penalty \(\lambda\). Its means and scales come from the training rows only.</p>
+    <p>The 21 tests that week 1 sealed stay closed until week 9. To go through the whole procedure today, we divide the other {{v:g.tests}} tests once more: {{v:t.n0}} for training, {{v:t.n1}} for tuning, and {{v:t.n2}} that we seal for this page only. The model is a polynomial of all five inputs with a ridge penalty \(\lambda\). Its means and scales come from the training rows only.</p>
   </div><aside>We tried \(\lambda\) from 0.0001 to 10,000. Of five tests in a row, three go to training, the fourth to tuning, the fifth is sealed.<br><br>Many books say “validation” for tuning and “test” for sealed. In engineering, validation means a comparison with nature.</aside></div>
   <table class="words"><thead><tr><th scope="col">Degree</th><th scope="col">Coefficients</th><th scope="col">Best \(\lambda\)</th><th scope="col">Training, dB</th><th scope="col">Tuning, dB</th></tr></thead><tbody>
     <tr><td>1</td><td>6</td><td>{{v:t.l1}}</td><td>{{v:t.a1}}</td><td>{{v:t.b1}}</td></tr><tr><td>2</td><td>21</td><td>{{v:t.l2}}</td><td>{{v:t.a2}}</td><td>{{v:t.b2}}</td></tr><tr><td><b>3</b></td><td><b>56</b></td><td><b>{{v:t.l3}}</b></td><td><b>{{v:t.a3}}</b></td><td><b>{{v:t.b3}}</b></td></tr><tr><td>4</td><td>126</td><td>{{v:t.l4}}</td><td>{{v:t.a4}}</td><td>{{v:t.b4}}</td></tr><tr><td>4</td><td>126</td><td>0.0001</td><td>{{v:t.a5}}</td><td>{{v:t.b5}}</td></tr></tbody></table>
   <div class="r"><div>
     <p>The tuning data choose degree 3 with \(\lambda={{v:t.l3}}\). Now we open the sealed part, once: <b>{{v:t.s3}} dB</b>. The mean of the training rows has {{v:t.base}} dB there.</p>
-    <p>Why is the sealed error larger than the tuning error of {{v:t.b3}} dB? First, we took the smallest of many tuning errors, so a part of it was luck. Second, {{v:t.n2}} tests are few: the standard error of the sealed result is about {{v:t.e3}} dB. The quadratic model would have had {{v:t.s2}} dB. The difference is far smaller than this uncertainty. We may say so, but we do not change the model any more. Then the seal would be worth nothing.</p>
+    <p>Why is the sealed error larger than the tuning error of {{v:t.b3}} dB? First, we took the smallest of many tuning errors, so a part of it was luck. Second, {{v:t.n2}} tests are few: the standard error of the sealed result is about {{v:t.e3}} dB, so a difference of this size says little. With degree 4 and its best \(\lambda\) the tuning error was almost the same, {{v:t.b4}} dB, but the sealed error is {{v:t.s4}} dB. We may look at this now, but we do not change the model any more, not even if degree 4 had won. Then the seal would be worth nothing.</p>
     <div class="key"><b>Write the final number like this:</b> RMSE {{v:t.s3}} ± {{v:t.e3}} dB on {{v:t.n2}} sealed tests, baseline {{v:t.base}} dB, model chosen on {{v:t.n1}} other tests.</div>
   </div><aside><b>Extension.</b> With few groups, let the tuning part move: fit on four fifths of the groups, tune on the last fifth, five times, and take the mean. This is grouped <b>cross-validation</b>. The sealed part stays closed.<br><br>The standard error compares the tests with each other, not the rows.</aside></div>
 </section>
@@ -431,7 +431,7 @@ print(c, A.T @ r)                               # the second must be zero</code>
     <p class="ask">Which model do we take? Will the sealed error be larger or smaller than its tuning error?</p>
   </div><div>
     <ul><li><b>Training</b> finds the coefficients</li><li><b>Tuning</b> chooses the model</li><li><b>Sealed</b>: opened once</li></ul>
-    <p>{{v:t.n0}}, {{v:t.n1}} and {{v:t.n2}} whole tests of airfoil noise</p>
+    <p>{{v:t.n0}}, {{v:t.n1}} and {{v:t.n2}} whole tests of airfoil noise. The 21 of week 1 stay closed.</p>
   </div></div>
   <p class="foot">Answer: degree 3. Sealed: {{v:t.s3}} ± {{v:t.e3}} dB. Baseline: {{v:t.base}} dB</p>
 </section>
@@ -445,8 +445,8 @@ print(c, A.T @ r)                               # the second must be zero</code>
   <h2>Find the leak</h2>
   <div class="r"><div>
     <p>A <b>leak</b> is information that the model has in the test but will not have in use. The code runs, the error is small, and the number is worthless. It is the most common error in applied machine learning, and no library warns of it.</p>
-    <h3>Example 5: 2.4 dB or 9 dB?</h3>
-    <p class="problem">Somebody divides the {{v:g.rows}} rows of the airfoil noise one by one, without a look at the tests, chooses degree 4 with \(\lambda=0.0001\) on the tuning rows ({{v:k.b}} dB), and reports {{v:k.s}} dB on sealed rows. What happens with new tests?</p>
+    <h3>Example 5: 2.5 dB or 12 dB?</h3>
+    <p class="problem">Somebody divides these {{v:g.rows}} rows of the airfoil noise one by one, without a look at the tests, chooses degree 4 with \(\lambda=0.0001\) on the tuning rows ({{v:k.b}} dB), and reports {{v:k.s}} dB on sealed rows. What happens with new tests?</p>
     <p>The same model with whole tests apart misses the sealed tests by <b>{{v:k.new}} dB</b>, more than the {{v:t.base}} dB of the simple mean. The sealed rows were never used, and still they were not new: their neighbors in the same spectrum were in the training part.</p>
   </div><aside>The {{v:k.s}} dB are not wrong. They answer another question: how well can we fill a gap in a spectrum that we measured?</aside></div>
   <h3>Six leaks, and how to close them</h3>

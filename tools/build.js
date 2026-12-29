@@ -23,6 +23,11 @@ const TALK = site.comments.categoryId ? { ...site.comments, repo: site.repo.spli
 const WHO = courses => `<p class="note">Created by</p><p><b><a href="${site.who.links[0][1]}">${site.who.name}</a></b><br>${site.who.title}<br>${site.who.lab}<br>${site.who.unit}<br>${site.who.college} · ${site.affiliation}</p><p${courses ? '' : ' class="note"'}>${courses || esc(site.who.courses)}</p><ul>${site.who.links.map(([t, u]) => `<li><a href="${u}">${t}</a></li>`).join('')}</ul>`;
 const FOOT = root => `<footer class="site"><span>${site.name} ${site.tagline}. ${site.author}, ${site.affiliation}.</span><span>${LICENSE} <a href="${root}about.html">About and citing</a> · <a href="${root}about.html#thanks">Acknowledgments</a> · <a href="${site.repo}">Source</a> · ${report('Question')} · <a href="${site.repo}/blob/${site.branch}/THIRD-PARTY.md">Third-party parts</a></span></footer>`;
 
+/* ---------- equations: a name stands for one equation ---------- */
+// JSON.parse keeps only the last of two entries with the same name, and the pages of src/start share one file. Both have put a wrong equation on a page
+const equations = p => { const t = rd(p), o = JSON.parse(t), n = [...t.matchAll(/^\s*"([\w-]+)"\s*:/gm)].map(m => m[1]), two = n.find((k, i) => n.indexOf(k) !== i); if (two) throw new Error(`${p}: two equations have the name "${two}"`); if (n.length !== Object.keys(o).length) throw new Error(`${p}: write each equation on its own line`); return o; };
+{ const at = {}; for (const f of fs.readdirSync(path.join(ROOT, 'src/start')).filter(f => f.endsWith('.html'))) for (const k of new Set([...rd('src/start/' + f).matchAll(/\{\{(?:eq|tex):([\w-]+)\}\}/g)].map(m => m[1]))) { if (at[k]) throw new Error(`src/start: ${at[k]} and ${f} both use the equation "${k}". Give each page its own name`); at[k] = f; } }
+
 /* ---------- assets: named with a hash in the address, so that a new version is never mixed with an old one ---------- */
 const assets = {};
 function asset(name, data) { write('assets/' + name, data); return (assets[name] = `assets/${name}?v=${hash(data)}`); }
@@ -131,7 +136,7 @@ function load(S) {
 }
 // A section "Start here" (S.begin) is made in the same way from src/start/, without slides, problems, a notebook and a playground.
 function section(S, set) {
-  const B = S.begin, R = S.review, dir = dirOf(S), { FIG, v } = B ? { FIG: null, v: B.v } : load(S), eqs = R ? {} : JSON.parse(rd(dir + 'equations.json')), probs = B && !R ? [] : JSON.parse(rd(dir + 'practice.json')), out = `${folder(S)}/${S.slug}.html`, live = site.base + out;
+  const B = S.begin, R = S.review, dir = dirOf(S), { FIG, v } = B ? { FIG: null, v: B.v } : load(S), eqs = R ? {} : equations(dir + 'equations.json'), probs = B && !R ? [] : JSON.parse(rd(dir + 'practice.json')), out = `${folder(S)}/${S.slug}.html`, live = site.base + out;
   const pick = (o, k, what) => { if (!(k in o)) throw new Error(`${S.slug}: unknown ${what} "${k}"`); return o[k]; }, val = t => t.replace(/\{\{v:([^}]+)\}\}/g, (m, k) => pick(v, k, 'number'));
   let src = rd(dir + (B && !R ? S.slug + '.html' : 'section.html')).replace(/<!--[\s\S]*?-->/g, '');
   // every block gets a name made from its source text, to which the marks on it are tied; the same text twice on a page gets a, b, ...

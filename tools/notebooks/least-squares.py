@@ -206,10 +206,13 @@ ax2.plot(x, y, "o", color="black"); ax2.set(xlabel="$c_l$", ylabel="drag, counts
 md(r"""
 ## 6. A fair test: whole groups held out
 
-The {1503 rows} of the airfoil noise came from 106 tests. One test is one spectrum: the rows of a test differ only in frequency. We predict the level with a linear and a quadratic model and leave out single rows, whole tests, or all tests of one chord.
+The {1503 rows} of the airfoil noise came from 106 tests. The 21 tests that were sealed in week 1 stay closed until week 9, so the first cell removes them, and 85 tests remain. One test is one spectrum: the rows of a test differ only in frequency. We predict the level with a linear and a quadratic model and leave out single rows, whole tests, or all tests of one chord.
 """.replace("{1503 rows}", "1,503 rows"))
 code(r"""
 air = np.loadtxt(find("airfoil_self_noise.dat"))
+number = np.unique(air[:, 1:5], axis=0, return_inverse=True)[1].ravel()
+week1 = np.loadtxt(find("airfoil_noise_split.csv"), str, delimiter=",", skiprows=1)[:, -1]     # the part of each test
+air = air[week1[number] != "sealed"]
 level = air[:, 5]                                                        # dB
 X = np.column_stack([np.log10(air[:, 0]), air[:, 1:4], np.log10(air[:, 4])])   # log f, angle, chord, speed, log thickness
 _, first, test = np.unique(air[:, 1:5], axis=0, return_index=True, return_inverse=True)
@@ -242,7 +245,7 @@ Every model is worse for a new chord than for a new row. The number that belongs
 
 ## 7. Training, tuning, sealed
 
-Of five tests in a row, three go to training, the fourth to tuning and the fifth is sealed. The penalty is chosen on the tuning part.
+To practice the whole procedure we divide the 85 open tests once more. Of five tests in a row, three go to training, the fourth to tuning and the fifth is sealed, for this exercise only. The penalty is chosen on the tuning part.
 """)
 code(r"""
 def ridge(degree, part, lam):
@@ -271,8 +274,8 @@ for k, v in best.items():
     print(f"{k[0]}, degree {k[1]}: tuning error {v[0]:.2f} dB at lambda = {v[1]:g}")
 """)
 code(r"""
-# the choice is made: degree 3, lambda = 1. Now, and only once, the sealed part
-e = ridge(3, by_test, 1.0); sealed = by_test == 4
+# the choice is made: degree 3 with its best lambda. Now, and only once, the sealed part
+e = ridge(3, by_test, best["whole tests apart", 3][1]); sealed = by_test == 4
 print(f"sealed: {rmse(e[sealed]):.2f} dB   baseline (mean of the training rows): {rmse(level[sealed] - level[by_test < 3].mean()):.2f} dB")
 each = np.array([[np.sum(e[test == k]**2), np.sum(test == k)] for k in np.unique(test[sealed])])   # squared error and rows of each sealed test
 draws = np.random.default_rng(0).integers(len(each), size=(5000, len(each)))
@@ -289,7 +292,7 @@ md(r"""
 
 1. **Calibration.** `stand(SEED)` gives you ten loads and signals of your own thrust stand. Derive both coefficients on paper. Code them without `lstsq`, then check with `lstsq` and with $\mathbf A^{\mathsf T}\boldsymbol r=\boldsymbol 0$. Give both coefficients with their units, the RMSE with its unit, and a plot of the residuals. Which thrust belongs to a signal of 0.45 mV?
 2. **Airfoil noise.** Choose at most ten terms for a linear least-squares model of the level, and say why you chose them. Use the dimensionless groups of week 1 if you like. Compare RMSE and MAE with the mean of all, once with random rows held out and once with whole tests held out. Explain the difference in two sentences.
-3. **Three parts.** Divide the 106 tests with your own `SEED` into 60% training, 20% tuning and 20% sealed. Choose the penalty $\lambda$ for a polynomial of degree 3 on the tuning part. Open the sealed part once. Report the result like the notes: error, uncertainty, number of tests, baseline.
+3. **Three parts.** Divide the 85 open tests with your own `SEED` into 60% training, 20% tuning and 20% sealed. Choose the penalty $\lambda$ for a polynomial of degree 3 on the tuning part. Open the sealed part once. Report the result like the notes: error, uncertainty, number of tests, baseline.
 4. **Find the leak.** The function `too_good` below reports a small error. It has **three** leaks. Name them, repair them one at a time, and give the error after each repair. One of them changes nothing here. Which one, and why is it still a bad habit?
 
 ### Extensions (choose one)

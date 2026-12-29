@@ -1,9 +1,10 @@
 /* Three ways to test models of the airfoil noise: leave out one row, one whole test (one spectrum), or all tests of one chord. Used by the numbers
    and a figure of the section on least squares. Inputs: log f, angle, chord, speed, log thickness, each scaled to mean 0 and variance 1.
+   Only the 85 tests that are not sealed (p of noise.js) are used: the other 21 wait for week 9.
    Each model is fitted again for every group that is left out. For the polynomials the normal equations of the group are subtracted from those of all rows. */
 const FAIR = (NOISE => {
-  const { log10, sqrt, abs } = Math, rows = [];
-  NOISE.tests.forEach((t, k) => t.f.forEach((f, i) => rows.push({ x: [log10(f), t.a, t.c, t.U, log10(t.d)], y: t.L[i], test: k, chord: t.c })));
+  const { log10, sqrt, abs } = Math, rows = [], open = NOISE.tests.filter(t => t.p !== 2);
+  open.forEach((t, k) => t.f.forEach((f, i) => rows.push({ x: [log10(f), t.a, t.c, t.U, log10(t.d)], y: t.L[i], test: k, chord: t.c })));
   const n = rows.length; for (let j = 0; j < 5; j++) { const m = rows.reduce((s, r) => s + r.x[j], 0) / n, d = sqrt(rows.reduce((s, r) => s + (r.x[j] - m) ** 2, 0) / n); rows.forEach(r => { r.x[j] = (r.x[j] - m) / d; }); }
   const terms = { mean: () => [1], line: x => [1, ...x], square: x => [1, ...x, ...x.flatMap((a, i) => x.slice(i).map(b => a * b))] };
   function solve(M, b) {              // Cholesky
@@ -24,9 +25,9 @@ const FAIR = (NOISE => {
   const cases = ['', 'row', 'test', 'chord'], table = () => ({ mean: cases.map(k => polynomial('mean', k)), line: cases.map(k => polynomial('line', k)), square: cases.map(k => polynomial('square', k)), nearest: cases.map(nearest) });
 
   /* Training, tuning and sealed parts, and a polynomial of all five inputs up to a degree with a ridge penalty on every coefficient but the constant.
-     kind 'test': test k (from 0) goes to the part k mod 5: 0, 1, 2 training, 3 tuning, 4 sealed. kind 'row': the same with single rows.
+     kind 'test': the open test k (from 0) goes to the part k mod 5: 0, 1, 2 training, 3 tuning, 4 sealed for this section. The 21 tests of week 9 are not touched. kind 'row': the same with single rows.
      All means and scales come from the training rows. */
-  const raw = []; NOISE.tests.forEach((t, k) => t.f.forEach((f, i) => raw.push([log10(f), t.a, t.c, t.U, log10(t.d)])));
+  const raw = []; open.forEach((t, k) => t.f.forEach((f, i) => raw.push([log10(f), t.a, t.c, t.U, log10(t.d)])));
   const powers = d => { const o = []; const go = (from, l) => { if (l.length) o.push(l); if (l.length < d) for (let j = from; j < 5; j++) go(j, [...l, j]); }; go(0, []); return o; }, memo = {};
   function tune(kind, d) {
     const key = kind + d; if (memo[key]) return memo[key]; const part = rows.map((r, i) => [0, 0, 0, 1, 2][(kind === 'test' ? r.test : i) % 5]), T = part.flatMap((q, i) => (q ? [] : [i])), scale = M => { const p = M[0].length; for (let j = 0; j < p; j++) { const m = T.reduce((s, i) => s + M[i][j], 0) / T.length, e = sqrt(T.reduce((s, i) => s + (M[i][j] - m) ** 2, 0) / T.length); M.forEach(r => { r[j] = (r[j] - m) / e; }); } return M; };

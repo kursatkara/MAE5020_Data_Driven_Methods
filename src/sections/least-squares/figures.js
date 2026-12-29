@@ -61,7 +61,7 @@
   add('tune', { w: 704, h: 350, label: 'Two diagrams of the error in decibel against the penalty: on the left the tuning data are whole tests, on the right single rows. The training error rises with the penalty in both. The tuning error has a minimum on the left, and is flat for small penalties on the right.',
     specs: [{ k: 'd', label: 'Degree of the polynomial', unit: '', min: 1, max: 4, step: 1, v: 4, dec: 0 }, { k: 'l', label: 'Penalty, log₁₀ λ', unit: '', min: -4, max: 4, step: 0.5, v: -4, dec: 1 }],
     draw(S) {
-      const L = range(-4, 4, 0.5), one = (kind, x0, name) => { const q = FAIR.tune(kind, S.d), all = L.map(l => q.at(10 ** l)), F = q.at(10 ** S.l), P = frame({ x0, y0: 40, w: 270, h: 210, xmin: -4, xmax: 4, ymin: 0, ymax: 7, xt: [-4, -2, 0, 2, 4], yt: range(0, 7, 1), fx: v => f(v, 0), fy: v => f(v, 0), xlab: 'log₁₀ λ', ylab: 'error, dB', dx: 32 });
+      const L = range(-4, 4, 0.5), one = (kind, x0, name) => { const q = FAIR.tune(kind, S.d), all = L.map(l => q.at(10 ** l)), F = q.at(10 ** S.l), P = frame({ x0, y0: 40, w: 270, h: 210, xmin: -4, xmax: 4, ymin: 0, ymax: 8, xt: [-4, -2, 0, 2, 4], yt: range(0, 8, 2), fx: v => f(v, 0), fy: v => f(v, 0), xlab: 'log₁₀ λ', ylab: 'error, dB', dx: 32 });
         return text([x0, 24], name, { cls: 'state' }) + P.svg + P.curve(all.map((e, i) => [L[i], e.train]), 'exp', 2.2) + P.curve(all.map((e, i) => [L[i], e.tuning]), 'comp', 2.2, '7 5') + dot([P.X(S.l), P.Y(F.train)], 'exp', 5.5) + dot([P.X(S.l), P.Y(F.tuning)], 'comp', 5.5) + rows(x0, 316, 270, [['Training', `${f(F.train, 2)} dB`, 'exp'], ['Tuning', `${f(F.tuning, 2)} dB`, 'comp']], 24); };
       return one('test', 54, 'Whole tests apart') + one('row', 416, 'Single rows apart');
     } });

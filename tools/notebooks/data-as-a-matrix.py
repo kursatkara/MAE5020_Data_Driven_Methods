@@ -109,6 +109,9 @@ part = np.full(size.size, "training", dtype=object)
 part[order[:21]], part[order[21:42]] = "sealed", "tuning"
 df["part"] = part[df["test"].to_numpy()]
 print(df.groupby("part").agg(tests=("test", "nunique"), rows=("test", "size")))
+# the same division is stored in a file, and every later week reads it from there
+split = pd.read_csv(find("airfoil_noise_split.csv"))
+assert (split["part"].to_numpy() == part).all()
 train, tune = (df["part"] == "training").to_numpy(), (df["part"] == "tuning").to_numpy()
 """)
 md(r"""

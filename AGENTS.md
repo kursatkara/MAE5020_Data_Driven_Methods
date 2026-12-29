@@ -218,6 +218,10 @@ Some notes below still describe parts that only Open Aerodynamics has.
 
 - `src/schedule.json`: one entry per week. `classes` holds `[date, topic]` pairs, `pages` the slugs from "Basics", `soon` what is not written yet; also `homework`, `paper`, `project`, `due`, `note`.
 - `notebooks/data/airfoil_self_noise.dat` is the running example. After a change run `node tools/make-noise.js`, which writes `src/shared/noise.js`.
+- **One split of the airfoil noise.** `notebooks/data/airfoil_noise_split.csv` (from `tools/make-split.py`) puts each of the 106 tests into training, tuning or sealed. Every page,
+  notebook and homework reads this file, in JavaScript as `p` of a test in `NOISE.tests`. Nothing is fitted to the sealed tests or scored with them before week 9.
+  `node tools/check-split.js` looks for sources that divide the data in their own way.
+- A name in an `equations.json` stands for one equation. The pages of `src/start` share one file, and the build stops when two of them use the same name.
 - The starting check: questions with a `part` in `src/start/questions.json`, set by `{{questions:part}}`. One entry with `route` names the module to repeat.
 - Pages with the eyebrow "Extension" are optional and are left out of the reading time.
 - Notebooks: `python tools/make-notebook.py <slug>` runs them from top to bottom before it writes them. No solutions of homework in this repository.
