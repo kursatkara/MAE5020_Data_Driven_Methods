@@ -168,7 +168,8 @@
      "notebook": "notebooks/svd-and-pca.ipynb",
      "scripts": [
       "numerics.js",
-      "pressures.js"
+      "pressures.js",
+      "classics.js"
      ]
     }
    ]

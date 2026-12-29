@@ -2,3 +2,9 @@ node_modules/
 .DS_Store
 __pycache__/
 .ipynb_checkpoints/
+
+# downloaded by the notebook of the SVD
+/ovariancancer_*.csv
+/jupiter.jpg
+/allFaces.mat
+/mae5020_dmd_unknown_case_generated.npz

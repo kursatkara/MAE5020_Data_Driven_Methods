@@ -118,6 +118,11 @@
   ["bootstrap","learn/averages-and-noise#n-bootstrap"],
   ["hugging face","learn/dimensionless-groups#n-sources"],
   ["week 5","index#week-5"],
-  ["singular value","learn/svd-and-pca#n-svd"]
+  ["singular value","learn/svd-and-pca#n-svd"],
+  ["bearing","learn/svd-and-pca#n-fields"],
+  ["outlier","learn/least-squares#n-bad"],
+  ["randomized svd","learn/svd-and-pca#n-random"],
+  ["lorenz","learn/governing-equations#n-lorenz"],
+  ["standing wave","learn/dynamic-mode-decomposition#n-standing"]
  ]
 }

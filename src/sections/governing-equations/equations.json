@@ -6,5 +6,6 @@
   "noise": "\\frac{x_{i+1}-x_{i-1}}{2h}=\\dot x_i+\\underbrace{\\frac{h^2}6\\dddot x_i}_{\\text{truncation}}+\\underbrace{\\frac{e_{i+1}-e_{i-1}}{2h}}_{\\text{size }\\sigma/(\\sqrt2h)}",
   "landau": "\\frac1A\\frac{dA}{dt}=g(A^2)=c_0+c_1A^2+c_2A^4+c_3A^6+\\dots",
   "weak": "-\\int\\dot\\varphi_k\\,x\\,dt=\\sum_{j=1}^pc_j\\int\\varphi_k\\,\\theta_j(x,y)\\,dt",
-  "bump": "\\varphi_k(t)=\\left(1-s^2\\right)^3,\\qquad s=\\frac{t-t_k}{w},\\quad|s|\\le1"
+  "bump": "\\varphi_k(t)=\\left(1-s^2\\right)^3,\\qquad s=\\frac{t-t_k}{w},\\quad|s|\\le1",
+  "lorenz": "\\dot x=10\\,(y-x),\\qquad\\dot y=28\\,x-y-xz,\\qquad\\dot z=xy-\\tfrac83\\,z"
 }

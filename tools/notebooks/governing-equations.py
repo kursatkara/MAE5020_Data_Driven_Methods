@@ -10,7 +10,8 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 3. The weak form
 4. How vortex shedding begins: our cylinder wake
 5. Extension: which terms are certain? An ensemble
-6. Exercises
+6. Extension: the Lorenz equations, the right law and a short forecast
+7. Exercises
 """)
 md(r"""
 ## 0. Setup and data
@@ -225,13 +226,57 @@ for name, s in zip(NAMES, share):
     print(f"{name:6} {100*s[0]:5.0f}%  {100*s[1]:5.0f}%")
 """)
 md(r"""
-## 6. Exercises
+## 6. Extension: the Lorenz equations, the right law and a short forecast
+
+The classic test of the method has three variables:
+
+$$\dot x=10\,(y-x),\qquad\dot y=28\,x-y-xz,\qquad\dot z=xy-\tfrac83\,z$$
+
+`sparse` stays as it is. Only the library is new: all products up to order 2.
+""")
+code(r"""
+def lorenz(t, u):
+    x, y, z = u
+    return [10 * (y - x), x * (28 - z) - y, x * y - 8 / 3 * z]
+
+
+NAMES3 = ["1", "x", "y", "z", "x^2", "x y", "x z", "y^2", "y z", "z^2"]
+library3 = lambda u: np.column_stack([np.ones(len(u)), *u.T] + [u[:, i] * u[:, j] for i in range(3) for j in range(i, 3)])
+solve = lambda f, start, times: solve_ivp(f, (0, times[-1]), start, t_eval=times, rtol=1e-9, atol=1e-9).y.T
+
+dt = 0.002
+record = solve(lorenz, [-8, 8, 27], dt * np.arange(10001))
+seen = record + 0.05 * np.random.default_rng(1).standard_normal(record.shape)
+smooth, slope = (savgol_filter(seen, 9, 2, deriv=d, delta=dt, axis=0)[4:-4] for d in (0, 1))
+C3 = sparse(library3(smooth), slope, 0.2)
+for j, name in enumerate("xyz"):
+    display(Math(rf"\dot {name}=" + "".join(rf"{c:+.3f}\,{n}\;" for c, n in zip(C3[:, j], NAMES3) if c != 0)))
+assert np.count_nonzero(C3) == 7
+
+found = lambda t, u: (library3(np.array([u])) @ C3)[0]
+later = np.arange(0, 100, 0.01)
+truth, model = solve(lorenz, record[-1], later), solve(found, record[-1], later)
+nudged = solve(lorenz, record[-1] + [0.01, 0, 0], later)                       # the exact law from a start that is wrong by 0.01
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw={"width_ratios": [2.4, 1]})
+for u, style, name in ((truth, "k-", "exact"), (model, "--", "law found"), (nudged, ":", "exact law, start wrong by 0.01")):
+    ax[0].plot(later[:1500], u[:1500, 0], style, label=name)
+    if name != "exact": print(f"{name:32s} distance passes 5 at t = {later[np.argmax(np.linalg.norm(u - truth, axis=1) > 5)]:5.2f}, mean of z {u[:, 2].mean():.2f}, standard deviation of x {u[:, 0].std():.2f}")
+print(f"{'exact':32s} {'':28s} mean of z {truth[:, 2].mean():.2f}, standard deviation of x {truth[:, 0].std():.2f}")
+ax[0].set(xlabel="time after the record", ylabel="x"); ax[0].legend(fontsize=9)
+ax[1].plot(model[:4000, 0], model[:4000, 2], color=ORANGE, lw=0.5); ax[1].set(xlabel="x", ylabel="z", title="law found"); plt.tight_layout(); plt.show()
+""")
+md(r"""
+The seven terms are right, and the forecast still ends after a few time units. The exact law with a slightly wrong start does no better. The mean and the standard deviation stay right for as long as you like.
+""")
+md(r"""
+## 7. Exercises
 
 1. Start the capsule at $x=0.65$, on the closed loop, and add noise of 1%. Which law do you find? Compute the condition number of `library(data)` with scaled columns.
 2. Let only the angle be measured. Compute $y$ and $\dot y$ from it by smoothing. How much noise is allowed now?
 3. Combine runs from two different starts: stack their rows. Does the law improve?
 4. Add $\sin x$ and $\sin2x$ to the library and use data of a pendulum, $\ddot x=-\tfrac12\sin2x-0.05\dot x$. Is the sine chosen, or the powers?
 5. Fit the wake growth rate only for $A<0.2$, and predict the final amplitude.
+6. Lorenz: sample every 0.01 instead of 0.002. Which coefficients become wrong first, and why?
 
 **Sources:** S. L. Brunton, J. L. Proctor and J. N. Kutz, PNAS 113, 2016. D. A. Messenger and D. M. Bortz, Multiscale Modeling & Simulation 19, 2021. U. Fasel et al., Proc. R. Soc. A 478, 2022. B. R. Noack et al., J. Fluid Mech. 497, 2003.
 """)

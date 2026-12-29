@@ -66,5 +66,22 @@
       return one('test', 54, 'Whole tests apart') + one('row', 416, 'Single rows apart');
     } });
 
-  FIG.ls = { fit, plain, polar, pick, T95 };
+  /* ---------- one bad reading: three lines, by trying all lines through two readings and all that are as far from three ---------- */
+  const LOAD = range(1, 10, 1), MV = [0.2, 0.5, 0.3, 3.5, 1, 1.5, 1.8, 2, 2.3, 2.2];
+  function three(x, y) {
+    const n = x.length, cost = (g, a, b) => g(x.map((q, i) => abs(y[i] - a - b * q))), total = l => l.reduce((s, q) => s + q, 0), top = l => max(...l); let one = [1e9], big = [1e9];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const b = (y[j] - y[i]) / (x[j] - x[i]), a = y[i] - b * x[i], c = cost(total, a, b); if (c < one[0] - 1e-12) one = [c, a, b];
+      for (let k = 0; k < n; k++) if (k !== i && k !== j) { const m = a + (y[k] - a - b * x[k]) / 2, e = cost(top, m, b); if (e < big[0] - 1e-12) big = [e, m, b]; }
+    }
+    const R = plain(x, y, 1).x; return { one: one.slice(1), two: R, big: big.slice(1), miss: big[0] };
+  }
+  add('bad', { w: 704, h: 256, label: 'Ten readings, of which the fourth is far too high, and three straight lines. The line of the smallest absolute errors follows the nine good readings, the least-squares line is lifted a little, and the line of the smallest largest error lies far above the good readings.', draw() {
+    const P = frame({ x0: 56, y0: 16, w: 480, h: 196, xmin: 0, xmax: 11, ymin: -0.5, ymax: 4, xt: range(0, 10, 2), yt: range(0, 4, 1), fy: v => f(v, 0), xlab: 'load, N', ylab: 'signal, mV', dx: 34 }), T = three(LOAD, MV), go = (q, c, dash) => P.curve([[0, q[0]], [11, q[0] + 11 * q[1]]], c, 2.4, dash);
+    let s = P.svg + go(T.big, 'comp', '6 5') + go(T.two, 'accent') + go(T.one, 'exp'); LOAD.forEach((v, i) => { s += dot([P.X(v), P.Y(MV[i])], i === 3 ? 'comp' : 'ink', 5, i === 3); });
+    return s + text([P.X(4.25), P.Y(3.5) + 5], 'the bad reading', { c: 'comp', halo: true }) + text([546, P.Y(T.big[0] + 11 * T.big[1]) + 5], 'smallest largest error', { c: 'comp' }) + text([546, P.Y(T.one[0] + 11 * T.one[1]) - 3], 'absolute errors', { c: 'exp' }) + text([546, P.Y(T.two[0] + 11 * T.two[1]) + 11], 'least squares', { c: 'accent' }); } });
+  // the heat of 13 cements, cal/g, and the percentages of four ingredients
+  const CEMENT = [[7, 26, 6, 60, 78.5], [1, 29, 15, 52, 74.3], [11, 56, 8, 20, 104.3], [11, 31, 8, 47, 87.6], [7, 52, 6, 33, 95.9], [11, 55, 9, 22, 109.2], [3, 71, 17, 6, 102.7], [1, 31, 22, 44, 72.5], [2, 54, 18, 22, 93.1], [21, 47, 4, 26, 115.9], [1, 40, 23, 34, 83.8], [11, 66, 9, 12, 113.3], [10, 68, 8, 12, 109.4]];
+
+  FIG.ls = { fit, plain, polar, pick, T95, three, LOAD, MV, CEMENT };
 })();

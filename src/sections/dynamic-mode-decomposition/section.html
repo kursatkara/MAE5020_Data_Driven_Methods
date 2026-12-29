@@ -186,6 +186,31 @@
   </div><div class="space"><span>Show that the eigenvalues are \(e^{\pm i\theta}\)</span></div></div>
 </section>
 
+<section class="page" id="n-standing" data-title="A test with a known answer">
+  <h2>A test with a known answer</h2>
+  <div class="r"><div>
+    <p>Before you trust a method on a flow, try it on data that you made yourself. Then you know what must come out.</p>
+    <p class="problem"><b>Example 3.</b> Two waves stand on the line \(-5\le x\le5\) and are measured at 65 points and 129 times, \(\Delta t={{v:sw.dt}}\) s:</p>
+    {{eq:standing}}
+    <p>The singular values say that the rank is exactly two. DMD with \(r=2\) should find the frequencies 2.3 and 2.8 rad/s. It finds this:</p>
+  </div><aside>The two patterns are a hump at \(x=-3\) and a double hump at \(x=0\). Times in seconds.</aside></div>
+  <table><thead><tr><th scope="col">Data</th><th scope="col">Rank</th><th scope="col">Growth rate, 1/s</th><th scope="col">Frequency, rad/s</th><th scope="col">Error of the rebuilt data</th></tr></thead><tbody>
+    <tr><th scope="row">the snapshots</th><td>2</td><td>{{v:sw.g1}} and {{v:sw.g2}}</td><td><b>0 and 0</b></td><td>{{v:sw.e}}%</td></tr>
+    <tr><th scope="row">two successive snapshots stacked</th><td>4</td><td>0.00 and 0.00</td><td><b>{{v:sw.f1}} and {{v:sw.f2}}</b></td><td>below 0.01%</td></tr></tbody></table>
+  {{fig:standing}}
+  <div class="r"><div>
+    <p><b>The reason.</b> An oscillation is a point that turns in a plane. It needs two directions. A wave that <b>travels</b>, like the wake, supplies two patterns, one for the cosine and one for the sine. A wave that <b>stands</b> has only one, and a single real number per wave cannot oscillate. The rank counts patterns, not motions.</p>
+    <div class="key"><b>Does it travel or stand?</b> Vibrating wings, sound in a duct and sloshing fuel stand. If the singular values do not come in pairs, stack two successive snapshots before you apply DMD, and check that the rebuilt data agree.</div>
+  </div><aside>Textbook examples often use complex data, such as \(\cos x\,e^{i\omega t}\). They hold the cosine and the sine, and rank two is enough for two waves. A sensor gives only the real part.</aside></div>
+</section>
+
+<section class="slide" id="s-standing" data-title="A test with a known answer">
+  <h2>Two standing waves: rank two, and no frequency</h2>
+  {{eq:standing}}
+  {{fig:standing}}
+  <p class="ask">The rank is two. Why does DMD with two modes find only decay?</p>
+</section>
+
 <section class="page" id="n-explore" data-title="See it change">
   <h2>See it change</h2>
   {{fig:learn}}
@@ -329,7 +354,7 @@ print(better.eigs)                                         # already per second<
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/dynamic-modes.html">let DMD learn a vortex street and forecast it</a>.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">DMD in Python</a>, with the wake, one sensor, noise, and a PyTorch fit of the exponentials.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">DMD in Python</a>, with a test with a known answer, the wake, one sensor, noise, a PyTorch fit of the exponentials, and an unknown record for you to analyze.</li>
     <li>P. J. Schmid, “Dynamic mode decomposition of numerical and experimental data,” <i>Journal of Fluid Mechanics</i> 656, 2010.</li>
     <li>K. K. Chen, J. H. Tu and C. W. Rowley, “Variants of dynamic mode decomposition: boundary condition, Koopman, and Fourier analyses,” <i>Journal of Nonlinear Science</i> 22, 2012.</li>
     <li>J. H. Tu, C. W. Rowley, D. M. Luchtenburg, S. L. Brunton and J. N. Kutz, “On dynamic mode decomposition: theory and applications,” <i>Journal of Computational Dynamics</i> 1, 2014.</li>

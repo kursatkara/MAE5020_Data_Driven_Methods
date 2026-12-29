@@ -12,6 +12,13 @@ Some notes below still describe parts that only Open Aerodynamics has.
   without a section, `note` and `due` are shown in the table, and `optional` lists the sections outside of the 15 weeks. The table on the home page, the week of today and the
   path `mae-5020` are made from it. The build stops when a section comes before one that it needs.
 - `oa:<slug>#<page>` in `src/prerequisites.json` is a section of Open Aerodynamics.
+- Examples from the courses of 2024, 2025 and 2026 (`kursatkara/MAE_5020_S24`, `MAE_5020_Spring_2025`, `MAE_5020_Spring_2026`), asked for by Kursat Kara on December 29, 2026:
+  - On the site: bearings, blood samples, randomized SVD of Jupiter, eigenfaces and rotated rectangle (`svd-and-pca`); outlier with three norms, cement, minimum norm and L1 (`least-squares`); standing
+    waves, complex toy, unknown record (`dynamic-mode-decomposition`); 2-3-2 network by hand, pitching moment (`neural-networks`); Lorenz (`governing-equations`); steady heat conduction and damped
+    oscillator (`physics-informed-networks`). `tools/make-classics.py` writes the data of the first group (`src/shared/classics.js`, `notebooks/data/bearings.csv`).
+  - Wait for their sections: 2 x 2 eigenvectors and unitary transformations (eigenvalues, week 4); gradient descent on convex and other surfaces, training as a dynamical system (optimization, week 6);
+    logistic map and double pendulum (signals and dynamical systems, week 10); MNIST with a plain and a convolutional network (convolutional networks, week 13).
+  - Left out: Boston housing (removed from scikit-learn for its variable "B"), image alignment (the moving front shows the same), Pyro, the flow solver, Lightning.
 - Never put grades, student data or solutions of graded work into this repository.
 
 ## Layout

@@ -260,6 +260,54 @@
   <p class="ask">Your covariance matrix has the size 1503 × 1503, and the table has 5 quantities. What happened?</p>
 </section>
 
+<!-- ===================================================== other fields ===================================================== -->
+<section class="page" id="n-fields" data-title="The same tool in other fields">
+  <h2>The same tool in other fields</h2>
+  <div class="r"><div>
+    <p>Nothing in the SVD knows about airfoils. Two classic data sets from other fields follow, both with one sample in each row.</p>
+    <h3>A bearing that fails</h3>
+    <p>Four bearings ran on one shaft until one of them failed. Every ten minutes the size of the vibration was stored: {{v:be.n}} rows, 4 columns. We take the first 500 rows, {{v:be.d}} days, as healthy, and scale each column with their mean and standard deviation. PCA of these rows gives a first component with {{v:be.s1}}% of the variance: all four sensors tend to rise and fall together. The <b>residual</b> of a new row is its distance from this component. It grows when the usual pattern no longer holds.</p>
+  </div><aside>2000 revolutions per minute, a load of 6000 lb (26.7 kN). At the end the outer race of bearing 1 was broken. Data: IMS, University of Cincinnati, and NASA.<br><br>Alarm: six readings in a row above the largest value of the first 500.</aside></div>
+  {{fig:fault}}
+  <div class="r"><div>
+    <p>The alarm comes {{v:be.q}} days before the end. A success for PCA? Watch bearing 1 alone, with the same rule: the alarm comes at <b>the same reading</b>. PCA was not needed here. It pays when no single sensor leaves its usual range, but the sensors no longer fit together.</p>
+    <div class="key"><b>Before you report a detector,</b> compare it with the simplest one that could do the same work. Here that is a single sensor with a limit.</div>
+  </div><aside>The limit comes from the healthy days alone. If the later data had helped to choose it, the test would not be fair.</aside></div>
+  <div class="lines"><span>When would one sensor alone miss the fault?</span></div>
+</section>
+
+<section class="slide" id="s-fields" data-title="A bearing that fails">
+  <h2>The alarm comes {{v:be.q}} days before the bearing fails</h2>
+  {{fig:fault}}
+  <p>Watch bearing 1 alone, with the same rule: the alarm comes at the same reading.</p>
+  <p class="ask">When would PCA see a fault that no single sensor shows?</p>
+</section>
+
+<section class="page" id="n-groups" data-title="Blood samples of 216 people">
+  <h2>Blood samples of 216 people</h2>
+  <div class="pair">{{fig:patients}}<div>
+    <p>{{v:ca.sick}} of them had ovarian cancer. Each row has {{v:ca.p}} intensities from a mass spectrum of the serum. One component holds <b>{{v:ca.s1}}%</b> of the variance, and four hold 90%.</p>
+    <p>A straight limit on the first score puts {{v:ca.r1}}% of the people into the right group, ten scores {{v:ca.r10}}%. To call everybody ill gives {{v:ca.r0}}%.</p>
+    <p>Is this a test for cancer? <b>Not yet.</b> For serum data of this kind, much of the structure could come from the way in which the samples were processed (Baggerly et al., 2004).</p>
+  </div></div>
+  <h3>The day of the test is a pattern too</h3>
+  <div class="r"><div>
+    <p>If all patients were measured in one week and all others in the next, a drift of the instrument can separate the groups just as the illness can. PCA cannot tell the two apart, and leaving samples out does not help: the left-out samples have the same drift. The same happens in a wind tunnel, if model A is tested on Monday and model B on Tuesday. The first component may be the day.</p>
+    <div class="key"><b>PCA finds what differs most, not what you are looking for.</b>
+      <ol><li>Ask what else differs between the groups: day, operator, instrument, temperature.</li><li>Mix the order of the tests, so that a drift hits both groups alike.</li><li>Compare with the simplest rule, here “everybody is ill”.</li><li>Test on samples from another day or another laboratory.</li></ol></div>
+  </div><aside>The percentages are for people who were left out of the fit, one at a time. The rule is a least-squares fit of +1 and −1 to the scores.<br><br>Data: FDA-NCI Clinical Proteomics Program Databank.</aside></div>
+  <div class="lines"><span>Which hidden difference could your own data contain?</span></div>
+</section>
+
+<section class="slide" id="s-groups" data-title="Blood samples of 216 people">
+  <h2>PCA finds what differs most, not what you are looking for</h2>
+  <div class="c2"><div>{{fig:patients}}</div><div>
+    <p>Blood of {{v:ca.sick}} people with ovarian cancer and 95 without, {{v:ca.p}} values each.</p>
+    <ul><li>One component: {{v:ca.s1}}% of the variance</li><li>Ten scores: {{v:ca.r10}}% in the right group</li></ul>
+    <p>But a drift between two weeks of measurements could look the same.</p></div></div>
+  <p class="ask">What else, besides the illness, could differ between the two groups?</p>
+</section>
+
 <section class="page" id="n-lsq" data-title="Linear systems and the condition number">
   <h2>Linear systems and the condition number</h2>
   <div class="r"><div>
@@ -345,6 +393,33 @@
   <p class="ask">A shock moves over a wing. How would you help the SVD?</p>
 </section>
 
+<section class="page" id="n-random" data-title="Extension: when the matrix is too large">
+  <p class="eyebrow">Extension</p>
+  <h2>When the matrix is too large</h2>
+  <div class="r"><div>
+    <p>A full SVD of an \(m\times n\) matrix with \(m\ge n\) takes a number of operations that grows like \(mn^2\), and the whole matrix must be in the memory. If we want only \(r\) terms, most of this work is wasted.</p>
+    <p>Multiply \(\mathbf X\) by a vector of random numbers. The result is a random mix of its columns, and the large patterns dominate it. A few more such mixes than \(r\) nearly always contain all \(r\) large patterns:</p>
+    {{eq:sketch}}
+    <p>\(\boldsymbol\Omega\) has \(r+p\) columns of independent normal numbers; \(p=10\) extra columns are common. The columns of \(\mathbf Q\) are perpendicular and span the mixes. \(\mathbf B\) has only \(r+p\) rows, so its SVD is cheap. Each multiplication with \(\mathbf X\) takes about \(mn(r+p)\) operations, and \(\mathbf X\) can stay on the disk and be read in pieces.</p>
+  </div><aside>Halko, Martinsson and Tropp (2011) describe the method and prove how large its error can be.<br><br>For snapshots of a flow, with \(m\) much larger than \(n\), the small matrix \(\mathbf X^{\mathsf T}\mathbf X\) is another way. The section on POD uses it.</aside></div>
+  <div class="r"><div>
+    <p><b>A photograph of Jupiter</b> in gray is a matrix of {{v:ju.m}} × {{v:ju.n}} numbers. For \(r=50\) the best possible error is {{v:ju.b}}%. The randomized SVD has {{v:ju.0}}%, larger by the factor {{v:ju.f0}}.</p>
+  </div><aside>Medians of nine random matrices, \(p=10\). Photo: NASA/JPL/Space Science Institute, PIA04866.</aside></div>
+  {{fig:sketch}}
+  <div class="r"><div>
+    <p>The singular values of a photograph fall slowly, so the many small patterns disturb the mixes. The remedy is to multiply once more with \(\mathbf X\mathbf X^{\mathsf T}\). This raises each \(\sigma_j\) to its third power in \(\mathbf Y\), and the small ones lose their weight. After one such <b>power iteration</b> the error is {{v:ju.1}}%, about {{v:ju.f1}}% above the best. It takes four multiplications in place of two, and each needs {{v:ju.w}} times fewer operations than \(mn^2\).</p>
+  </div><aside>Make the columns perpendicular after each multiplication, with a QR factorization. Otherwise rounding turns them all into \(\boldsymbol u_1\).</aside></div>
+</section>
+
+<section class="slide" id="s-random" data-title="Extension: when the matrix is too large">
+  <p class="eyebrow">Extension</p>
+  <h2>A few random mixes contain the large patterns</h2>
+  {{eq:sketch}}
+  <p>\(\boldsymbol\Omega\) is random with \(r+10\) columns: work \(mn(r+10)\) in place of \(mn^2\).</p>
+  {{fig:sketch}}
+</section>
+
+
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
   <div class="c2 w"><div>
@@ -390,10 +465,12 @@
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/pressure-modes.html">rebuild airfoil pressures from a few modes</a>.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">SVD and PCA in Python</a>, from the example by hand to noise and moving fronts.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">SVD and PCA in Python</a>, from the example by hand to bearings, blood samples, faces and a photograph of Jupiter.</li>
     <li>L. N. Trefethen and D. Bau, <i>Numerical Linear Algebra</i>, SIAM, 1997. The SVD and how it is computed.</li>
     <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022. SVD and PCA.</li>
     <li>C. Eckart and G. Young, “The approximation of one matrix by another of lower rank,” <i>Psychometrika</i> 1, 1936.</li>
     <li>M. Gavish and D. L. Donoho, “The optimal hard threshold for singular values is \(4/\sqrt3\),” <i>IEEE Transactions on Information Theory</i> 60, 2014.</li>
+    <li>K. A. Baggerly, J. S. Morris and K. R. Coombes, “Reproducibility of SELDI-TOF protein patterns in serum,” <i>Bioinformatics</i> 20, 2004. What a hidden difference between groups can do.</li>
+    <li>N. Halko, P. G. Martinsson and J. A. Tropp, “Finding structure with randomness,” <i>SIAM Review</i> 53, 2011. The randomized SVD.</li>
   </ul>
 </section>

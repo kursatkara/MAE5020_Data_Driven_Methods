@@ -603,5 +603,83 @@
   ],
   "says": "Keep the modes that rise above the noise, and test the choice on snapshots that were left out.",
   "at": "svd-and-pca#n-many"
+ },
+ {
+  "term": "Fault detection",
+  "also": [
+   "bearing",
+   "bearings",
+   "vibration",
+   "condition monitoring",
+   "anomaly detection",
+   "health monitoring"
+  ],
+  "says": "Tells from the readings of a machine that something has changed: the part of a reading that the normal patterns cannot rebuild grows.",
+  "at": "svd-and-pca#n-fields"
+ },
+ {
+  "term": "Eigenfaces",
+  "also": [
+   "faces",
+   "face recognition"
+  ],
+  "says": "The principal components of many pictures of faces. A classic use of the SVD; the notebook of the section shows it.",
+  "at": "svd-and-pca#n-fields"
+ },
+ {
+  "term": "Randomized SVD",
+  "also": [
+   "random projection",
+   "sketch of a matrix",
+   "large matrix"
+  ],
+  "says": "Finds the first singular values and vectors of a very large matrix from its products with a few random vectors.",
+  "at": "svd-and-pca#n-random"
+ },
+ {
+  "term": "Outlier",
+  "also": [
+   "bad reading",
+   "robust regression",
+   "l1 norm",
+   "absolute error",
+   "bad sensor"
+  ],
+  "says": "A reading far from all others. Squares give it a large weight; the sum of absolute errors does not.",
+  "at": "least-squares#n-bad"
+ },
+ {
+  "term": "Collinearity",
+  "also": [
+   "multicollinearity",
+   "dependent columns",
+   "cement",
+   "hald data"
+  ],
+  "says": "Columns that say nearly the same, so that the data fix only some combinations of the coefficients.",
+  "at": "least-squares#n-cement"
+ },
+ {
+  "term": "Standing wave",
+  "also": [
+   "delay coordinates",
+   "time delay",
+   "travelling wave",
+   "traveling wave"
+  ],
+  "says": "A pattern that swings in place. It has only one shape, so DMD needs snapshots stacked in time to find its frequency.",
+  "at": "dynamic-mode-decomposition#n-standing"
+ },
+ {
+  "term": "Lorenz equations",
+  "also": [
+   "lorenz system",
+   "chaos",
+   "butterfly",
+   "lyapunov exponent",
+   "chaotic"
+  ],
+  "says": "Three simple equations whose solutions are chaotic: small errors grow until the forecast is useless, while the statistics stay the same.",
+  "at": "governing-equations#n-lorenz"
  }
 ]

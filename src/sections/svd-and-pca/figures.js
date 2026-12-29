@@ -60,5 +60,25 @@
     const Q = frame({ x0: 408, y0: 30, w: 278, h: 184, xmin: 0, xmax: 30, ymin: -5, ymax: 0, xt: [1, 10, 20, 30], yt: [-4, -2, 0], fy: pow, xlab: 'number j', ylab: 'σⱼ/σ₁', dx: 40 }); s += text([408, 20], 'Singular values', { cls: 'state' }) + Q.svg;
     FR.forEach((q, k) => { s += Q.curve(q.s.slice(0, 30).map((v, j) => [j + 1, log10(max(v / q.s[0], 1e-12))]), c[k], 2.4); }); return s + text([Q.X(4.9), Q.Y(-4.5)], 'thick', { c: 'exp' }) + text([Q.X(14), Q.Y(-3.3)], 'thinner', { c: 'accent' }) + text([Q.X(20), Q.Y(-0.9)], 'very thin', { c: 'comp' }); } });
 
-  FIG.svd = { CLEAN, SC, FR, need, COV };
+  /* ---------- other fields: a bearing that fails, blood samples, a photograph ---------- */
+  const B = CLASSIC.bearings, days = CLASSIC.days, H = 500, mean = l => l.reduce((a, b) => a + b, 0) / l.length, std = l => { const m = mean(l); return sqrt(mean(l.map(x => (x - m) ** 2))); };
+  const col = k => B.slice(0, H).map(r => r[k]), M = [0, 1, 2, 3].map(k => mean(col(k))), D = [0, 1, 2, 3].map(k => std(col(k))), Z = B.map(r => r.map((x, k) => (x - M[k]) / D[k])), P = NU.svd(Z.slice(0, H)), v1 = P.V[0];
+  const away = Z.map(z => { const a = z.reduce((s, x, k) => s + x * v1[k], 0); return hypot(...z.map((x, k) => x - a * v1[k])); });
+  // the first of six readings in a row above the largest healthy one
+  const alarm = q => { const lim = max(...q.slice(0, H)); let i = 0; while (!q.slice(i, i + 6).every(x => x > lim)) i++; return { i, lim }; }, one = Z.map(z => abs(z[0]));
+  add('fault', { w: 704, h: 236, label: 'Left: the size of the vibration of four bearings over seven days; that of bearing 1 rises after four and a half days. Right: the distance from the first principal component on a logarithmic scale, with the limit from the healthy days and the alarm at 3.7 days.', draw() {
+    const fr = (x0, w, o) => frame({ x0, y0: 28, w, h: 158, xmin: 0, xmax: 7, xt: range(0, 7, 1), xlab: 'days', ...o }), F = fr(52, 280, { ymin: 0, ymax: 0.6, yt: [0, 0.2, 0.4, 0.6], fy: v => f(v, 1), ylab: 'vibration', dx: 34 }), A = alarm(away);
+    let s = text([52, 18], 'Four sensors', { cls: 'state' }) + F.svg; [3, 2, 1, 0].forEach(k => { s += F.curve(B.map((r, i) => [days[i], r[k]]).filter((_, i) => i % 2 === 0 || i > 960), k ? 'mach' : 'accent', k ? 1.1 : 2); }); s += text([F.X(3.6), F.Y(0.25)], 'bearing 1', { c: 'accent' }) + text([F.X(0.4), F.Y(0.13)], 'bearings 2, 3 and 4', { cls: 'axlab', halo: true });
+    const Q = fr(410, 280, { ymin: -1.5, ymax: 2.7, yt: [-1, 0, 1, 2], fy: pow, ylab: 'distance', dx: 38 }); s += text([410, 18], 'Distance from the healthy pattern', { cls: 'state' }) + Q.svg + Q.curve(away.map((q, i) => [days[i], log10(q)]), 'accent', 1.4);
+    s += line([Q.X(0), Q.Y(log10(A.lim))], [Q.X(7), Q.Y(log10(A.lim))], 'comp', 1.6, '6 5') + line([Q.X(days[A.i]), Q.Y(-1.5)], [Q.X(days[A.i]), Q.Y(2.7)], 'exp', 1.8) + text([Q.X(days[A.i]) - 6, Q.Y(1.9)], 'alarm', { c: 'exp', at: 'end' }) + text([Q.X(0.1), Q.Y(log10(A.lim)) - 6], 'largest healthy value', { cls: 'axlab', c: 'comp', halo: true }); return s; } });
+  add('patients', { w: 340, h: 250, label: 'The scores of 216 people on the first two principal components of their blood spectra. The two groups overlap, but those with cancer lie mostly on the right.', draw() {
+    const C = CLASSIC.cancer, F = frame({ x0: 44, y0: 28, w: 284, h: 178, xmin: -50, xmax: 50, ymin: -20, ymax: 20, xt: [-40, -20, 0, 20, 40], yt: [-20, -10, 0, 10, 20], fx: v => f(v, 0), fy: v => f(v, 0), xlab: 'score 1', ylab: 'score 2', dx: 32 }); let s = F.svg;
+    C.scores.forEach((q, i) => { const p = [F.X(q[0]), F.Y(q[1])]; s += C.sick[i] ? dot(p, 'accent', 2.6) : dot(p, 'exp', 2.6, true); }); return s + dot([60, 15], 'accent', 3.4) + text([68, 19], 'cancer', { cls: 'axlab' }) + dot([128, 15], 'exp', 3.4, true) + text([136, 19], 'no cancer', { cls: 'axlab' }); } });
+  const J = CLASSIC.jupiter, all = J.s.reduce((a, x) => a + x * x, 0), tail = r => sqrt(J.s.slice(r).reduce((a, x) => a + x * x, 0) / all);
+  add('sketch', { w: 704, h: 226, label: 'Error of the photograph of Jupiter against the number of terms, both on logarithmic scales. The randomized method without power iteration lies above the best possible error, with one power iteration almost on it.', draw() {
+    const F = frame({ x0: 70, y0: 16, w: 600, h: 160, xmin: 1, xmax: log10(200), ymin: -2.1, ymax: -0.9, xt: J.ranks.map(log10), yt: [0.01, 0.02, 0.05, 0.1].map(log10), fx: v => f(10 ** v, 0), fy: v => f(100 * 10 ** v, 0) + '%', xlab: 'number of terms r', ylab: 'error', dx: 46 }), P = l => J.ranks.map((r, i) => [log10(r), log10(l[i])]);
+    let s = F.svg + F.curve(range(10, 200, 5).map(r => [log10(r), log10(tail(r))]), 'ink', 2) + F.curve(P(J.errors[0]), 'accent', 2, '6 5'); P(J.errors[0]).forEach(q => { s += dot([F.X(q[0]), F.Y(q[1])], 'accent', 4.6); }); P(J.errors[1]).forEach(q => { s += dot([F.X(q[0]), F.Y(q[1])], 'exp', 5, true); });
+    return s + text([F.X(log10(52)), F.Y(log10(0.056))], 'random mixes', { c: 'accent' }) + text([F.X(log10(48)), F.Y(log10(0.021))], 'with one power iteration', { c: 'exp', at: 'end' }) + text([F.X(log10(106)), F.Y(log10(0.0135))], 'best possible', { at: 'end' }); } });
+
+  FIG.svd = { CLEAN, SC, FR, need, COV, fault: { away, one, alarm, P, H }, tail };
 })();

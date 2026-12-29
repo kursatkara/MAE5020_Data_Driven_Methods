@@ -347,7 +347,15 @@ const FIG = (() => {
   const tent = x => 2 * max(0, x) - 4 * max(0, x - 0.5), deep = (x, l) => { for (let i = 0; i < l; i++) x = tent(x); return x; };
   add('tent', { w: 704, h: 190, label: 'A tent function made of two units, applied one, two and four times. Each layer doubles the number of straight pieces: 2, 4 and 16.', draw() { return [1, 2, 4].map((l, i) => { const P = frame({ x0: 34 + 232 * i, y0: 28, w: 196, h: 124, xmin: 0, xmax: 1, ymin: 0, ymax: 1, xt: [0, 0.5, 1], yt: [0, 1], fx: v => f(v, 1), fy: v => f(v, 0), dx: 24 }), n = 2 ** l; return text([34 + 232 * i, 17], `${l} layer${l > 1 ? 's' : ''}, ${2 * l} units, ${n} pieces`, { cls: 'state' }) + P.svg + P.curve(L(0, 1, n).map(x => [x, deep(x, l)]), 'accent', 2.2); }).join(''); } });
 
-  FIG.nn = { X, Y, ANG, CL, sc, two, learn, poly, starts, good, gap, WAVES, wave, deep, even, odd };
+  // a network of 2, 3 and 2 units with the logistic function, one training point and one step
+  const hand = hold(() => { const x = [0.85, 0.25], y = [1, 0], W1 = [[0.1, 0.4], [0.2, 0.5], [0.3, 0.6]], W2 = [[0.25, 0.1, 0.3], [0.5, 0.2, 0.4]], s = z => 1 / (1 + Math.exp(-z)), out = (W, b, v) => W.map((r, i) => s(NU.dot(r, v) + b[i])), go = (A, a0, B, b0) => { const a = out(A, a0, x), h = out(B, b0, a); return { a, h, J: ((h[0] - y[0]) ** 2 + (h[1] - y[1]) ** 2) / 2 }; };
+    const q = go(W1, [0, 0, 0], W2, [0, 0]), d2 = q.h.map((h, i) => (h - y[i]) * h * (1 - h)), d1 = q.a.map((a, j) => a * (1 - a) * (d2[0] * W2[0][j] + d2[1] * W2[1][j])), step = (W, d, v) => W.map((r, i) => r.map((w, j) => w - 0.3 * d[i] * v[j])); return { ...q, x, y, W1, W2, d1, d2, G2: d2.map(d => q.a.map(a => d * a)), next: go(step(W1, d1, x), d1.map(d => -0.3 * d), step(W2, d2, q.a), d2.map(d => -0.3 * d)) }; });
+  add('hand', { w: 704, h: 208, label: 'The network of Example 3 with its values. Forward, above the units: the inputs 0.85 and 0.25, the three hidden values near 0.57, and the outputs 0.592 and 0.652 against the targets 1 and 0. Back, below the units: the derivatives delta, about ten times smaller in the hidden layer than at the output.', draw() {
+    const q = hand(), X0 = [110, 330, 550], at = (n, i) => 104 + (i - (n - 1) / 2) * 62, n = [2, 3, 2]; let s = ''; for (let k = 0; k < 2; k++) for (let i = 0; i < n[k]; i++) for (let j = 0; j < n[k + 1]; j++) s += line([X0[k], at(n[k], i)], [X0[k + 1], at(n[k + 1], j)], 'mach', 0.8);
+    const unit = (k, i, c, a, d) => dot([X0[k], at(n[k], i)], c, 9) + text([X0[k], at(n[k], i) - 15], a, { ...mid, c: 'accent' }) + (d === undefined ? '' : text([X0[k], at(n[k], i) + 25], d, { ...mid, c: 'exp' }));
+    return text([12, 14], 'forward: values', { c: 'accent' }) + text([130, 14], 'back: δ', { c: 'exp' }) + s + q.x.map((v, i) => unit(0, i, 'ink', f(v, 2))).join('') + q.a.map((v, i) => unit(1, i, 'accent', f(v, 3), f(q.d1[i], 4))).join('') + q.h.map((v, i) => unit(2, i, 'ink', f(v, 3), f(q.d2[i], 4)) + text([596, at(2, i) + 5], `should be ${q.y[i]}`)).join(''); } });
+
+  FIG.nn = { hand, X, Y, ANG, CL, sc, two, learn, poly, starts, good, gap, WAVES, wave, deep, even, odd };
 })();
 
 /* From "ml-to-genai" by Sabit Ekin, https://github.com/sabit-ekin/ml-to-genai (js/ink-shapes.js), unchanged below this notice.
