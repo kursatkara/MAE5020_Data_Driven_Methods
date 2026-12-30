@@ -110,5 +110,9 @@
  "read-my-handwriting": {
   "missing": "Color, gray backgrounds, several digits in one picture, and everything else that a camera sees. The networks know ten classes and nothing else, so they also read a digit into a scribble.",
   "compared": "The networks were trained in PyTorch, and their answers are compared with a second program. Their errors on all 10 000 test images are in the section."
+ },
+ "how-many-flights-left": {
+  "missing": "Flights with other loads, other kinds of faults, and repairs. All engines here have one fault that grows, and fly at one condition. An engine with a new fault still gets a confident answer, because the weights always add up to one.",
+  "compared": "The estimates are calculated again by a second program that starts from the readings of the 14 sensors. The truth is known: the simulated engines ran until they failed."
  }
 }

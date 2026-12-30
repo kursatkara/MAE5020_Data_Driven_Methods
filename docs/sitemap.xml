@@ -32,6 +32,7 @@
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/training-in-pytorch.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/convolutional-networks.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/autoencoders.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/sequences-and-attention.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/physics-informed-networks.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/neural-operators.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/surrogate-models.html</loc></url>
@@ -67,4 +68,5 @@
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/two-pendulums.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/which-way-is-up.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/read-my-handwriting.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/how-many-flights-left.html</loc></url>
 </urlset>
