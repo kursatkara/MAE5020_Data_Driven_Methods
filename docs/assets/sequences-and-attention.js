@@ -1,0 +1,2136 @@
+/* ---------- airfoils in incompressible flow: NACA 4-digit geometry, thin airfoil theory, a vortex panel method, the Joukowski airfoil ---------- */
+/* Lengths are in chords, speeds in units of V∞ and angles in radians. A circulation is positive clockwise, a moment positive nose-up.
+   The panel method is written apart from the one in figures.js, and tools/check-tables.js compares the two. Needs no other script. */
+const AF=(()=>{
+  const PI=Math.PI,{sin,cos,tan,atan,atan2,acos,asin,sqrt,hypot,log,abs,min,max}=Math;
+  /* NACA 4-digit series: largest camber m at x = p, thickness t (all as fractions of the chord), with a closed trailing edge */
+  function naca(m,p,t){
+    const zc=x=>!m?0:x<p?m/(p*p)*(2*p*x-x*x):m/((1-p)**2)*(1-2*p+2*p*x-x*x), slope=x=>!m?0:2*m/(x<p?p*p:(1-p)**2)*(p-x);
+    const half=x=>5*t*(0.2969*sqrt(x)-0.126*x-0.3516*x*x+0.2843*x**3-0.1036*x**4);
+    const side=(x,s)=>{const a=atan(slope(x)),y=half(x);return [x-s*y*sin(a),zc(x)+s*y*cos(a)];};
+    /* n panels (even), closer together at both edges: from the trailing edge along the lower side to the nose and back along the upper side */
+    const outline=n=>{const o=[];for(let i=0;i<=n;i++)o.push(side((1+cos(2*PI*i/n))/2,i<=n/2?-1:1));return o;};
+    return {m,p,t,zc,slope,half,side,outline,nose:1.1019*t*t};}
+  /* thin airfoil theory for the same camber lines. With x = (1 - cos θ)/2 the slope is a + b cos θ on each of the two arcs, so the
+     integrals for A0, A1, A2, ... are exact. */
+  function thin(alpha,m,p,terms=60){
+    const tp=m?acos(1-2*p):PI,arc=(k,t0,t1)=>[k*(p-0.5),k/2,t0,t1],arcs=m?[arc(2*m/(p*p),0,tp),arc(2*m/((1-p)**2),tp,PI)]:[];
+    const S=(k,t)=>k?sin(k*t)/k:t,I=n=>arcs.reduce((s,[a,b,u,v])=>s+a*(S(n,v)-S(n,u))+b/2*(S(n-1,v)-S(n-1,u)+S(n+1,v)-S(n+1,u)),0);   // ∫ (dz/dx) cos nθ dθ
+    const A=[alpha-I(0)/PI];for(let n=1;n<=terms;n++)A.push(2/PI*I(n));
+    const cl=PI*(2*A[0]+A[1]),cm=PI/4*(A[2]-A[1]);
+    const first=t=>2*A[0]*(1+cos(t))/sin(t),rest=t=>{let s=0;for(let n=1;n<=terms;n++)s+=A[n]*sin(n*t);return 2*s;};       // the two parts of γ/V∞
+    return {A,tp,cl,cm,cmle:cm-cl/4,a0:(I(0)-I(1))/PI,first,rest,gamma:t=>first(t)+rest(t),xcp:0.25-cm/cl};}
+  /* vortex panel method: straight panels whose strength γ varies linearly between their ends, no flow through the N midpoints, and
+     the Kutta condition that the strengths at the two ends of the outline add up to zero. pts = outline as above. */
+  function panels(pts){
+    const N=pts.length-1,P=[];for(let j=0;j<N;j++){const [x,y]=pts[j],dx=pts[j+1][0]-x,dy=pts[j+1][1]-y,s=hypot(dx,dy);P.push({x0:x,y0:y,s,c:dx/s,n:dy/s,x:x+dx/2,y:y+dy/2});}
+    /* velocity at (x, y) for unit strength at the first and at the second end of panel q: [u1, v1, u2, v2] */
+    const unit=(q,x,y,self)=>{const dx=x-q.x0,dy=y-q.y0,a=dx*q.c+dy*q.n,b=self?0:dy*q.c-dx*q.n,r1=a*a+b*b,B=self?PI:atan2(b*q.s,r1-a*q.s),L=self?0:0.5*log(r1/((a-q.s)**2+b*b));
+      const u2=(a*B-b*L)/q.s,v2=-(a*L-q.s+b*B)/q.s,u1=B-u2,v1=-L-v2,k=1/(2*PI),t=(u,v)=>[k*(u*q.c-v*q.n),k*(u*q.n+v*q.c)];return [...t(u1,v1),...t(u2,v2)];};
+    const M=[];for(let i=0;i<N;i++){const r=new Float64Array(N+3),e=P[i];P.forEach((q,j)=>{const w=unit(q,e.x,e.y,i===j);r[j]+=-w[0]*e.n+w[1]*e.c;r[j+1]+=-w[2]*e.n+w[3]*e.c;});r[N+1]=e.n;r[N+2]=-e.c;M.push(r);}
+    const K=new Float64Array(N+3);K[0]=K[N]=1;M.push(K);const raw=M.slice(0,2).map(r=>Array.from(r));
+    for(let c=0;c<=N;c++){let b=c;for(let r=c+1;r<=N;r++)if(abs(M[r][c])>abs(M[b][c]))b=r;[M[c],M[b]]=[M[b],M[c]];for(let r=c+1;r<=N;r++){const f=M[r][c]/M[c][c];if(f)for(let k=c;k<=N+2;k++)M[r][k]-=f*M[c][k];}}
+    const G=[1,2].map(m=>{const g=new Float64Array(N+1);for(let r=N;r>=0;r--){let s=M[r][N+m];for(let k=r+1;k<=N;k++)s-=M[r][k]*g[k];g[r]=s/M[r][r];}return g;});
+    /* the strengths are linear in the free stream, so any angle of attack is a sum of the two solutions */
+    const at=alpha=>{const ca=cos(alpha),sa=sin(alpha),g=G[0].map((v,i)=>v*ca+G[1][i]*sa);
+      const vel=(x,y,k=-1)=>{let u=ca,v=sa;for(let j=0;j<N;j++){const w=unit(P[j],x,y,j===k);u+=w[0]*g[j]+w[2]*g[j+1];v+=w[1]*g[j]+w[3]*g[j+1];}return [u,v];};
+      const mid=P.map((q,i)=>{const [u,v]=vel(q.x,q.y,i),w=u*q.c+v*q.n;return {x:q.x,y:q.y,s:q.s,c:q.c,n:q.n,cp:1-w*w,up:i>=N/2,leak:-u*q.n+v*q.c};});
+      let cn=0,ca2=0,cm=0;mid.forEach(q=>{const fx=q.cp*q.s*q.n,fy=-q.cp*q.s*q.c;ca2+=fx;cn+=fy;cm-=(q.x-0.25)*fy-q.y*fx;});
+      let circ=0;P.forEach((q,j)=>{circ+=(g[j]+g[j+1])/2*q.s;});
+      return {g,vel,mid,circ,cl:2*circ,clp:cn*ca-ca2*sa,cd:ca2*ca+cn*sa,cm};};
+    return {N,P,at};}
+  /* Joukowski airfoil z = ζ + 1/ζ of a circle through ζ = 1 with its center at (-e, h), with the fraction k of the Kutta circulation.
+     circle: the lifting cylinder in coordinates X at its center with the stream along the real axis; place(X): the point of the airfoil,
+     turned so that the stream is level, in chords from the quarter chord. */
+  function joukowski(e,h,alpha,k,cylinder){
+    const a=hypot(1+e,h),beta=asin(h/a),map=(x,y)=>{const q=x*x+y*y;return [x+x/q,y-y/q];},circ=4*PI*a*sin(alpha+beta)*k,C=cylinder(1,a,circ);
+    let lo=9,hi=-9;for(let i=0;i<=1440;i++){const t=2*PI*i/1440,x=map(-e+a*cos(t),h+a*sin(t))[0];lo=min(lo,x);hi=max(hi,x);}const c=hi-lo;
+    const zeta=(x,y)=>[-e+x*cos(alpha)-y*sin(alpha),h+x*sin(alpha)+y*cos(alpha)],foil=(x,y)=>{const [u,v]=map(...zeta(x,y));return [(u-lo)/c,v/c];};
+    const place=(x,y)=>{const [u,v]=foil(x,y),d=u-0.25;return [d*cos(alpha)+v*sin(alpha),v*cos(alpha)-d*sin(alpha)];};
+    const te=-(alpha+beta),edge=abs(k-1)<1e-9||abs(sin(alpha+beta))<1e-12?cos(alpha+beta)/a:Infinity;      // angle of the trailing edge on the circle, and the speed there
+    const speed=t=>{const [x,y]=zeta(a*cos(t),a*sin(t)),q=x*x+y*y,w=hypot(1-(x*x-y*y)/(q*q),2*x*y/(q*q));return w<1e-6?edge:abs(C.vt(t))/w;};
+    return {a,beta,c,circ:circ/c,cl:2*circ/c,C,foil,place,te,edge,speed,stag:[PI+asin(min(1,C.g)),-asin(min(1,C.g))]};}
+  return {naca,thin,panels,joukowski};
+})();
+
+/* ---------- numerical methods for the sections on data: least squares, eigenvalues, the SVD, dynamic mode decomposition ----------
+   Matrices are lists of rows, snapshots are lists of long arrays. Parts of it come from Slide Writer (js/learn.js) by the same author.
+     NU.random(seed), NU.normal(seed)   numbers that are the same each time: uniform in 0..1, normal with mean 0 and variance 1
+     NU.mul, NU.t, NU.mv, NU.dot        products and the transpose
+     NU.qr(A)                { Q, R } by Gram-Schmidt done twice; NU.lsq(A, b, lam) = the least-squares solution { x, r, ss, C }, C = (A^T A + lam I)^-1
+     NU.chol(A), NU.cholSolve(L, b)     for symmetric positive definite matrices
+     NU.symmetric(A)         eigenvalues l, largest first, and vectors in the columns of V
+     NU.svd(A)               { U, s, V } of a small matrix, U and V as lists of columns, by one-sided Jacobi rotations
+     NU.snapshots(X), NU.dmd(X, G, r, dt), NU.eig(A)      see below
+     NU.pivots(rows, p)      the p rows that a QR factorization with column pivoting of the transpose picks first
+     NU.bands(g, nx, ny, put, level)    the outline of g > level as SVG path data, put(i, j) = a grid point in units of the figure
+     NU.field(g, nx, ny, put, lim)      colored bands of a field, red above zero and blue below, as SVG text */
+const NU = (() => {
+  const { abs, sqrt, hypot, max, min, exp, log, cos, PI } = Math;
+  const random = seed => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const normal = seed => { const r = random(seed); return () => sqrt(-2 * log(1 - r())) * cos(2 * PI * r()); };
+
+  const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+  const mix = (X, w) => { const o = new Float64Array(X[0].length); w.forEach((k, j) => { if (k) { const x = X[j]; for (let i = 0; i < o.length; i++) o[i] += k * x[i]; } }); return o; };
+
+  /* ---------- matrices ---------- */
+  const t = A => A[0].map((_, j) => A.map(r => r[j])), mv = (A, x) => A.map(r => r.reduce((s, v, j) => s + v * x[j], 0)), mul = (A, B) => { const C = t(B); return A.map(r => C.map(c => r.reduce((s, v, j) => s + v * c[j], 0))); };
+  function qr(A) {
+    const n = A[0].length, Q = [], R = Array.from({ length: n }, () => new Array(n).fill(0));
+    t(A).forEach((v, j) => { v = v.slice(); for (let k = 0; k < 2; k++) for (let i = 0; i < j; i++) { const s = dot(Q[i], v); R[i][j] += s; v = v.map((x, q) => x - s * Q[i][q]); } const l = sqrt(dot(v, v)); R[j][j] = l; Q.push(v.map(x => (l ? x / l : 0))); });
+    return { Q, R };                   // Q as a list of columns
+  }
+  const up = (R, b) => { const n = b.length, x = new Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let j = i + 1; j < n; j++) s -= R[i][j] * x[j]; x[i] = s / R[i][i]; } return x; };
+  function lsq(A, b, lam = 0) {        // with lam > 0: ridge regression, as least squares with extra rows
+    const n = A[0].length, I = i => Array.from({ length: n }, (_, j) => +(i === j)), M = lam ? [...A, ...A[0].map((_, i) => I(i).map(v => v * sqrt(lam)))] : A, d = lam ? [...b, ...A[0].map(() => 0)] : b, { Q, R } = qr(M), x = up(R, Q.map(q => dot(q, d)));
+    const r = b.map((v, i) => v - dot(A[i], x)), W = A[0].map((_, i) => up(R, I(i))), C = W.map((_, i) => W.map((__, j) => W.reduce((s, w) => s + w[i] * w[j], 0)));      // columns of R^-1
+    return { x, r, ss: dot(r, r), C };
+  }
+  function chol(A) { const n = A.length, L = A.map(() => new Float64Array(n)); for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) { let s = A[i][j]; for (let k = 0; k < j; k++) s -= L[i][k] * L[j][k]; if (i === j) { if (!(s > 0)) throw new Error('not positive definite'); L[i][i] = sqrt(s); } else L[i][j] = s / L[j][j]; } return L; }
+  const low = (L, b) => { const y = new Float64Array(b.length); for (let i = 0; i < b.length; i++) { let s = b[i]; for (let k = 0; k < i; k++) s -= L[i][k] * y[k]; y[i] = s / L[i][i]; } return y; };
+  const cholSolve = (L, b) => { const n = b.length, x = low(L, b); for (let i = n - 1; i >= 0; i--) { let s = x[i]; for (let k = i + 1; k < n; k++) s -= L[k][i] * x[k]; x[i] = s / L[i][i]; } return x; };
+  function svd(A) {                    // turns pairs of columns until all are at right angles
+    const flip = A.length < A[0].length, U = flip ? A.map(r => Float64Array.from(r)) : t(A).map(r => Float64Array.from(r)), n = U.length, V = U.map((_, i) => Float64Array.from({ length: n }, (_, j) => +(i === j)));
+    for (let turn = 0; turn < 40; turn++) {
+      let off = 0; for (let p = 0; p < n - 1; p++) for (let q = p + 1; q < n; q++) {
+        const a = dot(U[p], U[p]), b = dot(U[q], U[q]), c = dot(U[p], U[q]); if (abs(c) <= 1e-15 * sqrt(a * b) || !c) continue; off = max(off, abs(c) / sqrt(a * b));
+        const z = (b - a) / (2 * c), h = (z < 0 ? -1 : 1) / (abs(z) + sqrt(1 + z * z)), k = 1 / sqrt(1 + h * h), s = h * k; for (const M of [U, V]) { const x = M[p], y = M[q]; for (let i = 0; i < x.length; i++) { const u = x[i], w = y[i]; x[i] = k * u - s * w; y[i] = s * u + k * w; } }
+      }
+      if (off < 1e-14) break;
+    }
+    const s = U.map(u => sqrt(dot(u, u))), o = s.map((_, i) => i).sort((i, j) => s[j] - s[i]), L = o.map(i => U[i].map(x => (s[i] ? x / s[i] : 0))), R = o.map(i => V[i]); return { U: flip ? R : L, s: o.map(i => s[i]), V: flip ? L : R };
+  }
+  function pivots(rows, p) {           // takes the longest row, removes its direction from all others, and so on
+    const M = rows.map(r => Float64Array.from(r)), out = []; for (let k = 0; k < p; k++) { let b = -1, big = -1; M.forEach((r, i) => { const l = dot(r, r); if (l > big && !out.includes(i)) { big = l; b = i; } }); out.push(b); if (big < 1e-20) continue; const q = M[b].map(x => x / sqrt(big)); M.forEach(r => { const s = dot(r, q); for (let j = 0; j < r.length; j++) r[j] -= s * q[j]; }); } return out;
+  }
+
+  /* ---------- eigenvalues ---------- */
+  // Eigenvalues (largest first) and vectors of a symmetric matrix, by Jacobi rotations. A = rows; vectors in the columns of V.
+  function symmetric(A) {
+    const n = A.length, a = A.map(r => Float64Array.from(r)), V = a.map((_, i) => Float64Array.from({ length: n }, (_, j) => +(i === j)));
+    for (let turn = 0; turn < 30; turn++) {
+      let off = 0, all = 0; for (let i = 0; i < n; i++) { all += a[i][i] ** 2; for (let j = 0; j < i; j++) off += a[i][j] ** 2; } if (off <= 1e-30 * all) break;
+      for (let p = 0; p < n - 1; p++) for (let q = p + 1; q < n; q++) {
+        const h = a[p][q]; if (abs(h) < 1e-300) continue; const z = (a[q][q] - a[p][p]) / (2 * h), t = (z < 0 ? -1 : 1) / (abs(z) + sqrt(z * z + 1)), c = 1 / sqrt(t * t + 1), s = t * c, ap = a[p], aq = a[q];
+        for (let k = 0; k < n; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = c * x - s * y; a[k][q] = s * x + c * y; }
+        for (let k = 0; k < n; k++) { const x = ap[k], y = aq[k]; ap[k] = c * x - s * y; aq[k] = s * x + c * y; const v = V[k], u = v[p], w = v[q]; v[p] = c * u - s * w; v[q] = s * u + c * w; }
+      }
+    }
+    const o = a.map((_, i) => i).sort((i, j) => a[j][j] - a[i][i]); return { l: o.map(i => max(0, a[i][i])), V: V.map(r => o.map(i => r[i])) };
+  }
+  const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], over = (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }, less = (a, b) => [a[0] - b[0], a[1] - b[1]];      // complex numbers [re, im]
+  function csolve(A, b) {              // a complex linear system, with row exchanges
+    const n = b.length, m = A.map((r, i) => [...r.map(z => z.slice()), b[i].slice()]);
+    for (let i = 0; i < n; i++) {
+      let p = i; for (let r = i + 1; r < n; r++) if (hypot(...m[r][i]) > hypot(...m[p][i])) p = r; [m[i], m[p]] = [m[p], m[i]]; if (hypot(...m[i][i]) < 1e-300) m[i][i] = [1e-300, 0];
+      for (let r = i + 1; r < n; r++) { const q = over(m[r][i], m[i][i]); if (q[0] || q[1]) for (let c = i; c <= n; c++) m[r][c] = less(m[r][c], cmul(q, m[i][c])); }
+    }
+    const x = []; for (let i = n - 1; i >= 0; i--) { let s = m[i][n]; for (let c = i + 1; c < n; c++) s = less(s, cmul(m[i][c], x[c])); x[i] = over(s, m[i][i]); } return x;
+  }
+  // Eigenvalues of a real square matrix by the QR algorithm with shifts, in complex numbers; the vectors by inverse iteration.
+  function eig(A) {
+    const n = A.length, size = max(1e-300, ...A.map(r => hypot(...r))); let H = A.map(r => r.map(x => [x, 0])), k = n; const out = [];
+    for (let turn = 0; k > 0; turn++) {
+      if (k === 1 || H[k - 1].slice(0, k - 1).reduce((s, z) => s + hypot(...z), 0) < 1e-13 * size) { out.push(H[--k][k]); H = H.slice(0, k).map(r => r.slice(0, k)); turn = 0; continue; }
+      if (turn > 500) throw new Error('eig did not converge');
+      const [a, b, c, d] = [H[k - 2][k - 2], H[k - 2][k - 1], H[k - 1][k - 2], H[k - 1][k - 1]], half = [(a[0] + d[0]) / 2, (a[1] + d[1]) / 2], e = less(cmul(half, half), less(cmul(a, d), cmul(b, c))), R = sqrt(hypot(...e)), th = Math.atan2(e[1], e[0]) / 2, root = [R * cos(th), R * Math.sin(th)], one = [half[0] + root[0], half[1] + root[1]], two = less(half, root);
+      const mu = turn % 11 === 10 ? [d[0] + 0.4 * size * cos(turn), d[1] + 0.4 * size * cos(3 * turn)] : hypot(...less(one, d)) < hypot(...less(two, d)) ? one : two, Q = [], S = H.map((r, i) => r.map((z, j) => (i === j ? less(z, mu) : z)));      // Q = columns, by Gram-Schmidt done twice
+      const Rm = H.map(() => H.map(() => [0, 0]));
+      for (let j = 0; j < k; j++) { let v = S.map(r => r[j]); for (let again = 0; again < 2; again++) for (let i = 0; i < j; i++) { let s = [0, 0]; for (let r = 0; r < k; r++) { const z = cmul([Q[i][r][0], -Q[i][r][1]], v[r]); s[0] += z[0]; s[1] += z[1]; } Rm[i][j] = [Rm[i][j][0] + s[0], Rm[i][j][1] + s[1]]; v = v.map((z, r) => less(z, cmul(s, Q[i][r]))); } let l = hypot(...v.flat()); if (l < 1e-15 * size) { l = 0; v = v.map((_, r) => [+(r === j), 0]); for (let i = 0; i < j; i++) { let s = [0, 0]; for (let r = 0; r < k; r++) { const z = cmul([Q[i][r][0], -Q[i][r][1]], v[r]); s[0] += z[0]; s[1] += z[1]; } v = v.map((z, r) => less(z, cmul(s, Q[i][r]))); } const w = hypot(...v.flat()) || 1; v = v.map(z => [z[0] / w, z[1] / w]); } else v = v.map(z => [z[0] / l, z[1] / l]); Rm[j][j] = [l, 0]; Q.push(v); }
+      H = Rm.map((r, i) => H.map((_, j) => { const s = i === j ? mu.slice() : [0, 0]; for (let q = i; q < k; q++) { const z = cmul(r[q], Q[j][q]); s[0] += z[0]; s[1] += z[1]; } return s; }));
+    }
+    const start = random(5), first = A.map(() => [start() - 0.5, start() - 0.5]);
+    return out.map((l, i) => { const near = [l[0] + 1e-9 * size * (1 + i), l[1] + 0.7e-9 * size * (1 + i)], M = A.map((r, a) => r.map((x, b) => (a === b ? less([x, 0], near) : [x, 0]))); let v = first; for (let j = 0; j < 3; j++) { v = csolve(M, v); const s = hypot(...v.flat()); v = v.map(z => [z[0] / s, z[1] / s]); } return { l, v }; });
+  }
+
+  /* ---------- snapshots ---------- */
+  // Snapshots x_0 ... x_(m-1), arrays of n numbers a time dt apart. SVD of all of them, through the m x m matrix X^T X.
+  function snapshots(X) {
+    const m = X.length, G = X.map(() => new Float64Array(m)); for (let i = 0; i < m; i++) for (let j = 0; j <= i; j++) G[i][j] = G[j][i] = dot(X[i], X[j]);
+    const { l, V } = symmetric(G), s = l.map(sqrt), modes = []; return { G, s, V, U: j => modes[j] || (modes[j] = mix(X, V.map(r => r[j] / s[j]))) };
+  }
+  /* Dynamic mode decomposition: the r x r matrix A = U^T X2 V S^-1 that takes one snapshot to the next in the first r left
+     singular vectors U of X1 = [x_0 ... x_(m-2)], with X2 = [x_1 ... x_(m-1)]. Eigenvalues l and modes U w. The amplitudes b
+     fit all the snapshots by least squares: sum over k of |U^T x_k - W L^k b|^2 is smallest. tls = true: total least squares, which
+     treats errors in X1 and X2 alike (Hemati et al. 2017). */
+  function dmd(X, G, r, dt, tls) {
+    const m = X.length - 1, G1 = G.slice(0, m).map(q => Array.from(q.slice(0, m))); let pick = null;
+    if (tls) { r = min(r, m - 1); const E = symmetric(G1.map((q, i) => q.map((x, j) => x + G[i + 1][j + 1]))).V.map(q => q.slice(0, r)); pick = mul(E, t(E)); }      // onto the r right singular vectors of X1 and X2 together
+    const { l, V } = symmetric(tls ? mul(mul(pick, G1), pick) : G1), s = l.map(sqrt); r = min(r, s.filter(x => x > 1e-7 * s[0]).length);
+    const R = [...Array(r).keys()], C = R.map(j => { const c = V.map(q => q[j] / s[j]); return tls ? mv(pick, c) : c; });      // U = X1 C
+    const A = R.map(i => R.map(j => { let z = 0; for (let p = 0; p < m; p++) { let y = 0; for (let q = 0; q < m; q++) y += G[p][q + 1] * C[j][q]; z += C[i][p] * y; } return z; })), e = eig(A);
+    const c = X.map((_, k) => R.map(i => { let z = 0; for (let p = 0; p < m; p++) z += C[i][p] * G[p][k]; return z; }));      // U^T x_k
+    const M = R.map(() => R.map(() => [0, 0])), h = R.map(() => [0, 0]), pw = e.map(() => [1, 0]), in_ = e.map(p => e.map(q => p.v.reduce((a, z, i) => { const y = cmul([z[0], -z[1]], q.v[i]); return [a[0] + y[0], a[1] + y[1]]; }, [0, 0])));
+    c.forEach(x => { R.forEach(p => { let y = [0, 0]; e[p].v.forEach((z, i) => { y[0] += z[0] * x[i]; y[1] -= z[1] * x[i]; }); const d = [pw[p][0], -pw[p][1]]; y = cmul(d, y); h[p][0] += y[0]; h[p][1] += y[1]; R.forEach(q => { const z = cmul(cmul(d, pw[q]), in_[p][q]); M[p][q][0] += z[0]; M[p][q][1] += z[1]; }); }); e.forEach((q, i) => { pw[i] = cmul(pw[i], q.l); }); });
+    const b = csolve(M, h), basis = R.map(j => null), U = j => basis[j] || (basis[j] = mix(X.slice(0, m), C[j]));
+    const list = e.map((q, i) => ({ l: q.l, v: q.v, b: b[i], a: hypot(...b[i]), grow: log(max(1e-300, hypot(...q.l))) / dt, f: Math.atan2(q.l[1], q.l[0]) / (2 * PI * dt) })).sort((p, q) => +q.a.toPrecision(6) - +p.a.toPrecision(6) || q.f - p.f);
+    return { r, A, list, U, s, at: t => R.map(i => list.reduce((z, q) => { const g = exp(q.grow * t), th = 2 * PI * q.f * t, y = cmul(cmul(q.b, q.v[i]), [g * cos(th), g * Math.sin(th)]); return z + y[0]; }, 0)), mode: (q, part) => mix(R.map(U), q.v.map(z => z[part])) };      // at(t) = the coefficients of the real field in U
+  }
+
+  /* ---------- fields ---------- */
+  function rings(g, nx, ny, level) {   // closed lines around the places where g > level, in grid units; marching squares with a rim of low values
+    const W = nx + 1, val = (i, j) => (i < 0 || j < 0 || i >= nx || j >= ny ? -1e30 : g[j * nx + i]), next = new Map(), id = (a, b, h) => 2 * ((b + 1) * (W + 1) + a + 1) + h;
+    const where = e => { const h = e % 2, q = (e - h) / 2, i = q % (W + 1) - 1, j = Math.floor(q / (W + 1)) - 1, a = val(i, j), b = h ? val(i, j + 1) : val(i + 1, j), s = a < -1e29 ? 1 : b < -1e29 ? 0 : (level - a) / (b - a); return h ? [i, j + s] : [i + s, j]; };
+    for (let j = -1; j < ny; j++) for (let i = -1; i < nx; i++) {
+      const v = [val(i, j), val(i + 1, j), val(i + 1, j + 1), val(i, j + 1)], on = v.map(x => x > level), n = on[0] + on[1] + on[2] + on[3]; if (n === 0 || n === 4) continue;
+      const e = [id(i, j, 0), id(i + 1, j, 1), id(i, j + 1, 0), id(i, j, 1)], out = [], into = []; for (let q = 0; q < 4; q++) { const a = on[q], b = on[(q + 1) % 4]; if (a && !b) out.push(q); else if (!a && b) into.push(q); }
+      if (out.length === 1) next.set(e[out[0]], e[into[0]]); else { const mid = (v[0] + v[1] + v[2] + v[3]) / 4 > level; out.forEach(q => next.set(e[q], e[(q + (mid ? 1 : 3)) % 4])); }
+    }
+    const all = []; while (next.size) { const s = next.keys().next().value; let e = s; const l = []; do { l.push(where(e)); const k = next.get(e); next.delete(e); e = k; } while (e !== s && e != null && next.has(e)); all.push(l); } return all;
+  }
+  const n1 = v => String(+v.toFixed(1)), bands = (g, nx, ny, put, level) => rings(g, nx, ny, level).map(l => 'M' + l.map(q => put(q[0], q[1]).map(n1).join(' ')).join('L') + 'Z').join('');
+  const LEVELS = [0.1, 0.3, 0.5, 0.7, 0.9], SHADE = [16, 36, 56, 78, 100], neg = g => g.map(x => -x);
+  const field = (g, nx, ny, put, lim) => [['comp', g], ['exp', neg(g)]].map(([c, h]) => LEVELS.map((k, i) => { const d = bands(h, nx, ny, put, k * lim); return d && `<path d="${d}" style="fill:color-mix(in srgb,var(--${c}) ${SHADE[i]}%,var(--paper));stroke:none"/>`; }).join('')).join('');
+  // the colors of field and paint from the lowest to the highest, for a key: LEVELS times lim are the borders between them, and no color in the middle
+  const tones = (base = 'paper') => [...LEVELS.map((_, i) => ['exp', SHADE[i]]).reverse(), null, ...LEVELS.map((_, i) => ['comp', SHADE[i]])].map(q => (q ? `color-mix(in srgb,var(--${q[0]}) ${q[1]}%,var(--${base}))` : `var(--${base})`));
+  // the same for a playground: joins the outlines of a level to one line, the ways between them are walked twice and leave no trace
+  function paint(f, g, nx, ny, put, lim) {
+    for (const [c, h] of [['comp', g], ['exp', neg(g)]]) LEVELS.forEach((k, i) => { const line = []; let first = null; rings(h, nx, ny, k * lim).forEach(l => { const p = [...l, l[0]].map(q => put(q[0], q[1])); line.push(...p); if (first) line.push(first); else first = p[0]; }); if (line.length > 3) f.line(line, { c: `color-mix(in srgb,var(--${c}) ${SHADE[i]}%,var(--bg))`, w: 0.1, area: true }); });
+  }
+
+  return { random, normal, t, mv, mul, dot, mix, qr, lsq, chol, low, cholSolve, symmetric, svd, snapshots, eig, csolve, dmd, pivots, rings, bands, field, paint, tones };
+})();
+
+/* The wear of 100 turbofan engines until they failed, and of 100 others that stopped earlier. Used by the section on sequences and its playground. Needs nothing.
+   Simulated by NASA with C-MAPSS, set FD001: A. Saxena and K. Goebel, https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data. Written by tools/make-fleet.py. Credits: THIRD-PARTY.md.
+     FLEET.engines    one Float64Array for each engine: the wear after each flight = first principal component of 14 sensors, each divided by its standard deviation
+     FLEET.test       the same for the test engines, FLEET.left = flights that these had left
+     FLEET.axis       the weights of the 14 sensors, FLEET.sensors their names
+     FLEET.results    errors in flights on the test engines (life counted up to 125): rms = five trainings each; p = predictions of the first one; leak = forests on the mean, or the mean and
+                      the change of 30 flights, [windows held out at random, whole engines held out], first two up to 125, last two up to the end; event = finding a reading in a record;
+                      near = like rms, only the 30 test engines with fewer than 50 flights left; gap = 95% range of the error minus that of the forest, from 4000 draws of test engines with
+                      replacement, [all engines, those with fewer than 50 flights left] */
+const FLEET = (() => {
+  const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/', read = s => Float64Array.from({ length: s.length / 2 }, (_, i) => (ABC.indexOf(s[2 * i]) * 64 + ABC.indexOf(s[2 * i + 1]) - 2048) / 100);
+  const E = ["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","ejgDfCe2effYeFfSeUdgfTeygBeceUejf5e1f2fierejhBfDeOgOfidwfZhwgAesgHfzf7eUfsfvdZfYeif4fHeqgZfhfJgFgYffgkftffengJf0dZgBghgmeYe1fZf1egfzfkfwfnfYf+e1fqfygEese/ezgBfPf3fch4fegOf1fBgjgvgYgggehFfOgKgvgwgNgLhCfwg3gTe2f/guhjfbgSgQfnhqg1gWgohzg0hFgJgZgyiJhlhOhhiYhagjg0hbhGhPhchNhuhVh6hthxh3jShsiaiOiViCg7hjiIjbiihrhxhPidiqhviXilkHjWjJjljCjJizi3kNjhitkjinkXj7kLkEksjelakqkTkojxkmlUlOjol9kQlZllmYldmWlLmmlOl7l7lanUlknUoQmolfn8m1nanmo9nun2p1pupVpVplo+o1oEpGpZoeqKo/qGo2qOp3retDr9sB","d0cwfic3fbbkd9dqdcd+dNckd6dQemekcrd8cndBeeb8ehfJfZeWc9dQdzdoe0dhdIe6e5fDf3c9eVejcwefdoeoe+dmeDdtemdjd7fLePfCdYfAeSeOd2eMeIfue9d9ebeye9fodRe5c8fWeseGfQfvehd3eMeqe4ded5dYfAedevelfSemeoeqgjfbfzfhfYeRdDfyelf0eUfxdkflfhf3hPd9gXhFfthFfufxf3hgfcePfwfefEfZf6fhfGg+gvgVhAfogIg3gWh3gmf6hjf3hNgPiyikivhFjBhCh5hlhsh2jBiRiCigj+iwiajgjzjfiWkzlakrjzldi5l5j9lPj+ldm4lZlSmelkmYm3pum4pRntnrpKoYnupdptqQqvsqsu","gOg1hgfEgtfXhAgYhUhFgMh4hGhhiogkf5hNg5hmgvgXgQgwhxhkgqhRg7g0gQhLfTgvgmgIgdgghZgBh+g2hzibgwg7g1hYhAhfhXgniNiSjdhqhSjAgAhniphhgqh0hWiQg2hri1ilhLg4g4iPgBihhQirgihGikh/hciefrikjAhPg6ivhvi0jFithvjCh6hGibizhTiTi/h6ipiwkFjHj4iqjKjNkJikjGiIidk5kVhujvjaieiuj4jojxjAjwkHkMkJlhlEkVjyivj/lek6kolNk9kbjklplWmclykSlolDlfk1lhmskolRnamAmrl0lplqlwmomVnAmXm8ojnfnNnrmvmNoAqvo8n9o3nkpVoPomoSp4qgrTo2q2qNrcposCpNrkqQrmqIr7t0","fKfofRe9fWgHeneZemfhdueFeHe8fLd7fwfKgcfbfafSevdcf2esc3eld/eoegeIfedifWfGfCfUgHezfSe3gPfieHegfwfXd8e/f5f3f6gOh4gKfZewfrgPfGe0ftgcf7figQfafogqgehhhEgFgAg1g9gLf8gOgng5gSfmgxhDgqhdf8hhhth9f3f8huhUf8hThni+hvjDiCilhAhQjihshvh5jAiMi9i6jBkWkZjZjVjajDi7kJkEickhj/kBlYlemBlbk8kBlgltkumcm/lElml4mymOmgn0men8n8n8ohoroNpAnCm7pmp2qppuqkqcp1rNqOrNsUtO","azZWb2bacmbJbUbTaidMbBbVccbrbLcFcbbmbVb0arbAcea4azb/cScobScXcAbgcqbCcLcmaWc/cKbacUcHb5aEcEczcUcXdIcmclcncFbkcmc7dyc0cWcddVcodedQeRcSdycEczeeeScBdLfRdOd3ezdVbud/eGezeyd1eIe6fXfudPfef+fRfOdbeefzfZhahSguhDfyhTgohYg3f8fzhShHhkh3jyijhbhsi3jLiIjcickxkzjSljkqlrlDkrlNlPlZoYoVnHooo1nQpGo6piq3rbr/r3tCs4","eMfFe8eLdrfFfOfNf8eWexfQdweweheSeFdyeRe2ejeEdpeLendudPfCfAerfGftfwe6dSemeNeqeyf+dydVe+fefZecgReud/ehfDgXehgFejeOd7d2fAfwfSfndxgAf0hhfSgAemfdfhfygDeifwepeufpf2d7fOfGeOgEfsgzeofNgOfCfdfagwgYfVg3eNgje9e2fMfRf+g6fvfYhIfdfjeufOfYgwgIfAfifSfBhDf+f+fngNfGhDfngigkgGhEf2fGhcf0gyfTgkf5gYf0hii4hhgVhZh0hrgViLgng6g1iBhzi9gsiAiag0ixiYhThdiHjJhrg6h7hwiaimi+hchHjujXkHkSj9kTjwjnj1kLjmkBlZjhlhktkrmBk4k3mOmmjWlhmLmJmYmXmSlSnGl/n8nClJoPoAojomnooHpFphojozqVoTqWp1q3q4qMrYr5q9rr","gKgEezgugLeOe+glfYfzecgWfsfbflgefbe3gmglgXggfbfNfHeYeXgggAeefRf4etfLfRezf4gzflfzhWfZhHf+gLiMhugnhXe+gKhHg2gdgBgwgWfxfjgGgaf1hif/f5fdf9gHfIgyhBg8hlhGhSidfagcfLhoeug0f7hzgOhSh1hOiWg1gAhHiAiNgBf4gagpguhxg0hXgMgWglg0grhlhphhhQhchbhxhmithmg+gChviegehpgmjFheh/gMgqjyg1iZiXivhJi5f6hpjOivihjCicipj4j+h6lFiCkHjVjQiljMi+kfkWiQlZkNlGlcjgjfmJlVlOk5kgmumJlGl1mem5mqnLmimkmVnwmUoRmdnSoLoNoOouoAqfqNpwp/pzpTrDpZtC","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","eWdidReHdbdEdhccdcdPf4epdce7eUdSdleAd0eMe4eacrezfMeYeEdrdmd2eFezdVd8eZcPfCetdVeHcAdaeKdFeAe0dKdeeEfLeQctd/gFgIdjevdHc1ebeNe4fweodtdmdte2dtfMepfVeqd9eBd7fQeffzgVeYe8esfWfzf2ePdfgLeqehemf1d3eceffDgWeCf0guf5fDgKg6gngagKfuf+g6fNgdf/fGf6e9fOguhJgog7h+hCgmfuf7ibgfgmhciCiPh1hGiPhHhFiAhxgghkibjFg5hpijjyh8i3iUi5i8kEi9ibiTkKlYkeirjojOkolXkZkhkTk/lxjwl9mOl6l5ljmKnOm8mbmbn9o1nzpBqDpepmpWqOqerYqVqisL","dcd3dlcEbCcrdIeGembVbrcDcmcSdDcJcKcKcmdtcKb0eFbed3dhcPeOdpcgdkebdUcRc+c0c9cCckcLdoebdHgFdPdkd+dQclcpc5c/dAd5d9c1cleHeyeIdteodweIdNeGeNdpdYb4eVgAeDeAeSd/dqeQdNcfgQfgf3fNe3eBdSeIeXeveefterfGgMe/egfKfJeMfbelfLhXgQg0fRe/fbgUf8gChLeugugShjepgbhXhBg3gJhJiAiGhKhjhxg7i2kHiRiQidiUiwiYi8jBi6jakFi6iqkVkAkMkWkEknlxlgk6nOlxlmm6mKmTmSmOnkoMoNoCo+mInPoGonp5paqGphqsqlqZrSp2r5","eufjdieReOfVe/eKfeemeRfXelfVdvfIfEdYexeDeigbfbfVeleNdzeeeyeZf5fDe/fuedfmgQeQf/hhghfnfPfyhDeIfFe5ejgievfSe7ejfggnfTgDggfZhBhCfjf3e3fgh9ewf8hLfViPf6fofVgMhohzf1h9gqgsiLgAhwhchahuhrgRg2hOgmiLiYiehriYhihghujxiQjTiWjXhQhmivjdkCl9kMkIjBkgjZkAjLjAk8lFmgkBmIk8lHlPmLlamAmXmtoWnym2mfonmFobmjmvnrotocovqTokpYo+qEqCphqmrpq8qssp","cxdTdwdbdjdDc7eJdYdWd5egd5faeLereOfAdmetfJeidneqdif3eVdDe3dveceTeEdEeNdDeCfbdddTeUeNeUf/ekdbdreGeKdseadjehfMhLfLftefgee8gEfKe6fAfVecgQfyfxeWhHgxfOd0hSfPfRewfQfgfXfJhDezfFgQgGgTg8hbffgogog6hMgfhSgiiTgWf5iFimfnhaichCgMhdiHg+iaiNhnjaiHiAkQiOjgiIiUi4ihkakejJjeiajDjEkvlHkXlljTlCjwlsmXlgmVmslZnKm9lhnQnmnTnYohnBnYpfoYpVnzo7nwqUpYqBrZq6qZsJrarJsg","e8dTfteseze1eifad5gJfAh5fXfgfye2drfNgTevfTgtelfVfihFfQfbfBfjfuffejepdtfPfSglfNfCeze3f1dhgEezgiffhGhOgJf0eze9eXeugogPe5hFfFe5fGfhgCgTfFgCgIf/ecfffChBfzghgqgPggf1f9eYgMgogYgteSgOgAfdfQf5gAgihkfsgThYh9gFgpfJiBhSi9gZgWfugme/gwg6fQhHgpglgvhFh0g4h0gRgihNgPiWh5hBhLh3hAh4iVhuipimh6jRiPiliUjzkdgrkdk0kZjhi8jJkOkkkbj8ljlDkakpkHj3kblKkRkqmXmHksmtmWl5lSmPmpoMm0oCmroVoam+m3oAnbnmquoKqIpJqgsaptsTr8t1","f4fHfBfCfNf2gbfffVelfIgfgYffe+e/fhdve2fcf0e2ere0fjgah0gAfmgmflfgghggf+f1gJhAfhgnfwgxhXhbgTg9hThXgNgjhufMftgig8ijg1g5gsg3iegEhugXhciiiQimjMh3hQhPi2hEi2iZijiYhmirjEjcjgj9isjtkxhujPkujqkukNj4jCldj/kIkDj8kSmYmAltlIm4lEkunWn0mtoxnSonobp8pMrCpvqtrEpzpcq4skrmsusg","hkgmhUfVhQfkf9hPhwgbhFgQhQfThYhSgQgPgehAgNhihhhVgKhmgOgngGfPg6gogLhngVicfQgshwh4gtgXgvhvgoiMhviqfIg8hBiWhLhIgofegEgMiIg+hsgwhog5hjgxfIhXhCf2g6hEhEh+hKiah6hBgXg6ihiIimiHhhhxjLhSiHiUjAipiZgekChGhrjFiKi/iNjQiQgliLjSikj/ibivigiGhvjqhnkHjXjYjojhh+jdjikOiulaipkTkikQlOj+kzioj+jujFlRiplWlYksk5mDlAk6kMmJkelik5lplynNminLlynMnSnImroOk2nGm6omn5oloKnfoookpIpBotpApTqVpUq7pqsPqpqTrZsHrltJ","ara0bAapZRbLZ+baaDZNaVaNaLbXaLbybeaBaDbjbFZ9anaXboZ7bZauasaPayb4bEbca6bEZ2bDaKa2ZzbIZXZRZraiagbsccbBbCaeb0abbJa5bdcKaobhaNbcb3cRbKbSbzcgbNbsaNaWcLcNdBb5bFaucWbwaeb4cSbCb7babQacbNb7bwbbc2bEctcrc8cUbgeSckdXcwafc5cmcEckdCchbVcydsckbTcvcSd0dDcJdgc7eTegdgdSdneic2d2dlfSdgcge/eVdNeBewfcdPeQeQdWfCfJgAfsfThLeYgEgcfFfYfqfbgngXgighhRgQgwgfg0gaiyiFgzf/iDgiioiBhyiFhoh+iTisjciGlGjmjJk8k5l3illslekfldlllTl2lzmMltm6mxm6njn3njn6pAoxp0qrq7sGs8sKr3","bJaIdObNcebVZoa7cfcgcScWbxaZcObqb5cHbhcMbBbZbrcmdHcxbzcHbPbsbccmczcQbVcAc7bidldBbEbNbxbgdGb0cUa0cGdub9cgakcAcfbwdtclcHb2cXc4c9cicPcldcb/b5dzcsdLd3e5dccebnc6dSdbdudneodBcidhc9dneIdHdSckeMe8efdfdlelcreTcsezeAdkdWd5e4fCfKeVfMfPfpeWfFf+fufKfSfye/f1hXenfheVeqgVgogPfkhRg0hagShGgag5gRgihXgiififhcivg7hRhvkQiohQjRhQjdjLiQkChqjhjlkMjRk8kQkDlEjUlklTlDljmelQluldminynsnGppnanWnCnjoXoOo1pbp3rDnosGqyqmqz","aPZBaHaEZKaRaMaUbAanZaZVaAYXaXZ5ZQZjZFaFbSZ2YuakZeaYasZWZ1YtZVaCbVZtZ6ZvaKa9ZYa1Zdb7a3aJY1bMaibKbBacbXZXbOawbpb6Yka+bYaXZ7b0aWayaybRara+bicRa5bEarcXbGb4bfbgcrbSaTa+bfbmcRcSagcybTara9csbxcCbUbwbFbycMbwancvbHbZdPdzbYctc2cadsdAfPdDdocvfLbhchchd4cvd0eKcJcQf6dLeBeAeteFd3dDfMewfhgFeifxe2fHfiepeHfGgCfDfEfXgkfvfmgIhwgogefahKg9gSg0i3hbhUiIhuj6kVj7j4jKjykUjNkRkxjpjJkUlNlWlimRm6nMlHnununApRnUozownpnvoWpxpcpQrSqJreqgsYrnsl","a3brb2biZnaIbJZaaYbdbzZwZraEagbGZjbWbcZCaccVcDZdaubQbLbMa3YpbKbFa9aMaabba1azatZubgb0bobVaVblckZnasaTboaxaPb1cSa+ZIbIbCbGaqa0blafaobkb8bscHa3apbqcnZWbEa+b0bvcIb0cfc5arbscFdJcccRcDcjdIdMcFc0dtc8cmfDd3bob/eVcqeJdeerdxezdWc9eRcxeEdxdgdteYeqdJdyd/d+doflemdjfQebe/fmfHeWfmf1hTfwfugLhvg4fkhCgQhxhQiPfdg4hxh2hukRh3hohmh1i1ivkwiOjFkakSjokJk0lMkrlXlNltmWmumulJnIl8nfnlounvpjncpcphokqjqqplrGqxsJ","Y4YqYtZpaKYsbOYpZeZWZSZ0ZDYeaaY2Z2bLYsaNZeZeaebRZnZeYqZtY5ZbbHarZHZWaMZNanZeZ3ZdaKZuYQa6bHcaZGZ1bNabbEaObiaMbFatbTagbCbCZWcTYybBcKbBaPbPa/bUbUcoaTaobabLcxZ6bgb9bpc1cSb3a/c/cmclbodEeDcEcabdctcae2ejeYfSfNd2dkeHelf2doe9efeqeUeXfUgVfHgTfxhnfxgCf5g5iKgkg9hrhGiDjFiGirihjTjljjjvkXkhmemQmLnHkfleoJngnVoaonpen5oLpMpurEqQsLsv","azZDZkZCZQZuZYa3XfZeaJZ6Y1Z+aTYpZQbBZlYpbOZ+YtafYnaIaBYjZdZNZyZnZjY6ZLZoZNaJacZWagZqYsaCYbaLaqZaazatZ4ZdZRbAZWZwYmZPaVaLZ+ZZY7YEakaBbPYUaUZlaqahbCbiZqZQZeY7a2aVbPZtbVbLZjamZ0aEaGaAbWavapavZdaIa3aoa5aNacZwbAZybKcObra7cCbiaQceahaybrbXbhdEcYcCcccnczbrb0cJa+bXcTcNbcc3bzcLbqb6bmbnbTbocedCbNcEdcdGdnbsd/cpdRehcZdVe/dEdXdocUdkdgdieIeWd+d1ezcIf1cOb3fOe5gDeafrd8fHfKgJfDfdgOfzf9fLg3frhpflf1gfgmgFiBfzhWhsgsiVh2hHjQhdhUhghwhnizkAiEitjsh/iwjokTlXk7kpkbj6jGkQlxkFmJlalHmBmAlTmKnCncmmlhnNn1oAm0oQpZoopXpmpdqiqIqhrbrgsqrTrqtc","ZpYyX4VjZaYaa6XhZXaxY9Z0Z0ZFZsZHYYYlZBZ6ahaTa9Y+ZGZwYsZ0ZGYhaVaqa1ZhZ8Z/ZpYnacZYaIaCaFZQZwbJaIalaNabZ/alZ5bKZmZaaIa+YqYwaTa4ceaMZgaLZDZ6Z+anZUbVZ4Zyb1ambAa1adZLaqaNa7cAbFZ6anbJbhayaxa8a4b6bTaAbTbEcobEarbFctcPdEaxbybmdMatdybwcAczcAcqcdcpcZdXcAb4c9drdUdTbecycsdVd1c6dTcMfOdfe2ehcqdJdrdGeAexeEegfcdvdjejfZe0gjg6fjfYfQiigdepfRg+hMiLhChDg6gdivh7h0iJiHjriQiFg4iUjFjmj3iWkej+krkSjTj2kikhk+mOl1nNkanAnGmWnWoumRn6nwo3o7oArIp7plqcqZqHrdq+","acanZJbOcXa5Z6ZzaSYvadZ3ajZ6aCZlZ+aJaTZ/ZiawaEbMYvaSaZacZQaSaKaaa7Zxa2ahaEa7awZea+aQbPZcbqaXbZZ0Z/adZ6ZacEaCagZqbFaaaraJbeaEZ9ZsZkZYbRZFZdazbdakataBbJbPbOZqbaZCZobubOaoataralbKadaQcQZ4aXbXaMcCZzb8c7aYauaybqa6bpa7bdcla0c1Z3blcCblavbdcCcMaubcb3a0bqbFaeasbnbhbcbcb9bjchcgbmb6b6cYcQcEblZUbxbycBcecybqcWdGdpcVcnb5egdgeqdycvd9cieMebePfCelcxdXe7eDgPdoe+d5e/euf2eIeKe8f9dwfcfSf8d1gTfbf7ekf+hPf+hsggh2idg3iChBh4gpiTjniNj0jajbk0kMlEkQk7lPm0mdmvlUnomSnonsocoLodoJpmphqTrhxY","fAe8gcfbf2edd9emfsebdidrdzeggDd+fRgEeGfreZfYetfyeQdvfQdnfwefe4gcgTe/eufDfWe2e8f2fMfWeFfSf+gCg9fcfLereseJfUgSfGgdfpfsesf4glhFgaf7f+g+eSgIe9fHg0fTe7g/fWfPeQgXgbf8hdgWhogAgKfOfvgjepf3f4ftgQh4fvf3hVhVhHf1glhYh+f+hWgigehSgEiLguf4iVhShUg1hkh3f9hXiCgzhqgwhphsffhPfZg+i0jkhsh8jZivhhhBifhyhQihh5h4jVi6hel2jVhXjYjcixiRjqijkUlKk3kejhlNl6lBj/k0kekxk3kXkwlJlflol+memVmclwk3kyoRmJmimenGmZnImYnFnumjn5oQqsmwplpcoLpen6pmqMqJpIrdrJpBqqpqsWp/rxrxsj","cecIbqc2cmcOcFcscQcicpdIc+cXbSc1eNbtcycjcrdAcnb0dUcidMdXcfdidAcwdSdRc/cpdndAdLdPcVayeJc8bFcXd2dKegdCdKcTeQcueMdtdkcrc8dmc9fCePdedndofReFcDeAcydFeMdbdGfKc1drdYdbdgdYfnfFePe/eqeierfvexeUeofifkgIe/f0emfYfpfVgWd+epgDfQc+gufdfEgCfie0e3gQhedlgSeTghgZfXhIgygBgZhBiSiEgiiDgfgph4iMg+kShnhAgIjmhVifgWhQi5g+hOjMh9jIiTjYiEjWkekjkSkAjolCjfkilbkykUmOlFl9l1kWl3m5lnm+lZmRn8oVojnhn4ohoRn6oTpsquqcpgoWrWrFsBqpr/ra","alaAacZXZrZ1ZtYEZGYpakZzZbaLapadZQZ2Zrb7ZmYZaLahZKaKahZvZwaBa9b3aaYtaOaUacZDZcaQbWY1YxaEa8ZAaEZ9Z1afZUYEaUZjZsaDacZDZsaabAa9Z/cQZmZObCalaXZzavaSala9ZqZVZkZ9apceaNa7btbXacbdbjagaXbEa0cZaKazZxbGabcXaZY3bVbVazcRcFatcVcFbLbMacb+bda+bscVbIbEalcUaybtcGcsb7bSbOcPdkciclb/bJcHcYbka7cEc1dGbXcTbkdBdKdSdldmdHdZc0dnb3evefefd7fZe5d8dQfPd5ejedeneidoefgwhDfTf+fXfSgTg4f3gxg4gthQhehUitiVhyiiiXjUiNjBjmknlRjdkSlRkFkCmdlunAnGmLn1nopQo8p+t0ugxV","egexd9e3dUdle3fdesfMeRfFd7fEcYfPfDf+ereyfIdsfjdycte0f6cxeDfAePfteDe5emfBe0fceJeLfRfAdadwe7e7fle0f4d+e6fOe/eweaetfUfCfceXe6fAfTeQdKflgAeXfjfpgOf/fgfSe4efflfIeBdteLfwfPfzf+gCg8fdhFfPflgdgngYhOgOgygUfdgvfyfkfWhEe1hZhpgZi9gOhdhGeYhLevgCg9hphcgdiGgxgygfgMhShShXgfiOgkjBhHhqiTijgvhahVieiGgxiajdiMgjhJhrjBiPjJiOksjNjWi/joiyiDkGkQj8j+kgkpjLiklWmilokRkHlylXmNmQl1lxlPmGlUmanHnJmhokm4m/nXm0mapCpOnuoGpInmoup2obpnoyqpo4qHrWrTpZs5sksGq5sL","eFdDbQc3cVc2cncJcNcMbUbPc8cxbXb8dKd+c0c8cQdIc8fKdNcHcnd9cJcrcadXcmc0chcqdPcJdxcvclcndbeBaudodScIerbhdHd9etcqdveAcnewdzeSeueRd9dSc1eceOcJeieQfEfAebfFdGeYeXehciesdydReKeUd2eOd5e+eKehdjfFeDeDfAfRcse5eoe7d8e0emfBeyeSeNgffEere2ekfpgmecerfsdlfgergfe+h4hKgdfVf2fVf+gifqhPgIhrf4hvgSfhgEhRhSidhyf6gkiLgJiah7h0jhhfidjQinjEjJhiiajKjYjykAlfjIj8kAlFmKlSkgloldlIkukolililvmmnrm0oGofntpMo8pLrpqPqkrbserIsD","Z/aHZwaCYpZ8Z5ZDZfaCaCaaZ0ZbYUYZZNZVYNaeZ2aJZiaFalaKZbYcbdaRauanYqZjX8aMYsZ6ZtZ3ZqYAZtZvYvamYQbbZbYoZDZdZnZparZSYfaqbgZQaDY7ZlYgaFa4bAbRZ4b5a+a+bKaba2aXZcaMbRavX8aBaPZ9bRY3YGdAa0asanZyamZ3ZabQbjbwc0amagboZ3bAa7ala7b6a3aXcXcaaPaeaba8aDbDaEZjcPbCa0bPcFbjcCalcca6dObvcbbtb2cddjc3cIcBa/c+cVcxcUcrb5b7b+cZcecRcZcuc/cPeMdqcrdCeUc+cpdRdFdqdRd+d+eBdJdEerd+f3dbdqdvdTeBebeTgNfKe0hcexeYduglfMfMf3fvgRfngBgZf1f9ifgPg4gEgVgmhviTiFhhiUjRijjsiVitjsi2hdiZjbj6jVjXj5kzlCi+kck5k5lJkpnDlTlBmEnCmhnJmMnfmXpWoZnMoJo4q0pKpXq4qZqyrEqpr6","dXdodYeZdGe6dEdqesd+doeWe9effBfeeMdhdaetdBfdeOdJdjeSerfoe1c6eRdqe2d6eIebdce6d4c7fvd5etcyeId4dqdIdse/d/dVeVftfCfXeQeXd2eheRereqd/emdUdsdefPd+gxegd2gTgCefebeGdNejeqc/fmfidrgGeNeydnf0dheleod5fmfJfJfyfdfffJeHdqe+efg3dkgVemgce3fSfbfGeVfXfDfJe+fWgTf2fAflfUfMgVeUg2hKfogahOgMgHgvf2hPf2hdgJfThkgJh/iVgyiHhYhLhphwinhBiBjkjchziqi/ifjJjhjVkJlMjDjkj0kIkHlCmylgkolamMmEnnoupmniozowoIqKpGppqhtPo3rTrz","evh0f+fPf0gGgwhIgpgBfdgYfvfOfIhXf5hXgIgRgSfZhCf3fUgxhMgKe8fAhcgZg7grfIeqhDg3fkf+eugEesfJfrfPgfgJhWhugGfwe6gpgQgdethpfIf8g7gphEgMgQhTgnewfLeef/gdg2hjgnfwg7gMhcgagZhFiMfygXhDf5hIgSgQgjfvfWgzgVhJhFfkgvgbgggig6i+gRgrgwgvhPg3gogPflgVhih8h1gWfehGhHgBhzewhJjPgOfyhghchsgdh5h2gJgHhNiXgKh8gjhWhdhtgdidgRhnitgoifhEitiEi1hxh6h0hOgwiziohngehNi/jLiujHiJiTibiviXiti3ijjciEjGg9jwjciNiqiQiliNjdjTiakwipjxjkh4iwjui9iZihiujvk9kVjpkuiRi9i6kHkjj6lTkekKkwjpmXkHlhlqk+kfl0lHm2lwlxmhmJnDmqnblunAmlmFnQmymboNn7mfmimjnhoMoVohoFnwl5pdoLpKp2o2nqpPp7pyp3pioyp/p6qGq1q6rvqtrUqRr8","c6bodGcyexbYa7cfcucYcBcdb+c/c8bMb/c8dpb5cRb0cqcJdYbDbydibic8czcsbRdFcOdlc5bjc1cGducLddbsdncbeEdtcvdIcTc3eVdpbJdSeJexegebfGe6dweIe4d7evecemdodsdcgffKfAhldefsfPfwgPfEdreRgFfofEgmgfgWg1hBgggoeMhdizhRgFiKhpjiiZjFicjVjRjik8jhjMj5kvkCkgj3kHlYmNm4nZnDpEnFoPnnoGnuoJpVpmrSqcrwsGtLtC","bNbqbncLcva6dvcIbbazdFcmcubWcHcgdCb4b2blb1esb6dcdHdDcZbGeYcWdrbHbWbudEdXckcqc6dndhc9dweBb5eLcEdHc9cvb2cgdicmchdpcpeUePdUdmdCezc+dDdnd+eldXd1dne7cmd3d1eqd4fZdZgCegfOete8fGfXf7eNeJgCf2f/e6grg4fxfLhCgdfvghgRi3gigNhSiOhvhDi4iNjejCibifivj3jOjqj5iPjmjnlbk6kTkplolHmRl5namul3n1pXo8oPpTqIn+qYpvr+sqq4rr","YxXkZrYxZNYfYgYTXjYsZHZRYhX0YPaAZnZDYhYVYLYuYPYjYkZVZaYiazYPZfX6ZBZBYVYbZqY1aGYwYLZJY5a2X3ZIZxZsZNZCZSYJZlZDY0YpYpZHXkXnZrZBYxY7ZkZsZXZuaNZcZdaHaZY8aLaFcVa/Y9abaNa3ZjaUZraYaEa3bYbRbcaOZtbKafasZyaIbiaxbAawaPbDaIazbjbYZZbaazbBY+bDZ5ambLb5bma4YfbibHb9cJb9ata7c1ccc4bVa7cbb+dIbNdSaZc6dId/bddWccdBdhcWcnctdCdsdsczeQfMeJeQf/dld0dDfad5d/fxfve0gIgngsg/ekf6hjgAfag2gVgzg5g2f2iqhIhEh8hchmiri3hyjti2itjuj+hciqkSj/k6lHi5kUkKnOlokLmdmOk1m+munZm5mUopofpZnqpjpMpuqzpaqbrAsTsNra","dve5ejfJeReXdOdMc4d6dof8d5eDchefcbdaczfLe1esc1eYeieEexeYe8eqdFdkbmegckehewecerefeHeQd/fLdmd9fJffeueueLfgfEdWdWdeefe5eaekeje/eafQgUgLgHfGe/fNeigdfOeKekdIgqe/fDgBgvfVf0eEfLerfZe/ghfFfwgueTgIgBftgzg+gzf4grgPgOhpf6gEfIf9gQfDgxhbgjhufuhThXinhPh2hEg0h/i7h8h/h5iMiYkGi7jtkTjWiwkcjDiGi3kgkOkUkJkSkflwlrkAl4l8mvmSmUnAmRmboyoEoSojpfoupwqCpcpPqZqSqLqkrusl","XqYYYVYRaHY9YUYMYrVeYmZHatX1YZYgYcXTXXZgYSYFYeXAXkZ2ZFXvYtZWZAZdX4Y2ZYXaZuYaYZY8Y4YiYFYUZSZIZ9ZgYTYvY/YnZIZyZDbOaHakZpZAZ6acZEXwY9Y/aBZ5biYLafZoajZ0aYatZ0bKZpbLaEagZvbsbMa/afaLaratbybBZ5bNa7ambVaFZkaGcmaybqb1a1blbWbgbYa9dYbObjcicVb4dsdvdwdLcadMdUbqdoeceXdle4dgfndjdZdwgafzf3hVggf4flfUgafdg0fUgAhWg1isgbiihCi5ini4kih+khjsj6i+kwlHmok2lalJmZmzn7nJn6pQowqpnooMp3rGp/smrCq4r+","fufdf8gdgLgKgCgRfUgjhcgLhmgJgeg5e/gafchYhSgFfpghf4gdhifnh7gXhjfqfcg9gKeghPgZiDglgKgphdggfdiCgrf/gIe5hFgdg5gejfh0gxh0htgniMgYiNiNgihdg9fuhkhZfujRg1iCh4ijg2gnhJhuhchQgmhZhpiHiSg9hKifilh4igjAioi4jIg2kYjAjDhdi8h1hwi9hmhzjUh+j4j1iojbiUi3kIkQjUjAi1j+iKkJkclrk1mBjpkIk6kzj+mDkmkqkplvmskLk7lFoUkFlmnEnznYmAlqoNmUnkmjmjl4nCnCnsouoUnupFqloHpSpDqLqQrfpgqvqVrTrzqkpzp7rvr0","cpdSe8b/fSfGeSeueHdhc3eVdCeEeHetdOgJegc2dQd+e7dndQepd0eec4eVeUemdffAeKfbdGfId4eUeLeKeWdPeMgCdPc6eYfTerdSeud/dofQe0fEdgffengWfvfCebf8ebc0erfjeJeZdzfwfVfJc/eteTeehDgleUe+e6fBfbfeffeEf4fIe3dhe2d4gfhggaghfFfchafmg4g4gJgygQiSg/iKg3fwiXhAhWgth0gviKhpg/hfiJjBiDiYhihHgGhrg/iqi8ili4jcj+jRjFkSi3lSj7kSk0kWkqkSkimXj5lSlKnHnQlsmwmBmJnzodm+oup6papXp8qzq3r6tJq7","c9dSdedPdhdxd9d4d9eMc3cweCdhc0c4c2dcdReHeXfLeMdZd+cye/eje3ezdveIdgdWeSdDcqded3dhdseHdoerelckdFeWecdEeWd2ede5bldgeSfScxd9d0cedddbeLfLc4dEdWfvd8d1dcejddfEfKezc+dzcwdydXd7e8d6e8ebeVf1dlf4eReJfgd9dofNeGdwe/dleWeye4gLfQfxgQeygBeEeedbdfgVeVfNeneBdcf8fYeFe8gPf0ftfHfgf/fueAe8fhfhd3dxflf7fAfAe+f9eOenfKgFevgGfBgJgBhJfShPgVf8fngKgXhNgTfSfXfpgHgTgpgAidhMgIhdhXg9iCgnh0hchohVgygbihhVhPgChpg8gfjEgohJkMg0gciXiqh+hci0hKifhqj+iViRjZidi7hVihhOjwkfkiixkXkgj1kKjJkMlblKkukSlllYlYjynFlPljkOmMl0kVn9kol9jllAmanAlnmgmRlSmkolnYnknynGpFnhoEomoyoIn8otoApZpdpwpJo4rGqKq0pqprqHrrrorRsOrjr4sW","ZuYoY0bGaKZhaxZUajbqaAZYZAbyaIaGZxZZYZZaaaalb1alZQYraLaUZlacambEZfatZxa+ZMcCZ9ZSaZbMcWZIZrbiZAbRaxaEaOaFa4bHbbaWcZaca0bgaXbTaPasbQcvbaa1a8bcdbb8aKcFb9beb5b8cqbdcBducRbVcCcOdGcdcUbnbveGcxcrdjcRd4dFfFc/dVfDdVeMeGfrf8fNhVe4epfIgYgEgsgpgQhcgbg3h5hCjRiKiJiajrhlh7kWkHkUi5mCl9lnlBmPnxm9m4nwoUoLo4oNqCpirWqNrYqtrQ","gFh5hShFhPhWgHiEgag+g/hchRhihYhwgsgXgHfyhCfphBeah2f9hHf3gNg6f4fLfVhShjflg8hsgzhbgvgFgrgrh7g0hMhBhvfmhSgGishQhUhOhjgggrgqiof6hyg2hrgagnhXjzi9ighthjg7hzi7iqgTiHizhEiXh8iFgzisjNhgiMhphjivijhDiJipjXjakUiFh0jIhQich+i3h1khiWiQikjHjFh1juj9g7j8kAk4jNhojQk5jYj4kvjvieiwjFkFlNkRj8i4jUjPkFjKkYjakzlpjKlmlNkPj5ldlYlnlUk5lZlgmAmXmBmIlamXmbnvm1mgnPnqm9n8nynJngl7ndnDo4njnpoeouohpZoxobn8pNo3qKqgqhrMpTqtqdqnrJqIrUqsrwsG","cWc4dQcNcLeUcjcZcicbcBcJdCdqdbcRcudhbOdNcPcfeQa1b5d1dydZcLd8c6elb+c0d5eicycZb6clcVb9b/cUcidydveccKeebud8d5dldJeTdJeEeNeIb4eLdJdoeQcgeCcVcpeBdldKd+eFdYdpdVdfdtd9cxe1dSdYe3cudccZdydIcreGeAcNdscnc9cweRdUc6eldkdldrdEeieneyd8dFfIelc1eReKdPdze/eweye0eHfLdmegfLfIgDedd4f3gVdVemdZdqfUcuehfFe1dweLeSgzfWfLgBd8d2ftfLeaeTfrfPe9eMfifYeCeCeSeLgRfZe/fZg2dwfhfqgqecgEdqgVfLfPgffuftgdiWf/gNeohcgJgMiGfghCgbfKhRewhWgug7fzfthNglhmhDggiEgKiFhxhrgbiFhshXhwi0hkiCfviKiqhvhgiUiqi8imhCibiyi3iriGiVjEi2jfkzlTjfiPj/h4kTibkEjxkMi5jgkCj9kMjtlTlYkxlUmKmFl4jtkQmbmXkblNmLlcmvmqmundmsm8mrpHmim1o1oEmvoJoFn/m4mDoPoaohponwpbq7phpQqRqkoLqGrBqGp8ppq7ruqWqirBra","fceVfUeleJeYeuc9fAdoeOeQd2dje3dSeQcreFemetedekeIeEeldJc6eFeKd+dMcmfPejfJdmead6eleYc9dxfreafweQdCeudVeefGdnftePeefHeXfNeeenf6gqeTfDfNfifqfDdAfGevgKf6gRfefHfGe7fEe1fKfAhRe3gcf1f+f8f2f0hbdheLf1ewf3fYesfagKgUf6g0ftfyfzg5gJgsgpgufbhIhCgee/hBf/gPgygqfajshbgVhPhMhrgigzg8g5hCiOivibichahDgYgajdiSidj7gxjDiHjKjKjdhtjoipkHjAkPisk7j5k1jykJkNk7lfkbljlZlWj2kxmJlum2l4mrnHmYoBmuoynwn1nnoHp6ogoTptoFogrEqTq+rHstr7","bWbScUcFcLapabbdbQc/dWdrcPdObscLaxcScBbrcGbTb2cqbydQbSa5bMcLb5cMbPePcBbIbha/cuaHbjcgddcfdcbNbJaaa7c6dfcbcuc/cJbJeyb0c9dadkbycEbHb4cZcGcdb7dcb5cVc9c3bdb6bQcIb0b0cncKcHc1decsdrbjdxbldscqeAbseTcPb/c/bvdac8dgewc+dBdocBc1cjc0c8eddTc4eRcWbrcweQdBdHb8cydBeTeUcCcfdHd5excmeZcmcsdwckcVcwfqeteGdCebcQd0dudle7eTdKeifWcxeed5eGd+eneMexdnejeTeNeEeZded7dQfteXdheNc1e1eDeaeWeXemdvekdZeJeRfof7e9d4fegFeje/dkdpflhlfqfTeHeif3fifadpfhgqftfhfCfufFgIgwfOgIfHfEf/f8e8g/eje3fcebeqgYeUhmfgf3f1hgfefOecf+h+guhDgLfzgEiUhBgIfqgUgXh6iUh6hBhSiWhnirgwgwhahmiJhog9i+hjhgjtiOi8hviHiqjUjjiFjIh2iJiDili5jqjwjVlOiAi6kSjvkAlZjckdj+kTlOkfjmlAljlHjdlVjWkqlWkalSn6mpmAnDlglElumKmznGmlnkoElxobnLmom+oPmloyn3pTm2pAnvpNoHqSpPo3poptrPp6pYqjpHqxqpphqMrqqArIsGrkrisHrZsb","eVgEdZeObjcudcdDeTb4dzd8ewdIeBdgfbd/eAcCcud3eldoeTdtdofqdNdqcsd1fCdseMc7dzeifGd4eVdIdfdSewd+fpeZeOecfAfCdefBdwflfOgzdsewdufUeaf8dofUe6f0fMgafVgegsfqfkfWgFfkemeiggg6fZgegOfTgOg2gAhxg4iYiJhehnitiNjhiXinizifjtjbihiGj6j0jyk4jPlMl5lOmCksmGkTmKmfn6monBoboQnHnpoSo5qbo8qfq3sSqFtLrE","d2fOd5efdVefdgfochfEfafBeRe4eoctf5fSc3c1d8dkfFfDf6e9fCgufkdtfNf3eVeReQete2eTeWe/fXfAfUdnf+eIffeye3ecfMgTeweOfbfJfKd8e8fJeIfCfLd8e4fBd8d/fsdOevgWfofvfugNeMfHfIfvgffSgbgFgTgHfBfrffe7glfjhJf8fKfOfffqfZeafQfMgCfdgPfagyftf7gEfUfLgKgYg8gif6gLf4fUhegKhHgzhRhbhjiagbfjfCf9iigTiNhXhsiLhPgMhefdi8gXguiEjGi0hghsg5irh1iIjkiFhcjAigkujEiGjehujfjdkDj/iojllOjHlYkSlKkykokulQmxk0nEmVkblylHlom0mZl6oRnBmJnWnBpBnynbo6pQqVp3qIpHpsrFrSsZ","cjc+cycWcCdLcZdmb2cacgdfcabbcBccdia4b7cicccZbxcpbwdKbEbwdfc7cib0c5cPbcc0dGbtcSb2bjcicBdTdzcybJdHdhcAbhcXdBddc0cud5drdddddedJcTcYdkdHbmdRcJctdnc6ebcOc+c5d/dpeZcpcAejdRcycAc1dAfMd0dKdferdidcdDgVdwd6euehfBeVeNd8fAeDdgfJeEd6fReadhfVeRdufJd8fmdueEf5fVfLeRfjgJfgfIhWeXfchEgEhgfsgogbgphxf+guhrgmgNg8gHf3hLfRhuhzhvhcheh8iNh1jciijijIhwjkjOi3jelCjujUhmi+kdjaldkImml6k8ljlVkSldlhkykUmnm9mwklnol3mLndn4pdn/n1pYpbohpLqJqZpEqZtpo6sTrQrurfr7","gkhHf6hDgshPglfhfSgZgzgXhef6gkgpfbhqiGfnf3fhfrgmgEfdgYgog0gIf7fsflftf5gNhUhsgJgSgjgegHg0hCgShJhbfRgDgdgOiUh6h6hmimgmhYh3gjiogphYjBhPgqg5fZgYgogLhriohhiEiYhahIf1hAhUhkhJiHgMiDhsh8iChpihhNjRgXiFhdhgh1i7jLgqimh7i/i5hfhJiAiciWhainjNi0iijHhTjgjvjAigjQhrikiRjgikkWiYjak7kcjYjijUlBiPjMk+ivldjskZj9jujpj7j7jikmjhlskXlLlllUlLkokimLk+mTlYkIlnlsl+n0m+nHoWk+n6nYnBnCnjn+ndn4m4oModnUnDoAnznloeoToFp4pUojpepLpgpmrTpgrWqBqpqWrMresbrHrQtKrXrg","ZMcJa0axbObOb0b+cZbBcRbFcHcJb3a9cYagaDbkcRcAbBaPaJdhaHaQa3a2a0cubdb4b/bobzbjb2cNb0aSbzcNbKaPcRcDcDbodDb2dLbYbTa7c2cZbHbub3cPbrcmcLbNeIdMcJc9cBcvdkbybnbhcMdxcucmeFd3cscIeEcwehckdhendNb/d6dueYeXese0fleTdzfFeGdoeUdmfNeEfof9hYe2gwfkgGfnhFgIhRfqgYgZhFf9gWgsgcjMhOiKhgiWigjaimjfiojKjZkbmFkblOjqjnmNlTlBmJoTm2mcn/nOoAphoxpAoXpurCqor5sKqstG","egd9eQgdegfefMd9eCe9edfJfdfPeuefeOfngBgHfseWekfZd0fafmeDegfUfBfgfsfFg8fIekf1d1fOeMe+fHfthAgVe4fDfUgQf8faene+e8fqfIgHepfbf2fefPgUdielevf1ftf3f8fMhKe5f5fvgngag0flhShdg6fue+f2gCfRgbfTgmgtgDg8gqfgfYgDfZgCfQgNf7f9hcgPgWgMgphYggg6g1hxg2guiFgqhBg/hehNhjhJhagShWiYg6jahQhbgniGh/hwiiipiniQjviUiahliDiniygxjGjehwiCiViAiRiBiFh9iUi7jAiqillEjtiekGkHjHjilLk/kTjulWkalMkKkhk4k7nQlzlcnWlbmWlumNl0mom4oHlhmOnxnunPm7nSnpn9oppRpmoMoUqTpwospyoppDqFoupEpHpUp+rQqxqoq9rkrurSrhsiq/","fIgDfxe4fsfwe4fZgQgId7fbfLgAfafygXgPfTgPgMgmglg7gqgJhAhFfdfDgqeNf1ezgvgTf0e4fYdPftgagwfVfOgagKgRfdhXfTgsgzgRfjgQhIhTg3fAfCgbhkgZeGgJidf1e1ffhZhIhPhPgXfqfXhBhngbg6e2gAfIhHhFfagRhqgyichIhpg0hRhwgmhUhMh6huhLhHhjiLf9hogyg9hwiKhsh4ing+ihiph/ilhsh6h+hoizjQhThdhnhpiajfkAlHiTiUifjljqk5jPi6lJiykyjBi7j9jrjDkEiwkEkfmcj+kjk5knlJl9jZlplNlmk4mLmKmqlClUk8momEmPmYnbnHmummmNnXo/mUnboEoCorpdpaoDn7o+n2obqYoap6qPrBpGpsrdqVrSqvr1rQriq0r8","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","hfgNgHgXgcfigafWfzgHhohDgugOgfgReuf1gzfkgLhUgohRg9fyfVhVgNfaghf6g9gdg9e2gefbf4flgngeg2gmgNgSf3hZhmgWg6hPhQfJfFfygphlgqgkhPgygrgahSg3gPhDhUgwghghgxhbgAhPgogmg3gsh8gWgth2hkhAhNgAiMgagBhvg9f9ikhchWimgMfngvhyg+hkg+geh1hdhpgojlhViYgvhOjUg0hyh8hPgWgEiRg9hLh2h8iThUighLhShpiBiTiGhmhFhvh4iDhjh9i0iCiZhTheh4hEjnjEi7ixj1jmj1kDi0h3i1iTihh1jViLj/kHiiikjejMiKifj0j8jvjMjbjxlEk2iGiZkBjBjjkgiijRjQi0kqkok7kej/jyjzjyk+lRkwllmVlPlZl8lwlfk4lHlzmKlzl5k9kllllXmUmgmWk6mim+nll+l1nmm3m+kyoCl/nXn+ojl2m9pnnop2pBodmjoZn2pep/o+pBqAocoypWp/rEqpq9qpqdqHrLqoq5r/","b7dQdYd1dUc1d0dKcweLdmeGdjcgd2dBd+cbdYdpd8c0fPdDdqc2cldlecfFdRczc4c8eCdcfjc4cqe6eudQecdqetd4dzdTe/e2e5escYe+eXdme7eLcvc8dgeIdvd3evdTeMdMeTfke9emeIdqeugBfQeufMeTd0dne1hTdseRfOfTeheSerergVdQf7eygCgPhGe+fxfbgngKgVeyg3f+gUfcfQhQhBg3f3hiiNhLgVfghWhshehbhngeiShchOiOiUhXiLj0hFi+hAiLg/i7izihjHh0iMjIiwkpkekhkQk8kTkqk6idkRmHkxmZldmVmdlcmOlBmlnRnDmel9obnqohqKoEospQp+oUpXqBpqqmqSsBtIr1","dlfZdvcPc9f/dFcPc2dbdRcid8duduc1d1eWd5deczeUdEeteqd6ducYeVdre3cxdVcRdDerdgdEfOd/d7d8eRdMdldMegdsdpdXc6dteCehdeebdldddVd8d5dpeLdAcZgGdvd/fQd9fcdyc6eieSdddLfKdUfxcPdieTc8ejdQeyfFeDelfseJdvdndXdye5eNdgdufReid7edemdNd8d+eee7fce9fCeLeYe6f2fAf1eTg/eRe8fKfifVfceLfRfFdveUfVfieVenelgif7fOf0gagsgUgaggeeg4g9f6g3e5gJe+e1fyhwfggFg6ehgefNhagmfchEiGh8gYfwiSgThLhthBivhWg9ggiLhDiLhth/iVhxiajih3jJiSiDiDg/iAiUjQhdjkhnibi7jykOjOjIjgj7ihj3jfj2iklbj3kKjBi+kqjWk/lXkMjekNkqkdkQlFkKkAlQkamDl/msnKl8mjmAm4mImZmcoBnYn6nuoknKn7mkohopncown0oRo2pPo+qXqfoOrZpBrPpup/pUqZo8qBqIpyrXqr","eXdkcwdDcqccdadCeBckdadcdyceeRfaevdmfafmdsd3cpeCehcrdVcSd3eIfCcccLdTdWdkdIeOeOd1didsfweHd7dDdvePesexfKe8dIepdwdkfZevf9ekexezgWgCexe9fEfXeneKfveBffeDeGfvfHfIfhfoe4fUgWeegtfHfcgUgtfrgFf1d6iMfOgbgPf4fGfchDfChZhGfgf8gjg/hNhWiXgJixg/hthlhPh7iOh7jGhghShzjTiviRjHj+iijBjUjkjrjzkTiYjCj5iCj+j1jfk2krk+l0kvmjllkzm8mEngmtlkoan/o4ndoGn+oPoyo7n3pno8ogqkqoq4o1rur7rEsIrR","aqahcmbSb9b/aOa7bucjbodxb1a6cibbblbbbUb0cwb0bFc4a8brbtbGckcCaJcVc4b9ajbvcRbncOcWb8cjazc+cbdAcrcKc+cobxc3bocEcjcjcVc8cQcwcHcAbzbdb7cucudlc7eJdHc3cHbzcXeAcycVdAbucWcEdscEdqc2dab9cOddcmcDcXetdkdad/ehcOdzeMdhdPeWeSeqcteme6evdufneoemcfeQfze/dXd2fKgFfqfIeNeJe/eugDeMeWdTe2e6gUfkgHfYe7gWfqguetfzfTgyh0fUgyhOgvgaglgFhMg0hsiogggIhbhoiKhfhaiahwiKhljqjTh/i4j5ioi5izlOkwirkPk1jOlTjklWl2lVl2mFmAlGmnm0nonDoGnNnnopoonlpipxoIplpPqXqAqKrUqar8","agaPaYaCc4a4atadZ4bsaza+a3abbZadZ+awa/btaebMana7awaSbha/bZaabVZ9asaPbbbpctbMcLbXawctbpa2Z0awavagbWbTaraIa/dsbMadc8aIbkbHcIaVcgbGbububtcRcUckbhcAahcIcMbabxbQbRcVa9badIbwbgcSchcTandXbgcRb6crbybpc9bldEdscab/c/cLdAdwbjbccmdkc6d4cydUcReNcvdidjeAc/dnfCeNdiehdHdfeWdle6eNdveFeafSdIe2gJdxeCe9f2e/e0eCfWfMgUfEgffcg8h5higZfffghZhRfwiDgeg3iMg1iZhAhyiPhziljNhhjoi0h4kQiyjMjJkCjqkdkjkFlOlMj6k3lWkfj7lKm5nemznTn/mwnfp8p4olnsp3qlolpdp5pwqer+pcrqrRro","aqZoaFafZLanbCaxYbZ5ZXaPa/ZdZMZ2ZbasaSa6aUa4aWa8ZKbFYWbTaZcEZoaba1ZuYrZ1aqakalafcCaDZHZmbuapaKaZbpZ4bLbObDaQbAadcuarcZbqbjbea4cYbtdNcObybfcCcNb7clcJbncBdGcmcGdBb9dEdadQcldydOecd9cjc6d/d3dgfKetdvd7crdbfGe1fYe0ezgLfjfPezgseqhweohbfvgsgagshghkg4hpg9h6iEidhejVjPj9jOk7khmckglDlkkrnblwmqn0oEmJoYnXo1nSpEp4pSrftltI","gCgFf8gkgSizhJhLhDhIiLgSgzf3fjgvhtgNhHggghhqhzibhsiBhgfahihXgaiTiphXiShMh/f4hzg/gNimieimi1gxh7hahlhVhjjkiGi1iSjfhtiKjhh8ighliYjBikiribivigioi4icjqidj6j5jqktj4j5ihjyjXkslukFk0lSkqirjhlIl1lvk4kik2lNmCl7lDlPlEmll6l0l8mIoHlqngnGoLoAmlnSmLn6pXnSozo0pDp2pArcrBrAq1p/qAsHsqtPs2","dObib3cBbdcBcKcNbLbXbYbtbnbTcLbrbdcNaxa/chdUcRb5chbWcLcyaHbfcXdLbcbYb3b0dXdAcpcibedDdZcRbocAdUclcRbyd5c4dNbrcIbbcRb5d9cRdQb/bwcucqcfcUbIcTcfb+cDc2cbaccZcmbRdncMcCbMcadBcWcTb1c2cfdjchdecGcjbkdcczcvcccccOdAeBdoeOcMdsdKcvbrc/dPchdDc4d+cielcRckeIbUdVcXefcadzdYchdWd3daeXdfc+dTczbRdpeOdAdUccdjdacwd7egdkdVfGcyd2dtdTdOc4cBdRfJd6eEeNd6d9eLfmdteDcXd5d7d5dJeCdpdUe6dqd0eeeEflfHfVeMcGeVfbefeecjgNeQfYf5fbfBe4e3eeeqfMeEfygbe5fMenfRd2e1fnf9fEfghAf+gReYgQfyfThJgNgmfog0g0fWgUfXhwhJf8hkgqiTfcftgRgQgTg8hxh7iLhXgRhdhIgIg0hzhMgbg4gxigjKhugtifhaiUiqijiPjAi6jyijhojnjLjLlJkJjnjbiUiJkOj4kwj9lLmJkul9k1jylWklkrlQlzlLmLlDkDlclglyltmnnylumtmenFnkmomlkvn6m6oZoxphp5n7odpIoboSoAqNpBnko7p1pspxqYrFpsrSrfr2st","awaratYmapbVbkZnboawbXa2Zda4Zbbma9aybNbba2bdbiaEbyZ2akbQaIbsaabQZsbBbobYaac9bAccZxaib1b8ZvcGbpbVbabVbpbSbbaya2bIb9bpcJbWcEcBcdb5aGdMcvb7cAdqcUcvc+cPcvb7dtb7c1dPcud6eQd9dGePfSeCdEdIcyd7epeCeGdrc4d8drelfKggfofEgTeogFf9g6g6f8fwgnhthQgThIigikh8hMiOhyiEkyjFiVjziXjtjQkRkpkslCmRlxmRkwnbmmmNnJoCpInkonptqsqqrip2qusqrF","fZfDgcgRgagIgogfgaeVfpgThkgxgTgFfNhThQgDgAgJeRfoeGgNgegahOhffaf5gMhMgfhqgLfVgSfRgKgkf4f8gZgUfee+hXgpgjg7gof+fNg/h4fOfjfdf0fwfShohsiMf/hAe6ige4gngFg5gXgkfDgdhGgvg3e+gLguh0hMhae2gffviqhShfe0gBgxhUgvgUgaiiiLhPg6hCiDfPhQhqhGg9hZhDhqgYhhgcgmgngDgthvgUjBgUh4gyg/g+hAgbhQiJgjhQhNhxh0huiCgchFgUg1hShNg9gjiZgXhPhvhHjLhdjHiLibifilhNiYisiFhojig8iaiXh1jRhNi1i/jai2hvith2h9kXh5jNhcigjJiaj7i6iEjFjfiklLkljQjljikKjIj7lBlPjGkRj7mQkujElRk/lMkklslHkql/kMl0mfkvldnxmslnlymsm4mdlbmZmbnembn3oWoRnFoYo9m/oQnuornkqRptonp7rOqJqmrLqBqyrlr+sh","XlavaJY7ZuYTYcZ6Y5X2YBbNYxWYX6aZZFXxZAZkY4YDYtYgY8anZgaLZHZ0ZoZWaXaXZ3aSaVZIXsZuZ5aBZFZnZeYzZKaWbqabYgZ8a+ZtZrYiYMYjYaYubXaNZbYNZqZgaIZoamaJZHaYamZTaCZKZyZGZyYkZrZGapZyY8acZhadazaaZYbCZbY1ava8aGaUaEbMaSaUZ+bPaZZTa9aKaOb7aKa+a3Zia2Z2Z0ZkbXZUcMa2Z0aHaIapara6c4acbHaraBc+a2c6ancSb5cYbrbsbsbTcJbla9bAb+bcbZabb5bVakctd2bwbUdZdfbucQb5chbLc8dMcMcWbtcJcmcPcqczcOc2eidAdxeKcleie9fpd5efeVfBeKcqdhd/e5dpfSgDfZeffef2eje3f/fXfefKe/fDf4hYg4fBhKfIf7hafmgXhNh8hbhsgihkf5iLg4hxh5jlh1iRh2iwjRi1jli3jkjZjikAj3kijNjHkDlVkFj3kimMkYlwlNnNkCl3lzlzmQoCmzmpoVnboFpapkonpuoMp6pinjqrqTq7pWqhsk","bfciawZ9boawaWbYbrbDctZ9bcb9aRaQcRb1abcObGbxa+ahcTbhbsbqb9aXbncBb6cgajbDcTcXbnb2a4cScqcJdBb0bGcZa6dQbeatcFbwbgc4cId6cfb2daarcibMZfbFb2aecmc5bEa6c2bVbrbVcNbtbscBdvcYcXbLcvcOd1bubZbfbtcda8cFb8bTdIb4cscha7cscjcpcAdMcZdAcHdfc0bkczbjdHdDdtdDd9cDdNeob3blb4dPa/cabYbzcMcCdlbdc/dYdccLbfdVeHcndGd5cucQfXdfeMeTdkdUcfdTcmdBeOedeecub6cVe+bpdFeZfHdod9cke/djdAegdfdCe9eEdCe6edgGdbeGepeieFfXdyejfQfJdufndZfLeFf0fdd7eZexgzf1f4fJfhe0d4fJgceWgMfze2gCfGgVgqfQe+gPglf2gQfBe6gygjgkgOhGgVhbhJftgXgpgxh/gFf9iMhDhigsh1g7iiieiug9jGiEjViiiHgeh/ixhqjChNiBiRkTi+hci8i3jTiXkDkfi2kskmi9j1kbiWjmkdk2kimClZk0mKlQmElfmRmdmulqnBm3mRnJnAmZoHn8l3lmmInQoMn7nHoLn3pqoYnjpcn5oDpknmo/okp8sKpjqjrjrKrVq/q5rsqurxsr","Z4aKbbc2cLbGdgcPbgcibSaHcIcGbqc4cGa/agaWcHcKb2bKbdb+ZmawabaMcfcbcWaOb3bpcOcRaQc8b5dAcObjbWbHaia/a6cWbtaYbqb7budbbbaScaa7a5b6aoctbRakbQdMdBeJbmcFcgcQaYcTaucjcoc+cqcYbKcWbjeKZybwbfcqdJb7bkcxbxc0cqdEZ3cvcjcxdOdAdTcTbqecbMcWb6cJdjc+cJc6cseXcmdEcocneUcPdIcxdUeZc1eicXdBdicad/dveUdldfd5dfcXeUdkfae0e2gLe5eoexejeff7fIedfcgNfTiOffghhFhSf/gGfyhMf3hWhCh/iFhTiDimjLkhjekqiTiXkMlMkulRlVl0mqnEnwoencnrpInWpvq5rvq5sDsU","Zzb4YeZYZpYhaoZqZyanZ9ZdYoakZ9Z4afZaaEavYHaebHbbbxadYnYRanaUaRaPZxaIZLalawaPasb+Zxadbzbgafbqa2a6aabAcZambIb1Z8cMZ+acaPavcMcxd5chbmbfcBadbqcmcGc3cicAbpavc1d9dqbgelcIc3bJc+eddkdtc6cydee5eIcDeddNdueigZdgfge9eCd2frf8e8fTg/e4gsfZgUg3grfPhjhzithDiGirg+iKhqjhjahujDlOjqiSkak8jylAkHljljmJm0lunBnMnYnDpUpqm5pIp2qqqKpnrorX","Z1bobAapbLZabhbnbUapbmava8cHcKcmaEbkcAaiatbTbNa1cHbzbnaTbmbedNctbpcacua8bDaYaqbQbvcdbybtcEdHbgcmbzcGcXdHc1dEbUchbecNdxcFbUc5cBavbCbZcZcGcScebfbbcrcBbobSckcOdEdddTcNcXdqgfdBcacOcibXcmdedadRcQdZdod2doeae5eOeDdBeLfUfsc3eleke6eHe3f8fCe9d7cggQeDfefzfhf/gkgAf7fRgWfxhdhVhgfOiJgwhKhqhKiCiPiBg1h8jzhIjEh7ixi/h6kIjjjQjLkfjOkvkDkZlKlanZlJlJnDnNoom+nXn3nrn9oqpeoFooqarcsBrVrWsqsnrR","eNcveKdscObidtdmdXcXb+d1cpdfeAcwcocmcidudVdBdqcRd0dndHd6ePcddzd3dQdZdOeJdvded9dWcmcxddddexc1cGeQcWddd1dPeSd2c6dWeaeXdKfYeKedepdFeTd5ezeHeGd0dNeZeJcddqeUfVdGepgKd4f6gIfBfjgRfLfrfMe0e0eOfPeme3gAemf9exhMfKfnhtdre0e6erfkekh7f2eQg7fkfseagofegtfvhsgNfkgehoh4iThngVffhrhgh6imidhChqhUhViEgTiFimiYjOirjNhjlLi5iVjIjDkMkmjpjPkFj3lCj3jPlelGnClmlamUlOmdmXmymomTmJmxnKmnoIm8n0oloSoim/nloPqOphpwsApDqrpvrXqwq+shsHsS"],
+    N = ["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","eMdVdcc/d/deeDcWeNd8dodBd2eUdxc1dXfMdbgPeQfte1d8c1cJdTe9cCc9d2dFfoevd/eBeOfDeqducec1ciefdmd3dFeBeUeKeWe3d/dye3eXeQePd4djegeWfPdQd6eMefbxeXeQeDeoegfedUdXe/dqdqc3eFeue2d0dteAeaeOdkeze5ekfIc8ephJeOd6drgGdwevdqd4eJftedflgZggeTfPele3e/fKewd0ffcjfFfjc1gGg7gJfxfjfxfgeqfEfmeOfWg/dpgNfVfog8ehfsfbfJf0eqfsgHf5gmhFeYengFe3f8gF","ZhaPZfcaa0bObmaXavbHb0a0dmcMcGZ6bWbvZTbJbJbZaIbKcaaxcjcGbLb0ahbUckapa5bXZ0adadbldrbaa8cEaTa/albmbyc0cXcRbpbscSbMb7cKb5bya8bWa6a8bucaalbRcvb+bzbKaAbLbPb1bNdcc0dCcua5azbeeObqdQbnbHcedIcWckcYb2c9bPbOahdHdYclb2a/a+crapbMcTcZcddEcGcedBbScNcZdnb1bzcTc/cPcjcFdGd8cjdMdRb/e6cydGeAcxctc/dDdJd5cmd2ePdTd5dSd3c0dZe7dOebd7ebc1dpeVeQfMehdafIdYeXesfRdodoeT","fVeffse5fEfIfHgTfXfDeUemeFfegdgPeifNg7e4gHenfCd7esgVfKfheLflfFfaeHf0eJecf1d9fqgLeSecdjffgyf6eUfpe5e8gvfmfUfefRfPfzd4d2g0iRfXe/fdewfze/fZfQe7evdfege0gLfUfefHdpedhggjevg2fifcgkfMere1e/fwf7fheVf4gKfffwfqf5fNeEfZf3glgmgDfthWhgiPfygohHhZiQeig7hYiMf1h2hag3g0iQiIgggJi1gpgFh9ghffhgjPgwhYgwiKhe","a7asb7a6a5ZGaaakanbQaabNb/aaZ5acaHaSa6bIbjcJa4bPblZ7cLbFcVZ9aybAcSbAb4aTbJa2aicfb9bObJbJb0bObgcMbwaEaGbZb5cncZbibnb8cucGc3bGcgc7c/bYbrdCcbdDaxc0c4b7cBb4b9b9cFbbb8a6cXbectbpcocscwbtdpdodNckdEcreWc3d6cmdCf9dxezbSczeYdYcgdLb+drdScPdee3emgEeFeEfsfCfoeHfBeLfDfdege1fSfufgfNgAfghGepgTd3fZgnfhgGh0gfgAiKh2iYhFiWhUj4fxgyivgyiliOjOjEj5ipjViOjIklkTizj3kBjVkXljmJkhmNmvmflxnNmsnMmxngoDnZmEn7nfpipdoLouod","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","ZxY/bWaLbBZkZLaKZQYiZLapaVY5ZnZ7ZlbIYAapabZzY9a9bTY5akZcaKaOY5YMZlaYbXaabXYvaHbIZKaFZKbFa9aoaSZHaRZ+Z0auaDaKaxcXYzb9amboaJa6Z4bCataUapbybSbratabbfbBapcZdKbbeRbscfc1dJc9c1dZbqcObTarb+b4cTcMb8d5cjdmd9eadccpdtesdsd+eLfDeseOdzd+e1fffeeegEejfleGgGg/f8gGgQfifwhXhUibgbhvgwjdiXiliPidj4jujfkelRkvjHjwlimTlkldoDmpl7ojoNop","cdbWbQdBdFcabpbJc/dDdRcTcGbqcpedb0ccclcDdydbcRcWddc+cCdidZdOb8dGdZdgdjc5csb8cJc/cVbfbrcld+dScEcjbWc1eqdqd5d4eBdedycEcMcfbpeZeCc4dZczc3dbeod/eDdIevfKc2bZcrckd4eOc0dYekc8csd9djdadzeVeofGc8ePemdrdKdjc4ereufMcufTfHgteedBe7fYfIeIeReyeJe1feeyfScceNfJdyfEdHeogQfCgVgae9eqejfnfPfMd0fRgkf7fydzgLf1gyfqfhhBgMgAggfWgsghfthrgXgVhWglgBhqglg3hEhjh/hPh+h0hqjQ","cwdcdab1c6dBdOcsdXeafJe9c8dCdfelefdtdcc8dyeLc3cTcYcxclerbtc1eGeIehexc+c8dFdgfkdbd/d9dpdQdqe/ese1eAdYe0eodtfM","fVfOgWfUfTeSfOdjfne6gmf6eJfffBeDeYeOdrdzfHgPe3eMgHeWfpe3dofcgBgEeXf2fEfGgBftfAdvgKgaeje1ewglgxe6ehe1eGgGf1gffyewfnfBgLe9gAfHe2fEfPgygMfpeUeSflf1eBegfBgTfcfmfHemg8e1ewfbfWgdfpf7fxgKghfCg1fpfcfsejg3ghf+f9gIgmgagugXgbg/iBhFffgceUfqfogChWgvftgmg7ggfqgxgKgigHh8iIg6hjgoePgDhjiVhEiihEgfhSgogli2gagdiBihiijNhLi7","cDbMeYd7eSd1cRdLcddxdrbsdNe/cldjb+dzeebpeCc7djcvd+dQdndie1dIdLdJeSc6eVd9fKdadve2d/ecfPdudIeNcKeicZeSdierdGeFeTgeeDendkcrgFere/cJeednekdmeUe/ezebfSdQedeae4gleGgBeLdBeGfEfkfYgIe5gPeLe5evfIfufqeofne4eKfmgIfVf4gPe0fzfehifodsgrgPfEhpgne1gNf9hTgAg7fJhsfGhwh6g2hmg5iKh4idiehtgnjTh2ipioiihUivh8jFkijE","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","epeJeOfEeZfadndvcofWd6dxeddcf1eCfIdddifyfzeDdIftfVf+ecfHe7eveHfAdbcweFfwfTfDd4fsd9eodOepfFeefQdsfAf7dzeUeteZeZdwfQeugZfEd3fAf3fKgFezfafLgrfahBe9fTgqgNfUf4eQf0hUfjfXe2fZgjgdhFgbg9ghgLhBgfh1gtgpgVf6hYg3hOhHhThohLhggkgxgbiIfvgmh7jYi3hPjFkVjOj3kUkLiii2iyjukxjDlLjsi6jLi+lqkVkmlClslalVk9lclemUmomanI","ZPczbyczcNb1b4cJbecbamaYb0aOcLbzamd+bvdoa1cQbtdHcZa+aQcqcPc1cycjbcaybAbrdQeSb0cvcCbncXc3dadActdKbXbNbnbqbubnchb7dXcZdhc8dKclcRdtcBb8akdTcSc+du","ctc9b+bfcRcbZpb+btcTcSawa0b5bnbza/chazahcZbGbEcDcEbacWcQc+b/dLaUcUbcdBcddAbyb/aZcXb4bEcecHdPbob6cQbPbqcOcNcJbAc7cAccdCdFcSdFcFdKcbbcd/cwcZc1dycZc/cZcScfdjdKc2dbcXdCbZcacldQdFdtclfAeHbzbzdVdbdRdceAeEdjfCfJdqcmc7dxeHe5d3d4dvfue4fze2fBeme+hyfdgYfxezhSfdf4fxfgglgYf8gJgyfBfkhVhnifgJgphefzg5hJh1iWh4ieiShwhShyj5hvhujki8iPitjPjkjcjBkdjUkIkelYlikhlflXm1oDmkk+nnmQmepGnvodn1qAoQqFoL","cSc+doc0cAeGcPdPc0eodUdJcGdddAe+e0cWeCeneGele5dsdydfe9fPeDcidpbTddenfRc0dfd6fWeEc7d/c+c+fseLeiepdmdEd5etd8fM","eWdsc8dKcsdRd3dZc9dKdVevd0eRa6ffetcudbdgeFeFcFc/eveBexcierdvdldHcKchdIcucEb3dKeuc/bvc/d2eZcUcYeidcd3e2bkb3ctdpeFdQc6dceDcffqfYd2eddfdLe8cxdceLeNdTfKeLdrdfdffGdidNecccdGd/fAd6drdge8faePd/d/dxekf6dRfBfoeseEdcd4ewdKfMebf2g9fNelejeue5exfBfLgIeUfEfVfOecgJf6e1fedjfxgAebfSgygGgfeAfBgkhcgdhSg9gmfWgRgvfjfSgrhigV","a3bDZgYSaDbkcGbra5Z1ZYaAbeada+a1brcWbAcVbqb3bxb5aCalcXaqa1aDbIbcaXcJbkaKbwbOb5byatZmbxdgb6Z0b2a7cnc8aTcwb+bTcgb1a+ccbgdSaxcmc9dbbCa+cicl","ZpZdataLanaxahcOaubla7aTaAaNblZ+aLacbfaaacbba3b3b1Zua0a2a4bxb2b+cJaqbhbWcCaNaebMbZbbcScRb0bRasbdbba/budIbkdFbdafbdcKb+cOb2bGbyaGcrcybtccbjbQbmcTcEc8cbc0dAaMb+bTctctcycJcodqcndCbxcUeMdvdQb7bwckecdpcSeXcrdWdTfGdgd6eCd3dAcPd8efeBfReqeLeeecexfTfefKdYfqgwemfVdlf9grgc","Z+ZNaDZ7ajY2Z3Z1ZyaLbdaWaUZgY5aMaza7a+aPZyZJaeY/bOZwbNbsasaGZzZYaOa3ZUZzZNZIaFcFZqY6Zcavata+aabHYua3aHbYaUbHatZ/aibTafapalbVaUbMZQaobIaia0awZwZ3ZZbobGa0cHcBaVcqbNbeaxb1bFbTaxbtb9cTalaqb4b0ckdKbAeCc5bzcia2bMcVbcaqbvdFckczc9bp","cpeqcrdocycxdxdzcNdwdweadTejdIcfdkcpe0cUfAd0eJevdwepeDd8eGcVfDdidgdzeBd7dncufLdneJcPcxdkeXeIeBeleoekdBesdgdPeOeUejedeSdDe7eFe7dxdZcOdsdCfUe2evedfReKeLc9edd6eMeCe4ege2dvf1gId3d0fKfHgFfvfaeIfPfXevfzdzfDengAe3eGfhepgSeUfffYehfcfmfyfldPfxfjfefMfke0gUgfe1fWfbdxgSeRftf+glfrgTfjgd","albxaNbybAb8cjcda5a1bFbHaUcCa3clb8cld2b8bQcgcKa/cUckbgcOb/cVc2cGcabncRboa6a1bTdkcNdLblcVdAbbchbresdLaJdIcRdUb9cgcPcXcRcpdGcHcGdwdHc3c3btawdTdYdKdrdseQcscpe3cUc9cpeDcAehdmejcHdG","aqaEa1aSasZpaIalZBaAZ/adZSZ9ZsZhZlZjZfaYaAZ3ababbNbAZfZnacadaiY/anZQZlY3ZpZiasZzY4ZaZaZWZHcpZXaiZWa0aLaPbGZ6bJa2aNZkbUaMZia+ZIazafZia6bmbkavbJZla8aLcEaVbldjarbnZ/a1bLaZbabibcbdbMbHaHccaga0bObpZjbaawcubmcab2aZa1cRb3chcZaKazdTcpbqc2ajc3dSbqcKc6cudtcHegclbXdqcLd4dpc8cPe7d4eydYcwd/e9e7e1d+eTc+ewemdweugQeReKetf4ereUfzfzgZfUgsgSgsgigqhRiringiiEhoiLi/h2iahYjZj6jEjbiBj4jCkcj1lakQl1krkslhl8l/nolimqnEn1njncoVoboLqjoz","bOb2b9bybGafaxcda0avaeb3bnbmcGdkaVaLZvcKbHalbUbwbIcLdrb2bPa1b/dAbJavcybuc9cSajbKbSbfcGcJcJdsb8a3dQbsb8cfaTaya5cCbpbjbJcWcTcDeFcwcja+cdc7c3eNcVbWdldGclcoeWdHdQdYeNcldxdjb9didscfc6cwdVdLdmeBeBdcdAdyc9exdWdvdKeLeic2cjdAeLfMerfTdzeFgffzfHgpfygPfveSf0edfUgEfpf2gUgqfpf+hIgthahDg4gpf5gwhMhZiFhAjTg+icjRiLjZiuiihsiMj7jYjajxjAkxjolr","YUZSXOY6aLWgYqXkZQYaW9XeX+XrXLXVW2XlZ0YPaQZkYpXVX+YmYfZAXvX1YgZvYDYvWzXzZxYyY6aHahXLZfaAY0ZdZiZyX2XsYXYtY1ZBYCZxYlY3W8YBYSXwZXZfYhZTYKYOXmZoY2YL","bGbVcGcPbHayb5bybqbzasbTcWaxaqaccVbFdLcDbrbDbMaVcadzcBbbdGc5ccbdbtcMcXcEdKbLdNbQcXc+ctc1chcKdVa1cQcddhd5cWdsdicRcDcEbgb6dFd0dqdmc2dJcudDckefdFddd5d5eJetb8bfdkd5dBdxeOdvfHdtd8eleRdKfsekeBfxerfVdMfGdkeogX","cTeHe0bxbkcddRcKdtcqcNescvdCcoc1c6dAc4eXd6cucgdMc/bWcodddieMcPbxblcxcab4c5cQeEd7dadjcfdLbzd1cIdzeCb3cudSdfescadvc8d6b5c5dhb/c8dUb5eudncXemdxdud0dmcjdkdpfGchdjeleOc3cydAc4e0dLdDcgfcdaeTdEfVfbeZfSeIewePepd8eAdzgEfAecfSd5fFfGeWeZfMebflgEfCflfigAfsfTeigkftfgdxgRfdemgzg2","b/apbxdEa8bDbwb9a0cMbmbdbkaEbnbfalbQbwbja7boazaRbccIcCbxaDbnbjawaYdEdRcya2a4a6eQbncBb+cRcPcycacXc7a0bCcCbIc+daa0bzbbcvcbcgdEclcoapbdbtdRbQcvdLchdfbnbUcxdNcSb8cRdTc0bFctc5dlbRbpdhcdcIbwbicOeAcXdsc/c8cqdLdKcjfMd0dEdBd9dmfFe0dSdldkdVd0d8d0fUd9dmetgLe2e5fAeQeOdyd/fMfjgBfIeafAewfIfvfVfWejetgPf7fPglgOg7gogbfth6hFgtiUgRgKhZfYgzg8iCh5hbhfiTi1jQlBjui3jWjKkBh3jRiajAjskejrlclUlGjsjhlCkumIkzlhlvl7mfmCnhmwmhmPnXn4n1nQoFo2n4ofozpZqArBp9","bjamZsdNa4braJcTbibmbNbWazcna4bMavaKbicvbMb1bTbsalcFbSc7d7bOa2b5bIa0dDcvcfdRb1cPbdcCcYb4bLcPczcRcUcUdGdPc6dGdOc8c0cnbBbidNc8bocLcBcOcQcMdScdcHbvc9b6dKcoc6dVc+degJeLcrc7cmdgdudYe/dQeWdpeYcqdoeeeYeqe9eleqfcfvfKfteHefhReUgTgufkf5grhTfEf5gMgMfLfRgAhifdhegVhehZhAiAhRhiibhIhgiljRjhjNjAjqiSj9jYjtj2jwlbkhltkjmumZk4lxnMnBnEouoznop5","cicsbYb9cGdWcNcHcqb8bzcycDcRb4cZancxbOc+bacIckcdcqdLawcNcObJdudKdDcHaTcrcSdIb1acc+cLb7dSeJeQcScJcKeddEcbdoc9bDc0dRb3duc+eScOcgdKdVc9c6ctcacOcrclel","dDb4dubsdMdqc6d+eue3dgc7dReddKc/cScbcJdSdIeoc+dydBeCd6dbdvc+eve7eXcFd2creCcbekeIeZcPc6d3d8f4dhdbcpfWfneRc+d/dYd0egdgf3enfIc7d7dPdreleJe2eZekeJeLedcndsebc+dofCd+e7eld+eeeMeee8crf6efeqfjeyewfQf8drfmelfZfaedfhdzeqfKf+f6iNeofne6fJfgf+fRdjeoeWhcepgDfaf8fKgDe2fMgwhIfug7gRfvgdfxhLgBgpg+g2grh/hjhZfUg9jEj9g2g8hxhyiAiEhVhDh0h8hciBjCi7hwhpi8iViniwhTi0kV","dpfsePfHg0hJhbeLflfNfAgZfNd/gde9gKewfyflfhe1eBfPfjeXfHgheNflfOflf8e/","byd2emcaehfhdZdFdTcqcLdndidydTdWcye4ccegeBdDcucfeYcpeudXeKbgeHcKdSdAd+d/efdFdlcWeLeBeldodrc2creEeSeGd4dtesdqd/eOdZf6d7e0dydPdQeHerekdjb7fgeAcwfTeoeEeyd6d4dIese8eMeheCeIegfWfdgMexdWeqgZdzfTeuejeMcTeqcqfDd5eSfef+e1eeele+fx","Z3aPawZvaaZAZXY/ZeaqbqbeaAa8aXaxdJbQZBabZqalatadZrajbJb1aMaCbDaNaHbHZYbsagaTZ/Z6bFaPbgbkbPbAbpbybrajauY4bfcqa8b4","eTgHhffsewflfsfJfbggfNeqe1eFftggfXfefBfLfvd4fdflelf3eyfOgZevhLgOgffvg1gffQgfh/gbg2f2f2f7ehgPhegyf3g8gTfQhEhKgRgbe6iCh/g2gufvgbiFfjfhh/fg","fMd6fOeQdAdRerd3djcUe1dYdab8cueZe5d5dWcBbnckdydzdweVd9c4dXeVeBeMdQb6fGfGd+crdbdMdOdjd9dUd9dBe1dadcdGdndOf4eddjdodoeqdIfPejdkelfwe8fkedd5emfCd3eEdbd1defXd5dxdzgNeTfDfFeId4fve2eXgPcud1eUdUe0gufvekeGfje6dqfAe6fddYfgeufmfmfkeSeDfGfKfogCdtfOfFg4erfMfLfEfTfPfEe5egele8hCf8e4fsezfFgHd7fmfsfTfffmfofDfifOfEfFgLfofXe8gNetfNgQgMfZe/eQflfTgQfnf5fKiceWgZegf9gaf9gHgj","d0eOeBeycfdfdfd8dCeDc1cgcudefwboerdheqdfeKdrd5eId9dUdCcVdndBfbcqdGdkdFdGdedOdsccebfHd0fsb3eTeEeZcsd7cod2dmeVf6eyeOerdmc3fKfGfifJeQeNeJeeeqeWfRd4eld7eWgQeMf0ejesepfte9fPgRf2eqfZfGfDfhf2fTfngPfSfdgKfbfOfTfpgqgVgafvfchLfUgvi9gvhGhNhGfWjDhNhtg4hkhxgziZjMiUi3kMjGifkDivhIkAh+ipkSjpjjkBi9l0kYlcnFkn","gdg/e4gEgrfPfAgZfVgEgrfLfLffgjf/hff/fBhIgagbfXhaf8hKgOfEgFfzfwgqflfff6fth4gPg8gmgLfqgZgnfPgnfvf8gVhSgPg2gkhhh/hKhPhWgde9hDgIgEgbfEgchYgZhEhAhFewfxgwhpi/g8g3hbiDgXhhhBikh9hXgMfKgzhjgpgbhVgphigSh4hIg1hGgihIhuhdiHhFhfhKirgvgYh0hwiUhMfvg1hRgWiVhniGgrhsi5gkgggrh1hniRg1ihhjh3idh1hTjihzgpiUjKj7hvjFiajUiPiuikjDi7jDhRiliUjIhih8ich0jbipjehSkJkGjgiijTjqiQjGjakOksink/k7kljbkfiEjLkNk1kFi3kSjykBltjukkkZkilFkjkrkVj/jPlzkdlWlLlvkOmflglslSj0k5m0lpk6lgm7nhlhmym8lroMm1nAnSm3oZmennmg","g0d9fMflgxgrfmfUfWfhe7f3fWhJfKf1gAgGg8gXftfgfQirenfUfzeneogsgBgUf/hafFfDgDgsgRfggLfVgdhmfLgAgUhChNgtf/gxhweYg1gLfph7fdhJiChChBgigafwgjhKiIgpghfqgkhvi3hwichdgmgViShAiDhphki4jPhDg9hlgqiaizh5jSjShVibiqiUjIhkjxjThDi3kVjnjGhyjvkQhKkMixizkRjbjgkDkokxk8kujujUj1lBlplIkxlsmvkpk3nBmCmtkik/mDnFmwmcmXlfn0nxoQn/","elf7gXfOfHgMeQgFfPgZfvenfNgSfYfVgJfeeAh3gMfSgBeIelgZg4eXgEdRehe8fqe1g0geekfcgXfIfngVgSe/eWgaedfffugagAhHgDeaeYf9fndyg3gKffgjgTfsfYeefcgEgpgygYfqeig+hIgXh+f5f2ghg5gperftgzhegmfQfvgjidhmhKiZfyh0gKhAgkg/fUfsguhSgNfqffiCgpgriThAg3hkhGgPhzhKgZgrhqgygxgmg/gwhKiChrhEhugAiHgHh1fjgugghdhFi4fVgof/iDhriTguhZgjhkhhg2gUgrg5gOgUiXflhFiog2hWiCe/ifhohWhxiihTgBgmhehGiIiQiBg/hZhaiKidi1jXgSiXgyhwgwjgi3gbieidiGgyi2icjTini/i6hjiKjRigi6i3jRjGjmitjejIjljIjyh/kNj5k3kYi1kMk2kHi9iskcivkekLkckSkTjkk4k/kLlFk2jx","ewezfye6fFeUdqckeofSeJeve1fneyfye4ejfAc6eifUeSgwf+e3fHe7fnhAeqeJfSfPfVfVd/fue3fbeyeRe8dFfFePf5eNgGf9fef4eNengBd+emf/fifDefeWfjeSfdfAfdfkeufAfjgIgmgvgngIfrhVeyhYgCfxgZhDfsgEhlg0gMgbfpgyiHhOe2hkgBhqgvhcgngTgrivjAhfg+hkh5iRhIhChFhbiCh1iTiAhbkci3iShbiQigjThZi2irizkmi7ju","alcBbiaeczcwbca7a4bMa/aranabakcTbQbWbGaccCambvcSa+b3abctbCcJb0bYchascFa6bFbZcLbsbub/clcIcOayb4cYbzcWcBcqcRapdpaycIb5bjbycbdZcLcZb2c8b/cUeCcabYb/cpb3cibOc+eDctcccfbyeAdbdbctdNeCdQ","ZuZFZJZTZdZ+ZwZsY2Z7YhZ3ZVZPY6Y9bNZyaPZgaYaWaBZtZpYibYaeZpapaUaAajZyahX9YpY9ZVaIZxaPaaaQYqZxaLZCasawavaDYZZibGazbcaAaXaVasaMZGY5akapZoY7ZeZybKZbZ3ZEaPZdbYbSaVaOaMapbCa4aya1aHb/avcKbDamaJb9a9cmai","bQZ9YTbNaIaQaaaPbjbIaLbFb2arZubNbNaCZ4a2bHana+adaQZXa9cFZ+baaWaubFZsagbZcRaXafapbzbdaEZgawapaebRavb3coZwbGbSawcIbFbcbpbEb/bqbmapaMbDa3cHcBaCcBaucWa5b3ZnbZbYa0bCbxckbwbRdFa4bdc8arahb0dJaxdKbOdbcvcOcXbTbpbndBdgcYcdb0dUcNchcJdCcsbvcmbkcuczdvc3c9c/cYb0dOcvdXdOdbdqdjc+c7fi","dFdUdjdDc5c5d4chcrcNbzbhbMcBbKdicNb2cScVcacbc0d6cxcodHc6dYb9dueNeTeAdHcybxdCdAdfcNd0eMcncXdJdJb/dVfXfBe1c7dTc8d9cwdzfFeSfHdyeBfvdDeRemdibjc4faeaehfVdAfQfQfze/fLfsfyf/eOevfgf5gEe6fPehene0eSgcf4fNfhfagJgcfIg4gleKfwf1fafhhqgEhNgufdgqfygNheiNhrhC","XxZwX4WyXJY8YwZ/YzX4ZEXPZ+ZKYnYsYuYEZ9YIajY7Y0ZdYrakYfYiZPYJYkYGZaYeZeZTXmZYYFYoWhYZX0ZzX2aWaRZwYcYEZKYIZpZRZ0YOaoZyZIZnZ/ZYYXZPZAZjYhZDYNYvYMZLaFZGYqZwZ4YfaDZpaua+Z6ZZZRYSaBZkZ4ZuadZvaIaWbSZ4aU","a0b5aLaPaZahbMaeaTZeafabbvcebbbebBbCaraObCaObkZYaOZuaka8bMaeZ7bTaOazanbka5a/ZAYdb8ZRadcCaXbCa0axatcFYxakb8ZkaMaTbDbpbLbmataubLawazZwZ2cQbLbab/bhaZbbascLcWbKbmaWbPaTZraOaBb0cLavbtbdaUbhdDcCcycacXaYbIbsa8bOb3bNbCcSdFb1cXcZaCcNc3cNckcFaYaLbvcxaPbubccCeZcycRdJd5cHc4dBdBbZdXb0awcycYc5c5dNdgdPdPcdcwcXcTePe/ewb8erfNdGd3dRdldyfleseQe1fzeOgceweWfWfveze2esehhif3grfeghfGgOgLiTg9hRhdhaiBiqiSi3irjZjxjVjmlk"];
+  return { engines: E.map(read), test: N.map(read), left: [112, 98, 69, 82, 91, 93, 91, 95, 111, 96, 97, 124, 95, 107, 83, 84, 50, 28, 87, 16, 57, 111, 113, 20, 145, 119, 66, 97, 90, 115, 8, 48, 106, 7, 11, 19, 21, 50, 142, 28, 18, 10, 59, 109, 114, 47, 135, 92, 21, 79, 114, 29, 26, 97, 137, 15, 103, 37, 114, 100, 21, 54, 72, 28, 128, 14, 77, 8, 121, 94, 118, 50, 131, 126, 113, 10, 34, 107, 63, 90, 8, 9, 137, 58, 118, 89, 116, 115, 136, 28, 38, 20, 85, 55, 128, 137, 82, 59, 117, 20], sensors: ["T24", "T30", "T50", "P30", "Nf", "Nc", "Ps30", "phi", "NRf", "NRc", "BPR", "htBleed", "W31", "W32"], axis: [0.2733, 0.2602, 0.3012, -0.2984, 0.2817, 0.1059, 0.3093, -0.3044, 0.2813, 0.0664, 0.2871, 0.2693, -0.2828, -0.2837],
+    results: {"rms":{"last":[20.4,20.21,20.04,20.32,20.23],"linear":[14.77,14.64,14.67,15.03,14.79],"forest":[12.51,12.84,12.18,12.69,12.45],"fleet":[14.12,14.09,14.64,14.51,13.81],"plain":[13.36,13.54,13.5,13.88,14.11],"rnn":[15.95,15.82,16.69,15.52,18.72],"gru":[13.8,14.7,13.8,13.65,15.29],"conv":[15.22,15.42,15.78,15.75,15.1],"transformer":[14.06,13.89,15.2,14.26,14.85],"shuffled":[18.1,19.1,17.06,18.03,18.96]},"sharp":[20,20,20,20,20],"weights":{"plain":13505,"rnn":1569,"gru":4641,"conv":8385,"transformer":2961,"shuffled":2481},"leak":[[8.68,24.54],[7.72,13.26],[12.76,44.8],[13.65,34.04]],"p":{"forest":[113.0,123.0,43.0,101.0,96.0,99.0,108.0,91.0,107.0,95.0,95.0,106.0,84.0,117.0,106.0,92.0,57.0,33.0,85.0,17.0,57.0,123.0,122.0,26.0,114.0,119.0,92.0,98.0,101.0,116.0,10.0,55.0,119.0,6.0,12.0,20.0,34.0,47.0,118.0,40.0,29.0,12.0,69.0,117.0,69.0,49.0,118.0,90.0,16.0,98.0,105.0,32.0,28.0,111.0,111.0,16.0,113.0,40.0,118.0,114.0,20.0,52.0,87.0,28.0,122.0,22.0,114.0,9.0,113.0,90.0,115.0,62.0,112.0,110.0,109.0,8.0,32.0,111.0,86.0,103.0,6.0,10.0,124.0,87.0,123.0,101.0,112.0,118.0,118.0,30.0,26.0,30.0,48.0,85.0,116.0,118.0,94.0,64.0,125.0,28.0],"transformer":[114.0,125.0,50.0,83.0,104.0,106.0,98.0,91.0,123.0,88.0,87.0,97.0,67.0,103.0,110.0,107.0,49.0,28.0,96.0,17.0,72.0,125.0,123.0,22.0,114.0,110.0,94.0,100.0,102.0,110.0,12.0,45.0,113.0,6.0,12.0,20.0,19.0,55.0,124.0,25.0,11.0,6.0,59.0,99.0,80.0,42.0,109.0,105.0,15.0,93.0,98.0,28.0,30.0,119.0,108.0,17.0,108.0,45.0,111.0,106.0,18.0,35.0,78.0,17.0,116.0,15.0,120.0,9.0,112.0,89.0,110.0,52.0,108.0,105.0,103.0,10.0,28.0,125.0,87.0,108.0,7.0,2.0,125.0,90.0,125.0,115.0,119.0,105.0,105.0,28.0,22.0,26.0,42.0,74.0,114.0,107.0,78.0,71.0,116.0,19.0]},"event":{"T":[10,30,100],"rnn":[[0.105,0.109,0.067],[0.349,0.245,0.334],[1.026,1.032,0.994]],"gru":[[0.013,0.021,0.015],[0.015,0.013,0.021],[0.015,0.011,0.01]],"attention":[[0.019,0.012,0.01],[0.032,0.013,0.01],[0.022,0.011,0.01]],"weights":{"rnn":1185,"gru":3489,"attention":161}},"near":{"linear":[12.2,11.6,11.4,12.1,11.9],"forest":[5.8,5.4,5.6,6.6,5.4],"plain":[8.3,6.5,7.6,5.6,6.6],"rnn":[9.6,10.2,12.6,8.6,19.0],"gru":[4.1,4.7,5.2,4.6,4.8],"conv":[8.4,8.0,12.5,7.0,7.7],"transformer":[5.0,6.0,6.3,4.5,5.2],"shuffled":[13.0,14.4,8.4,9.5,15.5]},"gap":{"gru":[[0.2,3.4],[-2.2,0.1]],"transformer":[[0.3,3.5],[-2.0,1.3]],"plain":[[-0.6,2.8],[-0.2,2.5]]}} };
+})();
+
+/* Attention by hand, and attention over a fleet of worn engines. The second half uses fleet.js (FLEET).
+     ATTEND.soft(z)                               softmax
+     ATTEND.ask(q, K, v)                          one query, keys in rows, one number as the value of each: { score, a, y }, scores = q'k / sqrt(d)
+     ATTEND.match(q, { L, sharp, n, cap, skip })  q = the last L values of an engine. Compares them with every window of the first n engines that ran until failure:
+                                                  weights ~ exp(-sharp * mean square distance), value = flights left after the window, counted up to cap. Gives
+                                                  { y, lo, hi, bins, best, count }: the weighted mean, the 10% and 90% points, the weights in bins of 5 flights, the best
+                                                  windows, and 1 / (sum of the squared weights), the number of windows that count. skip = an engine to leave out
+     ATTEND.rival(o)                              root mean square error on all 100 test engines at their last flight, with the share between lo and hi. o.from = 'out' or 'in': on the 100
+                                                  engines of the fleet, with as many flights left as the test engines, and their own record left out or not
+     ATTEND.fade(a, n)                            weights of the last n inputs in h <- a h + (1 - a) x */
+const ATTEND = (() => {
+  const { exp, min, max, sqrt, floor } = Math, kept = {}, once = (k, f) => { if (!(k in kept)) { const l = Object.keys(kept); if (l.length > 80) l.slice(0, 40).forEach(q => delete kept[q]); kept[k] = f(); } return kept[k]; };
+  const soft = z => { const m = max(...z), e = z.map(v => exp(v - m)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); };
+  const ask = (q, K, v) => { const score = K.map(k => k.reduce((s, x, i) => s + x * q[i], 0) / sqrt(q.length)), a = soft(score); return { score, a, y: a.reduce((s, w, i) => s + w * v[i], 0) }; };
+  function match(q, { L = q.length, sharp = 20, n = 100, cap = 125, skip = -1 } = {}) {
+    const who = [], end = [], val = [], d = []; let low = Infinity;
+    for (let e = 0; e < n; e++) { if (e === skip) continue; const w = FLEET.engines[e]; for (let t = L - 1; t < w.length; t++) { let s = 0; for (let i = 0, j = t - L + 1; i < L; i++, j++) { const x = w[j] - q[i]; s += x * x; } s /= L; who.push(e); end.push(t); val.push(min(cap, w.length - 1 - t)); d.push(s); if (s < low) low = s; } }
+    let sum = 0, y = 0; const a = d.map(v => { const w = exp(-sharp * (v - low)); sum += w; return w; }), bins = new Float64Array(floor(cap / 5) + 1), at = new Float64Array(cap + 1); a.forEach((w, i) => { y += w * val[i]; at[val[i]] += w; bins[floor(val[i] / 5)] += w / sum; });
+    const point = p => { let s = 0; for (let k = 0; k <= cap; k++) { s += at[k] / sum; if (s >= p) return k; } return cap; };
+    const top = new Map(); a.forEach((w, i) => { const z = top.get(who[i]); if (z === undefined || w > a[z]) top.set(who[i], i); });      // the best window of each engine, then the best five of these
+    const best = [...top.values()].sort((i, j) => a[j] - a[i]).slice(0, 5).map(i => ({ engine: who[i], end: end[i], left: FLEET.engines[who[i]].length - 1 - end[i], a: a[i] / sum }));
+    return { y: y / sum, lo: point(0.1), hi: point(0.9), bins, best, m: a.length, count: sum * sum / a.reduce((q, w) => q + w * w, 0) };
+  }
+  const last = (w, L) => w.subarray(w.length - L);
+  // the distances stay in memory for the last choice of L, so a new sharpness is quick
+  let far = { key: '' }; const START = FLEET.engines.reduce((l, w) => [...l, l[l.length - 1] + w.length], [0]);
+  function distances(from, L) {
+    const key = from + L; if (far.key === key) return far; const m = START[100] - 100 * (L - 1), val = new Uint16Array(m), rows = [], truth = []; let i = 0; FLEET.engines.forEach(w => { for (let t = L - 1; t < w.length; t++) val[i++] = w.length - 1 - t; });
+    FLEET.left.forEach((left, e) => { const old = from === 'fleet', w = old ? FLEET.engines[e] : FLEET.test[e], end = old ? max(30, w.length - left) : w.length, q = w.subarray(end - L, end), d = new Float32Array(m); let i = 0; FLEET.engines.forEach(k => { for (let t = 0; t + L <= k.length; t++) { let s = 0; for (let j = 0; j < L; j++) { const x = k[t + j] - q[j]; s += x * x; } d[i++] = s / L; } }); rows.push(d); truth.push(old ? w.length - end : left); });
+    return (far = { key, val, rows, truth }); }
+  const rival = ({ L = 30, sharp = 20, n = 100, cap = 125, from = 'test' } = {}) => once([from, L, sharp, n, cap].join(), () => {
+    const { val, rows, truth } = distances(from === 'test' ? 'test' : 'fleet', L), first = e => START[e] - e * (L - 1), m = first(n), at = new Float64Array(cap + 1); let s = 0, c = 0;
+    rows.forEach((d, e) => { const a = from === 'out' && e < n ? first(e) : m, b = from === 'out' && e < n ? first(e + 1) : m; let low = Infinity, sum = 0, y = 0, u = 0, lo = -1, hi = -1; at.fill(0); for (let i = 0; i < m; i++) { if (i === a) i = b; if (i < m && d[i] < low) low = d[i]; }
+      for (let i = 0; i < m; i++) { if (i === a) i = b; if (i >= m) break; const z = sharp * (d[i] - low); if (z > 30) continue; at[min(cap, val[i])] += exp(-z); } for (let k = 0; k <= cap; k++) { sum += at[k]; y += k * at[k]; } for (let k = 0; k <= cap; k++) { u += at[k] / sum; if (lo < 0 && u >= 0.1) lo = k; if (hi < 0 && u >= 0.9) { hi = k; break; } }
+      const t = min(cap, truth[e]); s += (y / sum - t) ** 2; if (t >= lo && t <= hi) c++; }); return { rms: sqrt(s / 100), inside: c / 100 }; });
+  const fade = (a, n) => Array.from({ length: n }, (_, k) => (1 - a) * a ** k);
+  return { soft, ask, match, last, rival, fade };
+})();
+
+/* Drawing figures as SVG text. Needs no page, so the build draws every figure once (no script needed to read the page or to
+   print it) and the browser draws it again when a value changes.
+   Colors are names of the tokens in style.css. Points are [x, y] in units of the viewBox, y down.
+   FIG.add(name, { w, h, label, specs, draw }) registers a figure: specs = its controls, draw(S) = the SVG text for the values S.
+     a slider is { k, label, unit, min, max, step, v, dec }
+   Scales: a field of colors has a colorKey with at least three labels, a set of arrows an arrowKey, a closed loop heads; the comments at
+   these functions say how. A curve that is cut at the limit of its frame can show an arrowhead with its farthest value (say in frame().curve);
+   never draw it as a flat line along the limit. Of a red and an orange curve in one frame the red one is DASHED, unless its name stands beside it.
+   Only line, polyline, polygon, path, circle, rect and text are used: export.js redraws these on a canvas for the PDF. */
+const FIG = (() => {
+  const list = {}, { hypot, min, max, abs, ceil } = Math;
+  const f = (x, d = 2) => (!isFinite(x) ? '—' : (abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d).replace('-', '−'));
+  const n1 = v => String(+(+v).toFixed(1)), xy = p => n1(p[0]) + ',' + n1(p[1]);
+  const range = (a, b, s) => { const o = []; for (let v = ceil(a / s - 1e-9) * s; v <= b + 1e-9; v += s) o.push(abs(v) < 1e-9 ? 0 : +v.toFixed(6)); return o; };
+  const line = (a, b, c, w = 1.6, dash = '') => `<line x1="${n1(a[0])}" y1="${n1(a[1])}" x2="${n1(b[0])}" y2="${n1(b[1])}" style="stroke:var(--${c})" stroke-width="${w}"${dash && ` stroke-dasharray="${dash}"`}/>`;
+  const poly = (pts, c, w = 1.6, dash = '') => `<polyline points="${pts.map(xy).join(' ')}" fill="none" style="stroke:var(--${c})" stroke-width="${w}" stroke-linejoin="round"${dash && ` stroke-dasharray="${dash}"`}/>`;
+  const area = (pts, fill, stroke, w = 2) => `<polygon points="${pts.map(xy).join(' ')}" style="fill:var(--${fill});stroke:${stroke ? `var(--${stroke})` : 'none'}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  // text: cls = flab (label), axlab (axis), tick (number); at = start, middle or end; halo keeps it readable over lines
+  const text = (p, s, { cls = 'flab', at = 'start', c = '', halo = false, turn = false } = {}) =>
+    `<text ${turn ? `transform="translate(${n1(p[0])} ${n1(p[1])}) rotate(-90)"` : `x="${n1(p[0])}" y="${n1(p[1])}"`} class="${cls}${halo ? ' halo' : ''}" text-anchor="${at}"${c && ` style="fill:var(--${c === 'mach' ? 'muted' : c})"`}>${s}</text>`;      // gray lines are lighter than gray words may be
+  const dot = (p, c, r = 5, open) => `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${r}" style="${open ? `fill:var(--paper);stroke:var(--${c})` : `fill:var(--${c});stroke:none`}" stroke-width="1.8"/>`;
+  const ring = (p, r, c, w = 1.6) => `<circle cx="${n1(p[0])}" cy="${n1(p[1])}" r="${n1(r)}" style="fill:none;stroke:var(--${c})" stroke-width="${w}"/>`;
+  function arrow(a, b, c, w = 1.8, size = 0) {
+    const L = hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) return '';
+    const h = min(0.6 * L, size || 5 + 2.6 * w), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], e = [b[0] - 0.8 * h * u[0], b[1] - 0.8 * h * u[1]], s = 0.4 * h;
+    return line(a, e, c, w) + area([b, [b[0] - h * u[0] - s * u[1], b[1] - h * u[1] + s * u[0]], [b[0] - h * u[0] + s * u[1], b[1] - h * u[1] - s * u[0]]], c);
+  }
+  // a key for the colors of a field, from low to high: a bar with its upper left corner at p; labels = [[i, text], ...] above it, i counts the borders
+  // between the colors from 0 (i + 0.5 is the middle of color i); the title, quantity and unit, stands to its left. A color is a token or a CSS color
+  const colorKey = (p, colors, labels, { w = 100, h = 7, title = '' } = {}) => { const d = w / colors.length; return colors.map((c, i) => `<rect x="${n1(p[0] + i * d)}" y="${n1(p[1])}" width="${n1(d + 0.2)}" height="${h}" style="fill:${/[(]/.test(c) ? c : `var(--${c})`};stroke:none"/>`).join('')
+    + `<rect x="${n1(p[0])}" y="${n1(p[1])}" width="${n1(w)}" height="${h}" style="fill:none;stroke:var(--mach)" stroke-width="0.8"/>` + labels.map(([i, s]) => text([p[0] + i * d, p[1] - 4], s, { cls: 'tick', at: 'middle' })).join('') + (title && text([p[0] - 6, p[1] + h], title, { cls: 'axlab', at: 'end' })); };
+  // the key of NU.field with the limit lim (colors = NU.tones()), its right end above the corner p of the field; without lim the numbers are shares of the largest value
+  const fieldKey = (p, colors, lim = 1, title = '', w = 100) => { const s = f(0.9 * lim, lim === 1 ? 1 : 2); return colorKey([p[0] - w, p[1] - 9], colors, [[1, '−' + s], [5.5, '0'], [10, s]], { w, h: 6, title }); };
+  const arrowKey = (p, L, s, c, w = 1.8, size = 0) => arrow(p, [p[0] + L, p[1]], c, w, size) + text([p[0] + L + 7, p[1] + 4], s, { cls: 'axlab', c, halo: true });      // an arrow as long as s says
+  // heads that show the direction of a closed loop through the points l, at these parts of its length
+  const heads = (l, c, at = [0.2, 0.7], size = 15) => { const d = [0]; l.forEach((q, i) => { if (i) d.push(d[i - 1] + hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1])); }); const all = d[d.length - 1];
+    return all < 40 ? '' : at.map(k => { const i = max(1, d.findIndex(x => x >= k * all)), j = max(0, d.findIndex(x => x >= d[i] - size) - 1), b = l[i], a = l[j], L = hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], g = 0.42 * size; return area([[b[0] + 2 * u[0], b[1] + 2 * u[1]], [b[0] - size * u[0] - g * u[1], b[1] - size * u[1] + g * u[0]], [b[0] - size * u[0] + g * u[1], b[1] - size * u[1] - g * u[0]]], c); }).join(''); };
+  // an arrowhead at the point p of the limit of a frame, for a curve that goes on beyond it, with a text beside it (side 1 right, -1 left)
+  const beyond = (p, up, s, c, side = 1) => { const k = up ? 1 : -1; return area([[p[0], p[1] + k], [p[0] - 5, p[1] + 12 * k], [p[0] + 5, p[1] + 12 * k]], c) + (s ? text([p[0] + 9 * side, p[1] + (up ? 14 : -6)], s, { cls: 'tick', c, halo: true, at: side < 0 ? 'end' : 'start' }) : ''); };
+  const DASHED = '10 3 2 3';
+  // axes with a grid: { x0, y0, w, h, xmin, xmax, ymin, ymax, xt, yt, fx, fy, xlab, ylab, dx }; returns X, Y and the SVG text
+  function frame(o) {
+    const X = v => o.x0 + (v - o.xmin) / (o.xmax - o.xmin) * o.w, Y = v => o.y0 + o.h - (v - o.ymin) / (o.ymax - o.ymin) * o.h; let s = '';
+    o.xt.forEach(v => { s += line([X(v), o.y0], [X(v), o.y0 + o.h], 'line', 1) + text([X(v), o.y0 + o.h + 17], o.fx ? o.fx(v) : v, { cls: 'tick', at: 'middle' }); });
+    o.yt.forEach(v => { s += line([o.x0, Y(v)], [o.x0 + o.w, Y(v)], 'line', 1) + text([o.x0 - 7, Y(v) + 4], o.fy ? o.fy(v) : v, { cls: 'tick', at: 'end' }); });
+    s += `<rect x="${o.x0}" y="${o.y0}" width="${o.w}" height="${o.h}" style="fill:none;stroke:var(--muted)" stroke-width="1"/>`;
+    if (o.xlab) s += text([o.x0 + o.w / 2, o.y0 + o.h + 35], o.xlab, { cls: 'axlab', at: 'middle' });
+    if (o.ylab) s += text([o.x0 - (o.dx || 36), o.y0 + o.h / 2], o.ylab, { cls: 'axlab', at: 'middle', turn: true });
+    if (o.ymin < 0 && o.ymax > 0) s += line([o.x0, Y(0)], [o.x0 + o.w, Y(0)], 'mach', 1.2);
+    // a curve through values [x, y], cut off at the limits of the plot; say(y) = the text at an arrowhead where it leaves them, for the farthest value y on that side
+    const curve = (l, c, w = 2.4, dash = '', say = null) => {
+      const { ymin: lo, ymax: hi } = o, out = q => !(q[1] <= hi && q[1] >= lo); let part = [], r = '';
+      const go = () => { if (part.length > 1) r += poly(part, c, w, dash); part = []; };
+      const edge = (a, b) => { const y = b[1] > hi ? hi : lo, t = isFinite(b[1]) ? (y - a[1]) / (b[1] - a[1]) : 1; return [X(a[0] + t * (b[0] - a[0])), Y(y)]; };
+      l.forEach((q, i) => { const p = l[i - 1]; if (!out(q)) { if (p && out(p)) part.push(edge(q, p)); part.push([X(q[0]), Y(q[1])]); } else { if (p && !out(p)) part.push(edge(p, q)); go(); } }); go();
+      if (say) [1, -1].forEach(k => { const far = q => (k > 0 ? q[1] > hi : q[1] < lo), i = l.findIndex((q, i) => far(q) !== (i > 0 && far(l[i - 1])) && i > 0); if (i < 1) return; const a = far(l[i]) ? l[i - 1] : l[i], b = far(l[i]) ? l[i] : l[i - 1], y = l.filter(far).reduce((m, q) => (k * q[1] > k * m ? q[1] : m), k > 0 ? hi : lo), p = edge(a, b); r += beyond(p, k > 0, say(y), c, p[0] > o.x0 + 0.6 * o.w ? -1 : 1); });
+      return r;
+    };
+    return { X, Y, svg: s, curve };
+  }
+  // rows of values: [[name, value, color], ...] from (x, y) down, the value ends at x + w
+  const rows = (x, y, w, l, step = 24) => l.map(([name, v, c], i) => text([x, y + i * step], name, { cls: 'rowq' }) + text([x + w, y + i * step], v, { cls: 'rowa', at: 'end', c }) + line([x, y + i * step + 7], [x + w, y + i * step + 7], 'line', 1)).join('');
+  const initial = name => Object.fromEntries((list[name].specs || []).map(s => [s.k, s.v]));
+  return { list, add: (name, o) => { list[name] = o; }, initial, svg: (name, S) => list[name].draw({ ...initial(name), ...S }), f, range, line, poly, area, text, dot, ring, arrow, colorKey, fieldKey, arrowKey, heads, beyond, DASHED, frame, rows, max };
+})();
+
+/* Figures of the section on sequences and attention. Uses fig.js (FIG), fleet.js (FLEET: turbofan engines simulated by NASA, and the errors of all trainings) and attend.js
+   (ATTEND: attention by hand and over the fleet). */
+(() => {
+  const { f, line, area, poly, text, dot, frame, arrow, add } = FIG, { max, min, abs, round, floor, sin, cos, log10 } = Math, S = { cls: 'state' }, mid = { at: 'middle' }, name = (p, s, c, at = 'start') => text(p, s, { c, at, halo: true }), range = n => Array.from({ length: n }, (_, i) => i), R = FLEET.results, CAP = 125, mean = l => l.reduce((a, b) => a + b, 0) / l.length;
+  const soft = (w, h) => Array.from(w, (_, i) => { let s = 0, n = 0; for (let j = max(0, i - h); j <= min(w.length - 1, i + h); j++) { s += w[j]; n++; } return s / n; });      // running mean
+  const rect = (x, y, w, h, c, { fill = 18, stroke = c, t = 1.4 } = {}) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" style="fill:${fill ? `color-mix(in srgb,var(--${c}) ${fill}%,var(--paper))` : 'none'};stroke:var(--${stroke})" stroke-width="${t}"/>`, f1 = v => String(+v.toFixed(1));
+  const ME = 23, MINE = FLEET.test[ME], LEFT = FLEET.left[ME];      // the test engine of the figures
+
+  /* ---------- the idea ---------- */
+  add('fleet', { w: 704, h: 290, label: 'The wear of 100 turbofan engines over their flights, one gray line each. All stay flat for a long time, then rise faster and faster and end between 128 and 362 flights. An orange line, an engine that still flies, has just begun to rise and stops with a question mark.', draw() {
+    const F = frame({ x0: 40, y0: 34, w: 648, h: 206, xmin: 0, xmax: 365, ymin: -5.6, ymax: 13.4, xt: [0, 50, 100, 150, 200, 250, 300, 350], yt: [], xlab: 'flights' }); let s = '';
+    FLEET.engines.forEach((w, e) => { const l = soft(w, 4).map((v, i) => [i + 1, v]).filter((q, i) => i % 5 === 0 || i === w.length - 1); s += poly(l.map(q => [F.X(q[0]), F.Y(min(12.4, q[1]))]), 'line', 1.1) + (e % 1 === 0 ? dot([F.X(w.length), F.Y(min(12.4, l[l.length - 1][1]))], 'mach', 1.8) : ''); });
+    const m = Array.from(MINE, (v, i) => [i + 1, v]), end = m[m.length - 1]; return text([40, 18], 'wear', S) + F.svg + s + m.map(q => dot([F.X(q[0]), F.Y(q[1])], 'accent', 1.5)).join('') + F.curve(soft(MINE, 4).map((v, i) => [i + 1, v]), 'accent', 2.8) + arrow([F.X(end[0]) + 5, F.Y(end[1]) - 6], [F.X(end[0]) + 34, F.Y(end[1]) - 40], 'accent', 2.2, 9) + text([F.X(end[0]) + 38, F.Y(end[1]) - 42], '?', { c: 'accent', halo: true, cls: 'state' }) + name([F.X(8), F.Y(10.2)], 'orange: this engine still flies', 'accent') + name([F.X(8), F.Y(12)], 'gray: 100 engines until they failed', 'ink'); } });
+
+  /* ---------- windows ---------- */
+  add('window', { w: 704, h: 330, label: 'Above: the wear of one engine over 192 flights with two windows of 30 flights each. Below: the remaining life that belongs to each window. It stays at 125 flights until flight 67 and then falls by one per flight to zero at the failure. Dashed: the true life, which begins at 191.', draw() {
+    const e = FLEET.engines[0], T = e.length, F = frame({ x0: 50, y0: 34, w: 636, h: 118, xmin: 0, xmax: 200, ymin: -4, ymax: 10, xt: [], yt: [], xlab: '' }), G = frame({ x0: 50, y0: 194, w: 636, h: 92, xmin: 0, xmax: 200, ymin: 0, ymax: 200, xt: [0, 50, 100, 150, 200], yt: [0, 125, 200], xlab: 'flight t' });
+    const win = (t, c, lab) => rect(F.X(t - 30), 40, F.X(30) - F.X(0), 106, c, { fill: 12, t: 2 }) + line([F.X(t), 146], [F.X(t), G.Y(min(CAP, T - t))], c, 1.8, '5 4') + dot([G.X(t), G.Y(min(CAP, T - t))], c, 5.5) + name([F.X(t - 28), 57], lab, c);
+    return text([50, 18], 'wear of engine 1, which failed after 192 flights', S) + F.svg + win(60, 'exp', '30 flights') + win(150, 'accent', '30 flights') + Array.from(e, (v, i) => dot([F.X(i + 1), F.Y(v)], 'mach', 1.8)).join('') + F.curve(soft(e, 4).map((v, i) => [i + 1, v]), 'ink', 2) + text([50, 184], 'flights left', S) + G.svg + G.curve([[1, T - 1], [67, 125]], 'mach', 1.8, '6 5') + G.curve([[30, 125], [67, 125], [T, 0]], 'ink', 2.8) + dot([G.X(60), G.Y(125)], 'exp', 5.5) + dot([G.X(150), G.Y(T - 150)], 'accent', 5.5) + name([G.X(60) - 8, G.Y(125) + 21], 'y = 125', 'exp', 'middle') + name([G.X(150) - 10, G.Y(42) + 15], 'y = 42', 'accent', 'end'); } });
+
+  /* ---------- memory ---------- */
+  add('fade', { w: 704, h: 272, label: 'Left: the weight of a reading against its age for three memories, relative to the newest reading. With the factor 0.5 it is gone after 6 steps, with 0.8 after 20, with 0.95 about a tenth is left after 45. Right: the error in finding a marked reading in a record of 10, 30 and 100 steps. The simple recurrent network rises from 0.1 to 1, the gated network and attention stay near zero.', draw() {
+    const F = frame({ x0: 44, y0: 34, w: 284, h: 178, xmin: 0, xmax: 50, ymin: 0, ymax: 1, xt: [0, 10, 20, 30, 40, 50], yt: [0, 0.5, 1], fy: v => f(v, 1), xlab: 'age of the reading, steps' }), G = frame({ x0: 420, y0: 34, w: 266, h: 178, xmin: 0.9, xmax: 2.1, ymin: 0, ymax: 1.1, xt: [1, log10(30), 2], yt: [0, 0.5, 1], fx: v => f(10 ** v, 0), fy: v => f(v, 1), xlab: 'length of the record, steps' });
+    const c = (a, k) => F.curve(range(51).map(i => [i, a ** i]), k, 2.6), E = R.event, d = (k, col, w, dash = '') => { const l = E[k].map((v, i) => [log10(E.T[i]), mean(v)]); return G.curve(l, col, w, dash) + l.map(q => dot([G.X(q[0]), G.Y(q[1])], col, 4.4)).join(''); };
+    return text([44, 18], 'weight, newest = 1', S) + F.svg + c(0.5, 'exp') + c(0.8, 'accent') + c(0.95, 'stream') + name([F.X(2.6), F.Y(0.07)], '0.5', 'exp') + name([F.X(5.6), F.Y(0.33)], '0.8', 'accent') + name([F.X(16), F.Y(0.5)], '0.95 per step', 'stream') + text([420, 18], 'error of the answer', S) + G.svg + d('rnn', 'comp', 2.6) + d('gru', 'exp', 2.6) + d('attention', 'accent', 2.4, '6 4') + name([G.X(1.52), G.Y(0.62)], 'recurrent', 'comp', 'end') + name([G.X(1.5), G.Y(0.13)], 'gated, attention', 'ink', 'middle'); } });
+
+  /* ---------- by hand ---------- */
+  add('tiny', { w: 704, h: 236, label: 'Attention as a table. The query is 1, 2. Three rows with the keys 1, 2 and 2, 1 and 0, 1. Their scores are 3.54, 2.83 and 1.41, the weights 0.62, 0.31 and 0.07, drawn as bars, and the values 40, 20 and 100 flights. The weighted mean is 38.3 flights.', draw() {
+    const K = [[1, 2], [2, 1], [0, 1]], v = [40, 20, 100], q = ATTEND.ask([1, 2], K, v), X = [168, 292, 398, 606], y = i => 76 + 40 * i; let s = text([20, 18], 'query', S) + rect(20, 96, 76, 40, 'accent') + text([58, 121], '(1, 2)', mid) + arrow([100, 116], [140, 116], 'muted', 2, 9) + ['key', 'score', 'weight', 'value'].map((t, i) => text([X[i], 18], t, S)).join('');
+    K.forEach((k, i) => { s += rect(X[0] - 14, y(i) - 24, 72, 32, 'exp') + text([X[0] + 22, y(i) - 3], `(${k.join(', ')})`, mid) + text([X[1], y(i) - 3], f(q.score[i], 2)) + rect(X[2], y(i) - 20, 150 * q.a[i], 22, 'accent', { fill: 60 }) + text([X[2] + 150 * q.a[i] + 8, y(i) - 3], f(q.a[i], 2)) + text([X[3], y(i) - 3], `${v[i]} flights`); });
+    return s + line([20, 180], [690, 180], 'line', 1.2) + text([20, 210], `0.62 · 40 + 0.31 · 20 + 0.07 · 100 = ${f(q.y, 1)} flights`, { c: 'accent', cls: 'state' }); } });
+
+  /* ---------- the fleet ---------- */
+  const bars = (F, r, y0) => r.bins.reduce((s, w, i) => s + (w > 5e-4 ? area([[F.X(5 * i) + 0.6, F.Y(0)], [F.X(5 * i) + 0.6, F.Y(w)], [F.X(min(131, 5 * i + 5)) - 0.6, F.Y(w)], [F.X(min(131, 5 * i + 5)) - 0.6, F.Y(0)]], 'exp') : ''), '');
+  function match(e, o, H) {      // left: the last flights of the engine and the best old ones, right: weights over the flights left
+    const w = FLEET.test[e], q = ATTEND.last(w, o.L), r = ATTEND.match(q, o), T = min(CAP, FLEET.left[e]), lo = min(...q), h = H - 88, X1 = 44, F = frame({ x0: X1, y0: 34, w: 330, h, xmin: 1 - o.L, xmax: 62, ymin: floor(min(-3, lo)), ymax: 12, xt: [-60, -30, 0, 30, 60].filter(v => v >= 1 - o.L), yt: [], xlab: 'flights before and after today' }), top = max(0.12, ...r.bins) * 1.12, G = frame({ x0: 420, y0: 34, w: 268, h, xmin: 0, xmax: 131, ymin: 0, ymax: top, xt: [0, 25, 50, 75, 100, 125], yt: [], xlab: 'flights left' });
+    const old = r.best.slice(0, 5).map((b, i) => { const v = soft(FLEET.engines[b.engine], 2), l = []; for (let t = max(0, b.end - o.L + 1); t < v.length && t - b.end <= 62; t += 1) l.push([t - b.end, v[t]]); const z = l[l.length - 1]; return F.curve(l, 'exp', 1.5) + (b.left <= 62 ? dot([F.X(z[0]), F.Y(min(11.9, z[1]))], 'exp', 4) : ''); }).join('');
+    const mark = (x, c, t, y, at) => line([G.X(x), 34], [G.X(x), 34 + h], c, 2.4, c === 'ink' ? '5 4' : '') + name([G.X(x) + (at === 'end' ? -6 : 6), y], t, c, at), flip = r.y > 62;
+    return { r, T, svg: text([X1, 18], 'wear: this engine (orange) and its best matches', S) + F.svg + old + line([F.X(0), 34], [F.X(0), 34 + h], 'mach', 1.4, '5 4') + Array.from(q, (v, i) => dot([F.X(i - o.L + 1), F.Y(v)], 'accent', 3.4)).join('') + text([420, 18], 'weight of the old windows', S) + G.svg + bars(G, r) + mark(r.y, 'accent', `estimate ${f(r.y, 0)}`, 54, flip ? 'end' : 'start') + mark(T, 'ink', FLEET.left[e] > CAP ? 'truth 125 or more' : `truth ${T}`, 76, flip ? 'end' : 'start') };
+  }
+  add('match', { w: 704, h: 300, label: 'Left: the wear of a test engine over its last 30 flights as orange dots, and five old engines whose records ended in the same way, in blue, with their way until failure. Right: the weights of all old windows against the flights that were left after them, a hill around the estimate. The estimate and the truth are marked and lie close together.', draw() { return match(ME, { L: 30, sharp: 20 }, 300).svg; } });
+  add('live', { w: 704, h: 330, label: 'Attention over the fleet for a test engine that you choose: its last flights with the best matches among old engines, the weights over the flights left, the estimate and the truth.', specs: [{ k: 'e', label: 'Test engine', unit: '', min: 1, max: 100, step: 1, v: ME + 1, show: v => String(round(v)) }, { k: 'b', label: 'Sharpness β', unit: '', min: -2, max: 3, step: 0.25, v: 1.25, show: v => { const b = 10 ** v; return b < 1 ? b.toFixed(2) : b < 10 ? b.toFixed(1) : b.toFixed(0); } }, { k: 'L', label: 'Length of the window', unit: 'flights', min: 5, max: 30, step: 5, v: 30, show: v => String(round(v)) }], draw(V) {
+    const o = { L: V.L, sharp: 10 ** V.b }, m = match(V.e - 1, o, 300), r = ATTEND.rival(o); return m.svg + text([44, 322], `80% of the weight: ${m.r.lo} to ${m.r.hi} flights`) + text([688, 322], `error on all 100 test engines: ${f(r.rms, 1)} flights`, { at: 'end' }); } });
+
+  /* ---------- order ---------- */
+  add('order', { w: 704, h: 236, label: 'Left: a pattern of positions, one row for each of 16 numbers and one column for each of 30 steps. The upper rows are fast waves, the lower ones slow. Right: the mask for a forecast, a square table in which each step sees itself and all earlier steps, a lower triangle.', draw() {
+    const T = NU.tones(), tone = v => T[5 + round(5 * v)], d = 16, c = 12.4, n = 10, a = 17; let s = '';
+    for (let i = 0; i < d; i++) for (let t = 0; t < 30; t++) { const w = 10000 ** (-2 * floor(i / 2) / d), v = i % 2 ? cos(t * w) : sin(t * w); s += `<rect x="${f1(44 + c * t)}" y="${f1(34 + 10 * i)}" width="${c + 0.2}" height="10.2" style="fill:${tone(v)}"/>`; }
+    let g = ''; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) g += `<rect x="${504 + a * j}" y="${34 + a * i}" width="${a}" height="${a}" style="fill:${j <= i ? 'color-mix(in srgb,var(--accent) 55%,var(--paper))' : 'var(--paper)'};stroke:var(--mach)" stroke-width="0.8"/>`;
+    return text([44, 18], 'positions made of waves, d = 16', S) + s + text([44, 214], 'step 0') + text([416, 214], 'step 29', { at: 'end' }) + FIG.fieldKey([416, 24], T, 1, '', 100) + text([504, 18], 'mask for a forecast', S) + g + text([504, 224], 'orange: may be looked at') + text([494, 48], 'step 1', { at: 'end' }) + text([494, 201], 'step 10', { at: 'end' }); } });
+
+  /* ---------- a transformer ---------- */
+  add('block', { w: 704, h: 190, label: 'A transformer from left to right: the readings go through a linear layer and get their positions. Then the block: normalization and attention, with a way around both, and normalization and a dense network for each step, with a way around both. Then the mean over the steps and the output, the flights left.', draw() {
+    const y = 96, b = (x, w, c, l) => rect(x, y - 27, w, 54, c, { fill: 16 }) + l.map((t, i) => text([x + w / 2, y + 5 + 18 * (i - (l.length - 1) / 2)], t, mid)).join(''), plus = x => FIG.ring([x, y], 10, 'ink', 1.8) + line([x - 6, y], [x + 6, y], 'ink', 1.8) + line([x, y - 6], [x, y + 6], 'ink', 1.8), go = (x, z) => arrow([x, y], [z, y], 'muted', 2, 7), over = (x, z) => poly([[x, y], [x, 38], [z, 38], [z, y - 12]], 'stream', 2) + arrow([z, y - 22], [z, y - 11], 'stream', 2, 7);
+    return rect(154, 16, 392, 140, 'mach', { fill: 0, t: 1.6 }) + text([164, 174], 'the block: once here, 6 times or more in large models') + b(0, 58, 'mach', ['14', 'sensors']) + go(58, 72) + b(72, 62, 'mach', ['linear,', 'position']) + go(134, 184) + over(166, 330) + b(184, 128, 'accent', ['normalize,', 'attention']) + go(312, 320) + plus(330) + go(340, 372) + over(355, 524) + b(372, 134, 'exp', ['normalize,', 'dense network']) + go(506, 514) + plus(524) + go(534, 562) + b(562, 62, 'mach', ['mean,', 'linear']) + go(624, 640) + text([644, y - 4], 'flights') + text([644, y + 14], 'left'); } });
+
+  /* ---------- results ---------- */
+  const RANK = [['forest', 'forest, mean and slope', 'accent'], ['plain', 'plain network', 'exp'], ['fleet', 'attention over the fleet', 'exp'], ['gru', 'GRU', 'exp'], ['transformer', 'transformer', 'exp'], ['linear', 'linear, mean and slope', 'accent'], ['conv', 'convolutional network', 'exp'], ['rnn', 'recurrent network', 'exp'], ['shuffled', 'transformer, no positions', 'exp'], ['last', 'linear, last flight', 'accent']];
+  add('rank', { w: 704, h: 270, label: 'The errors of ten models in flights, five trainings each. Best is the random forest on mean and slope with about 12.5. Then follow, close together between 13.5 and 15, the plain network, attention over the fleet, the gated network, the transformer and the linear model on mean and slope. Behind are the convolutional and the recurrent network, the transformer without positions with about 18, and the linear model on the last flight with about 20.', draw() {
+    const l = RANK.slice().sort((a, b) => mean(R.rms[a[0]]) - mean(R.rms[b[0]])), F = frame({ x0: 206, y0: 26, w: 440, h: 202, xmin: 11, xmax: 21, ymin: 0, ymax: 10, xt: [12, 14, 16, 18, 20], yt: [], xlab: 'RMS error on 100 test engines, flights' });
+    return F.svg + l.map(([k, t, c], i) => { const y = F.Y(9.5 - i), m = mean(R.rms[k]); return text([198, y + 5], t, { at: 'end' }) + line([F.X(11), y], [F.X(m), y], c, 1.4) + R.rms[k].map(v => dot([F.X(v), y], c, 3.2, true)).join('') + line([F.X(m), y - 8], [F.X(m), y + 8], c, 3.4) + text([656, y + 5], f(m, 1)); }).join('') + text([206, 16], 'orange: simple features, blue: whole windows'); } });
+  add('truth', { w: 704, h: 244, label: 'Predicted against true remaining life for the 100 test engines, for the forest and for the transformer. In both the points lie close to the diagonal below 50 flights and scatter widely above 80.', draw() {
+    const one = (x0, k, t, c) => { const F = frame({ x0, y0: 34, w: 280, h: 152, xmin: 0, xmax: 130, ymin: 0, ymax: 130, xt: [0, 25, 50, 75, 100, 125], yt: [0, 50, 100], xlab: 'true flights left' }); return text([x0, 18], t, S) + F.svg + line([F.X(0), F.Y(0)], [F.X(125), F.Y(125)], 'mach', 1.8) + R.p[k].map((p, i) => dot([F.X(min(CAP, FLEET.left[i])), F.Y(p)], c, 3.6)).join(''); }; return one(44, 'forest', 'forest: predicted flights', 'accent') + one(406, 'transformer', 'transformer: predicted flights', 'exp'); } });
+
+  FIG.seq = { ME, RANK, mean, CAP };
+})();
+
+/* From "ml-to-genai" by Sabit Ekin, https://github.com/sabit-ekin/ml-to-genai (js/ink-shapes.js), unchanged below this notice.
+   Copyright (c) Sabit Ekin. MIT License; the full text is in THIRD-PARTY.md. */
+/* Shapes for the pen (js/ink.js): recognize a hand-drawn line, arc, straight or curved arrow, square, rectangle, triangle, four-sided figure,
+   circle or ellipse, and resize or move the clean version. Pure geometry: no page, no drawing.
+   Tested by `node tools/test_ink_shapes.js`.
+   A shape is one of
+     { k: 'line',  a, b }            two end points
+     { k: 'arrow', a, b, h }         the head is at b; h = length of its two short lines
+     { k: 'arc',   a, b, s, h? }     part of a circle from a to b; s = its height over the chord a-b, divided by the chord
+                                     (the sign is the side); with h a curved arrow
+     { k: 'rect' | 'ellipse', c, r: [half width, half height], t: angle }
+     { k: 'poly',  p: [points], t? } 3 or 4 corners; t = how far it was turned since it was drawn
+   in any unit of length: scale() changes the unit. */
+(function (root) {
+  'use strict';
+  const { abs, atan2, cos, hypot, max, min, PI, sin } = Math;
+  const dist = (a, b) => hypot(a[0] - b[0], a[1] - b[1]);
+  const mean = v => v.reduce((s, x) => s + x, 0) / v.length;
+  const deg = d => d * PI / 180;
+  const rot = (p, t) => [p[0] * cos(t) - p[1] * sin(t), p[0] * sin(t) + p[1] * cos(t)];
+  const bounds = p => { const x = p.map(q => q[0]), y = p.map(q => q[1]); return [min(...x), min(...y), max(...x), max(...y)]; };
+  function segDist(q, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+    const t = l2 ? max(0, min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l2)) : 0;
+    return hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy);
+  }
+  const pathLen = p => { let s = 0; for (let i = 1; i < p.length; i++) s += dist(p[i - 1], p[i]); return s; };
+  function resample(p, n) {   // n points at equal distances along the stroke
+    const step = pathLen(p) / (n - 1), out = [p[0]];
+    let need = step, a = p[0];
+    for (let i = 1; i < p.length;) {
+      const d = dist(a, p[i]);
+      if (d >= need && d > 0) { a = [a[0] + (p[i][0] - a[0]) * need / d, a[1] + (p[i][1] - a[1]) * need / d]; out.push(a); need = step; }
+      else { need -= d; a = p[i]; i++; }
+    }
+    while (out.length < n) out.push(p[p.length - 1]);
+    return out.slice(0, n);
+  }
+
+  /* ---------- lines and arrows ---------- */
+  // Level b with a when the line is within `tol` degrees of horizontal or vertical.
+  function level(a, b, tol) {
+    const dx = abs(b[0] - a[0]), dy = abs(b[1] - a[1]), t = Math.tan(deg(tol));
+    return dy < dx * t ? [b[0], a[1]] : dx < dy * t ? [a[0], b[1]] : b;
+  }
+  const bend = (p, a, b) => max(...p.map(q => segDist(q, a, b))) / (dist(a, b) || 1);
+  function asLine(p) {
+    const a = p[0], b = p[p.length - 1], d = dist(a, b);
+    return d > 0 && pathLen(p) < 1.15 * d && bend(p, a, b) < 0.075 ? { k: 'line', a, b: level(a, b, 5) } : null;
+  }
+  // The arc from a to b as n points; s as above (0 = straight).
+  function curve(a, b, s, n) {
+    const d = dist(a, b) || 1e-9, u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (abs(s) < 1e-4) return [a, b];
+    const S = abs(s) * d, r = (d * d / 4 + S * S) / (2 * S), phi = 2 * Math.atan(2 * abs(s)), side = Math.sign(s);
+    return Array.from({ length: n }, (_, i) => {
+      if (!i) return a;
+      if (i === n - 1) return b;
+      const t = -phi + 2 * phi * i / (n - 1), x = r * sin(t), y = side * (S - r + r * cos(t));
+      return [m[0] + u[0] * x - u[1] * y, m[1] + u[1] * x + u[0] * y];
+    });
+  }
+  const toPath = (q, o) => { let v = Infinity; for (let i = 1; i < o.length; i++) v = min(v, segDist(q, o[i - 1], o[i])); return v; };
+  function asArc(p) {
+    p = resample(p, 48);
+    const a = p[0], b = p[47], d = dist(a, b), len = pathLen(p);
+    if (d < 0.12 * len) return null;
+    const u = [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
+    let s0 = 0;
+    for (const q of p) { const v = ((q[1] - a[1]) * u[0] - (q[0] - a[0]) * u[1]) / d; if (abs(v) > abs(s0)) s0 = v; }
+    if (abs(s0) < 0.06) return null;
+    let best = null;
+    for (let f = 0.76; f <= 1.13; f += 0.04) {
+      const o = curve(a, b, s0 * f, 25), e = p.map(q => toPath(q, o)), err = mean(e);
+      if (!best || err < best.err) best = { err, far: max(...e), s: s0 * f, len: pathLen(o) };
+    }
+    const [x0, y0, x1, y1] = bounds(p), size = hypot(x1 - x0, y1 - y0);
+    if (best.err > 0.035 * size || best.far > 0.1 * size || len > 1.15 * best.len) return null;
+    return { k: 'arc', a, b: level(a, b, 5), s: best.s };
+  }
+  // What an arrow head can be added to: a line or an arc drawn by hand.
+  const stem = p => (p.length < 3 ? null : asLine(resample(p, 72)) || asArc(p));
+  // Unit direction in which the shape arrives at b.
+  function arrive(s, back) {
+    const o = s.s ? curve(s.a, s.b, s.s, 49) : [s.a, s.b];
+    let i = o.length - 2; while (i > 0 && dist(o[i], s.b) < back) i--;
+    const d = dist(o[i], s.b) || 1;
+    return [(s.b[0] - o[i][0]) / d, (s.b[1] - o[i][1]) / d];
+  }
+  const flip = s => Object.assign({}, s, { a: s.b, b: s.a }, s.s ? { s: -s.s } : {});
+  // One stroke: an arc, a sharp turn, then the head drawn around its end.
+  function asCurvedArrow(p) {
+    const n = 120, k = 3;
+    p = resample(p, n);
+    for (let i = Math.round(n * 0.45); i < n - k; i++) {
+      const v = [p[i][0] - p[i - k][0], p[i][1] - p[i - k][1]], w = [p[i + k][0] - p[i][0], p[i + k][1] - p[i][1]];
+      if (v[0] * w[0] + v[1] * w[1] > -0.1 * hypot(...v) * hypot(...w)) continue;
+      // the sharpest point of this turn
+      let t = i, c = 2;
+      for (let j = i; j < min(i + 2 * k, n - k); j++) {
+        const x = [p[j][0] - p[j - k][0], p[j][1] - p[j - k][1]], y = [p[j + k][0] - p[j][0], p[j + k][1] - p[j][1]];
+        const q = (x[0] * y[0] + x[1] * y[1]) / (hypot(...x) * hypot(...y) || 1);
+        if (q < c) { c = q; t = j; }
+      }
+      // a shaky hand rounds the tip: look for it a little before and after too
+      for (const j of [t, t - 1, t + 1, t - 2, t + 2, t - 4, t + 4, t - 7, t - 10]) {
+        const arc = j < n - k && asArc(p.slice(0, j + 1));
+        if (!arc) continue;
+        const L = pathLen(p.slice(0, j + 1)), h = headAt(p.slice(j + 1), p[j], arrive(arc, 0.12 * L), L, 0.12);
+        if (h) return Object.assign(arc, { h });
+      }
+      return null;
+    }
+    return null;
+  }
+  // The length of the head's short lines when q (points) is a head at tip for a shaft of length L arriving along u, or 0.
+  function headAt(pts, tip, u, L, even = 0.25) {
+    let left = 0, right = 0, back = 0, reach = 0;
+    for (const q of pts) {
+      const v = [q[0] - tip[0], q[1] - tip[1]], along = v[0] * u[0] + v[1] * u[1], side = v[0] * u[1] - v[1] * u[0];
+      if (along > 0.14 * L || hypot(...v) > 0.62 * L) return 0;
+      left = max(left, side); right = max(right, -side); back = max(back, -along); reach = max(reach, hypot(...v));
+    }
+    const big = max(left, right), small = min(left, right);
+    // a short line on both sides of the shaft (one side only is a "1" or a tick)
+    if (big < 0.03 * L || back < 0.03 * L || big < 3 || small < even * big) return 0;
+    if (small < 0.25 * big && reach > 0.35 * L) return 0;   // uneven and long: the tail of a "y"
+    return min(reach, 0.4 * L);
+  }
+  // One stroke: a straight shaft, then the head drawn around its end.
+  function asArrow(p) {
+    const a = p[0], d = p.map(q => dist(a, q)), far = max(...d), n = p.length;
+    let i = d.findIndex((v, j) => v > 0.88 * far && v >= max(...d.slice(j, j + 5)));
+    if (i < n * 0.3 || i > n - 4) return null;
+    const tip = p[i], L = d[i];
+    if (bend(p.slice(0, i + 1), a, tip) > 0.08) return null;
+    const h = headAt(p.slice(i + 1), tip, [(tip[0] - a[0]) / L, (tip[1] - a[1]) / L], L);
+    return h ? { k: 'arrow', a, b: level(a, tip, 5), h } : null;
+  }
+  // Two strokes: a "v" whose point sits on the end of a line or an arc drawn just before.
+  function arrowHead(p, line) {
+    if (p.length < 3 || !line) return null;
+    p = resample(p, 32);
+    const L = pathLen(line.s ? curve(line.a, line.b, line.s, 25) : [line.a, line.b]), chord = [p[0], p[31]];
+    let i = 0, best = 0;
+    p.forEach((q, j) => { const v = segDist(q, ...chord); if (v > best) { best = v; i = j; } });
+    if (i < 6 || i > 25 || pathLen(p) > 1.5 * L || bend(p.slice(0, i + 1), p[0], p[i]) > 0.2 || bend(p.slice(i), p[i], p[31]) > 0.2) return null;
+    const h = (dist(p[0], p[i]) + dist(p[31], p[i])) / 2, near = max(0.6 * h, 0.12 * L);
+    const s = dist(p[i], line.b) <= dist(p[i], line.a) ? line : flip(line);
+    if (dist(p[i], s.b) > near) return null;
+    // both short lines point back along the shaft
+    const u = arrive(s, h);
+    if (chord.some(q => (q[0] - p[i][0]) * u[0] + (q[1] - p[i][1]) * u[1] > -0.2 * h)) return null;
+    return Object.assign({}, s, { k: s.s ? 'arc' : 'arrow', h: min(h, 0.4 * L) });
+  }
+
+  /* ---------- closed shapes ---------- */
+  const polyErr = (p, c) => mean(p.map(q => min(...c.map((v, i) => segDist(q, v, c[(i + 1) % c.length])))));
+  function boxFit(p, kind, t) {   // the box at angle t around the points, and how far the points are from its outline
+    const q = p.map(v => rot(v, -t)), [x0, y0, x1, y1] = bounds(q);
+    const r = [(x1 - x0) / 2, (y1 - y0) / 2], m = [(x0 + x1) / 2, (y0 + y1) / 2];
+    if (min(...r) <= 0) return { err: Infinity };
+    const err = kind === 'rect' ? polyErr(q, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+      : mean(q.map(v => { const X = v[0] - m[0], Y = v[1] - m[1], f = hypot(X / r[0], Y / r[1]) || 1e-9; return abs(1 - 1 / f) * hypot(X, Y); }));
+    return { err, k: kind, c: rot(m, t), r, t };
+  }
+  function bestBox(p, kind, size) {
+    const flat = boxFit(p, kind, 0);
+    let best = flat;
+    for (let d = -42; d <= 45; d += 3) { const f = boxFit(p, kind, deg(d)); if (f.err < best.err) best = f; }
+    // upright unless the tilt is clear
+    const f = abs(best.t) <= deg(9) || flat.err < best.err * 1.25 + 0.004 * size ? flat : best;
+    const [w, h] = f.r;
+    if (max(w, h) / min(w, h) < 1.17) { f.r = [(w + h) / 2, (w + h) / 2]; if (kind === 'ellipse') f.t = 0; }   // a square, a circle
+    return f;
+  }
+  const area = (a, b, c) => abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
+  // The largest triangle and the largest four-sided figure with corners on the stroke.
+  function inscribed(p) {
+    const n = p.length;
+    let tri = null, A3 = 0, quad = null, A4 = 0;
+    for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) {
+      let one = 0, a1 = 0, two = 0, a2 = 0;
+      for (let j = i + 1; j < k; j++) { const s = area(p[i], p[j], p[k]); if (s > a1) { a1 = s; one = j; } }
+      for (let j = k + 1; j < n + i; j++) { const s = area(p[i], p[j % n], p[k]); if (s > a2) { a2 = s; two = j % n; } }
+      if (a1 > A3) { A3 = a1; tri = [p[i], p[one], p[k]]; }
+      if (a1 && a2 && a1 + a2 > A4) { A4 = a1 + a2; quad = [p[i], p[one], p[k], p[two]]; }
+    }
+    return { tri, quad };
+  }
+  function tidyTri(c) {   // a level base, then an upright side or a centered top
+    c = c.map(q => q.slice());
+    for (let i = 0; i < 3; i++) {
+      const a = c[i], b = c[(i + 1) % 3], t = c[(i + 2) % 3], w = abs(a[0] - b[0]);
+      if (abs(a[1] - b[1]) > w * Math.tan(deg(9))) continue;
+      a[1] = b[1] = (a[1] + b[1]) / 2;
+      const m = (a[0] + b[0]) / 2, H = abs(t[1] - a[1]);
+      if (abs(t[0] - m) < 0.12 * w) t[0] = m;
+      else [a, b].forEach(q => { if (abs(t[0] - q[0]) < H * Math.tan(deg(8))) t[0] = q[0]; });
+      return c;
+    }
+    for (let i = 0; i < 3; i++) {   // no level side: an upright one
+      const a = c[i], b = c[(i + 1) % 3], t = c[(i + 2) % 3], h = abs(a[1] - b[1]);
+      if (abs(a[0] - b[0]) > h * Math.tan(deg(9))) continue;
+      a[0] = b[0] = (a[0] + b[0]) / 2;
+      const m = (a[1] + b[1]) / 2;
+      if (abs(t[1] - m) < 0.12 * h) t[1] = m;
+      return c;
+    }
+    return c;
+  }
+  function tidyQuad(c) {
+    c = c.map(q => q.slice());
+    const flat = (a, b) => abs(a[1] - b[1]) < abs(a[0] - b[0]) * Math.tan(deg(11)), up = (a, b) => abs(a[0] - b[0]) < abs(a[1] - b[1]) * Math.tan(deg(11));
+    const [p, q, r, s] = c;
+    if ((flat(p, r) && up(q, s)) || (up(p, r) && flat(q, s))) {   // a diamond: its diagonals are level and upright
+      const [x0, y0, x1, y1] = bounds(c), X = (x0 + x1) / 2, Y = (y0 + y1) / 2;
+      return [[X, y0], [x1, Y], [X, y1], [x0, Y]];
+    }
+    for (let i = 0; i < 4; i++) {
+      const a = c[i], b = c[(i + 1) % 4];
+      if (abs(a[1] - b[1]) < abs(a[0] - b[0]) * Math.tan(deg(8))) a[1] = b[1] = (a[1] + b[1]) / 2;
+      else if (abs(a[0] - b[0]) < abs(a[1] - b[1]) * Math.tan(deg(8))) a[0] = b[0] = (a[0] + b[0]) / 2;
+    }
+    return c;
+  }
+  function asClosed(p, size) {
+    // where the end meets the start: drop what overshoots
+    const n = p.length, k = Math.round(n * 0.2);
+    let i0 = 0, j0 = n - 1, gap = Infinity;
+    for (let i = 0; i < k; i++) for (let j = n - k; j < n; j++) { const d = dist(p[i], p[j]) + 0.002 * size * (i + n - 1 - j); if (d < gap) { gap = d; i0 = i; j0 = j; } }
+    if (gap > 0.17 * pathLen(p)) return null;
+    const rest = p.slice(0, i0).concat(p.slice(j0 + 1));
+    p = resample(p.slice(i0, j0 + 1), 48);
+    const { tri, quad } = inscribed(p);
+    const all = [bestBox(p, 'ellipse', size), bestBox(p, 'rect', size)];
+    if (tri) all.push({ k: 'poly', p: tri, err: polyErr(p, tri) });
+    if (quad) all.push({ k: 'poly', p: quad, err: polyErr(p, quad) * 1.9 + 0.008 * size });   // the most flexible shape has to fit clearly better
+    all.sort((a, b) => a.err - b.err);
+    let best = all[0];
+    if (best.err > 0.05 * size) return null;
+    // what was dropped has to retrace the outline or stay short: the stem of a b, d or P does not
+    const o = path(best);
+    if (rest.some(q => min(...o.slice(1).map((v, i) => segDist(q, o[i], v))) > 0.12 * size)) return null;
+    // and no part of the outline may be missing from the stroke: a "d" has no top left corner
+    if (resample(o, 40).some(q => min(...p.map((v, i) => segDist(q, v, p[(i + 1) % p.length]))) > 0.115 * size)) return null;
+    if (best.k === 'rect' && abs(best.t) > deg(36) && quad) best = { k: 'poly', p: quad };
+    if (best.k === 'poly') return { k: 'poly', p: best.p.length === 3 ? tidyTri(best.p) : tidyQuad(best.p) };
+    return { k: best.k, c: best.c, r: best.r, t: best.t };
+  }
+
+  // The shape a stroke was meant to be, or null. pts in px; before: the line drawn just before (for a separate arrow head).
+  function recognize(pts, opts) {
+    const o = opts || {};
+    pts = pts.map(q => [q[0], q[1]]);
+    if (pts.length < 3) return null;
+    const [x0, y0, x1, y1] = bounds(pts), size = hypot(x1 - x0, y1 - y0);
+    const head = !o.lineOnly && size >= 6 && arrowHead(pts, o.before);
+    if (head) return Object.assign(head, { joined: true });
+    if (size < 24) return null;
+    const p = resample(pts, 72), line = asLine(p);
+    if (line || o.lineOnly) return line;
+    const back = pts.slice().reverse();
+    return asClosed(p, size) || asArrow(p) || asArrow(p.slice().reverse()) || asArc(pts) || asCurvedArrow(pts) || asCurvedArrow(back);
+  }
+
+  /* ---------- a shape as points, and its handles ---------- */
+  const corner = (s, sx, sy) => { const v = rot([sx * s.r[0], sy * s.r[1]], s.t); return [s.c[0] + v[0], s.c[1] + v[1]]; };
+  function path(s) {
+    if (s.a) {
+      const o = s.s ? curve(s.a, s.b, s.s, 49) : [s.a, s.b];
+      if (!s.h) return o;
+      const h = min(s.h, 0.45 * pathLen(o)), u = arrive(s, 0.7 * h), t = atan2(-u[1], -u[0]);
+      const barb = d => [s.b[0] + h * cos(t + d), s.b[1] + h * sin(t + d)];
+      return o.concat([barb(deg(28)), s.b, barb(deg(-28))]);
+    }
+    if (s.k === 'poly') return s.p.concat([s.p[0]]);
+    if (s.k === 'rect') return [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(q => corner(s, ...q));
+    return Array.from({ length: 65 }, (_, i) => corner(s, cos(i * PI / 32), sin(i * PI / 32)));
+  }
+  // The box that the handles of a closed shape sit on.
+  function frame(s) {
+    if (s.k !== 'poly') return s;
+    const t = s.t || 0, [x0, y0, x1, y1] = bounds(s.p.map(q => rot(q, -t)));
+    return { c: rot([(x0 + x1) / 2, (y0 + y1) / 2], t), r: [(x1 - x0) / 2, (y1 - y0) / 2], t };
+  }
+  const round = s => s.k === 'ellipse' && abs(s.r[0] - s.r[1]) < 1e-3 * s.r[0];   // a circle looks the same however it is turned
+  // Handles as { id, x, y }: the ends or the four corners resize, 'bend' curves a line or arrow, 'move' (off px away from
+  // the shape) moves it, 'turn' (off px from a corner) turns it; the ends of a line, arc or arrow turn it already.
+  // room = [left, top, right, bottom] of the page: 'move' and 'turn' go where they can be reached.
+  function handles(s, off, room) {
+    const at = (id, q) => ({ id, x: q[0], y: q[1] }), R = room || [-Infinity, 0, Infinity, Infinity];
+    const first = list => list.find(q => q[0] >= R[0] + 10 && q[1] >= R[1] + 10 && q[0] <= R[2] - 10 && q[1] <= R[3] - 10) || list[0];
+    if (s.a) {
+      const d = dist(s.a, s.b) || 1, N = [-(s.b[1] - s.a[1]) / d, (s.b[0] - s.a[0]) / d], h = (s.s || 0) * d;
+      const top = [(s.a[0] + s.b[0]) / 2 + N[0] * h, (s.a[1] + s.b[1]) / 2 + N[1] * h];
+      let side = s.s ? Math.sign(s.s) : N[1] > 0 ? -1 : 1;   // outside the curve; above a straight line
+      if (top[1] + N[1] * side * off < 10) side = -side;
+      const out = [at('a', s.a), at('b', s.b), at('move', [top[0] + N[0] * side * off, top[1] + N[1] * side * off])];
+      if (max(d, abs(h)) >= 44) out.push(at('bend', top));
+      return out;
+    }
+    const f = frame(s), out = (x, y) => { const v = rot([x, y], f.t); return [f.c[0] + v[0], f.c[1] + v[1]]; }, [w, h] = f.r, e = off * Math.SQRT1_2;
+    const list = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map((q, i) => at(i, corner(f, ...q)));
+    list.push(at('move', first([out(0, -h - off), out(0, h + off), out(w + off, 0), out(-w - off, 0)])));
+    if (!round(s)) list.push(at('turn', first([[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([x, y]) => out(x * (w + e), y * (h + e))))));
+    return list;
+  }
+  const each = (s, fn) => Object.assign({}, s, s.a ? { a: fn(s.a), b: fn(s.b) } : s.p ? { p: s.p.map(fn) } : { c: fn(s.c) });
+  const shift = (s, dx, dy) => each(s, q => [q[0] + dx, q[1] + dy]);
+  function scale(s, f, about) {
+    const [x, y] = about || [0, 0], o = each(s, q => [x + (q[0] - x) * f, y + (q[1] - y) * f]);
+    if (s.r) o.r = [s.r[0] * f, s.r[1] * f];
+    if (s.h) o.h = s.h * f;
+    return o;
+  }
+  const center = s => (s.a ? [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2] : frame(s).c);
+  // Any shape turned by a around any point; turn() below is the one for the hand, around the middle and settling on 45 degrees.
+  function rotate(s, a, c) {
+    const o = each(s, q => { const v = rot([q[0] - c[0], q[1] - c[1]], a); return [c[0] + v[0], c[1] + v[1]]; });
+    if (!s.a && !round(s) && a) o.t = atan2(sin((s.t || 0) + a), cos((s.t || 0) + a));
+    return o;
+  }
+  // The angle at c from p to q, between -180 and 180 degrees.
+  function angle(c, p, q) {
+    const a = atan2(q[1] - c[1], q[0] - c[0]) - atan2(p[1] - c[1], p[0] - c[0]);
+    return atan2(sin(a), cos(a));
+  }
+  // A closed shape turned by a around its middle. It settles on upright and on every 45 degrees.
+  function turn(s, a) {
+    if (s.a || round(s)) return s;
+    const c = center(s), t0 = s.t || 0, step = PI / 4, near = Math.round((t0 + a) / step) * step;
+    if (abs(t0 + a - near) < deg(3)) a = near - t0;
+    const o = Object.assign({}, s, { t: atan2(sin(t0 + a), cos(t0 + a)) });
+    if (s.p) o.p = s.p.map(q => { const v = rot([q[0] - c[0], q[1] - c[1]], a); return [c[0] + v[0], c[1] + v[1]]; });
+    return o;
+  }
+  // A closed shape while the pen that drew it is still down and moves from p to q: away from the middle or toward it
+  // resizes, around the middle turns. A little of either is taken for a slip of the hand. least = shortest lever.
+  function pull(s, p, q, least) {
+    const c = center(s), a = angle(c, p, q), f = max(0.15, dist(q, c) / max(dist(p, c), least));
+    const o = abs(f - 1) < 0.05 ? s : scale(s, f, c);
+    return abs(a) < deg(8) ? o : turn(o, a);
+  }
+  // The shape after its handle `id` was dragged to q. The opposite end or corner stays where it is; least = smallest side.
+  function drag(s, id, q, least) {
+    if (id === 'a') return Object.assign({}, s, { a: level(s.b, q, 2.5) });
+    if (id === 'b') return Object.assign({}, s, { b: level(s.a, q, 2.5) });
+    if (id === 'bend') {   // straight again when it is nearly straight
+      const d = dist(s.a, s.b) || 1, m = [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2];
+      const v = max(-3, min(3, ((q[1] - m[1]) * (s.b[0] - s.a[0]) - (q[0] - m[0]) * (s.b[1] - s.a[1])) / (d * d)));
+      const o = { k: abs(v) < 0.04 ? (s.h ? 'arrow' : 'line') : 'arc', a: s.a, b: s.b };
+      if (s.h) o.h = s.h;
+      if (o.k === 'arc') o.s = v;
+      return o;
+    }
+    const f = frame(s), sx = id === 0 || id === 3 ? -1 : 1, sy = id < 2 ? -1 : 1, O = corner(f, -sx, -sy);
+    const v = rot([q[0] - O[0], q[1] - O[1]], -f.t);
+    let w = max(least, v[0] * sx), h = max(least, v[1] * sy);
+    const kx = w / (2 * f.r[0] || 1), ky = h / (2 * f.r[1] || 1);
+    if (s.k === 'poly' ? abs(kx / ky - 1) < 0.07 : abs(w / h - 1) < 0.07) {   // keep a square square, and a triangle's proportions
+      if (s.k === 'poly') { const g = (kx + ky) / 2; w = g * 2 * f.r[0]; h = g * 2 * f.r[1]; } else w = h = (w + h) / 2;
+    }
+    const mid = rot([sx * w / 2, sy * h / 2], f.t), c = [O[0] + mid[0], O[1] + mid[1]];
+    if (s.k !== 'poly') return Object.assign({}, s, { c, r: [w / 2, h / 2] });
+    const gx = w / (2 * f.r[0] || 1), gy = h / (2 * f.r[1] || 1);
+    return Object.assign({}, s, { p: s.p.map(p => { const u = rot([p[0] - O[0], p[1] - O[1]], -f.t), v = rot([u[0] * gx, u[1] * gy], f.t); return [O[0] + v[0], O[1] + v[1]]; }) });
+  }
+
+  /* ---------- a shape dragged out from a to b with the shapes tool ---------- */
+  // o: { h: length of an arrow's short lines, least: smallest side, even: Shift is down (equal sides, or a line at a multiple of 45 degrees) }
+  function make(kind, a, b, o) {
+    const { h = 0, least = 1, even } = o || {}, dx = b[0] - a[0], dy = b[1] - a[1];
+    if (kind === 'line' || kind === 'arrow' || kind === 'curve') {
+      const t = Math.round(atan2(dy, dx) / (PI / 4)) * PI / 4, d = dx * cos(t) + dy * sin(t);
+      const s = { k: kind === 'curve' ? 'arc' : kind, a, b: even ? [a[0] + d * cos(t), a[1] + d * sin(t)] : kind === 'curve' ? b : level(a, b, 2.5) };
+      if (kind === 'curve') s.s = -0.25;   // over the top from left to right, underneath on the way back
+      if (kind !== 'line') s.h = h;
+      return s;
+    }
+    let w = max(least, abs(dx)), v = max(least, abs(dy));
+    if (even || kind === 'square' || kind === 'circle') w = v = max(w, v);
+    else if ((kind === 'rect' || kind === 'ellipse') && abs(w / v - 1) < 0.07) w = v = (w + v) / 2;
+    const x = a[0] + (dx < 0 ? -w : w), y0 = dy < 0 ? a[1] - v : a[1], y1 = y0 + v, X = (a[0] + x) / 2, Y = (y0 + y1) / 2;
+    if (kind === 'triangle') return { k: 'poly', p: [[X, y0], [x, y1], [a[0], y1]] };
+    if (kind === 'right') return { k: 'poly', p: [[a[0], y0], [x, y1], [a[0], y1]] };   // the right angle on the side where the drag began
+    if (kind === 'diamond') return { k: 'poly', p: [[X, y0], [x, Y], [X, y1], [a[0], Y]] };
+    return { k: kind === 'ellipse' || kind === 'circle' ? 'ellipse' : 'rect', c: [X, Y], r: [w / 2, v / 2], t: 0 };
+  }
+
+  root.InkShapes = { recognize, make, stem, path, frame, handles, drag, shift, scale, center, angle, rotate, turn, pull, level, resample };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Writing on pages. A page is any element of fixed size (816 x 1056 or 1600 x 900 units) that reader.js scales. What is written on it
+   is kept in the page's own units, so it stays in place at every zoom, and export.js lays it over the same page of the PDF.
+
+   A mark: { i: id, t: 'pen' | 'pc' (pencil) | 'hl' | 'tx' (text), c: color name, w: width or size of the text,
+             p: [[x, y, pressure?], ...], s: 1 for a clean shape, d: 'dash' | 'dot', x: the words of a text,
+             f: 1 for a closed shape that is tinted inside, g: the name of its group (marks with the same one are picked together),
+             b: the block of the page nearest to its middle, y: where the top of that block was }
+   Marks that insert.js makes have one point, their top left corner, a size e: [width, height] in units of their own and a scale k:
+     t: 'eq'   an equation: x = its LaTeX, m = [{ d, c?, w? }], its outlines in ems, so that it can be drawn without MathJax
+     t: 'im'   a picture: x = a data address
+     t: 'fig'  an aerodynamics figure: id and v = which one and its values (aero.js), h = how far its axes reach, o = where its origin is,
+               m = [{ p, c, w, d?, f?, n? } | { q, x, y, s, c }], its lines (n = never dashed) and words; l = { c?, w?, d? }, what the reader changed
+   These and texts can be turned: a = the angle around the point.
+   It belongs to the page that holds its middle. In the continuous notes it can reach into the page above or below: that page shows
+   its part of it.
+   When the text above a block changes, or another browser breaks its lines elsewhere, the mark moves with its block.
+
+   ribbon() and samples() come from Slide Writer (github.com/kursatkara/slide-writer), after js/ink.js of ml-to-genai by Sabit Ekin; so do
+   the rules for the hand and the Pencil on an iPad. MIT License, see THIRD-PARTY.md. */
+const Ink = (() => {
+  const { hypot, min, max, ceil, round, abs } = Math, NS = 'http://www.w3.org/2000/svg';
+  const INKS = ['black', 'gray', 'blue', 'teal', 'green', 'red', 'orange', 'brown', 'purple', 'pink'], COLORS = { pen: INKS, pc: INKS, shape: INKS, tx: INKS, hl: ['yellow', 'green', 'blue', 'pink', 'orange', 'purple'], laser: ['red', 'green'], eq: INKS, fig: INKS, im: ['black'] };
+  const LINES = [1, 1.6, 2.6, 4.2, 6.5], WIDTHS = { pen: LINES, pc: [1.4, 2.2, 3.4, 5.5, 9], shape: LINES, hl: [8, 12, 19, 28, 40], tx: [14, 17, 21, 27, 36], eraser: [4, 8, 14, 22, 34], fig: LINES }; WIDTHS.eq = WIDTHS.tx;
+  const KINDS = ['line', 'arrow', 'curve', 'rect', 'square', 'ellipse', 'circle', 'triangle', 'right', 'diamond'], TYPES = ['pen', 'pc', 'hl', 'tx', 'eq', 'im', 'fig'], BOXED = { tx: 1, eq: 1, im: 1, fig: 1 }, OPEN = ['line', 'arrow', 'curve'];      // OPEN: shapes without an inside
+  // how each tool is set; pencil = an Apple Pencil or another stylus was used, finger = a finger may write all the same
+  const LOOK = { pen: { c: 'blue', w: 2, d: '' }, pc: { c: 'gray', w: 2 }, hl: { c: 'yellow', w: 2 }, shape: { k: 'arrow', c: 'blue', w: 2, d: '', f: false }, tx: { c: 'blue', w: 2 }, eraser: { m: 'whole', w: 2 }, laser: { c: 'red' } };
+  const pages = new Map(), state = { tool: null, ...JSON.parse(JSON.stringify(LOOK)), pencil: false, finger: false, flow: false, sel: null, spot: null };
+  let undo = [], redo = [], onChange = () => {}, active = null, penT = -1e9, laser = [];
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), token = m => `--${m.t === 'hl' ? 'hl' : 'pen'}-${m.c}`;
+
+  /* ---------- what is kept on the device: a record for each page, in IndexedDB ---------- */
+  const DB = 'mae5020', ROOM = 'mae5020-pending:';
+  let base = null, prefix = '', dirty = new Set(), timer = 0, asked = false;
+  const open = () => base || (base = new Promise((ok, no) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => r.result.createObjectStore('ink'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+  const wait = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const chan = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('mae5020');
+  const gone = new Map();              // pages that the reader removed: their marks are still to be written, and come back with the page
+  const extras = {};                   // other things to keep with the section, such as the values of its figures: { key: value }
+  const merges = {};                   // { key: (kept, mine) => both }: how the work of two open tabs of a section comes together, for what is not a page
+  const both = (k, a, b) => (merges[k] ? merges[k](a, b) : b), OWN = '~' + Math.random().toString(36).slice(2, 10);
+  // What pages have left in localStorage as they closed: [name, text]. For what comes together entry by entry each tab has a name of its own, since two tabs that close at the same moment would overwrite each other.
+  const left = k => { const n = ROOM + prefix + k; try { return Object.keys(localStorage).filter(q => q === n || q.startsWith(n + '~')).map(q => [q, localStorage.getItem(q)]); } catch (e) { return []; } };
+  const pending = (k, l = left(k)) => l.reduce((a, [, s]) => { try { return both(k, a, JSON.parse(s)); } catch (e) { return a; } }, null);
+  const valueOf = k => (k.startsWith('+') ? extras[k] : { t: Date.now(), marks: (pages.get(k) || gone.get(k) || { marks: [] }).marks });
+  function keep(k) { dirty.add(k); clearTimeout(timer); timer = setTimeout(flush, 300); }
+  async function flush() {
+    const l = [...dirty]; if (!l.length) return; dirty.clear(); clearTimeout(timer);
+    try {
+      const v = l.map(k => [k, valueOf(k)]), took = [], t = (await open()).transaction('ink', 'readwrite'), s = t.objectStore('ink');
+      // read and written in one transaction, so that nothing another tab has kept in the meantime is lost
+      v.forEach(([k, x]) => { if (!merges[k]) { s.put(x, prefix + k); return; } const g = s.get(prefix + k); g.onsuccess = () => { const q = left(k), y = both(k, q.length ? both(k, g.result, pending(k, q)) : g.result, x); took.push(...q); s.put(y, prefix + k); if (!dirty.has(k)) extras[k] = y; }; });
+      await new Promise((ok, no) => { t.oncomplete = ok; t.onabort = t.onerror = () => no(t.error); });
+      try { took.forEach(([q, s]) => { if (localStorage.getItem(q) === s) localStorage.removeItem(q); }); l.forEach(k => { if (!dirty.has(k)) localStorage.removeItem(ROOM + prefix + k + (merges[k] ? OWN : '')); }); } catch (e) { /* none */ } if (chan) chan.postMessage({ prefix, keys: l });
+      if (!asked && navigator.storage && navigator.storage.persist) { asked = true; navigator.storage.persist().catch(() => {}); }
+    } catch (e) { l.forEach(k => dirty.add(k)); onChange('full'); }
+  }
+  // A page that is closing may not finish a write to the database. What is still open goes to localStorage at once.
+  function leave() { hush(); dirty.forEach(k => { try { localStorage.setItem(ROOM + prefix + k + (merges[k] ? OWN : ''), JSON.stringify(valueOf(k))); } catch (e) { /* no room: the write below may still arrive */ } }); flush(); }
+  addEventListener('pagehide', leave); document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+  async function read(k) {
+    let v = null; try { v = await wait((await open()).transaction('ink').objectStore('ink').get(prefix + k)); } catch (e) { /* no database */ }
+    try { const q = merges[k] ? pending(k) : JSON.parse(localStorage.getItem(ROOM + prefix + k) || 'null'); if (q && merges[k]) { v = both(k, v, q); extras[k] = v; keep(k); } else if (q && (!v || !(v.t > q.t))) { v = q; keep(k); } } catch (e) { /* none */ }
+    return v;
+  }
+  if (chan) chan.onmessage = async e => { if (e.data.prefix !== prefix) return; for (const k of e.data.keys) { if (merges[k]) { extras[k] = both(k, await read(k), extras[k]); onChange('extra', k); continue; } const P = pages.get(k); if (P && !dirty.has(k) && !(active && active.P === P) && !(held && held.has(P))) { const v = await read(k); if (v) { P.marks = clean(v.marks); settle(P); draw(P); } } } onChange(); };
+  const num = x => (typeof x === 'number' && isFinite(x) && abs(x) < 1e5 ? x : 0);
+  const list = (l, most) => (Array.isArray(l) ? l.slice(0, most) : []), within = (x, lo, hi, or) => (typeof x === 'number' && isFinite(x) ? min(hi, max(lo, x)) : or), DASHES = ['dash', 'dot'];
+  // what an equation, a picture or a figure holds beside its place; null when it is damaged
+  function inside(m) {
+    if (!Array.isArray(m.e) || m.e.length !== 2 || !m.e.every(v => num(v) > 0)) return null; const o = { k: within(m.k, 1e-3, 1e3, 1), e: m.e.slice() };
+    if (m.t === 'im') return /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(m.x) ? { ...o, x: m.x } : null;
+    if (m.t === 'eq') { const l = list(m.m, 400).filter(q => q && typeof q.d === 'string' && /^M[MLCZ\d\s.-]*$/.test(q.d)).map(q => ({ d: q.d, ...(/^#[0-9a-f]{6}$/i.test(q.c) ? { c: q.c } : {}), ...(q.w ? { w: within(q.w, 0, 1, 0.04) } : {}) })); return l.length && typeof m.x === 'string' ? { ...o, x: m.x.slice(0, 5000), m: l } : null; }
+    const c = q => (INKS.includes(q.c) || q.c === 'rule' ? q.c : 'black'), l = list(m.m, 4000).filter(q => q && (typeof q.q === 'string' || (Array.isArray(q.p) && q.p.length > 1 && q.p.every(v => Array.isArray(v) && v.length === 2)))).map(q => (typeof q.q === 'string' ? { q: q.q.slice(0, 300), x: num(q.x), y: num(q.y), s: within(q.s, 1, 400, 30), c: c(q) } : { p: q.p.map(v => v.map(num)), c: c(q), w: within(q.w, 0.1, 100, 4), ...(DASHES.includes(q.d) ? { d: q.d } : {}), ...(q.f ? { f: 1 } : {}), ...(q.n ? { n: 1 } : {}) }));
+    const v = {}; Object.entries(m.v && typeof m.v === 'object' ? m.v : {}).slice(0, 40).forEach(([k, x]) => { if (['number', 'boolean'].includes(typeof x)) v[k] = x; else if (typeof x === 'string') v[k] = x.slice(0, 200); }); const L = m.l || {}, look = { ...(INKS.includes(L.c) ? { c: L.c } : {}), ...(L.w > 0 ? { w: within(L.w, 0.1, 100, 3) } : {}), ...(L.d === '' || DASHES.includes(L.d) ? { d: L.d } : {}) };
+    return l.length && /^[a-z]{1,20}$/.test(m.id) ? { ...o, id: m.id, v, h: list(m.h, 9).map(num), o: [0, 1].map(i => num((m.o || [])[i])), m: l, ...(Object.keys(look).length ? { l: look } : {}) } : null;
+  }
+  // marks from storage or from a file, with everything in them checked
+  const clean = l => (Array.isArray(l) ? l : []).filter(m => m && TYPES.includes(m.t) && Array.isArray(m.p) && m.p.length && m.p.every(q => Array.isArray(q) && q.length > 1) && (m.t !== 'tx' || (typeof m.x === 'string' && m.x.trim()))).map(m => {
+    const more = m.t !== 'tx' && BOXED[m.t] ? inside(m) : {}; if (!more) return null;
+    return { i: String(m.i || id()).slice(0, 24), t: m.t, c: COLORS[m.t].includes(m.c) ? m.c : COLORS[m.t][0], w: min(120, max(0.5, num(m.w))), p: (BOXED[m.t] ? m.p.slice(0, 1) : m.p).map(q => q.slice(0, 3).map(num)), ...(m.s ? { s: 1 } : {}), ...(m.s && m.f ? { f: 1 } : {}), ...(DASHES.includes(m.d) ? { d: m.d } : {}), ...(m.t === 'tx' ? { x: m.x.slice(0, 2000) } : {}), ...more, ...(BOXED[m.t] && num(m.a) ? { a: num(m.a) } : {}), ...(m.g ? { g: String(m.g).slice(0, 24) } : {}), ...(m.b ? { b: String(m.b).slice(0, 24), y: num(m.y) } : {}) };
+  }).filter(Boolean);
+  const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  /* ---------- the outline of a mark, as the d of a path ---------- */
+  const r2 = x => +x.toFixed(2), half = (a, b) => a.map((v, i) => (v + (b[i] == null ? v : b[i])) / 2);
+  function samples(p) {                // points along the smooth line through the middles between the points
+    if (p.length < 3) return p; const out = [p[0]]; let at = p[0]; const n = p.length;
+    for (let i = 1; i < n; i++) {
+      const c = p[i], end = i === n - 1 ? c : half(c, p[i + 1]), k = max(1, ceil(hypot(end[0] - at[0], end[1] - at[1]) / 3));
+      for (let j = 1; j <= k; j++) { const t = j / k, u = 1 - t; out.push(end.map((e, d) => { const a = at[d] == null ? e : at[d]; return i === n - 1 ? a + (e - a) * t : u * u * a + 2 * u * t * (c[d] == null ? e : c[d]) + t * t * e; })); }
+      at = end;
+    }
+    return out;
+  }
+  function ribbon(S, rad) {            // a band along the line, which stops at a turn too tight for it and starts again, with a disc between
+    const d = [], N = S.length, k = 0.5522847;
+    const disc = ([x, y], r) => d.push('M', x + r, y, 'C', x + r, y - k * r, x + k * r, y - r, x, y - r, 'C', x - k * r, y - r, x - r, y - k * r, x - r, y, 'C', x - r, y + k * r, x - k * r, y + r, x, y + r, 'C', x + k * r, y + r, x + r, y + k * r, x + r, y, 'Z');
+    let A = [], B = [], t = [1, 0];
+    const stop = () => { if (A.length > 1) { [...A, ...B.reverse()].forEach((q, i) => d.push(i ? 'L' : 'M', q[0], q[1])); d.push('Z'); } A = []; B = []; };
+    const unit = (a, b) => { const x = b[0] - a[0], y = b[1] - a[1], l = hypot(x, y); return l ? [x / l, y / l] : null; };
+    const side = (s, u, r) => { A.push([s[0] - u[1] * r, s[1] + u[0] * r]); B.push([s[0] + u[1] * r, s[1] - u[0] * r]); };
+    disc(S[0], rad(S[0]));
+    for (let i = 0; i < N; i++) {
+      const s = S[i], q = rad(s); t = unit(S[max(0, i - 1)], S[min(N - 1, i + 1)]) || t;
+      if (A.length) {
+        const o = S[i - 1], u = unit(o, s); if (!u) continue;
+        const a = [s[0] - t[1] * q, s[1] + t[0] * q], b = [s[0] + t[1] * q, s[1] - t[0] * q], pa = A[A.length - 1], pb = B[B.length - 1];
+        if ((a[0] - pa[0]) * u[0] + (a[1] - pa[1]) * u[1] < 0 || (b[0] - pb[0]) * u[0] + (b[1] - pb[1]) * u[1] < 0) { stop(); disc(o, rad(o)); disc(s, q); side(o, u, rad(o)); side(s, u, q); stop(); }
+      }
+      side(s, t, q);
+    }
+    stop(); if (N > 1) disc(S[N - 1], rad(S[N - 1])); return d;
+  }
+  const rad = m => q => m.w * (m.t === 'pc' && q[2] != null ? 0.3 + 0.35 * q[2] : m.s || q[2] == null ? 0.5 : 0.24 + 0.62 * q[2]);
+  const dashOf = (d, w) => (d === 'dot' ? [0.01, r2(w * 2.3)] : [r2(w * 3 + 3), r2(w * 2.4 + 2)]), polyline = p => p.map((q, i) => (i ? 'L' : 'M') + r2(q[0]) + ' ' + r2(q[1])).join(' ');
+  // { d, fill } for the pen, { d, w, dash?, tint? } for a line of even width: the highlighter, clean shapes, and dashed or dotted lines; tint = the inside too
+  function outline(m, dy = 0) {
+    const p = dy ? m.p.map(q => [q[0], q[1] + dy, ...q.slice(2)]) : m.p, join = l => l.map(v => (typeof v === 'number' ? r2(v) : v)).join(' ');
+    if (m.t === 'hl' || m.s || m.d) { const S = m.s ? p : samples(p), l = S.length > 1 ? S : [S[0], [S[0][0] + 0.1, S[0][1]]]; return { d: join(l.flatMap((q, i) => [i ? 'L' : 'M', q[0], q[1]])), w: m.w, ...(m.d ? { dash: dashOf(m.d, m.w) } : {}), ...(m.f ? { tint: true } : {}) }; }
+    return { d: join(ribbon(samples(p), rad(m))), fill: true };
+  }
+  const OPACITY = { pc: 0.62 }, TINT = 0.15;
+  /* a text: its lines, its size on the page, and how far below the top of a line the letters stand */
+  const LEAD = 1.25, pen2d = document.createElement('canvas').getContext('2d');
+  function words(m) {
+    pen2d.font = `${m.w}px ${css('--f-body')}`; const l = m.x.split('\n'), M = pen2d.measureText('x'), up = M.fontBoundingBoxAscent || m.w, down = M.fontBoundingBoxDescent || m.w * 0.3;
+    return { l, w: max(...l.map(t => pen2d.measureText(t).width)), h: l.length * m.w * LEAD, base: (m.w * LEAD - up - down) / 2 + up };
+  }
+  /* equations, pictures, figures and texts: a box with its top left corner at a point, turned around it by the angle a */
+  const sizeOf = m => { if (m.t !== 'tx') return [m.e[0] * m.k, m.e[1] * m.k]; const t = words(m); return [t.w, t.h]; };
+  const outOf = (m, x, y) => { const c = Math.cos(m.a || 0), s = Math.sin(m.a || 0); return [m.p[0][0] + x * c - y * s, m.p[0][1] + x * s + y * c]; };      // from the box to the page, and back
+  const into = (m, [x, y]) => { const c = Math.cos(m.a || 0), s = Math.sin(m.a || 0), X = x - m.p[0][0], Y = y - m.p[0][1]; return [X * c + Y * s, Y * c - X * s]; };
+  const corners = m => { const [w, h] = sizeOf(m); return [[0, 0], [w, 0], [w, h], [0, h]].map(q => outOf(m, ...q)); };
+  // the lines { d, c, w, dash?, tint? } and the words { q, x, y (of the line they stand on), s, c } of a figure, in its own units, as the reader wants them
+  const inFigure = m => m.m.map(q => { const l = m.l || {}, c = q.c === 'rule' ? 'rule' : l.c || q.c; if (q.q != null) return { ...q, y: q.y + 0.97 * q.s, c }; const w = l.w && q.c !== 'rule' ? l.w / m.k : q.w, d = q.n || q.c === 'rule' ? q.d : l.d != null ? l.d : q.d; return { d: polyline(q.p), c, w, ...(d ? { dash: dashOf(d, w) } : {}), ...(q.f ? { tint: true } : {}) }; });
+  const ink = c => (c === 'rule' ? '--rule' : '--pen-' + c);
+  const closed = m => { const a = m.p[0], b = m.p[m.p.length - 1]; return m.t === 'pen' && !!m.s && m.p.length > 3 && hypot(a[0] - b[0], a[1] - b[1]) < 0.1; };
+  const boxes = new WeakMap();
+  function boxOf(m) {                  // [x0, y0, x1, y1]
+    let b = boxes.get(m); if (b) return b;
+    if (BOXED[m.t]) { const q = corners(m), X = q.map(v => v[0]), Y = q.map(v => v[1]); b = [min(...X), min(...Y), max(...X), max(...Y)]; } else { const r = m.w / 2; b = [1e9, 1e9, -1e9, -1e9]; for (const [x, y] of m.p) { b[0] = min(b[0], x - r); b[1] = min(b[1], y - r); b[2] = max(b[2], x + r); b[3] = max(b[3], y + r); } }
+    boxes.set(m, b); return b;
+  }
+  const made = new WeakMap();          // the element of a mark; a mark never changes, it is replaced
+  const node = (n, o, style, text) => { const e = document.createElementNS(NS, n); for (const k in o) e.setAttribute(k, o[k]); if (style) e.setAttribute('style', style); if (text != null) e.textContent = text; return e; };
+  const stroke = (c, w, dash) => `fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round${dash ? `;stroke-dasharray:${dash.join(' ')}` : ''}`, tinted = (c, o) => (o.tint ? `;fill:${c};fill-opacity:${TINT}` : '');
+  const turned = m => (m.a ? `rotate(${r2(m.a * 180 / Math.PI)} ${m.p[0][0]} ${m.p[0][1]})` : '');
+  function element(m) {
+    let e = made.get(m); if (e) return e; const c = `var(${token(m)})`;
+    if (m.t === 'tx') {
+      e = node('text', m.a ? { transform: turned(m) } : {}, `fill:${c};font:${m.w}px var(--f-body);white-space:pre`); const t = words(m); t.l.forEach((x, i) => e.append(node('tspan', { x: m.p[0][0], y: r2(m.p[0][1] + t.base + i * m.w * LEAD) }, '', x)));
+    } else if (BOXED[m.t]) {
+      e = node('g', { transform: `${turned(m)} translate(${m.p[0][0]} ${m.p[0][1]}) scale(${m.k})`.trim() });
+      if (m.t === 'im') e.append(node('image', { href: m.x, width: m.e[0], height: m.e[1], preserveAspectRatio: 'none' }));
+      else if (m.t === 'eq') m.m.forEach(q => e.append(node('path', { d: q.d }, q.w ? stroke(q.c || c, q.w) : `fill:${q.c || c}`)));
+      else inFigure(m).forEach(q => { const k = `var(${ink(q.c)})`; e.append(q.q != null ? node('text', { x: q.x, y: q.y }, `fill:${k};font:${q.s}px var(--f-body);white-space:pre`, q.q) : node('path', { d: q.d }, stroke(k, q.w, q.dash) + tinted(k, q))); });
+    } else { const o = outline(m); e = node('path', { d: o.d }, (o.fill ? `fill:${c}` : stroke(c, o.w, o.dash) + tinted(c, o)) + (OPACITY[m.t] ? `;opacity:${OPACITY[m.t]}` : '')); }
+    e.dataset.i = m.i; made.set(m, e); return e;
+  }
+  /* In the continuous notes a page also shows the parts of its neighbors' marks that reach into it. */
+  const tall = P => P.el.offsetHeight, offset = (P, Q) => (P === Q ? 0 : (P.el.getBoundingClientRect().top - Q.el.getBoundingClientRect().top) / scaleOf(Q));      // of page P below page Q
+  const beside = P => (state.flow ? [P.prev, P.next].filter(Boolean) : []), reaches = (Q, P) => { const h = tall(Q); return Q.marks.filter(m => (Q === P.prev ? boxOf(m)[3] > h : boxOf(m)[1] < 0)); };
+  function show(P) {
+    const l = P.marks.map(m => [m, element(m)]); P.guests = new Set();
+    for (const Q of beside(P)) { const g = reaches(Q, P); if (g.length) { const dy = r2(offset(Q, P)); P.guests.add(Q); for (const m of g) { const e = element(m).cloneNode(true); e.setAttribute('transform', `translate(0 ${dy}) ${e.getAttribute('transform') || ''}`.trim()); l.push([m, e]); } } }
+    const layer = m => (m.t === 'im' ? 'pic' : m.t === 'hl' ? 'hl' : 'pen'); for (const k of ['pic', 'hl', 'pen']) P[k].replaceChildren(...l.filter(q => layer(q[0]) === k).map(q => q[1]));      // pictures lie under the highlighter
+  }
+  function draw(P) { show(P); for (const Q of beside(P)) if ((Q.guests && Q.guests.has(P)) || reaches(P, Q).length) show(Q); }
+
+  /* ---------- blocks: what a mark is tied to ---------- */
+  const scaleOf = P => P.el.getBoundingClientRect().width / P.w;
+  const topOf = (P, b) => (b.getBoundingClientRect().top - P.el.getBoundingClientRect().top) / scaleOf(P);
+  // the block under the point or nearest to it; of two that hold it, the inner one
+  function blockAt(P, [x, y]) {
+    const z = scaleOf(P), o = P.el.getBoundingClientRect(), X = o.left + x * z, Y = o.top + y * z; let best = null, far = 1e9;
+    P.el.querySelectorAll('[data-b]').forEach(b => { const r = b.getBoundingClientRect(), d = hypot(max(r.left - X, X - r.right, 0), max(r.top - Y, Y - r.bottom, 0)); if (d <= far) { far = d; best = b; } }); return best;
+  }
+  function settle(P) {                 // moves the marks whose block has moved
+    if (!P.el.getClientRects().length) return; const tops = {};
+    P.marks = P.marks.map(m => {
+      if (!m.b) return m; if (!(m.b in tops)) { const b = P.el.querySelector(`[data-b="${CSS.escape(m.b)}"]`); tops[m.b] = b ? r2(topOf(P, b)) : null; }
+      const y = tops[m.b], dy = y == null ? 0 : y - m.y; return abs(dy) < 0.5 ? m : { ...m, y, p: m.p.map(q => [q[0], r2(q[1] + dy), ...q.slice(2)]) };
+    });
+  }
+
+  // the page that holds the height y of page P, and how far it is below P
+  function pageAt(P, y) { let Q = P, dy = 0; if (state.flow) { while (Q.next && y - dy > tall(Q)) { Q = Q.next; dy = offset(Q, P); } while (Q.prev && y - dy < 0) { Q = Q.prev; dy = offset(Q, P); } } return [Q, dy]; }
+  const shifted = (m, dx, dy) => (dx || dy ? { ...m, p: m.p.map(q => [r2(q[0] + dx), r2(q[1] + dy), ...q.slice(2)]) } : m);
+  // [page, mark]: a mark drawn on P, on the page and tied to the block that hold its middle
+  function home(P, m) { const q = boxOf(m), [Q, dy] = pageAt(P, (q[1] + q[3]) / 2), n = { ...shifted(m, 0, -dy) }, b = blockAt(Q, [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2 - dy]); if (b) { n.b = b.dataset.b; n.y = r2(topOf(Q, b)); } else { delete n.b; delete n.y; } return [Q, n]; }
+
+  /* ---------- changes ---------- */
+  function set(list, now) { list.forEach(([k, l]) => { const P = pages.get(k); if (!P) return; P.marks = l; draw(P); keep(k); }); frameSel(); if (now) onChange('page', list[0] && list[0][0]); else onChange(); }
+  /* A change that goes on, such as a slider of a figure: held = the marks of its pages before it. It is one step for undo, which ends with settled(). */
+  let held = null;
+  function hush() { if (held) { const w = held; held = null; commit(w); } }
+  function replace(i, make) { for (const P of pages.values()) { const m = P.marks.find(q => q.i === i); if (!m) continue; held = held || new Map(); if (!held.has(P)) held.set(P, P.marks); P.marks = P.marks.map(q => (q === m ? { ...make(m), i } : q)); draw(P); frameSel(); return; } }
+  function change(list) { hush(); undo.push(list.map(([k]) => [k, pages.get(k).marks])); if (undo.length > 200) undo.shift(); redo = []; set(list); }
+  const there = l => l.some(([k]) => pages.has(k));      // a removed page takes no part in undo and redo
+  function step(from, to) { hush(); let l; do l = from.pop(); while (l && !there(l)); if (!l) return; l = l.filter(([k]) => pages.has(k)); to.push(l.map(([k]) => [k, pages.get(k).marks])); set(l, true); }
+
+  /* ---------- the stroke being drawn, on one canvas over the window ---------- */
+  let cv = null, cx = null, frame = 0;
+  // How the canvas lies on the window is measured, not assumed: in Safari on the iPad 100vh is more than innerHeight while its bars show, and
+  // a bitmap of innerHeight stretched over 100vh puts the stroke below the tip of the pen. Returns pixels per CSS px, and the corner.
+  function canvas() {
+    if (!cv) { cv = document.createElement('canvas'); cv.id = 'live'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv); cx = cv.getContext('2d'); }
+    const r = cv.getBoundingClientRect(), k = min(2, devicePixelRatio || 1), w = max(1, round(r.width * k)), h = max(1, round(r.height * k)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    return { kx: r.width ? w / r.width : k, ky: r.height ? h / r.height : k, x: r.left, y: r.top };
+  }
+  const soon = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  function paint() {
+    frame = 0; const { kx, ky, x, y } = canvas(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); cx.lineCap = cx.lineJoin = 'round';
+    if (active && active.m) {
+      const { P, m } = active, r = P.el.getBoundingClientRect(), s = r.width / P.w; cx.setTransform(kx * s, 0, 0, ky * s, kx * (r.left - x), ky * (r.top - y)); cx.save(); if (!state.flow || !P.flows) { cx.beginPath(); cx.rect(0, 0, P.w, P.h); cx.clip(); }
+      const o = outline(m), path = new Path2D(o.d); cx.fillStyle = cx.strokeStyle = css(token(m)); if (o.tint) { cx.globalAlpha = TINT; cx.fill(path); } cx.globalAlpha = m.t === 'hl' ? 0.45 : OPACITY[m.t] || 1; if (o.fill) cx.fill(path); else { cx.lineWidth = o.w; cx.setLineDash(o.dash || []); cx.stroke(path); } cx.restore();
+    }
+    if (active && active.loop) { const r = active.P.el.getBoundingClientRect(), s = r.width / active.P.w; cx.setTransform(kx * s, 0, 0, ky * s, kx * (r.left - x), ky * (r.top - y)); cx.strokeStyle = css('--accent'); cx.lineWidth = 1.6 / s; cx.setLineDash([6 / s, 5 / s]); cx.beginPath(); active.loop.forEach((q, i) => (i ? cx.lineTo(...q) : cx.moveTo(...q))); cx.stroke(); cx.setLineDash([]); }
+    const now = performance.now(); laser = laser.filter(q => now - q[2] < 900); const beam = state.laser.c === 'green' ? '20,190,60' : '255,32,32'; if (laser.length) {
+      cx.setTransform(kx, 0, 0, ky, -kx * x, -ky * y); for (let i = 1; i < laser.length; i++) { const a = laser[i - 1], b = laser[i]; if (b[3]) continue; const f = 1 - (now - b[2]) / 900; for (const [w, c] of [[11 * f, `rgba(${beam},${0.3 * f})`], [4 * f + 1, `rgba(${beam},${f})`]]) { cx.strokeStyle = c; cx.lineWidth = w; cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke(); } }
+      const q = laser[laser.length - 1]; cx.fillStyle = `rgb(${beam})`; cx.beginPath(); cx.arc(q[0], q[1], 5, 0, 7); cx.fill(); soon();
+    }
+  }
+
+  /* ---------- pointers ---------- */
+  const PALM = 80, REST = 500, HOLD = 480;     // px of a contact taken for the hand; ms after the Pencil in which a touch is; ms to hold still for a clean shape
+  const touches = new Set();
+  const isHand = e => e.pointerType === 'touch' && state.pencil && (!state.finger || performance.now() - penT < REST || max(e.width || 0, e.height || 0) > PALM);
+  for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerType === 'pen') penT = performance.now(); }, { capture: true, passive: true });
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; if (e.isPrimary) touches.clear(); touches.add(e.pointerId); if (touches.size > 1 && active && active.type === 'touch' && e.timeStamp - active.t0 < 500) drop(); }, { capture: true, passive: true });   // a second finger: zoom or scroll, not writing
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => touches.delete(e.pointerId), { capture: true, passive: true });
+  function drop() { if (!active) return; clearTimeout(active.timer); if (active.was) back(active.was); active = null; frameSel(); soon(); }
+  const place = (P, e) => { const r = P.el.getBoundingClientRect(), s = r.width / P.w; return [r2((e.clientX - r.left) / s), r2((e.clientY - r.top) / s)]; };
+  const near = (q, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? max(0, min(1, ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / l)) : 0; return hypot(q[0] - a[0] - t * dx, q[1] - a[1] - t * dy); };
+  const encloses = (l, x, y) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const [a, b] = l[i], [u, v] = l[j]; if ((b > y) !== (v > y) && x < (u - a) * (y - b) / (v - b) + a) c = !c; } return c; };
+  const hits = (m, q, r) => { if (BOXED[m.t]) { const [x, y] = into(m, q), [w, h] = sizeOf(m); return x > -r && x < w + r && y > -r && y < h + r; } if (m.f && encloses(m.p, q[0], q[1])) return true; const R = r + m.w / 2; return m.p.length < 2 ? hypot(q[0] - m.p[0][0], q[1] - m.p[0][1]) < R : m.p.some((b, i) => i && near(q, m.p[i - 1], b) < R); };
+  const back = was => was.forEach((l, P) => { P.marks = l; draw(P); });      // the pages as they were when the gesture began
+  const alter = (P, l) => { if (!active.was.has(P)) active.was.set(P, P.marks); P.marks = l; draw(P); };
+  function cut(m, q, r) {              // what is left of a stroke when a round eraser has been at q
+    if (BOXED[m.t]) return []; const R = r + m.w / 2, S = m.s || m.t === 'hl' || m.d ? (m.s ? m.p : samples(m.p)) : samples(m.p), D = [S[0]];
+    for (let i = 1; i < S.length; i++) { const a = S[i - 1], b = S[i], k = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / 2.5)); for (let j = 1; j <= k; j++) D.push(b.map((v, d) => r2((a[d] == null ? v : a[d]) + (v - (a[d] == null ? v : a[d])) * j / k))); }
+    const out = [[]]; for (const p of D) if (hypot(p[0] - q[0], p[1] - q[1]) > R) out[out.length - 1].push(p); else if (out[out.length - 1].length) out.push([]);
+    return out.filter(l => l.length > 1).map(l => { const n = { ...m, i: id(), p: l }; delete n.f; return n; });
+  }
+  function rub(P, q) {
+    const whole = state.tool !== 'eraser' || state.eraser.m === 'whole', r = whole ? 9 / scaleOf(P) : WIDTHS.eraser[state.eraser.w] * (P.w > 1000 ? 1.75 : 1), [Q, dy] = pageAt(P, q[1]);
+    for (const N of [Q, ...beside(Q)]) { const at = [q[0], q[1] - dy - offset(N, Q)]; const on = m => m.t !== 'im' && m.t !== 'fig' && hits(m, at, r); if (N.marks.some(on)) alter(N, N.marks.flatMap(m => (!on(m) ? [m] : whole ? [] : cut(m, at, r)))); }      // the writing on a picture or a figure goes, not what it is written on
+  }
+  const commit = was => { const l = [...was].map(([P, old]) => { const now = P.marks; P.marks = old; return [P.key, now]; }); if (l.length) change(l); };
+
+  /* ---------- select: a loop around marks, or a tap on one; then move, resize, turn, recolor, repeat or delete them ---------- */
+  // state.sel = { B: the page whose units are used, l: [[page, id of the mark]] }
+  const picked = () => { if (!state.sel) return []; const l = state.sel.l.map(([P, i]) => [P, P.marks.find(m => m.i === i)]).filter(q => q[1]); if (!l.length) state.sel = null; return l; };
+  function selBox() { const b = [1e9, 1e9, -1e9, -1e9]; for (const [P, m] of picked()) { const q = boxOf(m), o = offset(P, state.sel.B); b[0] = min(b[0], q[0]); b[1] = min(b[1], q[1] + o); b[2] = max(b[2], q[2]); b[3] = max(b[3], q[3] + o); } const z = 7 / scaleOf(state.sel.B); return [b[0] - z, b[1] - z, b[2] + z, b[3] + z]; }
+  // The line, arrow or curved arrow that a clean mark shows, found again from its points (ink-shapes.js), or null. Its height s is that of its middle point over the chord.
+  function shapeOf(m) {
+    if (!m.s || BOXED[m.t] || ![2, 5, 49, 52].includes(m.p.length)) return null; const n = m.p.length, p = m.p.map(q => q.slice(0, 2)), head = n === 5 || n === 52, b = p[head ? n - 4 : n - 1], a = p[0], d = hypot(b[0] - a[0], b[1] - a[1]); if (d < 1) return null;
+    const o = { k: n > 5 ? 'arc' : head ? 'arrow' : 'line', a, b }; if (n > 5) o.s = ((p[24][1] - (a[1] + b[1]) / 2) * (b[0] - a[0]) - (p[24][0] - (a[0] + b[0]) / 2) * (b[1] - a[1])) / (d * d); if (head) o.h = hypot(p[n - 1][0] - b[0], p[n - 1][1] - b[1]);
+    const q = InkShapes.path(o); return q.length === n && q.every((v, i) => hypot(v[0] - p[i][0], v[1] - p[i][1]) < 0.5 + 0.01 * d) ? o : null;
+  }
+  const drawnAs = (m, s) => ({ ...m, p: InkShapes.path(s).map(q => [r2(q[0]), r2(q[1])]) });
+  const single = () => { const l = picked(), s = l.length === 1 && shapeOf(l[0][1]); return s ? InkShapes.shift(s, 0, offset(l[0][0], state.sel.B)) : null; };
+  // One line or arrow has a handle at each end and one in its middle that bends it. All else has corners, and sides that stretch it, as long as nothing in it (a word, a figure) would be distorted.
+  function grips() {
+    const z = scaleOf(state.sel.B), s = single(); if (s) return InkShapes.handles(s, 0).filter(h => h.id !== 'move' && (h.id !== 'bend' || hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]) * z > 90)).map(h => [h.id, h.x, h.y]);
+    const [a, b, c, d] = selBox(), X = (a + c) / 2, Y = (b + d) / 2, l = [['nw', a, b], ['ne', c, b], ['se', c, d], ['sw', a, d], ['turn', X, b - 30 / z < 0 && !(state.flow && state.sel.B.prev) ? d + 30 / z : b - 30 / z]];      // below, where there is no page above
+    if (picked().some(q => BOXED[q[1].t])) return l; if ((c - a) * z > 70) l.push(['n', X, b], ['s', X, d]); if ((d - b) * z > 70) l.push(['e', c, Y], ['w', a, Y]); return l;
+  }
+  let frameEl = null;
+  function frameSel() {
+    if (frameEl) { frameEl.remove(); frameEl = null; } if (!picked().length || !state.sel.B.el.getClientRects().length) return; const { B } = state.sel, [a, b, c, d] = selBox(), z = scaleOf(B); frameEl = document.createElementNS(NS, 'svg'); frameEl.setAttribute('class', 'marks sel'); frameEl.setAttribute('aria-hidden', 'true');
+    frameEl.innerHTML = `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" style="fill:none;stroke:var(--accent);stroke-width:${1.5 / z};stroke-dasharray:${6 / z} ${4 / z}${single() ? ';stroke-opacity:.35' : ''}"/>` + grips().map(([k, x, y]) => (k === 'turn' ? `<path d="M${x} ${y < b ? b : d}V${y}" style="stroke:var(--accent);stroke-width:${1.5 / z}"/>` : '') + (k.length === 1 && 'nesw'.includes(k) ? `<path class="grip" d="M${x - 5 / z} ${y - 5 / z}h${10 / z}v${10 / z}h${-10 / z}z" style="fill:var(--paper);stroke:var(--accent);stroke-width:${2 / z}"/>` : `<circle class="grip" cx="${x}" cy="${y}" r="${7 / z}" style="fill:${k === 'bend' ? 'var(--accent)' : 'var(--paper)'};stroke:var(--accent);stroke-width:${2 / z}"/>`)).join(''); B.el.append(frameEl);
+  }
+  const letGo = () => { state.sel = state.spot = null; frameSel(); };
+  // marks that are in a group are picked with all of it
+  const whole = l => { const g = new Set(l.map(([P, i]) => (P.marks.find(m => m.i === i) || {}).g).filter(Boolean)); return g.size ? [...pages.values()].flatMap(P => P.marks.filter(m => (m.g && g.has(m.g)) || l.some(q => q[0] === P && q[1] === m.i)).map(m => [P, m.i])) : l; };
+  function selDown(P, e) {           // true when it takes a handle or the marks that are picked
+    const q = place(P, e), z = scaleOf(P); if (!picked().length) return false;
+    const { B } = state.sel, p = [q[0], q[1] + offset(P, B)], b = selBox(), far = ([, x, y]) => hypot(p[0] - x, p[1] - y), g = grips().filter(h => far(h) < 20 / z).sort((x, y) => far(x) - far(y))[0], inside = p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3];
+    if (!g && !inside) return false; active.was = new Map(); active.drag = { k: g ? g[0] : 'move', from: p, box: b, items: picked().map(([Q, m]) => [Q, m, offset(Q, B)]) }; return true;
+  }
+  // the marks of a drag that is under way, with the pen at p (in the units of the page state.sel.B)
+  function selMove(p) {
+    const { k, from, box: [a, b, c, d], items } = active.drag; let f, g = 1, t = 0, stretch = false;
+    if (['a', 'b', 'bend'].includes(k)) {          // the end or the middle of one line; the head of an arrow that was too short for it grows to its size
+      const [Q, m, o] = items[0], s = shapeOf(m), at = InkShapes.handles(s, 0).find(h => h.id === k), len = hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); if (s.h && s.h > 0.44 * len) s.h = max(s.h, 11 * (Q.w > 1000 ? 1.75 : 1), m.w * 4.5);
+      const n = InkShapes.drag(s, k, [at.x + p[0] - from[0], at.y + p[1] - from[1]], 1); if (hypot(n.b[0] - n.a[0], n.b[1] - n.a[1]) * scaleOf(Q) < 8) return; alter(Q, (active.was.get(Q) || Q.marks).map(x => (x.i === m.i ? drawnAs(m, n) : x))); frameSel(); return;
+    }
+    if (k === 'move') f = (x, y) => [x + p[0] - from[0], y + p[1] - from[1]];
+    else if (k === 'turn') { const X = (a + c) / 2, Y = (b + d) / 2; t = Math.atan2(p[1] - Y, p[0] - X) - Math.atan2(from[1] - Y, from[0] - X); const near45 = round(t / (Math.PI / 4)) * Math.PI / 4; if (abs(t - near45) < 0.05) t = near45; const C = Math.cos(t), S = Math.sin(t); f = (x, y) => [X + (x - X) * C - (y - Y) * S, Y + (x - X) * S + (y - Y) * C]; }
+    else if (k.length === 1) { const side = 'ew'.includes(k), X = k === 'w' ? c : a, Y = k === 'n' ? d : b, u = side ? max(0.05, (p[0] - X) / (from[0] - X)) : 1, v = side ? 1 : max(0.05, (p[1] - Y) / (from[1] - Y)); stretch = true; f = (x, y) => [X + (x - X) * u, Y + (y - Y) * v]; }
+    else { const X = k.includes('w') ? c : a, Y = k.includes('n') ? d : b, u = [from[0] - X, from[1] - Y]; g = max(0.12, ((p[0] - X) * u[0] + (p[1] - Y) * u[1]) / (u[0] * u[0] + u[1] * u[1])); f = (x, y) => [X + (x - X) * g, Y + (y - Y) * g]; }
+    const news = new Map(); for (const [Q, m, o] of items) { if (!news.has(Q)) news.set(Q, new Map()); const s = stretch && shapeOf(m); if (s && s.h) { const h = q => { const [x, y] = f(q[0], q[1] + o); return [x, y - o]; }, n = shapeOf({ ...m, p: InkShapes.path({ ...s, h: 0 }).map(h) }) || {}; news.get(Q).set(m.i, drawnAs(m, { ...s, a: h(s.a), b: h(s.b), ...(s.s ? { s: n.s || s.s } : {}) })); continue; }      // the head of an arrow keeps its form
+      news.get(Q).set(m.i, { ...m, ...(m.t === 'tx' ? { w: max(6, r2(m.w * g)) } : BOXED[m.t] ? { k: m.k * g, ...(m.l && m.l.w ? { l: { ...m.l, w: m.l.w * g } } : {}) } : {}), ...(BOXED[m.t] && t ? { a: (m.a || 0) + t } : {}), p: m.p.map(q => { const [x, y] = f(q[0], q[1] + o); return [r2(x), r2(y - o), ...q.slice(2)]; }) }); }
+    news.forEach((l, Q) => alter(Q, (active.was.get(Q) || Q.marks).map(m => l.get(m.i) || m))); frameSel();
+  }
+  // the mark under a tap, pictures last
+  function under(P, q) { const [Q, dy] = pageAt(P, q[1]), l = [Q, ...beside(Q)].map(N => [N, [q[0], q[1] - dy - offset(N, Q)]]); for (const pic of [false, true]) for (const [N, at] of l) { const m = [...N.marks].reverse().find(m => (m.t === 'im') === pic && hits(m, at, 9 / scaleOf(P))); if (m) return [[N, m.i]]; } return []; }
+  function selUp(e) {
+    const { P, loop, drag, was } = active; active = null; soon();
+    let tapped = loop; if (drag && !was.size) { if (drag.k !== 'move') return; tapped = [place(P, e)]; }      // a tap inside the frame picks what is there
+    else if (drag) {                   // a mark that was moved onto another page goes there
+      const moved = picked(); const B = state.sel.B, l = new Map(), get = Q => { if (!l.has(Q)) l.set(Q, Q.marks); return l.get(Q); }, sel = [];
+      for (const [Q, m] of moved) { const [H, n] = home(Q, m); if (H === Q) l.set(Q, get(Q).map(x => (x === m ? n : x))); else { l.set(Q, get(Q).filter(x => x !== m)); l.set(H, [...get(H), n]); } sel.push([H, n.i]); }
+      was.forEach((old, Q) => { Q.marks = old; }); state.sel = { B, l: sel }; change([...l].map(([Q, m]) => [Q.key, m])); return;
+    }
+    const way = tapped, xs = way.map(q => q[0]), ys = way.map(q => q[1]), small = max(...xs) - min(...xs) < 8 / scaleOf(P) && max(...ys) - min(...ys) < 8 / scaleOf(P); let l = [];
+    if (small) l = under(P, way[0]);
+    else for (const [N, dy] of [pageAt(P, min(...ys)), pageAt(P, max(...ys))].flatMap(([Q]) => [Q, ...beside(Q)]).filter((q, i, a) => a.indexOf(q) === i).map(Q => [Q, offset(Q, P)])) for (const m of N.marks) { const pts = BOXED[m.t] ? corners(m) : m.p; if (pts.filter(q => encloses(way, q[0], q[1] + dy)).length >= 0.6 * pts.length) l.push([N, m.i]); }
+    l = whole(l); state.sel = l.length ? { B: P, l } : null; state.spot = small && !l.length ? { P, at: way[0] } : null; frameSel(); onChange();
+  }
+  const redo1 = f => { const l = new Map(); for (const [P, m] of picked()) l.set(P, (l.get(P) || P.marks).flatMap(x => (x === m ? f(m) : [x]))); if (l.size) change([...l].map(([P, m]) => [P.key, m])); };
+  function remove() { redo1(() => []); letGo(); onChange(); }
+  // copies of marks, in the units of page P, moved by dx and dy; they are picked then. Groups stay together, under new names.
+  function put(P, marks, dx = 0, dy = 0) {
+    const l = new Map(), sel = [], names = {}; for (const m of marks) { const [Q, n] = home(P, { ...shifted(m, dx, dy), i: id() }); if (n.g) n.g = names[n.g] = names[n.g] || id(); l.set(Q, [...(l.get(Q) || Q.marks), n]); sel.push([Q, n.i]); } if (!l.size) return;
+    endText(); state.tool = 'select'; state.spot = null; change([...l].map(([P, m]) => [P.key, m])); state.sel = { B: P, l: sel }; frameSel(); onChange();
+  }
+  const around = l => l.map(boxOf).reduce((a, b) => [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]);
+  const center = (P, marks, at) => { const b = around(marks); put(P, marks, r2(at[0] - (b[0] + b[2]) / 2), r2(at[1] - (b[1] + b[3]) / 2)); };
+  const flat = () => picked().map(([P, m]) => shifted(m, 0, offset(P, state.sel.B)));      // what is picked, in the units of one page
+  const repeat = () => { if (picked().length) put(state.sel.B, flat(), 18, 18); };
+  // what was copied goes from one section to another in the same tab
+  let clip = null; const CLIP = 'mae5020-clip';
+  function copy() { const l = picked(); if (!l.length) return false; clip = { t: Date.now(), w: state.sel.B.w, l: flat() }; try { sessionStorage.setItem(CLIP, JSON.stringify(clip)); } catch (e) { try { sessionStorage.removeItem(CLIP); } catch (x) { /* none */ } } return true; }
+  function copied() { if (!clip) try { const v = JSON.parse(sessionStorage.getItem(CLIP)); if (v) clip = { t: +v.t || 0, w: +v.w || 0, l: clean(v.l) }; } catch (e) { /* none */ } return clip && clip.l.length ? clip : null; }
+  const paste = (P, at) => { if (copied()) center(P, clip.l, at); };
+  function all(P) { if (!P.marks.length) return; endText(); state.tool = 'select'; state.spot = null; state.sel = { B: P, l: whole(P.marks.map(m => [P, m.i])) }; frameSel(); onChange(); }
+  const group = on => { const g = id(); redo1(m => { const n = { ...m }; if (on) n.g = g; else delete n.g; return [n]; }); };
+  function apart() {                   // figures become ordinary lines and texts
+    const sel = [], B = state.sel && state.sel.B; if (!picked().some(q => q[1].t === 'fig')) return;
+    const l = new Map(); for (const [P, m] of picked()) l.set(P, (l.get(P) || P.marks).flatMap(x => { if (x !== m) return [x]; const out = m.t !== 'fig' ? [m] : loose(m).map(q => ({ ...q, i: id(), ...(m.b ? { b: m.b, y: m.y } : {}) })); out.forEach(q => sel.push([P, q.i])); return out; }));
+    change([...l].map(([P, m]) => [P.key, m])); state.sel = { B, l: sel }; frameSel(); onChange();
+  }
+  const loose = m => m.m.flatMap((q, j) => {
+    const l = inFigure(m)[j], c = l.c === 'rule' ? 'gray' : l.c, w = r2((l.w || 0) * m.k), at = (x, y) => outOf(m, x * m.k, y * m.k).map(r2);
+    if (q.q == null) return [{ t: 'pen', c, w: max(0.5, w), s: 1, p: q.p.map(v => at(...v)), ...(l.dash ? { d: l.dash[0] < 0.1 ? 'dot' : 'dash' } : {}), ...(q.f ? { f: 1 } : {}) }];
+    const s = q.s * m.k; return q.q.trim() ? [{ t: 'tx', c, w: max(0.5, r2(s)), x: q.q, p: [at(l.x, l.y - words({ x: q.q, w: s }).base / m.k)], ...(m.a ? { a: m.a } : {}) }] : [];
+  });
+  // o = { c }, { w: step }, { d } or { f }, for the marks picked
+  const restyle = o => redo1(m => {
+    const n = { ...m }, w = o.w == null ? 0 : r2(WIDTHS[m.t === 'im' ? 'tx' : m.t][o.w] * (state.sel.B.w > 1000 ? 1.75 : 1)); if (m.t === 'im') return [m];
+    if (m.t === 'fig') n.l = { ...m.l, ...(o.c ? { c: o.c } : {}), ...(w ? { w } : {}), ...(o.d != null ? { d: o.d } : {}) }; else if (o.c && COLORS[m.t].includes(o.c)) n.c = o.c;
+    if (w && m.t === 'eq') n.k = w; else if (w && m.t !== 'fig') n.w = w; if (o.d != null && m.t === 'pen') { if (o.d) n.d = o.d; else delete n.d; } if (o.f != null && closed(m)) { if (o.f) n.f = 1; else delete n.f; } return [n];
+  });
+
+  /* ---------- text ---------- */
+  let ed = null, spot = null;          // the text being typed; where the text tool was tapped
+  // Safari on the iPad shows its keyboard only for a focus set in the tap itself, so the box opens in the touchend or in the click
+  function openText() {
+    if (!spot || state.tool !== 'tx') return; const { P, q } = spot; spot = null; endText(); const [Q, dy] = pageAt(P, q[1]), at = [q[0], q[1] - dy], old = [...Q.marks].reverse().find(m => m.t === 'tx' && hits(m, at, 3)), w = old ? old.w : WIDTHS.tx[state.tx.w] * (P.w > 1000 ? 1.75 : 1), el = document.createElement('textarea');
+    ed = { P: Q, old, w, c: old ? old.c : state.tx.c, x: old ? old.p[0][0] : max(4, at[0]), y: old ? old.p[0][1] : at[1] - w * 0.6, el }; el.className = 'typing'; el.setAttribute('aria-label', 'Text'); el.value = old ? old.x : ''; el.spellcheck = false; el.wrap = 'off'; el.rows = 1;
+    const fit = () => { const t = words({ x: el.value || ' ', w }); Object.assign(el.style, { left: ed.x + 'px', top: ed.y + 'px', fontSize: w + 'px', width: t.w + w + 'px', height: t.h + 2 + 'px', color: `var(--pen-${ed.c})`, ...(old && old.a ? { transformOrigin: '0 0', transform: `rotate(${old.a}rad)` } : {}) }); };
+    el.oninput = fit; el.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') endText(); }; el.onblur = endText; if (old) element(old).style.visibility = 'hidden'; Q.el.append(el); fit(); el.focus();
+  }
+  function endText() {
+    if (!ed) return; const { P, old, w, c, x, y, el } = ed, room = P.w - x - 8; ed = null; el.onblur = null; el.remove(); if (old) element(old).style.visibility = '';
+    // a line that would leave the page is broken between two words
+    const wide = t => { pen2d.font = `${w}px ${css('--f-body')}`; return pen2d.measureText(t).width; }, text = el.value.replace(/\r/g, '').replace(/\s+$/, '').split('\n').flatMap(line => { const out = []; let now = ''; for (const t of line.split(/(?<= )/)) { if (now && wide((now + t).trimEnd()) > room) { out.push(now.trimEnd()); now = ''; } now += t; } return [...out, now]; }).join('\n').slice(0, 2000);
+    if (old && (text === old.x)) return; if (!text.trim()) { if (old) change([[P.key, P.marks.filter(m => m !== old)]]); return; }
+    const [Q, m] = home(P, { i: old ? old.i : id(), t: 'tx', c, w: r2(w), x: text, p: [[r2(x), r2(y)]], ...(old && old.a ? { a: old.a } : {}), ...(old && old.g ? { g: old.g } : {}) }); if (Q === P) change([[P.key, old ? P.marks.map(k => (k === old ? m : k)) : [...P.marks, m]]]); else change([[P.key, P.marks.filter(k => k !== old)], [Q.key, [...Q.marks, m]]]);
+  }
+
+  function add(e) {
+    const { P, m, soft } = active, raw = place(P, e), pr = e.pointerType === 'pen' && e.pressure > 0 && (m.t === 'pen' || m.t === 'pc') && !m.d ? e.pressure : null;
+    if (!active.soft) active.soft = [...raw, pr]; else { soft[0] += (raw[0] - soft[0]) * 0.55; soft[1] += (raw[1] - soft[1]) * 0.55; if (pr != null) soft[2] += (pr - soft[2]) * 0.3; }      // takes out the tremor of a fast stylus
+    const s = active.soft, l = m.p[m.p.length - 1]; if (l && hypot(s[0] - l[0], s[1] - l[1]) * scaleOf(P) < 0.6) return; m.p.push([r2(s[0]), r2(s[1]), ...(s[2] == null ? [] : [r2(s[2])])]);
+  }
+  function hold(e) {                   // the pen rests at the end of a stroke: a drawn line, arrow, circle or box becomes a clean one
+    if (!active.at || hypot(e.clientX - active.at[0], e.clientY - active.at[1]) > 4) { active.at = [e.clientX, e.clientY]; clearTimeout(active.timer); active.timer = setTimeout(() => {
+      if (!active || !active.m || active.m.s) return; active.soft = null; add(e); const { P, m } = active, k = scaleOf(P), sh = InkShapes.recognize(m.p.map(q => [q[0] * k, q[1] * k]), { lineOnly: m.t === 'hl' }); if (!sh) return;
+      m.p = InkShapes.path(sh).map(q => [r2(q[0] / k), r2(q[1] / k)]); m.s = 1; soon();
+    }, HOLD); }
+  }
+  function down(P, e) {
+    const side = e.pointerType === 'pen' && (e.button === 5 || e.button === 2 || !!(e.buttons & 34)); if (!state.tool || (e.button > 0 && !side)) return;
+    if (e.pointerType === 'pen' && !state.pencil) { state.pencil = true; try { sessionStorage.setItem('mae5020-pencil', '1'); } catch (x) { /* private mode */ } onChange(); }
+    if (isHand(e) || (e.pointerType === 'touch' && touches.size > 1)) return;
+    if (active) { if (e.pointerType === 'pen' && active.type !== 'pen') drop(); else return; }
+    hush(); state.spot = null; e.preventDefault(); try { P.pad.setPointerCapture(e.pointerId); } catch (x) { /* already gone */ }
+    active = { P, id: e.pointerId, type: e.pointerType, t0: e.timeStamp, at0: [e.clientX, e.clientY], far: 0, undo: undo.length }; const { tool } = state;
+    if (side || tool === 'eraser') { active.was = new Map(); active.rub = true; rub(P, place(P, e)); return; }
+    if (tool === 'laser') { active.laser = true; laser.push([e.clientX, e.clientY, performance.now(), 1]); soon(); return; }
+    if (tool === 'tx') { active.type2 = 'tx'; active.q = place(P, e); return; }
+    if ((tool === 'select' || tool === 'shape') && selDown(P, e)) return; if (state.sel) { letGo(); onChange(); }
+    if (tool === 'select') { active.loop = [place(P, e)]; onChange(); return; }
+    const s = state[tool], big = P.w > 1000 ? 1.75 : 1; active.m = { i: id(), t: tool === 'shape' ? 'pen' : tool, c: s.c, w: r2(WIDTHS[tool][s.w] * big), ...(s.d ? { d: s.d } : {}), ...(tool === 'shape' && s.f && !OPEN.includes(s.k) ? { f: 1 } : {}), p: [] };
+    if (tool === 'shape') { active.from = place(P, e); active.m.s = 1; active.m.p = [active.from]; } else { add(e); hold(e); } soon();
+  }
+  function move(e) {
+    if (!active || active.id !== e.pointerId) return; const l = e.getCoalescedEvents ? e.getCoalescedEvents() : [], all = l.length ? l : [e], { P } = active; active.far = max(active.far, hypot(e.clientX - active.at0[0], e.clientY - active.at0[1]));
+    if (active.rub) all.forEach(q => rub(P, place(P, q))); else if (active.laser) { all.forEach(q => laser.push([q.clientX, q.clientY, performance.now()])); soon(); }
+    else if (active.q) return; else if (active.loop) { all.forEach(q => active.loop.push(place(P, q))); soon(); } else if (active.drag) { if (active.far > 3) { const q = place(P, e); selMove([q[0], q[1] + offset(P, state.sel.B)]); } }
+    else if (active.from) { const { m, from } = active, q = place(P, e); m.p = InkShapes.path(InkShapes.make(state.shape.k, from, q, { h: max(11 * (P.w > 1000 ? 1.75 : 1), m.w * 4.5), least: 2, even: e.shiftKey })).map(v => [r2(v[0]), r2(v[1])]); soon(); }
+    else { if (!active.m.s) all.forEach(add); hold(e); soon(); }
+  }
+  /* Two quick taps of the Pencil on one spot change to the eraser, and back to the tool before it. The two dots do not stay. The spot is
+     small and the time short, so that the dots of a colon are not taken for it. After js/ink.js of ml-to-genai by Sabit Ekin. */
+  let tap = null, before = 'pen';
+  function flips(a, e) {
+    const p = tap; tap = null; if (a.type !== 'pen' || a.far > 5 || e.timeStamp - a.t0 > 220 || !['pen', 'pc', 'hl', 'eraser'].includes(state.tool) || (a.rub && undo.length > a.undo)) return false;
+    if (!p || a.t0 - p.t > 300 || hypot(a.at0[0] - p.at[0], a.at0[1] - p.at[1]) > 8) { tap = { at: a.at0, t: e.timeStamp, undo: a.undo }; return false; }
+    while (undo.length > p.undo) step(undo, redo); redo = []; if (state.tool === 'eraser') state.tool = before; else { before = state.tool; state.tool = 'eraser'; } onChange('flip'); return true;
+  }
+  function up(e) {
+    if (!active || active.id !== e.pointerId) return; const { P, m, was } = active; if (e.type === 'pointercancel' && active.type === 'touch') { drop(); return; }
+    clearTimeout(active.timer); const a = active; if (a.loop || a.drag) { selUp(e); return; } if (a.q) { active = null; if (a.far < 12 && e.type === 'pointerup') spot = { P, q: a.q }; return; }
+    if (a.rub) { active = null; commit(was); flips(a, e); return; }
+    if (a.from && a.far < 5) { active = null; soon(); const l = whole(under(P, a.from)); if (l.length) { state.sel = { B: P, l }; frameSel(); onChange(); } return; }      // a tap with the shape tool picks a mark, to change it
+    if (m && !m.s && e.type === 'pointerup') { active.soft = null; add(e); } active = null; soon(); if (m) { const [Q, n] = home(P, m); change([[Q.key, [...Q.marks, n]]]); flips(a, e); }
+  }
+
+  function attach(el, key, w, h) {
+    const svg = c => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'marks ' + c); s.setAttribute('aria-hidden', 'true'); el.append(s); return s; };
+    const P = { el, key, w, h, prev: null, next: null, flows: h > w, marks: [], pic: svg('pic'), hl: svg('hl'), pen: svg('pen'), pad: document.createElement('div') }; P.pad.className = 'pad'; el.append(P.pad); pages.set(key, P);
+    P.pad.addEventListener('pointerdown', e => down(P, e)); P.pad.addEventListener('pointermove', move); P.pad.addEventListener('pointerup', up); P.pad.addEventListener('pointercancel', up);
+    P.pad.addEventListener('click', openText); P.pad.addEventListener('contextmenu', e => e.preventDefault());
+    // iPad Safari takes quick touches for taps, a text selection or Scribble and then drops their pointer events. Claiming the touch stops that,
+    // and keeps the Pencil from scrolling. A finger's touch is left alone, so that it can scroll and zoom.
+    const claim = e => { if (e.type === 'touchend') openText(); if (state.tool && e.cancelable && (performance.now() - penT < REST || [...e.touches, ...e.changedTouches].some(t => t.touchType === 'stylus' || (state.pencil && 2 * max(t.radiusX || 0, t.radiusY || 0) > PALM)))) e.preventDefault(); };
+    ['touchstart', 'touchmove', 'touchend'].forEach(t => P.pad.addEventListener(t, claim, { passive: false }));
+  }
+  const saveLook = () => { try { localStorage.setItem('mae5020-ink2', JSON.stringify(Object.fromEntries(Object.keys(LOOK).map(t => [t, state[t]])))); } catch (e) { /* none */ } };
+  function readLook() { const v = JSON.parse(localStorage.getItem('mae5020-ink2') || '{}'); for (const t in LOOK) { const o = v[t] || {}, s = state[t]; if (COLORS[t] && COLORS[t].includes(o.c)) s.c = o.c; if (WIDTHS[t] && WIDTHS[t][o.w]) s.w = o.w; if (['', 'dash', 'dot'].includes(o.d) && 'd' in s) s.d = o.d; if (KINDS.includes(o.k)) s.k = o.k; if (o.m === 'part' || o.m === 'whole') s.m = o.m; if (t === 'shape') s.f = o.f === true; } }
+  return {
+    state, COLORS, WIDTHS, KINDS, OPACITY, pages, attach, outline, words, boxOf, token, css, change, extras, merges, picked, remove, repeat, restyle, BOXED, OPEN, TINT, ink, inFigure, sizeOf, outOf, closed, element, shapeOf, center, none() { letGo(); onChange(); }, copy, copied, paste, all, group, apart, replace, settled: hush,
+    // made() runs when the extras are known and before the marks are read: it can add the reader's own pages
+    async start(name, keys, tell, made) {
+      prefix = name + '/'; onChange = tell; try { state.pencil = sessionStorage.getItem('mae5020-pencil') === '1'; readLook(); } catch (e) { /* none */ }
+      for (const k of keys) extras[k] = await read(k); if (made) made(); await Promise.all([...pages.values()].map(P => this.load(P)));
+    },
+    async load(P) { const v = gone.get(P.key) || await read(P.key); gone.delete(P.key); if (v) { const had = P.marks; P.marks = [...clean(v.marks), ...had]; } },
+    // which pages follow each other without a gap (none: the pages are apart)
+    link(l) { pages.forEach(P => { P.prev = P.next = null; }); state.flow = l.length > 0; l.forEach((P, i) => { P.prev = l[i - 1] || null; P.next = l[i + 1] || null; }); },
+    detach(k) { const P = pages.get(k); if (P) { pages.delete(k); gone.set(k, P); if (state.sel) letGo(); } }, offset, tall, near: blockAt, topOf,
+    settle: () => { if (state.sel && !state.sel.B.el.getClientRects().length) letGo(); if (!active) pages.forEach(P => { if (P.marks.length) settle(P); }); pages.forEach(P => { if (!P.flows || P.el.getClientRects().length) draw(P); }); frameSel(); },
+    pick(tool) { hush(); state.spot = null; if (active) drop(); endText(); if (tool !== 'select') letGo(); state.tool = tool; onChange(); }, look(t, o) { Object.assign(state[t], o); saveLook(); onChange(); },
+    finger(on) { state.finger = on; onChange(); }, undo: () => step(undo, redo), redo: () => step(redo, undo), can: () => [undo, redo].map(l => l.filter(there).length), busy: () => !!active,
+    keep(k, v) { extras[k] = v; keep(k); }, flush, clean, redraw: soon
+  };
+})();
+
+/* Saves the notes or the slides as a PDF. The clean PDF was made when the site was built (tools/print.js); here the marks are laid
+   over its pages, as vectors. A figure whose values were changed is drawn anew, as a picture, over the one on the page, and typed
+   answers are written into their boxes. map = where each block of a page is in the PDF, in the units of the page. */
+const Export = (() => {
+  let PDFLib = null; const light = {};
+  const load = async src => { try { PDFLib = PDFLib || await import(new URL(src, location.href).href); } catch (e) { throw new Error('A part of the site could not be loaded. Check the connection and try again.'); } };
+  const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('The PDF of this section could not be loaded. Check the connection and try again.'); return r; };
+  // the colors for paper, whatever the theme on the screen
+  function paper(n) { if (!light[n]) { const e = document.createElement('i'); e.className = 'lightscope'; document.body.append(e); light[n] = getComputedStyle(e).getPropertyValue(n).trim(); e.remove(); } return light[n]; }
+  const rgb = h => PDFLib.rgb(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255));
+
+  /* draws an SVG figure on a canvas: line, polyline, polygon, path, circle, rect and text, as fig.js makes them */
+  function picture(svg, k) {
+    const box = document.createElement('div'); box.className = 'lightscope'; box.style.cssText = 'position:absolute;left:0;top:0;width:704px;opacity:0;pointer-events:none;z-index:-1'; const fig = document.createElement('figure'), q = svg.cloneNode(true); fig.append(q); box.append(fig); document.body.append(box);
+    const V = svg.viewBox.baseVal, cv = document.createElement('canvas'); cv.width = Math.round(V.width * k); cv.height = Math.round(V.height * k); const c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = '#fff'; c.fillRect(0, 0, V.width, V.height);
+    q.querySelectorAll('line,polyline,polygon,path,circle,rect,text').forEach(e => {
+      const s = getComputedStyle(e), a = n => parseFloat(e.getAttribute(n) || 0), fill = s.fill !== 'none' && s.fill, stroke = s.stroke !== 'none' && s.stroke; c.save(); c.lineWidth = parseFloat(s.strokeWidth) || 1; c.lineJoin = s.strokeLinejoin; c.lineCap = s.strokeLinecap; c.setLineDash((e.getAttribute('stroke-dasharray') || '').split(/[ ,]+/).filter(Boolean).map(Number)); if (fill) c.fillStyle = fill; if (stroke) c.strokeStyle = stroke;
+      if (e.tagName === 'text') {
+        const m = e.transform.baseVal.consolidate(); if (m) c.transform(m.matrix.a, m.matrix.b, m.matrix.c, m.matrix.d, m.matrix.e, m.matrix.f); c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; c.textAlign = { middle: 'center', end: 'right' }[s.textAnchor] || 'left';
+        if (stroke) c.strokeText(e.textContent, a('x'), a('y')); c.fillText(e.textContent, a('x'), a('y'));
+      } else {
+        const p = new Path2D(e.tagName === 'path' ? e.getAttribute('d') : undefined);
+        if (e.tagName === 'line') { p.moveTo(a('x1'), a('y1')); p.lineTo(a('x2'), a('y2')); } else if (e.points) { [...e.points].forEach((v, i) => (i ? p.lineTo(v.x, v.y) : p.moveTo(v.x, v.y))); if (e.tagName === 'polygon') p.closePath(); } else if (e.tagName === 'circle') p.arc(a('cx'), a('cy'), a('r'), 0, 2 * Math.PI); else if (e.tagName === 'rect') p.rect(a('x'), a('y'), a('width'), a('height'));
+        if (fill) c.fill(p); if (stroke) c.stroke(p);
+      }
+      c.restore();
+    });
+    box.remove(); return new Promise(ok => cv.toBlob(async b => ok(new Uint8Array(await b.arrayBuffer())), 'image/png'));
+  }
+
+  // the words of a figure, as one picture of its size
+  function wordsOf(m, k) {
+    const cv = document.createElement('canvas'), pad = 12; cv.width = Math.ceil((m.e[0] + 2 * pad) * k); cv.height = Math.ceil((m.e[1] + 2 * pad) * k); const c = cv.getContext('2d'); c.scale(k, k); c.translate(pad, pad);
+    Ink.inFigure(m).forEach(q => { if (q.q == null) return; c.font = `${q.s}px ${Ink.css('--f-body')}`; c.fillStyle = paper(Ink.ink(q.c)); c.fillText(q.q, q.x, q.y); }); return new Promise(ok => cv.toBlob(async b => ok({ bytes: new Uint8Array(await b.arrayBuffer()), pad, w: cv.width / k, h: cv.height / k }), 'image/png'));
+  }
+  // a text as a picture, so that every letter and symbol the reader can type is in the PDF
+  function letters(m) {
+    const t = Ink.words(m), k = 5, cv = document.createElement('canvas'), w = t.w + 4; cv.width = Math.ceil(w * k); cv.height = Math.ceil(t.h * k); const c = cv.getContext('2d'); c.scale(k, k); c.font = `${m.w}px ${Ink.css('--f-body')}`; c.fillStyle = paper(Ink.token(m)); t.l.forEach((x, i) => c.fillText(x, 0, t.base + i * t.h / t.l.length));
+    return new Promise(ok => cv.toBlob(async b => ok({ bytes: new Uint8Array(await b.arrayBuffer()), w: cv.width / k, h: cv.height / k }), 'image/png'));
+  }
+  // the color and the lines of the design, laid over the page like a tint: what is dark stays dark
+  function paperOn(page, lines, unit, BlendMode, LineCapStyle) {
+    const { width, height } = page.getSize(), s = width / unit, blendMode = BlendMode.Multiply, c = paper('--paper'), rule = rgb(paper('--rule')), slide = unit > 1000; if (c !== '#ffffff') page.drawRectangle({ x: 0, y: 0, width, height, color: rgb(c), blendMode });
+    const put = (step, o, cross) => { for (let y = step; y < height / s; y += step) page.drawLine({ start: { x: 0, y: height - y * s }, end: { x: width, y: height - y * s }, color: rule, blendMode, thickness: s, opacity: 0.26, ...o }); if (cross) for (let x = step; x < unit; x += step) page.drawLine({ start: { x: x * s, y: 0 }, end: { x: x * s, y: height }, color: rule, blendMode, thickness: s, opacity: 0.26, ...o }); };
+    if (lines === 'ruled') put(slide ? 40 : 32); else if (lines === 'grid') put(slide ? 40 : 24, {}, true); else if (lines === 'eng') { put(16, { opacity: 0.2 }, true); put(80, { opacity: 0.2 }, true); } else if (lines === 'dots') { const g = slide ? 40 : 22; put(g, { dashArray: [0.01, g * s], lineCap: LineCapStyle.Round, thickness: 2.4 * s, opacity: 0.6 }); }
+  }
+
+  // some pages of the PDF as a file of its own; the name is a picture, so that every letter is possible
+  async function some(doc, pages, { only, name, day }, unit, title) {
+    await doc.flush(); const out = await PDFLib.PDFDocument.create(), keep = pages.map((p, i) => (only.includes(p.key) ? i : -1)).filter(i => i >= 0), l = await out.copyPages(doc, keep), cv = document.createElement('canvas'), k = 4, w = unit - 112; cv.width = w * k; cv.height = 20 * k; const c = cv.getContext('2d'); c.scale(k, k); c.fillStyle = paper('--ink');
+    const put = (text, px, x) => { c.font = `${px}px ${Ink.css('--f-body')}`; c.textAlign = x ? 'right' : 'left'; c.fillText(text, x, 15, w - 170); }; put(name ? `Name: ${name}` : 'Name:', 15, 0); put(day, 13, w);
+    const top = await out.embedPng(await new Promise(ok => cv.toBlob(async b => ok(new Uint8Array(await b.arrayBuffer())), 'image/png'))); l.forEach(p => { out.addPage(p); const { width, height } = p.getSize(), s = width / unit; p.drawImage(top, { x: 56 * s, y: height - 40 * s, width: w * s, height: 20 * s }); }); out.setTitle(title.replace(/notes$/, 'practice')); return out;
+  }
+
+  /* pages = [{ key, own (an added empty page), marks, guests: [{ from, part, m }] (marks of a neighbor that reach into this page), figs: [{ svg, b, dy, x, w, h }], fields: [{ text, b, dy, x, size }] }] in the order of the PDF;
+     dy = how far below the top of its block b. part = { only: [keys], name, day } gives these pages alone, with the name and the day at the top */
+  async function make({ pdf, map, pages, unit, lib: src, title, design, part }) {
+    const [bytes, tops] = await Promise.all([get(pdf).then(r => r.arrayBuffer()), get(map).then(r => r.json()), load(src)]);
+    const { PDFDocument, BlendMode, LineCapStyle, StandardFonts, pushGraphicsState, popGraphicsState, setLineJoin, LineJoinStyle, radians } = PDFLib, doc = await PDFDocument.load(bytes, { updateMetadata: false }), num = pages.some(p => p.fields.length) && await doc.embedFont(StandardFonts.TimesRoman);
+    if (doc.getPageCount() !== pages.filter(p => !p.own).length) throw new Error('The PDF belongs to another version of this section. Reload the page and try again.'); doc.setTitle(title);
+    const { width: W0, height: H0 } = doc.getPage(0).getSize(); pages.forEach((p, i) => { if (p.own) doc.insertPage(i, [W0, H0]); }); const sheets = doc.getPages(), high = H0 / W0 * unit;      // the reader's own pages
+    for (let i = 0; i < pages.length; i++) {
+      const { key, marks, figs, fields, guests } = pages[i], page = sheets[i], { width, height } = page.getSize(), s = width / unit, top = tops[key] || {};
+      if (design != null) paperOn(page, design, unit, BlendMode, LineCapStyle);
+      for (const f of figs) { const im = await doc.embedPng(await picture(f.svg, 4)), y = top[f.b]; page.drawImage(im, { x: f.x * s, y: height - (y + f.dy + f.h) * s, width: f.w * s, height: f.h * s }); }
+      for (const f of fields) page.drawText(f.text, { x: f.x * s, y: height - (top[f.b] + f.dy + f.size * 0.33) * s, size: f.size * s, font: num, color: rgb(paper('--pen-blue')) });
+      page.pushOperators(pushGraphicsState(), setLineJoin(LineJoinStyle.Round));
+      // A mark that reaches into the next page of the continuous notes is on that page too, if much of it is there or its own page of the PDF has no room for it.
+      const here = guests.filter(g => { const at = tops[g.from] || {}, own = pages.find(p => p.key === g.from).marks.find(m => m.i === g.m.i), b = Ink.boxOf(own), dy = own.b && at[own.b] != null ? at[own.b] - own.y : 0; return g.part > 0.3 || b[3] + dy > high || b[1] + dy < 0; }).map(g => g.m), all = [...marks, ...here];
+      const layer = m => (m.t === 'im' ? 0 : m.t === 'hl' ? 1 : 2);
+      for (const m of [0, 1, 2].flatMap(k => all.filter(m => layer(m) === k))) {
+        if (Ink.BOXED[m.t]) {          // drawn in units of its own, then moved, scaled and turned
+          const q = { ...m, p: [[m.p[0][0], m.p[0][1] + (m.b && top[m.b] != null ? top[m.b] - m.y : 0)]] }, k = m.k || 1, rotate = radians(-(m.a || 0)), at = (x, y) => { const v = Ink.outOf(q, x, y); return { x: v[0] * s, y: height - v[1] * s }; };
+          const put = async (b, x, y, w, h) => { const im = await (b[0] === 0xff ? doc.embedJpg(b) : doc.embedPng(b)); page.drawImage(im, { ...at(x, y + h), width: w * s, height: h * s, rotate }); }, path = (d, o) => page.drawSvgPath(d, { ...at(0, 0), scale: s * k, rotate, ...o }), line = (c, w, dash) => ({ borderColor: c, borderWidth: w, borderLineCap: LineCapStyle.Round, ...(dash ? { borderDashArray: dash } : {}) });
+          if (m.t === 'tx') { const { bytes: b, w, h } = await letters(m); await put(b, 0, 0, w, h); } else if (m.t === 'im') await put(Uint8Array.from(atob(m.x.slice(m.x.indexOf(',') + 1)), c => c.charCodeAt(0)), 0, 0, m.e[0] * k, m.e[1] * k);
+          else if (m.t === 'eq') m.m.forEach(p => { const c = rgb(p.c || paper(Ink.token(m))); path(p.d, p.w ? line(c, p.w) : { color: c }); });
+          else { Ink.inFigure(m).forEach(p => { if (p.q != null) return; const c = rgb(paper(Ink.ink(p.c))); if (p.tint) path(p.d, { color: c, opacity: Ink.TINT }); path(p.d, line(c, p.w, p.dash)); }); const l = await wordsOf(m, Math.min(6, 5 * k)); await put(l.bytes, -l.pad * k, -l.pad * k, l.w * k, l.h * k); }
+          continue;
+        }
+        const o = Ink.outline(m, m.b && top[m.b] != null ? top[m.b] - m.y : 0), c = rgb(paper(Ink.token(m))); if (o.tint) page.drawSvgPath(o.d, { x: 0, y: height, scale: s, color: c, opacity: Ink.TINT });
+        page.drawSvgPath(o.d, { x: 0, y: height, scale: s, ...(o.fill ? { color: c } : { borderColor: c, borderWidth: o.w, borderLineCap: LineCapStyle.Round, ...(o.dash ? { borderDashArray: o.dash } : {}) }), ...(Ink.OPACITY[m.t] ? { opacity: Ink.OPACITY[m.t], borderOpacity: Ink.OPACITY[m.t] } : {}), ...(m.t === 'hl' ? { blendMode: BlendMode.Multiply } : {}) });
+      }
+      page.pushOperators(popGraphicsState());
+    }
+    return new Blob([await (part ? await some(doc, pages, part, unit, title) : doc).save()], { type: 'application/pdf' });
+  }
+
+  // On an iPad or iPhone the share sheet saves to Files, AirDrop or a notes app; elsewhere it is a normal download.
+  const IOS = /iP(ad|hone|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // true = done; false = Safari wants a new tap before it opens the share sheet, because making the file took too long
+  async function deliver(blob, name) {
+    const D = Export.hook; if (D) return D(blob, name); const files = [new File([blob], name, { type: blob.type })];
+    if (IOS && navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); return true; } catch (e) { if (e.name === 'AbortError') return true; if (e.name === 'NotAllowedError') return false; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
+  }
+  return { make, deliver, picture };
+})();
+
+/* What the toolbox puts on a page beside pen marks: aerodynamics figures whose values can be changed (aero.js), equations in LaTeX (eq.js)
+   and pictures. After Slide Writer (github.com/kursatkara/slide-writer). Each becomes one mark, see the top of ink.js, which holds everything
+   that is needed to draw it; aero.js, eq.js and MathJax are loaded only when somebody inserts or changes something.
+     Insert.setup({ libs, spot, say })   libs = their addresses, spot() = { P, at, own }: the page and the point where new things go, own = an empty page
+     Insert.figures(), Insert.equation(mark?), Insert.picture(file, spot?), Insert.tune(mark), Insert.sync() after every change of the marks */
+const Insert = (() => {
+  const { min, max, hypot, round } = Math, r2 = v => round(v * 100) / 100, NAMES = { '#1b1b1f': 'black', '#1f55b5': 'blue', '#c8202c': 'red', '#1c7a3a': 'green', '#d2600a': 'orange', '#7a7f87': 'gray', '#c9ced4': 'rule' };
+  let libs = {}, spot = null, say = () => {};
+  const el = (tag, o = {}, ...inside) => { const e = document.createElement(tag); for (const k in o) if (k.startsWith('on')) e[k] = o[k]; else if (o[k] === true) e.setAttribute(k, ''); else if (o[k] != null && o[k] !== false) e.setAttribute(k, o[k]); e.append(...inside); return e; };
+  const btn = (text, onclick, o = {}) => el('button', { type: 'button', class: 'btn', onclick, ...o }, text);
+  const got = {}, load = k => got[k] || (got[k] = new Promise((ok, no) => { const s = el('script', { src: libs[k] }); s.onload = ok; s.onerror = () => { got[k] = null; s.remove(); no(new Error('This part of the toolbox could not be loaded. Check the connection and try again.')); }; document.head.append(s); }));
+  // an SVG of a mark, for the lists and the previews
+  function drawing(m, label) { const [w, h] = m.e, b = 0.03 * max(w, h), s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `${-b} ${-b} ${w + 2 * b} ${h + 2 * b}`); if (label) { s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); } else s.setAttribute('aria-hidden', 'true'); s.append(Ink.element({ ...m, k: 1, a: 0, p: [[0, 0]] })); return s; }
+  const boxes = {};
+  function dialog(key, title, ...inside) {
+    const x = btn('✕', () => d.close(), { class: 'btn x', 'aria-label': 'Close' }), d = boxes[key] = el('dialog', { class: 'ins', id: key, 'aria-labelledby': key + 'T' }, el('h2', { id: key + 'T' }, title), x, ...inside);
+    d.addEventListener('click', e => { if (e.target === d) d.close(); }); document.body.append(d); return d;
+  }
+  // a new mark in the middle of what is on the screen, not wider or higher than a share of the page
+  function add(m, most, s = spot()) { const { P, at } = s, k = most(P, s.own), h = k * m.e[1] / 2 + 12; Ink.center(P, [{ w: 1, c: 'black', ...m, k, p: [[0, 0]] }], [at[0], max(h, min(P.h - h, at[1]))]); }
+  const share = (m, cap) => (P, own) => { const f = own ? 0.9 : P.w > 1000 ? 0.7 : 0.62; return min(cap, f * P.w / m.e[0], (own ? 0.85 : P.w > 1000 ? 0.7 : 0.42) * P.h / m.e[1]); };
+
+  /* ---------- figures ---------- */
+  const ruler = document.createElement('canvas').getContext('2d'), wide = (t, size) => { ruler.font = `${size}px ${Ink.css('--f-body')}`; return ruler.measureText(t).width; };
+  let foils = {}; try { foils = JSON.parse(localStorage.getItem('mae5020-foils')) || {}; } catch (e) { /* none */ }      // airfoils loaded from coordinates stay on this device: { name: text }
+  const known = [];                    // the values to use for them, '@' and the name
+  async function aero() { await document.fonts.ready; await load('aero'); if (!aero.done) { aero.done = true; Object.keys(foils).forEach(n => { try { known.push(Aero.load(n, foils[n])); } catch (e) { /* not an airfoil any more */ } }); } }
+  // { mark, note, bad }: a figure with these values; bad = the theory does not cover them, and the figure says so
+  function made(id, values, held) {
+    let b, bad = false; try { b = Aero.build(id, values, wide, held); } catch (e) { if (!e.theory) throw e; bad = true; b = { marks: Aero.refuse(id, values, e.message, wide), note: e.message, v: values, held: held || [] }; }
+    const box = [1e9, 1e9, -1e9, -1e9], see = (x, y, r) => { box[0] = min(box[0], x - r); box[1] = min(box[1], y - r); box[2] = max(box[2], x + r); box[3] = max(box[3], y + r); }, m = [];
+    for (const q of b.marks) {
+      const c = NAMES[q.c] || 'black', d = q.dash ? { d: q.dash } : {}; if (q.text != null) { see(q.x, q.y, 0); see(q.x + wide(q.text, q.size), q.y + 1.25 * q.size, 0); m.push({ q: q.text, x: q.x, y: q.y, s: q.size, c }); continue; }
+      if (q.pts) { q.pts.forEach(v => see(...v, q.w / 2)); m.push({ p: q.pts, c, w: q.w, ...d, ...(q.fill ? { f: 1 } : {}) }); continue; }
+      const [a, z] = q.arrow, l = InkShapes.path({ k: 'arrow', a, b: z, h: min(0.4 * hypot(z[0] - a[0], z[1] - a[1]), 9 + 2.6 * q.w) }); l.forEach(v => see(...v, q.w / 2)); m.push({ p: l.slice(0, -3), c, w: q.w, ...d }, { p: l.slice(-3), c, w: q.w, n: 1 });
+    }
+    const [X, Y] = box; m.forEach(q => { if (q.p) q.p = q.p.map(v => [r2(v[0] - X), r2(v[1] - Y)]); else { q.x = r2(q.x - X); q.y = r2(q.y - Y); q.s = r2(q.s); } });
+    return { note: b.note, bad, mark: { t: 'fig', id, v: b.v, h: b.held, o: [r2(-X), r2(-Y)], e: [r2(box[2] - X), r2(box[3] - Y)], m } };
+  }
+  const kind = id => Aero.list.find(t => t.id === id);
+  /* The fields of a figure: a slider with a number for each value, a box for yes or no, a list, or a NACA number. get(name) = its value now,
+     set(name, value, done) = a new one; done is false while a slider moves. Gives a function that shows the values again. */
+  let count = 0;
+  function fields(box, t, get, set) {
+    const sync = []; box.replaceChildren(...t.params.map(p => {
+      const id = 'ins' + ++count, name = el('label', { for: id }, p.label), row = el('div', { class: 'val' });
+      if (typeof p.v === 'boolean') { const c = el('input', { type: 'checkbox', id }); c.onchange = () => set(p.name, c.checked, true); sync.push(() => { c.checked = get(p.name); }); row.classList.add('on'); row.append(c, name); return row; }
+      if (p.of) { const s = el('select', { id }, ...p.of.map(o => el('option', {}, o))); s.onchange = () => set(p.name, s.value, true); sync.push(() => { s.value = get(p.name); }); row.append(name, s); return row; }
+      if (p.text) {
+        const i = el('input', { type: 'text', id, autocomplete: 'off', spellcheck: 'false', size: 9, ...(p.name === 'code' ? { inputmode: 'numeric', maxlength: 5 } : {}) }); i.oninput = () => { if (p.name !== 'code' || i.value.length > 3) set(p.name, i.value, false); }; i.onchange = () => set(p.name, i.value, true); row.append(name);
+        if (p.name === 'code') {
+          const s = el('select', { 'aria-label': 'Airfoil' }), own = el('span', { class: 'line' }, s, i, btn('Load coordinates', () => foil(code => set(p.name, code, true)))); s.onchange = () => set(p.name, s.value || p.v, true); row.append(own);
+          sync.push(() => { const v = get(p.name), mine = v[0] === '@', all = mine && !known.includes(v) ? [...known, v] : known; s.replaceChildren(el('option', { value: '' }, 'NACA number'), ...all.map(k => el('option', { value: k }, k.slice(1)))); s.hidden = !all.length; s.value = mine ? v : ''; i.hidden = mine; if (!mine && document.activeElement !== i) i.value = v; });
+        } else { row.append(i); sync.push(() => { if (document.activeElement !== i) i.value = get(p.name); }); }
+        return row;
+      }
+      const [lo, hi, st] = p.slide || [p.lo, p.hi, p.step], n = el('input', { type: 'number', id, min: p.lo, max: p.hi, step: 'any' }), bar = el('input', { type: 'range', min: lo, max: hi, step: st, 'aria-label': p.label });
+      const go = d => () => set(p.name, max(p.lo, min(p.hi, +(+get(p.name) + d * st).toFixed(4))), true);      // buttons, because an iPad has no arrows in a number field
+      bar.oninput = () => { n.value = bar.value; set(p.name, +bar.value, false); }; bar.onchange = () => set(p.name, +bar.value, true); n.onchange = () => { const x = n.value === '' ? NaN : +n.value; set(p.name, isFinite(x) ? max(p.lo, min(p.hi, x)) : get(p.name), true); };
+      sync.push(() => { n.value = bar.value = get(p.name); }); row.append(name, n, el('span', { class: 'line' }, btn('−', go(-1), { 'aria-label': 'Less: ' + p.label }), bar, btn('+', go(1), { 'aria-label': 'More: ' + p.label }))); return row;
+    })); const show = () => sync.forEach(f => f()); show(); return show;
+  }
+
+  let now = 'airfoil'; const typed = {};      // the figure that is open in the dialog, and what was chosen for each
+  async function figures() {
+    if (!boxes.dFig) {
+      try { await aero(); } catch (e) { say(e.message); return; }
+      const all = el('div', { class: 'pick', id: 'figList' }), view = el('div', { class: 'view', id: 'figView' }), note = el('p', { class: 'note', id: 'figNote', role: 'status' }), name = el('h3', { id: 'figName' }), vals = el('div', { class: 'vals', id: 'figVals' }), ok = btn('Add to the page', () => { boxes.dFig.close(); add(fresh.mark, share(fresh.mark, 1)); }, { id: 'figAdd', class: 'btn main' }); let fresh = null;
+      const show = () => { fresh = null; try { fresh = made(now, typed[now]); view.replaceChildren(drawing(fresh.mark, kind(now).name)); note.textContent = fresh.note; } catch (e) { note.textContent = e.message; } const bad = !fresh || fresh.bad; note.classList.toggle('bad', bad); ok.disabled = bad; };
+      const choose = id => { now = id; const t = kind(id), v = typed[id] = typed[id] || {}, get = k => (v[k] != null ? v[k] : t.params.find(p => p.name === k).v); name.textContent = t.name; all.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); const again = fields(vals, t, get, (k, x) => { v[k] = x; again(); show(); }); show(); };
+      let group = ''; const later = []; Aero.list.forEach(t => { if (t.group !== group) { group = t.group; all.append(el('h3', {}, group)); } const b = btn('', () => choose(t.id), { class: 'btn item', 'data-id': t.id }), i = el('i'); b.append(i, t.name); all.append(b); later.push(() => { const m = made(t.id).mark; i.append(drawing({ ...m, m: m.m.map(q => (q.p ? { ...q, w: q.w * 1.8 } : q)) })); }); });
+      dialog('dFig', 'Aerodynamics figures', el('div', { class: 'two' }, all, el('div', { class: 'side' }, name, view, note, vals)), el('div', { class: 'foot' }, ok)); choose(now);
+      const next = () => { const f = later.shift(); if (f) { f(); setTimeout(next); } }; setTimeout(next, 50);
+    }
+    boxes.dFig.showModal();
+  }
+  function foil(use) {                 // coordinates of an airfoil, from a file or typed
+    if (!boxes.dFoil) {
+      const name = el('input', { type: 'text', id: 'foilName', maxlength: 40, autocomplete: 'off' }), text = el('textarea', { id: 'foilText', rows: 8, spellcheck: 'false', autocapitalize: 'off' }), err = el('p', { class: 'note bad', role: 'alert' }), file = el('input', { type: 'file', hidden: true, 'aria-label': 'Coordinate file' });
+      file.onchange = async () => { const f = file.files[0]; file.value = ''; if (!f) return; err.textContent = ''; if (f.size > 500000) { err.textContent = 'This file is too large for a list of coordinates.'; return; } text.value = await f.text(); if (!name.value) name.value = f.name.replace(/\.[^.]*$/, '').slice(0, 40); };
+      const go = () => { let code; try { code = Aero.load(name.value, text.value); } catch (e) { err.textContent = e.message; return; } if (!known.includes(code)) known.push(code); foils[code.slice(1)] = text.value; try { localStorage.setItem('mae5020-foils', JSON.stringify(foils)); } catch (e) { /* kept until the page closes */ } boxes.dFoil.close(); boxes.dFoil.use(code); };
+      const d = dialog('dFoil', 'Load an airfoil', el('p', { class: 'note' }, 'Choose a coordinate file or paste its text: an x and a y on each line, from the trailing edge over the top to the nose and back underneath. Files that list the upper side and then the lower side also work.'), el('label', { for: 'foilName' }, 'Name'), name, el('label', { for: 'foilText' }, 'Coordinates'), text, err, file, el('div', { class: 'foot' }, btn('Choose a file', () => file.click()), btn('Use this airfoil', go, { class: 'btn main', id: 'foilUse' })));
+      d.clear = () => { name.value = text.value = err.textContent = ''; };
+    }
+    boxes.dFoil.clear(); boxes.dFoil.use = use; boxes.dFoil.showModal();
+  }
+
+  /* ---------- the values of a figure that is on a page ---------- */
+  let tuned = null;                    // { i: the id of its mark, show, last: its values when they were shown, timer }
+  const markOf = i => { for (const P of Ink.pages.values()) { const m = P.marks.find(q => q.i === i); if (m) return [P, m]; } return null; };
+  function remake(i, k, x) {
+    const [, m] = markOf(i), v = { ...m.v, [k]: x }, f = made(m.id, v, m.h || []);
+    Ink.replace(i, q => { const at = Ink.outOf(q, q.k * q.o[0], q.k * q.o[1]), c = Math.cos(q.a || 0), s = Math.sin(q.a || 0), X = q.k * f.mark.o[0], Y = q.k * f.mark.o[1]; return { ...q, ...f.mark, v: f.bad ? v : f.mark.v, p: [[r2(at[0] - X * c + Y * s), r2(at[1] - X * s - Y * c)]] }; });      // the origin of the figure stays where it is
+    return f;
+  }
+  async function tune(mark) {
+    try { await aero(); } catch (e) { say(e.message); return; } const t = kind(mark.id), found = markOf(mark.i); if (!t || !found) return; shut();
+    const vals = el('div', { class: 'vals' }), note = el('p', { class: 'note', role: 'status' }), box = el('section', { class: 'tune', id: 'tune', 'aria-label': 'Values of the figure' }, el('div', { class: 'top' }, el('h2', {}, t.name), btn('Done', () => shut(), { id: 'tuneDone' })), vals, note), me = tuned = { i: mark.i, box };
+    const tell = (text, bad) => { note.textContent = text; note.classList.toggle('bad', !!bad); }, get = k => { const q = markOf(me.i), v = q && q[1].v[k]; return v != null ? v : t.params.find(p => p.name === k).v; };
+    let wait = null, tick = 0; const run = () => { tick = 0; if (!wait || tuned !== me || !markOf(me.i)) return; const [k, x, done] = wait; wait = null; try { const f = remake(me.i, k, x); tell(f.note, f.bad); } catch (e) { tell(e.message + ' The figure is unchanged.', true); } me.last = markOf(me.i)[1]; me.show(); clearTimeout(me.timer); if (done) Ink.settled(); else me.timer = setTimeout(Ink.settled, 900); };
+    me.show = fields(vals, t, get, (k, x, done) => { if (wait && wait[0] !== k) run(); wait = [k, x, done]; if (done) { cancelAnimationFrame(tick); run(); } else if (!tick) tick = requestAnimationFrame(run); });
+    if (!t.params.length) vals.append(el('p', { class: 'note' }, 'This figure has no values to change.')); try { const f = made(mark.id, mark.v, mark.h); tell(f.note, f.bad); } catch (e) { tell(e.message, true); }
+    me.last = found[1]; const r = Ink.pages.get(found[0].key).el.getBoundingClientRect(), b = Ink.boxOf(found[1]); box.classList.toggle('left', r.left + (b[0] + b[2]) / 2 * r.width / found[0].w > innerWidth / 2); document.body.append(box);      // on the side where the figure is not
+  }
+  function shut() { if (!tuned) return; clearTimeout(tuned.timer); tuned.box.remove(); tuned = null; Ink.settled(); }
+  // undo, redo or another tab may have changed the figure or taken it away
+  function sync() { if (!tuned) return; const q = markOf(tuned.i); if (!q) shut(); else if (q[1] !== tuned.last) { tuned.last = q[1]; tuned.show(); } }
+
+  /* ---------- equations ---------- */
+  async function equation(mark) {
+    try { await load('eq'); } catch (e) { say(e.message); return; } Eq.from = libs.mathjax;
+    if (!boxes.dEq) {
+      const all = el('div', { class: 'pick one', id: 'eqList' }), view = el('div', { class: 'view eqs', id: 'eqView' }), note = el('p', { class: 'note', id: 'eqNote', role: 'status' }), text = el('textarea', { id: 'eqText', rows: 4, maxlength: 5000, spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off' }), keys = el('div', { class: 'keys', role: 'group', 'aria-label': 'Symbols' }), ok = btn('Add to the page', () => use(), { id: 'eqAdd', class: 'btn main' }); let turn = 0, ready = null;
+      const show = async () => {
+        const n = ++turn, tex = text.value, from = Eq.list.find(q => q.tex === tex); ready = null; ok.disabled = true; let e = null, bad = ''; all.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!from && b.dataset.t === from.title));
+        if (tex.trim()) { note.textContent = Eq.up ? '' : 'Loading the equation tool …'; try { e = await Eq.make(tex); Eq.up = true; } catch (x) { bad = x.message; } } if (n !== turn) return;
+        note.textContent = bad || (from ? from.note : ''); note.classList.toggle('bad', !!bad); if (!bad) view.replaceChildren(...(e ? [drawing({ t: 'eq', c: 'black', ...e }, 'Preview of the equation')] : [])); if (e) { const s = view.firstChild; s.style.width = min(100, e.e[0] * 5.5) + '%'; ready = { x: tex, ...e }; ok.disabled = false; }
+      };
+      const use = () => { if (!ready) return; const d = boxes.dEq, was = d.mark && markOf(d.mark.i), m = { t: 'eq', ...ready }; d.close(); if (was) { if (was[1].x !== m.x) { Ink.replace(was[1].i, q => ({ ...q, ...m })); Ink.settled(); } return; } add({ ...m, c: Ink.state.tx.c }, P => min(Ink.WIDTHS.tx[Ink.state.tx.w] * (P.w > 1000 ? 1.75 : 1), 0.9 * P.w / m.e[0], 0.85 * P.h / m.e[1])); };
+      const type = tex => {            // puts a piece at the cursor, around what is selected; | is where the cursor goes
+        const a = text.selectionStart, b = text.selectionEnd, i = tex.indexOf('|'), inner = i < 0 ? '' : text.value.slice(a, b), put = tex.replace('|', () => inner); text.setRangeText(put, a, b, 'end'); if (i >= 0) { const p = inner ? (/\{\}$/.test(tex) ? a + put.length - 1 : a + put.length) : a + i; text.setSelectionRange(p, p); } text.focus(); show(); };
+      keys.append(...Eq.KEYS.map(([label, tex]) => { const b = btn(label, () => type(tex), { 'aria-label': tex.trim().replace('|', '') || 'New line' }); b.onpointerdown = b.onmousedown = e => e.preventDefault(); return b; })); text.oninput = show;
+      let group = ''; const later = []; Eq.list.forEach(q => { if (q.group !== group) { group = q.group; all.append(el('h3', {}, group)); } const b = btn('', () => { text.value = q.tex; show(); }, { class: 'btn item', 'data-t': q.title }), i = el('i'); b.append(i, q.title); all.append(b); later.push([q, i]); });
+      dialog('dEq', 'Equation', el('div', { class: 'two' }, all, el('div', { class: 'side' }, view, note, el('label', { for: 'eqText' }, 'LaTeX'), text, keys)), el('div', { class: 'foot' }, ok)); boxes.dEq.show2 = m => { boxes.dEq.mark = m; if (m) text.value = m.x; ok.textContent = m ? 'Change' : 'Add to the page'; show(); };
+      (async () => { for (const [q, i] of later) { const e = await Eq.make(q.tex), s = drawing({ t: 'eq', c: 'black', ...e }); s.style.width = min(100, e.e[0] * 5) + '%'; i.append(s); await new Promise(f => setTimeout(f)); } })().catch(e => { note.textContent = e.message; note.classList.add('bad'); boxes.dEq.addEventListener('close', () => { boxes.dEq.remove(); delete boxes.dEq; }, { once: true }); });      // without a connection: everything anew the next time
+    }
+    boxes.dEq.show2(mark && mark.t === 'eq' ? mark : null); boxes.dEq.showModal();
+  }
+
+  /* ---------- pictures ---------- */
+  const TYPES = /^image\/(png|jpeg|webp|gif|bmp|heic|heif|avif|svg\+xml)$/;
+  // a picture is kept with the marks, so it is made no larger than a page needs
+  async function picture(file, at = spot()) {
+    const url = URL.createObjectURL(file), im = new Image(); try { im.src = url; await im.decode(); } catch (e) { say('This picture cannot be read. Use a PNG or JPEG file.'); return; } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    const W = im.naturalWidth || 800, H = im.naturalHeight || 600, f = min(1, 1600 / max(W, H)), cv = el('canvas'); cv.width = max(1, round(W * f)); cv.height = max(1, round(H * f)); const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(im, 0, 0, cv.width, cv.height);
+    const d = c.getImageData(0, 0, cv.width, cv.height).data; let clear = false; for (let i = 3; i < d.length && !clear; i += 4) clear = d[i] < 250; let x = cv.toDataURL('image/png'); if (!clear && x.length > 400000) x = cv.toDataURL('image/jpeg', 0.86);
+    const m = { t: 'im', x, e: [cv.width, cv.height] }; add(m, share(m, at.P.w > 1000 ? 1.6 : 1), at);
+  }
+  const imageIn = l => [...(l || [])].find(i => i.kind === 'file' && TYPES.test(i.type));
+  return { setup(o) { ({ libs, spot, say } = o); }, figures, equation, picture, tune, shut, sync, imageIn, TYPES, made, aero };
+})();
+
+/* What a reader has done, kept in this browser only: { <slug>: { p: [numbers of the solved problems], done: true } } under "mae5020-progress".
+   A page shows it in every element with data-progress="<slug>" and data-of="<number of problems>", and sums it up in data-total="<slug> <slug> ...". */
+const Progress = (() => {
+  const KEY = 'mae5020-progress', plain = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : {}), all = () => { try { return plain(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return {}; } };
+  const of = slug => { const r = plain(all()[slug]); return { p: Array.isArray(r.p) ? [...new Set(r.p.filter(n => Number.isInteger(n) && n > 0))] : [], done: r.done === true }; };
+  const keep = (slug, r) => { const o = all(); if (r.p.length || r.done) o[slug] = r; else delete o[slug]; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* no room or not allowed: the page works without it */ } paint(); };
+  const solve = (slug, n) => { const r = of(slug); if (!r.p.includes(n)) { r.p.push(n); keep(slug, r); } }, finish = (slug, on) => keep(slug, { ...of(slug), done: on });
+  function paint() {
+    document.querySelectorAll('[data-progress]').forEach(e => { const r = of(e.dataset.progress), l = [r.done ? '✓ marked as read' : '', r.p.length ? `${r.p.length} of ${e.dataset.of} problems solved` : ''].filter(Boolean); e.textContent = l.join(', '); e.hidden = !l.length; });
+    document.querySelectorAll('[data-total]').forEach(e => { const l = e.dataset.total.split(' '), n = l.filter(s => of(s).done).length; const m = l.reduce((s, k) => s + of(k).p.length, 0), all = [...document.querySelectorAll('[data-progress]')].filter(q => l.includes(q.dataset.progress)).reduce((s, q) => s + +q.dataset.of, 0), to = l.find(s => !of(s).done), a = to && document.querySelector(`li a[href$="learn/${to}.html"]`);
+      e.replaceChildren(); e.hidden = !n && !m; if (e.hidden) return; e.append(`${n} of ${l.length} sections marked as read, ${m} of ${all} problems solved.`); if (a) { const q = document.createElement('a'); q.href = a.href; q.className = 'inl'; q.textContent = a.textContent; e.append(' Next: ', q); } });
+  }
+  // the page read last, under "mae5020-last": the home page offers to continue there. The path that a reader follows, under "mae5020-path": the links below a section go along it
+  const read = k => { try { return plain(JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return {}; } }, write = (k, o) => { try { localStorage.setItem(k, JSON.stringify(o)); } catch (e) { /* not kept */ } };
+  const last = (S, id, page) => { clearTimeout(last.t); last.t = setTimeout(() => { const n = document.querySelector('.beside .next'); write('mae5020-last', { slug: S.slug, title: S.title, url: S.url + '#' + id, page, next: n ? [n.lastChild.textContent, new URL(n.getAttribute('href'), 'https://x/' + S.url).pathname.slice(1)] : null }); }, 400); };
+  const follow = slug => write('mae5020-path', { slug });
+  function goOn() {
+    const e = document.getElementById('goOn'); if (!e) return; const o = read('mae5020-last'), text = s => typeof s === 'string' && s, ok = u => typeof u === 'string' && /^(learn|start|paths)\/[\w-]+\.html(#[\w-]+)?$/.test(u); e.hidden = true; if (!text(o.title) || !ok(o.url)) return;
+    const done = of(o.slug).done && Array.isArray(o.next) && text(o.next[0]) && ok(o.next[1]), a = document.createElement('a'); a.href = done ? o.next[1] : o.url; a.textContent = done ? o.next[0] : o.title; const b = document.createElement('b'); b.textContent = done ? 'Go on:' : 'Continue:';
+    e.replaceChildren(b, ' ', a, done ? `. You marked “${o.title}” as read.` : text(o.page) ? `, at “${o.page}”.` : '.'); e.hidden = false;
+  }
+  function along() {
+    const at = document.querySelector('[data-way]'); if (at) follow(at.dataset.way); const e = document.querySelector('.beside[data-ways]'); if (!e) return;
+    document.querySelectorAll('.inpath[data-path] a').forEach(a => a.addEventListener('click', () => follow(a.closest('.inpath').dataset.path)));
+    const w = JSON.parse(e.dataset.ways), l = w[read('mae5020-path').slug]; if (l) e.querySelectorAll('a').forEach((a, i) => { a.href = l[i].url; a.firstChild.textContent = l[i].what; a.lastChild.textContent = l[i].title; });
+  }
+  addEventListener('pageshow', goOn); along(); goOn();
+  addEventListener('storage', e => { if (e.key === KEY || e.key === null) paint(); }); addEventListener('pageshow', paint); paint();
+  return { of, solve, finish, paint, last };
+})();
+
+/* Reads what a reader typed as the answer of a problem. No DOM, so that tools/check-answers.js can test it.
+   Answer.read(text, unit) gives { v: [every sensible reading] } or { why: 'number' | 'unit' }. "10,819" is read as 10819 and as 10.819, because
+   both are usual; the answer counts if one reading is right. After a wrong answer, close() knows a value that is nearly right and slip() the usual slips. The unit of the field may stand behind the number, any other text may not. */
+const Answer = (() => {
+  const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', { abs, min, sqrt, log, PI } = Math, plain = s => s.replace(/[⁰¹²³⁴-⁹]/g, c => SUP.indexOf(c)).replace(/⁻/g, '-').replace(/⁺/g, '');
+  const same = u => plain(u).replace(/[−–—]/g, '-').replace(/\\cdot|\\[()]|[\s{}^*·⋅×.]/g, '').replace(/μ/g, 'µ').replace(/^(deg|degrees?)$/, '°').replace(/^percent$/, '%');
+  const power = u => { const q = /10\^?(-?\d+)/.exec(plain(u).replace(/[{}\s]/g, '')); return q ? 10 ** q[1] : 1; };      // of a unit such as "× 10⁻³"
+  // digits with separators: the numbers they can mean
+  function digits(s) {
+    const group = c => new RegExp(`^[1-9]\\d{0,2}([${c}]\\d{3})+$`), out = []; let t = s;
+    if (/[ ']/.test(t)) { const [a, ...r] = t.split(/(?=[.,])/); if (r.length > 1 || !group(" '").test(a) || /[ ']/.test(r.join(''))) return []; t = a.replace(/[ ']/g, '') + r.join(''); }
+    if (/^(\d+[.,]?\d*|[.,]\d+)$/.test(t)) out.push(+t.replace(',', '.'));
+    if (group(',').test(t) || (group('.').test(t) && t.split('.').length > 2)) out.push(+t.replace(/[.,]/g, ''));
+    const q = /^(.*)([.,])(\d*)$/.exec(t); if (q && q[1].includes(q[2] === '.' ? ',' : '.') && group(q[2] === '.' ? ',' : '.').test(q[1])) out.push(+`${q[1].replace(/[.,]/g, '')}.${q[3]}`);
+    return out;
+  }
+  const NUM = "([-+]?)\\s*((?:\\d|[.,](?=\\d))(?:[\\d.,]|[ '](?=\\d))*)(?:e([-+]?\\d+))?", ONE = new RegExp(`^${NUM}$`, 'i'), TWO = new RegExp(`^${NUM}\\s*/\\s*${NUM}$`, 'i'), HEAD = new RegExp(`^${NUM}`, 'i');
+  const value = ([sign, d, e]) => digits(d.trim()).map(x => (sign === '-' ? -1 : 1) * x * 10 ** (e || 0));
+  function number(t) {
+    let q = ONE.exec(t); if (q) return value(q.slice(1, 4)); q = TWO.exec(t); if (!q) return [];
+    const a = value(q.slice(1, 4)), b = value(q.slice(4, 7)).filter(x => x); return a.flatMap(x => b.map(y => x / y));
+  }
+  function read(text, unit = '') {
+    let t = text.replace(/[−–—]/g, '-').replace(/[\u00a0\u2009\u202f]/g, ' ').replace(/’/g, "'").trim(), part = 1; const u = same(unit);
+    if (u) { for (let i = 1; i < t.length; i++) if (same(t.slice(i)) === u && (!/^[\d.,-]/.test(t.slice(i)) || t[i - 1] === ' ') && t.slice(0, i).trim()) { const v = read(t.slice(0, i)); if (v.v) return v; } } else if (/%$/.test(t)) { t = t.slice(0, -1).trim(); part = 0.01; }
+    t = t.replace(/10([⁻⁺]?[⁰¹²³⁴-⁹]+)/g, (m, e) => `10^${plain(e)}`).replace(/(\d[.,]?)\s*[×x*·⋅]\s*10\s*(?:\^|\*\*)\s*\(?\s*([-+]?\d+)\s*\)?/i, '$1e$2').replace(/^([-+]?)\s*10\s*(?:\^|\*\*)\s*\(?\s*([-+]?\d+)\s*\)?/, '$11e$2').replace(/(\d)\s+(e[-+]?\d)/i, '$1$2');
+    const v = number(t).filter(isFinite).map(x => x * part), p = power(unit); if (v.length) return { v: p !== 1 && /\de/i.test(t) ? [...v, ...v.map(x => x / p)] : v };
+    const h = HEAD.exec(t), rest = h ? t.slice(h[0].length).trim() : ''; return { why: h && value(h.slice(1, 4)).length && /^[a-zµΩ°%√/]/i.test(rest) && !/^(e|x)[-+\d]*$/i.test(rest) && !/^\/\s*[-+\d]/.test(rest) ? 'unit' : 'number' };
+  }
+  const near = (x, a, tol) => abs(x - a) <= abs(a) * tol, right = (v, a, tol) => v.some(x => near(x, a, tol));
+  const by1 = (v, k, a, tol) => right(v.map(x => x / k), a, tol);
+  // a number that is counted, such as 18 readings: it is right or wrong, and not rounded
+  const count = (a, tol) => tol <= 0.001 && Number.isInteger(a) && abs(a) < 1e5;
+  // nearly right: rounded too far, or a few percent off; '' if it is not. t is what the reader typed
+  function close(t, v, a, tol) {
+    const x = v.find(x => near(x, a, 0.2)); if (count(a, tol)) return ''; if (!a || x === undefined || near(x, a, tol)) return ''; const n = plain(t).replace(/[eE].*$|\s*[×x*·⋅].*$/, '').replace(/[^\d.,]/g, ''), d = (/[.,]/.test(n) ? n.replace(/[.,]/g, '') : n.replace(/0+$/, '')).replace(/^0+/, '').length; let need = 3; while (need < 8 && !near(+a.toPrecision(need), a, tol)) need++;
+    if (d && d < need && abs(+a.toPrecision(d) - x) <= 1e-9 * abs(x)) return `Close, but rounded too far. Give ${['three', 'four', 'five', 'six', 'seven', 'eight'][need - 3]} digits.`;
+    return near(x, a, min(0.05, 5 * tol)) ? 'Close, but a few percent off. Keep all digits until the last step, and compare your constants with those of the problem.'.replace('a few percent', near(x, a, 0.02) ? 'one or two percent' : 'a few percent') : '';
+  }
+  // the usual slips, by name; '' if it is none of them
+  function slip(v, a, tol, unit = '') {
+    if (!a) return ''; if (right(v.map(x => -x), a, tol)) return 'The size is right. Check the sign.';
+    const by = k => right(v.map(x => x / k), a, tol), D = 180 / PI; if (by(D)) return 'Too large by a factor of 57.3. Check degrees and radians.'; if (by(1 / D)) return unit === '°' ? 'This looks like radians. The answer is asked in degrees.' : 'Too small by a factor of 57.3. Check degrees and radians.';
+    for (let e = 1; e < 10; e++) for (const s of [e, -e]) if (by(10 ** s)) return `The digits are right, but the number is too ${s > 0 ? 'large' : 'small'} by a factor of ${e > 3 ? '10' + [...String(e)].map(c => SUP[c]).join('') : 10 ** e}. Check ${e === 2 ? 'the units, and percent or fraction' : 'the units'}.`;
+    if (count(a, tol)) return '';
+    const t = min(tol, 0.01), is = y => right(v, y, t), big = abs(log(abs(a))); if (/^m\/s$/.test(unit) && by1(v, 3.6, a, t)) return 'This looks like km/h. The answer is asked in m/s.'; if (unit === 'K' && is(a - 273.15)) return 'This looks like °C. The answer is asked in K.';
+    if (/^(N|kN|kg|g)$/.test(unit) && (by1(v, 9.81, a, t) || by1(v, 1 / 9.81, a, t))) return 'Off by a factor of 9.81. Check mass and weight.'; if (is(2 * a)) return 'This is twice the answer. Look for a missing ½, or for something that you counted twice.'; if (is(a / 2)) return 'This is half the answer. Look for a ½ too many, or for a factor of 2 that is missing.';
+    if (is(a * Math.LN10) || is(a / Math.LN10)) return 'Off by a factor of 2.303. Check the natural logarithm and the logarithm to base 10.';
+    if (big > 0.1 && is(1 / a)) return 'This is the inverse of the answer. Check which quantity is divided by which.'; if (big > 0.1 && is(a * a)) return 'This is the square of the answer. Take the root: is this a variance in place of a standard deviation?'; if (big > 0.1 && a > 0 && is(sqrt(a))) return 'This is the square root of the answer. Is this a standard deviation in place of a variance?';
+    if (!unit && a > 0 && a < 1 && is(1 - a)) return 'This is 1 minus the answer. Check which part is asked.'; if (unit === '%' && a > 0 && a < 100 && is(100 - a)) return 'This is 100% minus the answer. Check which part is asked.';
+    return '';
+  }
+  return { read, right, close, slip };
+})();
+
+/* A section of the site: its notes and slides, the figures in them, the pen, the practice problems and the PDFs. */
+(() => {
+  const $ = id => document.getElementById(id), body = document.body, DATA = JSON.parse($('data').textContent), { min, max, round } = Math;
+  const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
+    pc: '<path d="M12 21l-3.500-7V3h7v11z M8.500 14h7 M12 3v8"/>', shape: '<path d="M3 3h10v10H3z M16.500 9.600a6 6 0 1 1-6.900 6.900"/>', tx: '<path d="M5 7V5h14v2 M12 5v14 M9 19h6"/>', select: '<path d="M6 3l12 9-5.400 1L10 19z"/>', add: '<path d="M12 5v14M5 12h14"/>',
+    pen: '<path d="M4 20l1.2-4.4L16.6 4.2a1.7 1.7 0 0 1 2.4 0l.8.8a1.7 1.7 0 0 1 0 2.4L8.4 18.8z"/><path d="M14.6 6.2l3.2 3.2"/>', hl: '<path d="M9 14l-3 3v2h4l2-2"/><path d="M9 14l8.6-9.4a1.6 1.6 0 0 1 2.3 0l.5.5a1.6 1.6 0 0 1 0 2.3L12 17z"/><path d="M3 22h18"/>', eraser: '<path d="M8.5 19L4 14.5a1.6 1.6 0 0 1 0-2.3L12.2 4a1.6 1.6 0 0 1 2.3 0l5 5a1.6 1.6 0 0 1 0 2.3L11.8 19z"/><path d="M8 8.3l7.2 7.2M8.500 19H20"/>', laser: '<path d="M4 20l9-9"/><circle cx="15.500" cy="8.500" r="2"/><path d="M15.500 2v2M22 8.500h-2M20 4l-1.500 1.500M20 13l-1.500-1.500M11 4l1.500 1.500"/>',
+    fig: '<path d="M3 13c1.500-5.500 9-6.500 18 1-7 1.500-16 3-18-1z M8 5.500c3-1.500 6-1 9 1 M7 19.500h9"/>', eq: '<path d="M17 7V5H6l6 7-6 7h11v-2"/>', pic: '<rect x="3" y="5" width="18" height="14" rx="1.500"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 18l5.500-5 3 2.500L16 12l5 5"/>',
+    grip: '<g fill="currentColor" stroke="none"><circle cx="9" cy="5" r="1.500"/><circle cx="15" cy="5" r="1.500"/><circle cx="9" cy="12" r="1.500"/><circle cx="15" cy="12" r="1.500"/><circle cx="9" cy="19" r="1.500"/><circle cx="15" cy="19" r="1.500"/></g>',
+    undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5.500 5.500 0 0 1 0 11h-4"/>', redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5.500 5.500 0 0 0 0 11h4"/>', more: '<circle cx="5" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="19" cy="12" r="1.200"/>', prev: '<path d="M15 5l-7 7 7 7"/>', full: '<path d="M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5"/>',
+    twice: '<rect x="8" y="8" width="12" height="12"/><path d="M5 16H4V4h12v1 M14 11v6 M11 14h6"/>', copy: '<rect x="8" y="8" width="12" height="12"/><path d="M5 16H4V4h12v1"/>', cut: '<circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M7.500 16L17 3 M16.500 16L7 3"/>', bin: '<path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5"/>', shut: '<path d="M6 6l12 12M18 6L6 18"/>', next: '<path d="M9 5l7 7-7 7"/>' }[n]}</svg>`;
+  const sheets = [...document.querySelectorAll('.sheet')].map(el => { const p = el.firstElementChild, slide = p.classList.contains('slide'); return { el, p, id: p.id, slide, w: slide ? 1600 : 816, h: slide ? 900 : 1056 }; }), notes = sheets.filter(s => !s.slide), slides = sheets.filter(s => s.slide), roll = $('roll'), root = document.documentElement;
+  const look = Look.now;      // look.js: the design, the paper and the layout
+  let view = 'notes', at = 0, zoom = 1, grow = 1, over = false;      // grow = the size of the slides, 1 = the whole slide in the window; over = all slides are shown at once
+  try { zoom = min(2, max(0.6, +localStorage.getItem('mae5020-zoom') || 1)); } catch (e) { /* none */ }
+  const narrow = () => innerWidth < 700;
+
+  /* ---------- size and view ---------- */
+  function fit() {
+    const w = document.documentElement.clientWidth, room = $('slides'), at = body.dataset.dock, side = at === 'l' || at === 'r' ? $('tools').offsetWidth + 14 : 0;      // side = what the toolbox takes at the left or right
+    if (narrow()) $('notes').style.height = roll.style.transform = roll.style.marginLeft = '';
+    else if (view === 'notes') { const z = min((w - 12 - side) / 816, 1.35 * zoom), free = w - 816 * z; roll.style.transform = `scale(${z})`; roll.style.marginLeft = max(0, at === 'l' ? max(side, free / 2) : at === 'r' ? min(free - side, free / 2) : free / 2) + 'px'; $('notes').style.height = roll.offsetHeight * z + 128 + 'px'; }
+    if (view === 'slides' && over) { const wide = w - 32, most = max(2, Math.floor((wide + 16) / (narrow() ? 160 : 250))), size = n => Math.floor((wide - 16 * (n - 1)) / n), tall = n => Math.ceil(slides.length / n) * (size(n) * 9 / 16 + 38) + 20; let n = narrow() ? 2 : min(3, most); while (n < most && tall(n) > room.clientHeight) n++; const z = size(n) / 1600;      // as large as they can be with all of them in the window, but not smaller than 234 px
+      $('slides').style.setProperty('--n', n); slides.forEach(s => { s.el.style.width = s.w * z + 'px'; s.el.style.height = s.h * z + 'px'; s.p.style.transform = `scale(${z})`; }); }
+    else if (view === 'slides') slides.forEach(s => { const q = getComputedStyle(room), z = min((w - 8 - side) / s.w, (room.clientHeight - parseFloat(q.paddingTop) - parseFloat(q.paddingBottom) - 8) / s.h) * grow; s.el.style.width = s.w * z + 'px'; s.el.style.height = s.h * z + 'px'; s.p.style.transform = `scale(${z})`; });
+    body.classList.toggle('grown', grow > 1); $('zoomer').hidden = over || (narrow() && view === 'notes');
+  }
+  // The lines to write on fill what is left of a page of the PDF. In the continuous notes they get the same height.
+  function layout() {
+    const flow = look.layout !== 'pages' && !narrow(), hide = $('notes').hidden; $('notes').hidden = false; body.classList.remove('flow'); const l = [...roll.querySelectorAll('.page .lines')], h = l.map(e => { e.style.removeProperty('--h'); return e.offsetHeight; });
+    l.forEach((e, i) => e.style.setProperty('--h', h[i] + 'px')); body.classList.toggle('flow', flow); $('notes').hidden = hide; Ink.link(flow ? notes.map(s => Ink.pages.get(s.id)).filter(Boolean) : []); fit();
+  }
+  const here = () => { if (view === 'slides') return slides[at]; const mid = innerHeight * 0.4; return notes.find(s => s.el.getBoundingClientRect().bottom > mid) || notes[notes.length - 1]; };
+  here.of = id => sheets.find(x => x.id === id).el;
+  function setView(v) { if (v !== 'slides') overview(false, true); view = v; $('notes').hidden = v !== 'notes'; $('slides').hidden = v !== 'slides'; if (!$('look').hidden) $('lookFlow').hidden = v === 'slides'; if (slides.length) { $('vNotes').setAttribute('aria-pressed', v === 'notes'); $('vSlides').setAttribute('aria-pressed', v === 'slides'); } body.classList.toggle('deck', v === 'slides'); fit(); Phone.fit(); }
+  const said = Object.assign(document.createElement('p'), { className: 'said' }); said.setAttribute("role", "status"); body.append(said);      // tells a screen reader which slide is shown
+  function go(id, quiet) {             // to a page or a slide
+    const one = /^p\d+$/.test(id) && $(id); if (one) { const P = sheets.find(x => x.p.contains(one)); if (!go(P.id, true)) return false; one.scrollIntoView({ block: 'start' }); clearTimeout(fit.t); history.replaceState(null, '', '#' + id); go.last = scrollY; return true; }      // one practice problem
+    const s = sheets.find(x => x.id === id); if (!s) return false; if (s.slide !== (view === 'slides') || !quiet) setView(s.slide ? 'slides' : 'notes');
+    if (s.slide) { overview(false, true); at = slides.indexOf(s); slides.forEach(x => x.el.classList.toggle('on', x === s)); fit(); scrollTo(0, 0); $('slides').scrollTo(0, 0); } else s.el.scrollIntoView({ block: 'start' });
+    history.replaceState(null, '', '#' + id); Ink.settle(); mark(); if (s.slide) said.textContent = `Slide ${at + 1} of ${slides.length}: ${titleOf(s)}`; return true;
+  }
+  /* All slides at once, with what is written on them: the slides themselves, drawn small. A button over each one leads to it. The toolbox waits meanwhile, and the
+     tool in use is taken up again afterwards. After ml-to-genai by Sabit Ekin. */
+  let held = null;
+  const titleOf = s => (s.own ? 'My slide' : ((document.querySelector(`.drawer a[href="#${s.id}"]`) || {}).textContent || '').replace(/^\d+\s*/, ''));
+  function overview(on = !over, quiet) {
+    if (on === over || (on && view !== 'slides')) return; over = on; body.classList.toggle('over', on); $('overBar').hidden = !on; $('pop').hidden = true;
+    if (on) {
+      held = Ink.state.tool; Ink.pick(null); $('overCount').textContent = `${slides.length} slides`; $('overNumber').max = slides.length; $('overNumber').value = '';
+      slides.forEach((s, i) => { const b = document.createElement('button'), t = document.createElement('span'); b.type = 'button'; b.className = 'toslide'; b.setAttribute('aria-label', `Slide ${i + 1}: ${titleOf(s)}`); if (i === at) b.setAttribute('aria-current', 'true'); t.textContent = `${i + 1}  ${titleOf(s)}`; b.append(t); b.onclick = () => go(s.id, true); s.p.inert = true; s.el.append(b); });
+      fit(); const b = slides[at].el.lastElementChild; b.focus({ preventScroll: true }); slides[at].el.scrollIntoView({ block: 'center' }); scrollTo(0, 0);
+    } else { sheets.forEach(s => { if (s.slide) { s.p.inert = false; s.el.querySelectorAll('.toslide').forEach(b => b.remove()); } }); fit(); $('slides').scrollTo(0, 0); if (held) Ink.pick(held); held = null; if (!quiet) $('pos').focus(); }
+  }
+  $('overForm').onsubmit = e => { e.preventDefault(); const n = Math.round(+$('overNumber').value); if (n >= 1) go(slides[min(slides.length, n) - 1].id, true); }; $('overShut').onclick = () => overview(false);
+  function overKeys(e, k) {            // the arrows go from slide to slide, a digit begins a number
+    const l = slides.map(s => s.el.lastElementChild), i = max(0, l.indexOf(document.activeElement)), n = +getComputedStyle($('slides')).getPropertyValue('--n'), to = { arrowright: i + 1, arrowleft: i - 1, arrowdown: i + n, arrowup: i - n, home: 0, end: l.length - 1 }[k];
+    if (k === 'escape' || k === 's') { e.preventDefault(); overview(false); } else if (to != null) { e.preventDefault(); if (l[to]) { l[to].focus(); l[to].parentNode.scrollIntoView({ block: 'nearest' }); } } else if (/^\d$/.test(k)) { $('overNumber').value = ''; $('overNumber').focus(); }
+  }
+  const turn = d => { const s = slides[at + d]; if (s) go(s.id, true); };
+  function mark() {                    // the place in the contents, and the number in the toolbar
+    const s = here(), l = s.slide ? slides : notes; $('pos').dataset.tip = s.slide ? 'All slides (S)' : 'Go to a page by its number'; document.querySelectorAll('.drawer li a').forEach(a => a.classList.toggle('on', a.hash === '#' + s.id)); $('pos').innerHTML = (s.slide ? '<svg viewBox="0 0 13 13" fill="currentColor" aria-hidden="true"><path d="M0 0h5.500v5.500H0zM7.500 0H13v5.500H7.500zM0 7.500h5.500V13H0zM7.500 7.500H13V13H7.500z"/></svg>' : '') + `${l.indexOf(s) + 1} / ${l.length}`; $('pos').setAttribute('aria-label', `${s.slide ? 'Slide' : 'Page'} ${l.indexOf(s) + 1} of ${l.length}. ${s.slide ? 'Show all slides' : 'Go to another one'}`); $('posName').textContent = DATA.title; $('bPrev').disabled = s.slide && !at; $('bNext').disabled = s.slide && at === slides.length - 1; Progress.last(DATA, s.id, ((document.querySelector(`.drawer a[href="#${s.id}"]`) || {}).textContent || '').replace(/^Graduate: /, ''));
+    document.querySelectorAll('.drawer [data-view]').forEach(e => { e.hidden = e.dataset.view !== view; });
+  }
+  if (slides.length) { const near = s => DATA.near[s.id] || near(sheets.find(x => x.id === s.after));      // the slide on the subject of a page, and back
+  // back from the slides to the same line of the notes, and the other way round, as long as the reader has not gone on in between
+  const was = {}, change = v => { if (view === v) return; const s = here(), r = s.el.getBoundingClientRect(), back = was[v], same = back && back.to === s.id && sheets.some(x => x.id === back.id), id = same ? back.id : near(s); was[view] = { id: s.id, part: (90 - r.top) / r.height, to: id }; go(id); if (same && v === 'notes') { const q = here.of(id).getBoundingClientRect(); scrollBy(0, q.top + back.part * q.height - 90); } };
+  $('vNotes').onclick = () => change('notes'); $('vSlides').onclick = () => change('slides'); }      // the sections "Start here" have no slides
+  const setZoom = f => { if (view === 'slides') { const q = $('slides'), x = (q.scrollLeft + q.clientWidth / 2) / q.scrollWidth, y = (q.scrollTop + q.clientHeight / 2) / q.scrollHeight; grow = min(8, max(1, grow * (f > 1 ? 1.3 : 1 / 1.3))); if (grow < 1.02) grow = 1; fit(); q.scrollTo(x * q.scrollWidth - q.clientWidth / 2, y * q.scrollHeight - q.clientHeight / 2); return; } const s = here(), r = s.el.getBoundingClientRect(), y = (90 - r.top) / r.height; zoom = min(2, max(0.6, zoom * f)); try { localStorage.setItem('mae5020-zoom', zoom); } catch (e) { /* none */ } fit(); const q = s.el.getBoundingClientRect(); scrollBy(0, q.top + y * q.height - 90); };
+  $('zOut').onclick = () => setZoom(1 / 1.15); $('zIn').onclick = () => setZoom(1.15);
+  let tick = 0; addEventListener('scroll', () => { if (!tick) tick = requestAnimationFrame(() => { tick = 0; if (view === 'notes' && Math.abs(scrollY - go.last) > 40) { go.last = NaN; } if (view === 'notes' && !(Math.abs(scrollY - go.last) <= 40)) { mark(); const h = '#' + here().id; if (location.hash !== h) { clearTimeout(fit.t); fit.t = setTimeout(() => { if (!(Math.abs(scrollY - go.last) <= 40)) history.replaceState(null, '', '#' + here().id); }, 400); } } }); }, { passive: true });
+  addEventListener('resize', () => { const s = here(); if (body.classList.contains('flow') !== (look.layout !== 'pages' && !narrow())) layout(); setDock(); if (view === 'notes' && fit.w !== innerWidth) s.el.scrollIntoView({ block: 'nearest' }); fit.w = innerWidth; Ink.redraw(); tools(); });
+  addEventListener('hashchange', () => go(location.hash.slice(1))); addEventListener('resize', () => Phone.fit());
+
+  /* ---------- contents ---------- */
+  const drawer = $('drawer'), bMenu = $('bContents'), openDrawer = on => { drawer.classList.toggle('open', on); bMenu.setAttribute('aria-expanded', on); if (on) { const a = drawer.querySelector('a.on'); if (a) a.focus({ preventScroll: true }); } };
+  bMenu.onclick = () => openDrawer(!drawer.classList.contains('open')); drawer.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) { e.preventDefault(); go(a.hash.slice(1)); openDrawer(false); } });
+  document.addEventListener('pointerdown', e => { if (drawer.classList.contains('open') && !drawer.contains(e.target) && !bMenu.contains(e.target)) openDrawer(false); if (!$('pop').hidden && $('pop').dataset.k !== 'sel' && !$('pop').contains(e.target) && !$('tools').contains(e.target)) $('pop').hidden = true; });
+  addEventListener('keydown', e => {
+    if (over && !document.querySelector('dialog[open]') && !e.ctrlKey && !e.metaKey && !e.altKey && (!e.target.closest('input') || e.key === 'Escape' || e.key === 'ArrowDown')) { overKeys(e, e.key.toLowerCase()); return; } if (over && (e.ctrlKey || e.metaKey)) return;
+    if (view === 'slides' && e.target.matches('input[type=range]') && ['PageDown', 'PageUp', ' '].includes(e.key)) e.target.blur();      // a presenter remote turns the slide, also after a slider was moved
+    else if (e.target.closest('input,select,textarea,dialog')) return; const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    const KEYS = { l: 'line', a: 'arrow', r: 'rect', o: 'ellipse', g: 'triangle' };
+    if ((k === 'delete' || k === 'backspace') && Ink.picked().length) { e.preventDefault(); Ink.remove(); return; }
+    const picked = Ink.picked().length; if (mod && !narrow() && !(getSelection() + '')) {
+      if ((k === 'c' || k === 'x') && picked) { e.preventDefault(); Ink.copy(); if (k === 'x') Ink.remove(); return; } if (k === 'd' && picked) { e.preventDefault(); Ink.repeat(); return; }
+      if (k === 'a' && Ink.state.tool === 'select') { e.preventDefault(); Ink.all(spot().P); return; }
+    }
+    if (k === 'escape') { openDrawer(false); $('pop').hidden = true; if (Ink.state.tool) Ink.pick(null); else setFull(false); } else if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? Ink.redo() : Ink.undo(); } else if (mod && k === 'y') { e.preventDefault(); Ink.redo(); } else if (mod || e.altKey) return;
+    else if (view === 'slides' && ['arrowright', 'pagedown', ' '].includes(k)) { if (k === ' ' && e.target.closest('button,a')) return; e.preventDefault(); turn(1); } else if (view === 'slides' && ['arrowleft', 'pageup'].includes(k)) { e.preventDefault(); turn(-1); }
+    else if (!look.keys) return;
+    else if (k === 'n' && view === 'slides' && !narrow()) addPage(); else if (k === 'f' && view === 'slides') setFull(); else if (k === 's' && view === 'slides') overview(true);
+    else if (!narrow() && 'mqi'.includes(k)) { e.preventDefault(); $({ m: 'bFig', q: 'bEq', i: 'bPic' }[k]).click(); } else if (!narrow() && KEYS[k]) { Ink.look('shape', { k: KEYS[k] }); if (Ink.state.tool !== 'shape') choose('shape'); }
+    else { const t = { p: 'pen', b: 'pc', h: 'hl', u: 'shape', t: 'tx', e: 'eraser', v: 'select', k: 'laser' }[k]; if (t && !narrow()) choose(t); }
+  });
+  // a finger that does not write turns the slides
+  let swipe = null; $('slides').addEventListener('touchstart', e => { swipe = !over && e.touches.length === 1 && grow === 1 && e.touches[0].touchType !== 'stylus' && (!Ink.state.tool || (Ink.state.pencil && !Ink.state.finger)) && !e.target.closest('.ctl') && !(visualViewport && visualViewport.scale > 1.05) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+  $('slides').addEventListener('touchend', e => { if (!swipe || Ink.busy()) return; const t = e.changedTouches[0], dx = t.clientX - swipe[0], dy = t.clientY - swipe[1]; swipe = null; if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1); }, { passive: true });
+
+  /* ---------- figures on a phone ---------- */
+  /* The whole figure fits the screen, and each label is drawn as large as its neighbors allow, up to 12 px. A button shows the figure in its own size,
+     to be moved sideways. A label that had no room once stays small while the values change, so that it does not flicker. */
+  const Phone = (() => {
+    const WANT = 12, STEPS = [1, 0.85, 0.72, 0.62], all = [...document.querySelectorAll('.page figure>svg')], tight = new WeakMap();
+    const meet = (a, b) => min(a.right, b.right) - max(a.left, b.left) > -1 && min(a.bottom, b.bottom) - max(a.top, b.top) > 1.5;
+    function labels(svg) {
+      const l = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim()); if (!l.length) return; l.forEach(t => { t.style.fontSize = ''; }); const w = svg.viewBox.baseVal.width, box = svg.getBoundingClientRect(), k = box.width / w; if (!narrow() || !k || k > 0.85 || svg.closest('.large')) return;
+      const size = l.map(t => parseFloat(getComputedStyle(t).fontSize)), rect = () => l.map(t => t.getBoundingClientRect()), now = rect(), at = tight.get(svg) || new Map(); tight.set(svg, at);
+      const sets = STEPS.map(q => { l.forEach((t, i) => { t.style.fontSize = max(size[i], q * WANT / k) + 'px'; }); return rect(); });      // all sizes are measured first, then chosen
+      // the numbers along one axis, and the rows of a table, have one size: they grow together or not at all. In rounds, so that no label takes the room of another
+      const same = new Map(), of = l.map((t, i) => { const c = t.classList; if (c.contains('rowq') || c.contains('rowa')) return 'rows'; if (!c.contains('tick')) return i; return ['x', 'y'].map(a => a + t.getAttribute(a)).find(k => l.filter(o => o.classList.contains('tick') && k[0] + o.getAttribute(k[0]) === k).length > 2) || i; }); of.forEach((g, i) => same.set(g, [...(same.get(g) || []), i]));
+      const free = (i, n, g) => { const b = sets[n][i]; return b.left >= box.left - 1 && b.right <= box.right + 1 && b.top >= box.top - 1 && b.bottom <= box.bottom + 1 && now.every((c, j) => j === i || !meet(b, of[j] === g ? sets[n][j] : c)); }, step = new Map([...same.keys()].map(g => [g, STEPS.length]));
+      for (let n = STEPS.length - 1; n >= 0; n--) same.forEach((m, g) => { if (n < (at.get(g) || 0) || step.get(g) !== n + 1 || !m.every(i => free(i, n, g))) return; step.set(g, n); m.forEach(i => { now[i] = sets[n][i]; }); });
+      same.forEach((m, g) => { const n = step.get(g); at.set(g, n); m.forEach(i => { l[i].style.fontSize = n < STEPS.length ? max(size[i], STEPS[n] * WANT / k).toFixed(1) + 'px' : ''; }); });
+    }
+    function button_(svg) {
+      const f = svg.closest('figure'), old = f.querySelector('.bigger'), small = narrow() && svg.getBoundingClientRect().width / svg.viewBox.baseVal.width < 0.85; if (old || !small) { if (old && !narrow()) { if (f.classList.contains('large')) old.click(); old.remove(); } return; }
+      const b = document.createElement('button'), name = () => { const on = f.classList.contains('large'); b.textContent = on ? 'Fit the screen' : 'Larger figure'; b.setAttribute('aria-pressed', on); }; b.type = 'button'; b.className = 'btn bigger'; (svg.closest('.scroll') || svg).after(b); name();
+      b.onclick = () => { if (f.classList.toggle('large')) { const d = document.createElement('div'); d.className = 'scroll'; d.tabIndex = 0; d.setAttribute('role', 'group'); d.setAttribute('aria-label', 'Figure, move it sideways'); d.style.setProperty('--w', svg.viewBox.baseVal.width + 'px'); svg.replaceWith(d); d.append(svg); } else svg.parentNode.replaceWith(svg); name(); labels(svg); };
+    }
+    // Equations and tables that are wider than the screen. An equation gets its number below and smaller letters, down to 0.7 of their size (11 px). What is still
+    // too wide moves sideways: its end fades, and a line below says so. They are measured when they appear, so also inside a solution that a reader opens
+    const LEAST = 0.7, seen = new Map(), boxes = [...document.querySelectorAll('#notes .page .eq,#notes .page table')];
+    const ends = e => e.classList.toggle('end', e.scrollLeft + e.clientWidth > e.scrollWidth - 4);
+    function wide(l) {
+      const eq = e => e.classList.contains('eq'), math = e => [...e.children].filter(c => !c.classList.contains('no'));
+      l.forEach(e => { e.classList.remove('wide', 'more', 'end'); if (eq(e)) math(e).forEach(c => { c.style.fontSize = ''; }); if (e.nextElementSibling && e.nextElementSibling.classList.contains('aside-hint')) { e.nextElementSibling.remove(); e.removeAttribute('tabindex'); } }); if (!narrow()) return;
+      const over = l.filter(e => e.clientWidth && e.scrollWidth > e.clientWidth + 1), need = over.map(e => (eq(e) ? math(e).reduce((n, c) => n + c.getBoundingClientRect().width, 0) : 0)); over.forEach(e => { if (eq(e)) e.classList.add('wide'); });
+      const room = over.map(e => e.clientWidth - 2); over.forEach((e, i) => { if (need[i] > room[i]) math(e).forEach(c => { c.style.fontSize = max(LEAST, room[i] / need[i]).toFixed(3) + 'em'; }); });
+      over.filter(e => e.scrollWidth > e.clientWidth + 3).forEach(e => { e.classList.add('more'); const p = document.createElement('p'); p.className = 'aside-hint'; p.textContent = 'Move it sideways to see the rest.'; e.after(p); e.tabIndex = 0; e.onscroll = () => ends(e); });
+    }
+    const look = l => { const now = l.filter(e => { const n = narrow() ? e.clientWidth : 0; if ((seen.get(e) || 0) === n) return false; seen.set(e, n); return true; }); if (now.length) wide(now); };
+    if (window.ResizeObserver) { const watch = new ResizeObserver(l => look(l.map(x => x.target))); boxes.forEach(e => watch.observe(e)); }
+    // a window that is narrow or wide for a moment only (an iPad that turns, a split screen) can leave an equation with the size it had: look again when it rests
+    let calm = 0; addEventListener('resize', () => { clearTimeout(calm); calm = setTimeout(() => look(boxes), 120); });
+    let w = 0; const fit = again => { if (view !== 'notes' || (w === innerWidth && again !== true)) return; const before = w; w = innerWidth; if (!narrow() && !(before && before < 700)) return; all.forEach(svg => { tight.delete(svg); button_(svg); labels(svg); }); };
+    return { labels, fit };
+  })();
+
+  /* ---------- figures ---------- */
+  const figs = [...document.querySelectorAll('figure[data-fig]')].map(el => {
+    const name = el.dataset.fig, def = FIG.list[name], F = { el, name, key: el.closest('.page,.slide').id + '/' + name, svg: el.querySelector('svg'), S: FIG.initial(name), first: FIG.initial(name) }, rail = el.querySelector('.rail'); if (!def.specs) return F;
+    const syncs = def.specs.map(s => { const c = document.createElement('div'), i = document.createElement('input'), l = document.createElement('label'), o = document.createElement('output'); c.className = 'ctl'; i.type = 'range'; i.min = s.min; i.max = s.max; i.step = s.step; i.id = F.key.replace('/', '-') + '-' + s.k; l.htmlFor = i.id; l.textContent = s.label; l.append(o); c.append(l, i); rail.prepend(c); if (rail.children.length > 1) rail.insertBefore(c, rail.querySelector('.online'));
+      i.oninput = () => { F.S[s.k] = +i.value; F.soon(); keepFigs(F.key); }; return () => { i.value = F.S[s.k]; o.textContent = s.show ? s.show(F.S[s.k]) : FIG.f(F.S[s.k], s.dec) + (s.unit === '°' ? '°' : (s.unit ? ' ' + s.unit : '')); i.setAttribute('aria-valuetext', o.textContent); }; });
+    let wait = 0; F.draw = () => { wait = 0; F.svg.innerHTML = FIG.svg(name, F.S); Phone.labels(F.svg); syncs.forEach(f => f()); }; F.sync = () => syncs.forEach(f => f()); F.soon = () => { if (!wait) wait = requestAnimationFrame(F.draw); }; F.set = v => { for (const s of def.specs) if (v && isFinite(v[s.k])) F.S[s.k] = min(s.max, max(s.min, +v[s.k])); F.draw(); }; F.fits = v => def.specs.some(s => isFinite(v[s.k]) && v[s.k] !== null && +v[s.k] !== F.S[s.k]); F.says = v => def.specs.filter(s => isFinite(v[s.k])).map(s => (s.show ? s.show(+v[s.k]) : FIG.f(+v[s.k], s.dec) + (s.unit === '°' ? '°' : s.unit ? ' ' + s.unit : ''))).join(', '); F.sync(); return F;      // the page already holds the drawing with the first values
+  }), changed = F => F.draw && Object.keys(F.first).some(k => F.first[k] !== F.S[k]);
+  const fields = [...document.querySelectorAll('.ans input')];
+  /* What is kept: { t, figs: { key: values }, answers: { id: text }, at: { key or id: when the reader changed it } }. A key in at that has no value
+     was emptied or set back. Two tabs, or the kept values and those on the page, come together one by one: the later change of each counts. */
+  const LONG = 40, plain = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : {}), at_ = {};
+  const when = (v, kind, k) => { const t = +plain(v.at)[k]; return t > 0 ? t : k in plain(v[kind]) ? +v.t || 0 : -1; };
+  const values = () => ({ t: Date.now(), figs: Object.fromEntries(figs.filter(changed).map(F => [F.key, { ...F.S }])), answers: Object.fromEntries(fields.filter(i => i.value).map(i => [i.id, i.value])), at: { ...at_ } }), keepFigs = k => { at_[k] = Date.now(); Ink.keep('+values', values()); };
+  Ink.merges['+values'] = (a, b) => {
+    a = plain(a); b = plain(b); const o = { t: max(+a.t || 0, +b.t || 0), figs: {}, answers: {}, at: {} };
+    for (const kind of ['figs', 'answers']) for (const k of new Set([a, b].flatMap(v => [...Object.keys(plain(v[kind])), ...Object.keys(plain(v.at)).filter(q => q.includes('/') === (kind === 'figs'))]))) { const x = when(a, kind, k), y = when(b, kind, k), v = plain((x > y ? a : b)[kind]); o.at[k] = max(x, y); if (k in v) o[kind][k] = v[k]; }
+    return o;
+  };
+  const text = v => (typeof v === 'string' ? v.slice(0, LONG) : '');
+  function setValues(v) {              // what was changed later than on this page
+    if (!v) return; const touched = new Set(), newer = (kind, k) => { const t = when(v, kind, k); if (t < 0 || t <= (at_[k] ?? -1)) return false; at_[k] = t; return true; };
+    figs.forEach(F => { if (F.set && newer('figs', F.key)) F.set(plain(v.figs)[F.key] || F.first); });
+    fields.forEach(i => { if (newer('answers', i.id) && i.value !== text(plain(v.answers)[i.id])) { i.value = text(plain(v.answers)[i.id]); touched.add(i.closest('.prob')); } }); back.forEach(f => f(touched));
+  }
+
+  /* ---------- the answer below an example on a slide: covered until it is asked for ---------- */
+  slides.forEach(s => s.p.querySelectorAll('.foot').forEach(p => {
+    if (!/^Answers?:/.test(p.textContent.trim())) return; const b = document.createElement('button'), box = document.createElement('div'); b.type = 'button'; b.className = 'btn cover'; b.textContent = 'Show the answer'; box.className = 'covered'; p.before(box); box.append(p, b); p.setAttribute('aria-hidden', 'true');
+    b.onclick = () => { box.classList.add('open'); p.removeAttribute('aria-hidden'); b.remove(); };
+  }));
+
+  /* ---------- practice ---------- */
+  const dlg = $('dlg'), show = (title, html) => { $('dlgT').textContent = title; $('dlgB').replaceChildren(html); dlg.showModal(); dlg.scrollTop = 0; }; $('dlgX').onclick = () => dlg.close(); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  const back = [];      // for each problem: forgets the judgment of an answer that was replaced, and shows that the answer on the page is right
+  document.querySelectorAll('.prob').forEach(p => {
+    const n = p.dataset.n, name = `Problem ${n}`, l = [...p.querySelectorAll('.ans input')], fb = p.querySelector('.fb'), hints = [...$('hints' + n).content.children]; let k = 0, tries = 0;
+    const read = i => Answer.read(i.value, i.dataset.unit), right = i => { const r = read(i); return !!r.v && Answer.right(r.v, +i.dataset.a, +i.dataset.tol); }, which = i => (l.length > 1 ? `${['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'][l.indexOf(i)] || 'One'} answer: ` : ''), clear = () => { l.forEach(i => { i.classList.remove('ok', 'no'); i.removeAttribute('aria-invalid'); }); fb.textContent = ''; };
+    const judge = () => {
+      const odd = l.find(i => i.value.trim() && read(i).why); if (odd) { clear(); odd.classList.add('no'); fb.textContent = which(odd) + (read(odd).why === 'unit' ? `Enter only the number${odd.dataset.unit ? `, in ${odd.dataset.unit}` : ''}.` : 'I cannot read this as a number. Write it like 10819, 1.08e4 or 3/4.'); return; }
+      const ok = l.map(i => (i.value.trim() ? right(i) : null)); l.forEach((i, j) => { i.classList.toggle('ok', ok[j] === true); i.classList.toggle('no', ok[j] === false); }); if (ok.every(x => x === null)) { fb.textContent = 'Enter an answer first.'; return; } tries++;
+      // one sentence for each field, so that nobody has to see the color: a slip of this problem, a value nearly right, the usual slips, the value of another field
+      const said = l.map((i, j) => { if (ok[j]) return 'correct.'; if (ok[j] === null) return 'still empty.'; const v = read(i).v, a = +i.dataset.a, tol = +i.dataset.tol, own = JSON.parse(i.dataset.slips || '[]').find(q => Answer.right(v, q[0], Math.min(tol, 0.01))); return (own && own[1]) || Answer.close(i.value, v, a, tol) || Answer.slip(v, a, tol, i.dataset.unit) || (l.some(o => o !== i && Answer.right(v, +o.dataset.a, +o.dataset.tol)) ? 'This is the value of another field.' : ''); });
+      l.forEach((i, j) => i.setAttribute('aria-invalid', ok[j] === false)); if (ok.every(x => x)) Progress.solve(DATA.slug, +n); const help = tries < 2 ? 'Try again, or take a hint.' : 'A hint or the solution may help.';
+      fb.textContent = ok.every(x => x) ? 'Correct.' : l.length === 1 ? said[0] || `Not yet. ${help}` : l.map((i, j) => which(i) + (said[j] || 'not yet.')).join(' ') + (said.includes('') ? ' ' + help : '');
+    };
+    back.push(touched => { if (touched.has(p)) clear(); if (l.every(i => i.value.trim() && right(i))) { l.forEach(i => i.classList.add('ok')); fb.textContent = 'Correct.'; } });
+    p.querySelector('.go').onclick = () => { judge(); fb.scrollIntoView({ block: 'nearest' }); }; l.forEach(i => { i.oninput = () => { i.classList.remove('ok', 'no'); i.removeAttribute('aria-invalid'); fb.textContent = ''; keepFigs(i.id); }; i.onkeydown = e => { if (e.key === 'Enter') judge(); }; });
+    p.querySelector('.hint').onclick = () => { k = min(k + 1, hints.length); const d = document.createElement('div'); d.className = 'in'; hints.slice(0, k).forEach(h => d.append(h.cloneNode(true))); show(`${name}: hint ${k} of ${hints.length}`, d); };
+    const solution = () => { const d = document.createElement('div'); d.className = 'in'; d.append($('sol' + n).content.cloneNode(true)); show(`${name}: solution`, d); };
+    p.querySelector('.sol').onclick = () => {      // after one attempt, or at once if the reader insists
+      if (tries || l.every(i => i.classList.contains('ok'))) return solution();
+      const d = document.createElement('div'), t = document.createElement('p'), b = document.createElement('button'); d.className = 'in'; t.textContent = 'Try it first: enter an answer and check it. A wrong attempt also helps you to remember the solution.'; b.type = 'button'; b.className = 'btn'; b.id = 'bAnyway'; b.textContent = 'Show the solution anyway'; b.onclick = () => { dlg.close(); solution(); }; d.append(t, b); show(name, d); };
+  });
+
+  document.querySelectorAll('[id^=bTry]').forEach(b => b.onclick = () => { const d = document.createElement('div'); d.className = 'in'; d.append($('try' + b.id.slice(4)).content.cloneNode(true)); show('Try this: answers', d); });
+  let paintDone = () => {}; { const b = $('bDone'), done = () => Progress.of(DATA.slug).done, paint = () => { b.textContent = done() ? '✓ Marked as read' : 'Mark this section as read'; b.setAttribute('aria-pressed', done()); }; b.onclick = () => { Progress.finish(DATA.slug, !done()); paint(); }; paint(); paintDone = paint; }
+
+  /* ---------- the toolbar ---------- */
+  const say = (t, act) => { const b = $('toast'); b.replaceChildren(document.createTextNode(t)); if (act) { const q = document.createElement('button'); q.className = 'btn'; q.textContent = act[0]; q.onclick = () => { b.hidden = true; act[1](); }; b.append(q); } b.hidden = false; clearTimeout(say.t); if (!act || act[2]) say.t = setTimeout(() => { b.hidden = true; }, 5000); };
+  [['tPen', 'pen'], ['tPencil', 'pc'], ['tShape', 'shape'], ['tText', 'tx'], ['tSelect', 'select'], ['tHl', 'hl'], ['tEraser', 'eraser'], ['tLaser', 'laser'], ['bUndo', 'undo'], ['bRedo', 'redo'], ['bMore', 'more'], ['bPrev', 'prev'], ['bNext', 'next'], ['bAdd', 'add'], ['bFig', 'fig'], ['bEq', 'eq'], ['bPic', 'pic'], ['bGrip', 'grip'], ['bFull', 'full']].forEach(([i, n]) => { $(i).innerHTML = icon(n); });
+  const TOOL = { tPen: 'pen', tPencil: 'pc', tHl: 'hl', tShape: 'shape', tText: 'tx', tEraser: 'eraser', tSelect: 'select', tLaser: 'laser' };
+  const tb0 = [...$('tools').querySelectorAll('[title]')];
+  let shown = '';                      // the shape on the button of the shapes
+  function tools() {
+    if (narrow() && Ink.state.tool) { Ink.state.tool = null; }
+    const { tool, pencil, finger } = Ink.state, [u, r] = Ink.can(); if (tool && body.classList.contains('notools')) setTools(true, true); for (const i in TOOL) $(i).setAttribute('aria-pressed', tool === TOOL[i]); body.classList.toggle('writing', !!tool); body.dataset.tool = tool || ''; body.classList.toggle('pencil', pencil); body.classList.toggle('finger', finger); $('bUndo').disabled = !u; $('bRedo').disabled = !r;
+    const o = Ink.state[tool], p = $('pop'), k = p.dataset.k; for (const i in TOOL) { const c = (Ink.state[TOOL[i]] || {}).c; if (c) $(i).style.setProperty('--now', shade(TOOL[i], c)); } if (shown !== Ink.state.shape.k) { shown = Ink.state.shape.k; $('tShape').innerHTML = drawn(shown); $('tShape').setAttribute('aria-label', 'Shapes: ' + NAMES[shown].toLowerCase()); }
+    Insert.sync(); if (narrow()) Insert.shut();
+    if (Ink.picked().length) selPop(); else if (Ink.state.spot) spotPop(); else if (!p.hidden && (k === 'sel' || k === 'spot')) p.hidden = true; else if (!p.hidden && k === 'look') (o && tool ? lookPop() : (p.hidden = true)); mark();
+  }
+  const shade = (t, c) => (t === 'laser' ? { red: '#ff2020', green: '#14be3c' }[c] : `var(--${t === 'hl' ? 'hl' : 'pen'}-${c})`);
+  /* A tool is taken up with one tap, and its colors, thicknesses and lines open beside it at once. They close when the writing begins. A tap on the tool in use
+     opens them again, and a tap while they are open puts it away. After ml-to-genai by Sabit Ekin. */
+  function choose(t) { const on = Ink.state.tool === t, p = $('pop'), open = !p.hidden && p.dataset.k === 'look'; if (on && (open || !Ink.state[t])) { p.hidden = true; Ink.pick(null); return; } if (on) Ink.none(); else { p.hidden = true; Ink.pick(t); } if (Ink.state[t]) lookPop(true); }
+  for (const i in TOOL) $(i).onclick = () => choose(TOOL[i]);
+  // the names of the buttons and their keys, shown under the mouse at once and not after a second
+  tb0.forEach(b => { b.dataset.tip = b.title; b.removeAttribute('title'); });
+  /* ---------- where the toolbox stands: at the bottom, the top, the left or the right. It is dragged by its grip, and goes to the nearest edge. After ml-to-genai by Sabit Ekin. ---------- */
+  const EDGES = { b: 'Bottom', t: 'Top', l: 'Left', r: 'Right' }, tb = $('tools'); let dock = 'b'; try { dock = localStorage.getItem('mae5020-dock') || 'b'; } catch (e) { /* none */ }
+  function setDock(d) {
+    if (EDGES[d]) { dock = d; try { localStorage.setItem('mae5020-dock', d); } catch (e) { /* none */ } } if (!EDGES[dock]) dock = 'b'; const at = narrow() ? 'b' : dock; body.dataset.dock = at; tb.classList.remove('double');
+    if (at === 'l' || at === 'r') tb.classList.toggle('double', tb.scrollHeight > innerHeight - tb.getBoundingClientRect().top - 6 || tb.getBoundingClientRect().bottom > innerHeight - 4); measure(); fit(); place();
+  }
+  function measure() { root.style.setProperty('--tw', tb.offsetWidth + 'px'); root.style.setProperty('--th', tb.offsetHeight + 'px'); }
+  let size = ''; if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { const s = tb.offsetWidth + ' ' + tb.offsetHeight; if (s === size || pull) return; setDock(); size = tb.offsetWidth + ' ' + tb.offsetHeight; }).observe(tb);
+  let pull = null; const grip = $('bGrip'), nearest = (x, y) => Object.entries({ l: x, r: innerWidth - x, t: y, b: innerHeight - y }).reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+  grip.addEventListener('pointerdown', e => { if (e.button > 0) return; const r = tb.getBoundingClientRect(); pull = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, far: false }; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointermove', e => {
+    if (!pull || e.pointerId !== pull.id || (!pull.far && Math.hypot(e.clientX - pull.x, e.clientY - pull.y) < 5)) return; if (!pull.far) { pull.far = true; $('pop').hidden = true; tb.classList.add('dragging'); }
+    tb.style.left = e.clientX - pull.dx + 'px'; tb.style.top = e.clientY - pull.dy + 'px'; body.dataset.drop = nearest(e.clientX, e.clientY);
+  });
+  const letGo = e => { if (!pull || e.pointerId !== pull.id) return; const { far } = pull; pull = null; if (!far) return; tb.classList.remove('dragging'); tb.style.left = tb.style.top = ''; delete body.dataset.drop; grip.dataset.moved = '1'; setTimeout(() => { delete grip.dataset.moved; }, 60); setDock(e.type === 'pointerup' ? nearest(e.clientX, e.clientY) : null); tools(); };
+  grip.addEventListener('pointerup', letGo); grip.addEventListener('pointercancel', letGo); grip.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  // a tap on the grip, or Enter on it, gives the four places to choose from
+  const dockPop = () => pop('dock', [row('Toolbox', Object.keys(EDGES).map(d => choice(EDGES[d], EDGES[d], dock === d, () => { setDock(d); dockPop(); }, 'text')))], 'opts', grip), openDock = () => { if (grip.dataset.moved) return; if (!$('pop').hidden && $('pop').dataset.k === 'dock') $('pop').hidden = true; else dockPop(); };
+  // it can be put away, to have the whole screen for reading (a laptop at 200 % zoom, a phone); one button brings it back
+  const setTools = (on, quiet) => { body.classList.toggle('notools', !on); try { localStorage.setItem('mae5020-tools', on ? '1' : '0'); } catch (e) { /* none */ } if (on) setDock(); else { $('pop').hidden = true; if (Ink.state.tool) Ink.pick(null); } measure(); fit(); if (!quiet) $(on ? 'bMore' : 'bShow').focus(); };
+  $('bShow').onclick = () => setTools(true); try { if (localStorage.getItem('mae5020-tools') === '0') setTools(false, true); } catch (e) { /* none */ }
+  grip.addEventListener('click', openDock); grip.addEventListener('touchend', e => { e.preventDefault(); openDock(); });
+
+  /* ---------- what is put on the page: figures, equations, pictures ---------- */
+  // the page on the screen and the middle of what is seen of it, in its units
+  function spot() { const s = here(), P = Ink.pages.get(s.id), r = s.p.getBoundingClientRect(), z = r.width / s.w; return { P, own: !!s.own, at: [s.w / 2, s.slide ? s.h / 2 : min(s.h - 120, max(120, (innerHeight * 0.45 - r.top) / z))] }; }
+  Insert.setup({ libs: DATA.tools, spot, say: t => say(t) }); const opens = f => () => { $('pop').hidden = true; f(); };
+  $('bFig').onclick = opens(() => Insert.figures()); $('bEq').onclick = opens(() => Insert.equation()); $('bPic').onclick = opens(() => $('picFile').click()); $('picFile').onchange = () => { const f = $('picFile').files[0]; $('picFile').value = ''; if (f) Insert.picture(f); };
+  let away = 0; addEventListener('blur', () => { away = Date.now(); });      // after the window was left, the clipboard of the device may hold something newer than the marks copied here
+  addEventListener('paste', e => {
+    if (over || narrow() || document.querySelector('dialog[open]') || e.target.closest?.('input,textarea,select')) return; const f = Insert.imageIn(e.clipboardData && e.clipboardData.items), c = Ink.copied(); if (!f && !c) return; e.preventDefault(); const s = spot();
+    if (c && (c.t > away || !f)) Ink.paste(s.P, s.at); else Insert.picture(f.getAsFile());
+  });
+  async function pasteAt(s) {          // the button: the browser may ask before it shows the clipboard
+    const c = Ink.copied(); if (c && c.t > away) { Ink.paste(s.P, s.at); return; } let l = []; try { l = await navigator.clipboard.read(); } catch (e) { /* not allowed, or not there */ }
+    for (const i of l) { const t = i.types.find(x => Insert.TYPES.test(x)); if (t) { Insert.picture(await i.getType(t), s); return; } } if (c) Ink.paste(s.P, s.at); else say('Nothing to paste yet. Copy marks or a picture first.');
+  }
+  $('bUndo').onclick = Ink.undo; $('bRedo').onclick = Ink.redo; $('bPdf').onclick = () => savePdf(view); $('bPrev').onclick = () => turn(-1); $('bNext').onclick = () => turn(1); $('bAdd').onclick = () => addPage();
+  const button = (text, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + cls; b.innerHTML = text; b.onclick = fn; return b; };
+  // by = the button that the panel belongs to: it stands beside it. A choice made with the keyboard keeps its place in the panel.
+  let by = null; function pop(k, l, cls, from = null) { const p = $('pop'), f = p.contains(document.activeElement) && document.activeElement.getAttribute('aria-label'); p.dataset.k = k; p.className = 'pop ' + (cls || ''); p.style.left = p.style.right = p.style.top = p.style.transform = ''; p.replaceChildren(...l); p.hidden = false; by = from; place(); if (f) { const q = [...p.querySelectorAll('[aria-label]')].find(e => e.getAttribute('aria-label') === f); if (q) q.focus(); } }
+  function place() {
+    const p = $('pop'); if (p.hidden || !by) return; const r = by.getBoundingClientRect(), side = body.dataset.dock === 'l' || body.dataset.dock === 'r'; p.style.right = 'auto'; p.style.left = '8px'; p.style.transform = 'none'; if (side) { p.style.left = p.style.right = ''; const t = tb.getBoundingClientRect().top; p.style.top = max(t, min(r.top - 8, innerHeight - p.offsetHeight - 8)) + 'px'; }
+    else p.style.left = max(8, min(r.left + r.width / 2 - p.offsetWidth / 2, innerWidth - p.offsetWidth - 8)) + 'px';
+  }
+  /* the settings of a tool: rows of buttons */
+  const row = (name, l) => { const d = document.createElement('div'), b = document.createElement('b'); d.className = 'row'; d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); b.textContent = name; d.append(b, ...l); return d; };
+  const choice = (html, name, on, fn, cls = '') => { const b = button(html, fn, cls); b.setAttribute('aria-label', name); b.title = name; if (on != null) b.setAttribute('aria-pressed', on); return b; };
+  const SIZE = ['Extra small', 'Small', 'Medium', 'Large', 'Extra large'], DASH = [['', 'Solid', ''], ['dash', 'Dashed', '6 5'], ['dot', 'Dotted', '.01 5']], NAMES = { line: 'Line', arrow: 'Arrow', curve: 'Curved arrow', rect: 'Rectangle', square: 'Square', ellipse: 'Ellipse', circle: 'Circle', triangle: 'Triangle', right: 'Right triangle', diamond: 'Diamond' };
+  const colors = (t, now, fn) => row('Color', Ink.COLORS[t].map(c => choice(`<i style="background:${shade(t, c)}"></i>`, c[0].toUpperCase() + c.slice(1), now === c, () => fn(c), 'color')));
+  const line = (w, dash, c = 'currentColor') => `<svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 ${13}H23" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>`;
+  const thick = (t, now, fn) => row(t === 'tx' || t === 'eraser' ? 'Size' : 'Thickness', SIZE.map((n, i) => choice(t === 'tx' ? `<span style="font-size:${13 + 4 * i}px">A</span>` : t === 'eraser' ? `<i style="display:block;border:1.8px solid;border-radius:50%;width:${7 + 6 * i}px;height:${7 + 6 * i}px"></i>` : line(t === 'hl' ? 5 + 3.5 * i : [1, 1.8, 3, 5, 8][i], '', t === 'hl' ? shade('hl', Ink.state.hl.c) : undefined), n, now === i, () => fn(i))));
+  const styles = (now, fn) => row('Line', DASH.map(([d, n, a]) => choice(line(2.4, a), n, now === d, () => fn(d))));
+  const drawn = k => { const s = InkShapes.path(InkShapes.make(k, k === 'line' || k === 'arrow' ? [4, 22] : [3, 5], k === 'line' || k === 'arrow' ? [22, 4] : [23, k === 'square' || k === 'circle' || k === 'triangle' || k === 'diamond' ? 23 : 20], { h: 7 })); return `<svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${s.map((q, i) => (i ? 'L' : 'M') + q.map(v => v.toFixed(1)).join(' ')).join('')}"/></svg>`; };
+  const inside = (now, fn) => row('Inside', [[false, 'Empty'], [true, 'Tinted']].map(([f, n]) => choice(n, n, now === f, () => fn(f), 'text')));
+  const lines = l => l.reduce((a, r) => { if (r) a[a.length - 1].push(r); else a.push([]); return a; }, [[]]).filter(r => r.length).map(r => { const d = document.createElement('div'); d.className = 'ln'; d.append(...r); return d; });      // groups side by side; null begins a new line
+  const HINT = { pen: 'Hold still at the end of a line, circle or box to make it a clean shape.', shape: 'Tap a shape that you drew to move it, reshape it by its handles or change its color.', eraser: 'Pictures and figures stay. To delete one, tap it with Select marks.' }, seen = {};
+  try { Object.assign(seen, JSON.parse(localStorage.getItem('mae5020-tips'))); } catch (e) { /* none */ }
+  function hintOf(t, fresh) {          // each hint is shown the first three times that the tool is taken up
+    if (!HINT[t] || (fresh ? seen[t] >= 3 : seen[t] > 3)) return []; if (fresh) { seen[t] = (seen[t] || 0) + 1; try { localStorage.setItem('mae5020-tips', JSON.stringify(seen)); } catch (e) { /* none */ } } const p = document.createElement('p'); p.className = 'note'; p.textContent = HINT[t]; return [p];
+  }
+  function lookPop(fresh) {
+    const t = Ink.state.tool, s = Ink.state[t], set = o => Ink.look(t, o), l = []; if (!s) return;
+    if (t === 'shape') { l.push(row('Shape', Ink.KINDS.map(k => choice(drawn(k), NAMES[k], s.k === k, () => set({ k }))))); if (!Ink.OPEN.includes(s.k)) l.push(inside(s.f, f => set({ f }))); l.push(null); }
+    if (t === 'eraser') l.push(row('Erases', [['whole', 'Whole marks'], ['part', 'Only what it touches']].map(([m, n]) => choice(n, n, s.m === m, () => set({ m }), 'text'))));
+    if (s.c) l.push(colors(t, s.c, c => set({ c }))); if (s.w != null && (t !== 'eraser' || s.m === 'part')) l.push(thick(t, s.w, w => set({ w }))); if (s.d != null) l.push(styles(s.d, d => set({ d })));
+    if (t === 'eraser') l.push(row('Page', [choice(`Erase this ${view === 'slides' ? 'slide' : 'page'}`, `Erase my marks on this ${view === 'slides' ? 'slide' : 'page'}`, null, () => wipe([here()]), 'text')]));
+    pop('look', [...lines(l), ...hintOf(t, fresh === true)], 'opts strip', $(Object.keys(TOOL).find(i => TOOL[i] === t)));
+  }
+  /* the panel of a selection stands where it covers the least of what is picked, and no handle if there is room */
+  function clear() {
+    const f = document.querySelector('.marks.sel rect'), p = $('pop'); if (!f) return; const a = f.getBoundingClientRect(), grips = [...document.querySelectorAll('.marks.sel .grip')].map(e => e.getBoundingClientRect()), span = (l, r, t, b, q) => Math.max(0, Math.min(r, q.right) - Math.max(l, q.left)) * Math.max(0, Math.min(b, q.bottom) - Math.max(t, q.top));
+    const low = p.getBoundingClientRect(); p.classList.add('away'); const high = p.getBoundingClientRect(), least = dock === 'l' ? low.left : 8, most = dock === 'r' ? low.left : innerWidth - 8 - low.width; let best = null;
+    for (const [away, r] of [[false, low], [true, high]]) for (const x of [r.left, least, most]) { const cost = span(x, x + r.width, r.top, r.bottom, a) + 1e5 * grips.filter(g => span(x - 4, x + r.width + 4, r.top - 4, r.bottom + 4, g) > 0).length; if (!best || cost < best.cost - 1) best = { cost, away, x, moved: x !== r.left }; }
+    p.classList.toggle('away', best.away); if (best.moved) { p.style.left = best.x + 'px'; p.style.right = 'auto'; p.style.transform = 'none'; }
+  }
+  function selPop() {
+    const l = Ink.picked().map(q => q[1]), inks = l.filter(m => m.t !== 'im'), t = l.every(m => m.t === 'hl') ? 'hl' : 'pen', only = k => inks.length && inks.every(m => m.t === k), own = m => (m.t === 'fig' ? (m.l || {}).c : m.c), c = inks.length && inks.every(m => own(m) === own(inks[0])) ? own(inks[0]) : null, one = l.length === 1 ? l[0] : null, act = (n, f) => choice(n, n, null, f, 'text'), pic = (i, n, f) => choice(icon(i), n, null, f);
+    const shut = l.filter(Ink.closed), rows = [row('Marks', [pic('twice', 'Duplicate', Ink.repeat), pic('copy', 'Copy', () => { Ink.copy(); say('Copied. Tap an empty spot of any page or slide to paste.'); }), pic('cut', 'Cut', () => { Ink.copy(); Ink.remove(); }), pic('bin', 'Delete', Ink.remove), pic('shut', 'Done', Ink.none)])], more = [];
+    if (one && one.t === 'fig') more.push(act('Change values', () => { Ink.none(); Insert.tune(one); })); if (one && one.t === 'eq') more.push(act('Edit equation', () => Insert.equation(one)));
+    if (l.some(m => m.t === 'fig')) more.push(act('Take apart', Ink.apart)); if (l.length > 1 && !(l[0].g && l.every(m => m.g === l[0].g))) more.push(act('Group', () => Ink.group(true))); if (l.some(m => m.g)) more.push(act('Ungroup', () => Ink.group(false))); if (more.length) rows.push(row(one && one.t === 'fig' ? 'Figure' : one && one.t === 'eq' ? 'Equation' : 'Together', more));
+    if (inks.length) { rows.push(null, colors(t, c, c => Ink.restyle({ c })), thick(only('tx') || only('eq') ? 'tx' : t, null, w => Ink.restyle({ w }))); if (l.some(m => m.t === 'pen' || m.t === 'fig')) rows.push(styles(null, d => Ink.restyle({ d }))); } if (shut.length) rows.push(inside(shut.every(m => m.f) ? true : shut.some(m => m.f) ? null : false, f => Ink.restyle({ f })));
+    pop('sel', lines(rows), 'opts strip'); clear();
+  }
+  function spotPop() { const s = Ink.state.spot, act = (n, f) => choice(n, n, null, f, 'text'); pop('spot', [row('Here', [act('Paste', () => pasteAt(s)), ...(s.P.marks.length ? [act('Select all', () => Ink.all(s.P))] : [])])], 'opts'); }
+  // the number in the toolbar: a tap on it shows all slides, or asks for the number of another page of the notes
+  $('pos').onclick = () => {
+    if (view === 'slides') { overview(true); return; }
+    if (!$('pop').hidden && $('pop').dataset.k === 'go') { $('pop').hidden = true; return; } const f = document.createElement('form'), t = document.createElement('label'), i = document.createElement('input'), b = button('Go', null); t.textContent = 'Go to page'; Object.assign(i, { type: 'number', min: 1, max: notes.length, value: notes.indexOf(here()) + 1, inputMode: 'numeric' }); t.append(i); b.type = 'submit'; f.className = 'goto'; f.append(t, b);
+    f.onsubmit = e => { e.preventDefault(); const n = Math.round(+i.value); $('pop').hidden = true; if (n >= 1) go(notes[min(notes.length, n) - 1].id); $('pos').focus(); }; i.onkeydown = e => { if (e.key === 'Escape') { $('pop').hidden = true; $('pos').focus(); } }; pop('go', [f], 'opts', $('pos')); i.focus(); i.select();
+  };
+  // the slide on the whole screen, without the bar at the top; where the browser has no full screen, the bar goes all the same
+  function setFull(on = !body.classList.contains('full')) {
+    if (on === body.classList.contains('full')) return; body.classList.toggle('full', on); $('bFull').setAttribute('aria-pressed', on); $('pop').hidden = true; const ask = on ? root.requestFullscreen : document.fullscreenElement && document.exitFullscreen; if (ask) Promise.resolve(ask.call(on ? root : document)).catch(() => {}); setDock();
+  }
+  $('bFull').onclick = () => setFull(); document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); else setDock(); });
+  const all = l => l.map(s => Ink.pages.get(s.id)).filter(P => P.marks.length).map(P => [P.key, []]), wipe = l => { const c = all(l); if (c.length) Ink.change(c); say(c.length ? 'Marks erased.' : 'There are no marks here.', c.length ? ['Undo', Ink.undo, 1] : null); };
+  // all marks of a section are many hours of work: say how many there are, and offer the backup first
+  const wipeAll = () => { const l = all(sheets), n = l.reduce((s, [k]) => s + Ink.pages.get(k).marks.length, 0); if (!n) { wipe(sheets); return; } const d = document.createElement('div'), p = document.createElement('p'), a = document.createElement('p'), erase = button('Erase', () => { dlg.close(); wipe(sheets); }), keep = button('Back up first', () => { backup(); erase.focus(); }), no = button('Cancel', () => dlg.close()); p.textContent = `This erases ${n} ${n === 1 ? 'mark' : 'marks'} on ${l.length} ${l.length === 1 ? 'page' : 'pages'} of the notes and slides. You can undo it only until you close or reload the page. Typed answers stay.`; a.className = 'acts'; a.append(keep, erase, no); d.append(p, a); show('Erase all your marks in this section?', d); no.focus(); };
+  $('bMore').onclick = () => {
+    if (!$('pop').hidden && $('pop').dataset.k === 'more') { $('pop').hidden = true; return; } const run = f => () => { $('pop').hidden = true; f(); }, w = view === 'slides' ? 'slide' : 'page';
+    pop('more', [...(view === 'slides' ? [button('Show all slides', run(() => overview(true)))] : []), button('Save notes as PDF', run(() => savePdf('notes'))), ...(slides.length ? [button('Save slides as PDF', run(() => savePdf('slides')))] : []), ...(practice().length ? [button('Save practice pages to hand in', run(handIn))] : []), button('Back up my work to a file', run(backup)), button('Open a backup', run(() => $('file').click())), button('Hide the toolbox', run(() => setTools(false))), ...(narrow() ? [] : [
+      button(`Add an empty ${w} after this one`, run(() => addPage())), ...(here().own ? [button(`Remove this ${w}`, run(() => dropPage(here())))] : []),
+      ...(Ink.state.pencil ? [button(Ink.state.finger ? 'Finger: writes. Change to scroll' : 'Finger: scrolls. Change to write', run(() => Ink.finger(!Ink.state.finger)))] : []),
+      button(`Erase my marks on this ${w}`, run(() => wipe([here()]))), button('Erase all my marks in this section', run(wipeAll))])], 'list', $('bMore'));
+  };
+
+  /* ---------- the reader's own empty pages and slides: { id, after }, kept with the marks ---------- */
+  // t = when it was added or moved, gone = when it was removed; a removed page stays in the list, so that another tab does not bring it back
+  const gone = new Map(), list = v => (Array.isArray(v) ? v : []).filter(o => o && o.id), last = o => max(+o.t || 0, +o.gone || 0), own = () => sheets.filter(s => s.own).map(({ id, after, t }) => ({ id, after, t })), keepOwn = () => Ink.keep('+pages', [...own(), ...gone.values()]);
+  Ink.merges['+pages'] = (a, b) => { const o = new Map(list(a).map(q => [q.id, q])); list(b).forEach(q => { if (!o.has(q.id) || last(q) >= last(o.get(q.id))) o.set(q.id, q); }); return [...o.values()]; };
+  function insertAll(l) {              // a page can stand after another page of the reader, or after one that was removed
+    l = list(l); l.filter(o => o.gone && !sheets.some(s => s.id === o.id)).forEach(o => gone.set(o.id, o)); const by = new Map(l.map(o => [o.id, o])), place = (o, n = 0) => { const q = by.get(o.after); return q && q.gone && n < 50 ? place(q, n + 1) : o.after; };
+    let wait = l.filter(o => !o.gone), out = [], n; do { n = wait.length; wait = wait.filter(o => { const s = insert({ id: String(o.id), after: String(place(o)), t: o.t }); if (s) out.push(s); return !s && !sheets.some(x => x.id === o.id); }); } while (wait.length && wait.length < n); return out;
+  }
+  function insert({ id, after, t }) {
+    const a = sheets.find(s => s.id === after); if (!a || sheets.some(s => s.id === id) || !/^x-[a-z0-9]{4,20}$/.test(id)) return null; const el = document.createElement('div'), p = document.createElement('section'), { slide, w, h } = a, lab = document.createElement('span');
+    el.className = 'sheet'; p.className = (slide ? 'slide' : 'page') + ' own'; p.id = id; p.setAttribute('aria-label', slide ? 'My slide' : 'My page'); lab.className = 'lab'; lab.textContent = slide ? 'My slide' : 'My page'; p.append(lab); el.append(p); a.el.after(el);
+    const s = { el, p, id, slide, w, h, after, t: +t || 0, own: true }, l = slide ? slides : notes; sheets.push(s); l.splice(l.indexOf(a) + 1, 0, s); Ink.attach(p, id, w, h); return s;
+  }
+  const renew = () => { if (view === 'notes') layout(); else Ink.link([]); };
+  async function addPage(o) { const s = insert(o || { id: 'x-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), after: here().id, t: Date.now() }); if (!s) return; s.t = Date.now(); gone.delete(s.id); keepOwn(); await Ink.load(Ink.pages.get(s.id)); renew(); go(s.id, true); tools(); }
+  function dropPage(s) {
+    const { id, after } = s, l = s.slide ? slides : notes, i = l.indexOf(s); sheets.filter(x => x.after === id).forEach(x => { x.after = after; x.t = Date.now(); }); gone.set(id, { id, after, gone: Date.now() }); sheets.splice(sheets.indexOf(s), 1); l.splice(i, 1); Ink.detach(id); s.el.remove(); keepOwn(); if (s.slide) at = max(0, i - 1); renew(); go(after, true); tools();
+    say(s.slide ? 'Slide removed.' : 'Page removed.', ['Undo', () => addPage({ id, after }), 1]);
+  }
+
+  /* ---------- appearance: look.js has the panel, a section adds the layout of its notes ---------- */
+  Look.on.open = () => { $('lookFlow').hidden = view === 'slides' || narrow(); $('pop').hidden = true; };
+  Look.on.layout = change => { const s = here(); change(); layout(); go(s.id, true); };
+
+  /* ---------- PDF and backup ---------- */
+  // marks of the page above or below that reach into page P in the continuous notes, in the units of P and tied to its blocks; far = how much of the mark is here
+  const guests = P => [P.prev, P.next].filter(Boolean).flatMap(Q => { const dy = Ink.offset(Q, P), h = Ink.tall(P); return Q.marks.filter(m => m.t !== 'tx').map(m => { const b = Ink.boxOf(m), y0 = b[1] + dy, y1 = b[3] + dy, part = (min(y1, h) - max(y0, 0)) / (y1 - y0 || 1); if (part <= 0) return null; const k = Ink.near(P, [(b[0] + b[2]) / 2, max(0, min(h, (y0 + y1) / 2))]); return { from: Q.key, part, m: { ...m, p: m.p.map(q => [q[0], q[1] + dy, ...q.slice(2)]), b: k ? k.dataset.b : '', y: k ? Ink.topOf(P, k) : 0 } }; }).filter(Boolean); });
+  function jobs(l) {                   // positions are taken from the page as it is on the screen, in its own units
+    return l.map(s => {
+      const r = s.p.getBoundingClientRect(), z = r.width / s.w, box = e => { const q = e.getBoundingClientRect(); return { x: (q.left - r.left) / z, y: (q.top - r.top) / z, w: q.width / z, h: q.height / z }; }, block = e => { const b = e.closest('[data-b]'); return { b: b.dataset.b, y: box(b).y }; };
+      const P = Ink.pages.get(s.id);
+      return { key: s.id, own: s.own, marks: P.marks, tall: Ink.tall(P), guests: guests(P),
+        figs: figs.filter(F => s.p.contains(F.el) && changed(F)).map(F => { const q = box(F.svg), V = F.svg.viewBox.baseVal, k = min(q.w / V.width, q.h / V.height), w = V.width * k, h = V.height * k, b = block(F.el); return { svg: F.svg, b: b.b, x: q.x + (q.w - w) / 2, dy: q.y + (q.h - h) / 2 - b.y, w, h }; }),
+        fields: fields.filter(i => s.p.contains(i) && i.value.trim()).map(i => { const q = box(i), b = block(i); return { text: i.value.trim().replace(/[−–]/g, '-').replace(/[⁻⁰¹²³⁴-⁹]+/g, m => '^' + [...m].map(c => (c === '⁻' ? '-' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))).join('')).replace(/[^\x20-\x7e\xa1-\xff]/g, ' '), b: b.b, dy: q.y + q.h / 2 - b.y, x: q.x + 8, size: 16 }; }) };
+    });
+  }
+  // The pages with practice problems, each with the pages that the reader added after it. They can be saved alone, with a name on each page. The name is not stored.
+  const practice = () => { const l = []; notes.forEach(s => { if (s.p.querySelector('.prob')) l.push({ s, n: [...s.p.querySelectorAll('.prob')].map(e => e.dataset.n), ids: [s.id] }); else if (s.own && l.length && l[l.length - 1].ids.includes(s.after)) l[l.length - 1].ids.push(s.id); }); return l; };
+  function handIn() {
+    const d = document.createElement('form'), field = document.createElement('label'), who = document.createElement('input'), set = document.createElement('fieldset'), leg = document.createElement('legend'), note = document.createElement('p'), acts = document.createElement('p'), save = document.createElement('button'), l = practice();
+    d.className = 'handin'; field.textContent = 'Name'; who.type = 'text'; who.maxLength = 80; who.autocomplete = 'name'; field.append(who); leg.textContent = 'Problems'; set.append(leg);
+    const boxes = l.map(q => { const a = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = true; c.onchange = () => { save.disabled = !boxes.some(b => b.checked); }; a.append(c, `${q.n.join(' and ')}${q.ids.length > 1 ? ', with your own pages' : ''}`); set.append(a); return c; });
+    note.textContent = 'The PDF has these pages with your answers and everything that you wrote on them. Your name and today’s date stand at the top of each page. The name is not stored and not sent to anyone.';
+    save.type = 'submit'; save.className = 'btn'; save.textContent = 'Save as PDF'; acts.className = 'acts'; acts.append(save, button('Cancel', () => dlg.close())); d.append(field, set, note, acts);
+    d.onsubmit = e => { e.preventDefault(); const only = l.filter((q, i) => boxes[i].checked).flatMap(q => q.ids); if (!only.length) return; dlg.close(); savePdf('notes', { only, name: who.value.trim(), day: new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) }); };
+    show('Practice pages to hand in', d); who.focus();
+  }
+  async function savePdf(which, part) {
+    say('Making the PDF …', ['Hide', () => {}]);
+    try {
+      if (narrow()) { hand(await onDesk(which, part), `${DATA.slug}-${part ? 'practice' : which}.pdf`, 'The PDF is ready.'); return; }
+      const { blob, name } = await make(which, part); hand(blob, name, 'The PDF is ready.');
+    } catch (e) { console.error(e); say(e.message || 'The PDF could not be made.'); }
+  }
+  // On a phone the notes are laid out anew, so nothing is where it is in the PDF. The same section in a wide frame out of sight has every answer, figure and mark in its place.
+  async function onDesk(which, part) {
+    await Ink.flush(); const f = document.createElement('iframe'); f.title = 'PDF'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-3000px;top:0;width:1100px;height:900px;border:0;visibility:hidden';
+    try {
+      f.src = location.pathname + location.search; document.body.append(f); await new Promise((ok, no) => { f.onload = ok; f.onerror = no; setTimeout(() => no(new Error('The PDF could not be made. Check the connection and try again.')), 60000); });
+      const R = f.contentWindow.Reader; await R.ready; R.setValues(values()); await new Promise(ok => setTimeout(ok, 60)); const { blob } = await R.make(which, part); return new Blob([await blob.arrayBuffer()], { type: 'application/pdf' });
+    } finally { f.remove(); }
+  }
+  async function make(which, part) {
+      const other = which !== view, l = which === 'slides' ? slides : notes, back = here().id;
+      let pages; { if (other) setView(which); l.forEach(s => s.el.classList.add('on')); fit(); Ink.settle(); pages = jobs(l); if (which === 'slides') slides.forEach((s, i) => s.el.classList.toggle('on', i === at)); if (other) go(back); fit(); }
+      const blob = await Export.make({ pdf: DATA.pdf[which], map: DATA.map, lib: DATA.lib, pages, unit: l[0].w, title: `${DATA.title}: ${which}`, design: look.pdf ? look.lines : null, part }), name = `${DATA.slug}-${part ? 'practice' : which}.pdf`; return { blob, name };
+  }
+  async function hand(blob, name, text) { $('toast').hidden = true; if (!await Export.deliver(blob, name)) say(text, ['Save it', () => hand(blob, name, text)]); }
+  const backup = () => { const marks = {}; Ink.pages.forEach(P => { if (P.marks.length) marks[P.key] = P.marks; }); const v = values(), done = Progress.of(DATA.slug); if (!Object.keys(marks).length && !own().length && !Object.keys(v.figs).length && !Object.keys(v.answers).length && !done.p.length && !done.done) { say('There is nothing to back up in this section yet.'); return; } hand(new Blob([JSON.stringify({ app: 'mae5020', version: 1, section: DATA.slug, marks, pages: own(), values: v, progress: done })], { type: 'application/json' }), `${DATA.slug}-backup.json`, 'The backup is ready.'); };
+  $('file').onchange = async () => {
+    const f = $('file').files[0]; $('file').value = ''; if (!f) return; let v; try { v = JSON.parse(await f.text()); } catch (e) { v = null; }
+    if (!v || v.app !== 'mae5020' || !v.marks) { say('This file is not a backup of this site, or it is damaged. Nothing was changed.'); return; } if (v.section !== DATA.slug) { say('This backup belongs to another section. Nothing was changed.'); return; }
+    let marks; try { marks = Object.fromEntries(Object.entries(plain(v.marks)).map(([k, l]) => [k, Ink.clean(l)])); } catch (e) { say('This backup is damaged. Nothing was changed.'); return; }
+    // a page gets the marks of the file that it does not have yet, so nothing written since is lost
+    const pages = insertAll(list(v.pages).map(o => ({ id: o.id, after: o.after, t: Date.now() }))); if (pages.length) { pages.forEach(s => gone.delete(s.id)); keepOwn(); for (const s of pages) await Ink.load(Ink.pages.get(s.id)); renew(); }
+    const l = []; let n = 0; Ink.pages.forEach(P => { const have = new Set(P.marks.map(m => m.i)), add = (marks[P.key] || []).filter(m => !have.has(m.i)); n += add.length; if (add.length) l.push([P.key, [...P.marks, ...add]]); }); if (l.length) { Ink.change(l); Ink.settle(); }
+    const o = plain(v.progress); (Array.isArray(o.p) ? o.p : []).filter(k => document.querySelector(`.prob[data-n="${+k}"]`)).forEach(k => Progress.solve(DATA.slug, +k)); if (o.done === true && !Progress.of(DATA.slug).done) { Progress.finish(DATA.slug, true); paintDone(); }
+    // answers and figures: what is empty here is filled, what differs is the reader's choice
+    const theirs = plain(v.values), some = (k, w) => (k ? `${k} ${w}${k > 1 ? 's' : ''}` : ''), fill = [], differ = [];
+    fields.forEach(i => { const x = text(plain(theirs.answers)[i.id]); if (x && x !== i.value) (i.value ? differ : fill).push({ name: `Problem ${i.closest('.prob').dataset.n}`, now: i.value, x, k: i.id, kind: 'answers' }); });
+    figs.forEach(F => { const x = plain(plain(theirs.figs)[F.key]); if (F.set && F.fits(x)) (changed(F) ? differ : fill).push({ name: 'Figure', now: F.says(F.S), x: F.says(x), k: F.key, kind: 'figs', v: x }); });
+    const put = l => { const t = Date.now(), w = { t, figs: {}, answers: {}, at: {} }; l.forEach(q => { w.at[q.k] = max(t, (at_[q.k] || 0) + 1); w[q.kind][q.k] = q.v || q.x; }); setValues(w); Ink.keep('+values', values()); }, end = more => { const w = [some(n, 'mark'), some(pages.length, 'page'), some(more.filter(q => q.kind === 'answers').length, 'answer'), some(more.filter(q => q.kind === 'figs').length, 'figure')].filter(Boolean); say(w.length ? `Added from the backup: ${w.join(', ')}.` : 'Nothing was added. Your work here stays as it is.'); };
+    if (fill.length) put(fill); if (!differ.length) { end(fill); return; }
+    const d = document.createElement('div'), p = document.createElement('p'), u = document.createElement('ul'); d.className = 'in'; p.textContent = 'Some of your answers or figures here differ from this backup. Which ones do you want?'; differ.forEach(q => { const e = document.createElement('li'); e.textContent = `${q.name}: now ${q.now}, in the backup ${q.x}`; u.append(e); });
+    const mine = button('Keep what is here now', () => { dlg.close(); end(fill); }), other = button('Take those of the backup', () => { dlg.close(); put(differ); end([...fill, ...differ]); }); mine.id = 'bMine'; other.id = 'bTheirs'; d.append(p, u, mine, ' ', other); show('Open a backup', d); mine.focus();
+  };
+
+  /* ---------- start ---------- */
+  sheets.forEach(s => Ink.attach(s.p, s.id, s.w, s.h)); setDock(); layout(); setView('notes'); if (slides.length) slides[0].el.classList.add('on');
+  const first = location.hash;
+  if (!go(slides.length && location.hash.slice(1) === 'slides' ? slides[0].id : location.hash.slice(1), false)) mark(); tools();
+  addEventListener('beforeprint', () => { $('notes').hidden = view !== 'notes'; $('slides').hidden = view !== 'slides'; });
+  // undo goes to the page it changed only when that page is not on the screen
+  const inView = k => { const s = sheets.find(x => x.id === k), r = s && s.p.getBoundingClientRect(); return !s || (r.height > 0 && r.bottom > 120 && r.top < innerHeight - 120); };
+  // another tab of this section has kept something: answers and figures are taken over at once, new pages when nobody is writing
+  async function fromTab(key) {
+    if (key === '+values') { setValues(Ink.extras[key]); return; } if (Ink.busy()) { setTimeout(() => fromTab(key), 1500); return; } const s = here(), y = s.el.getBoundingClientRect().top, l = insertAll(Ink.extras[key]); if (!l.length) return;
+    for (const q of l) await Ink.load(Ink.pages.get(q.id)); if (view === 'slides') at = slides.indexOf(s); renew(); if (view === 'notes') scrollBy(0, s.el.getBoundingClientRect().top - y); Ink.settle(); tools();
+  }
+  Phone.fit(); document.fonts.ready.then(() => Phone.fit(true));      // the widths of the labels change with the fonts
+  const ready = Ink.start(DATA.slug, ['+values', '+pages'], (what, key) => { if (what === 'extra') { fromTab(key); return; } if (what === 'full') say('Your last work could not be saved on this device. Back it up to a file from the ••• menu.'); if (what === 'page' && key && !inView(key)) go(key, true); tools(); if (what === 'flip') say(Ink.state.tool === 'eraser' ? 'Eraser. Tap twice to go back.' : 'Back to writing.'); }, () => { if (insertAll(Ink.extras['+pages']).length) layout(); if (location.hash.startsWith('#x-')) go(location.hash.slice(1), false); }).then(() => { setValues(Ink.extras['+values']); return document.fonts ? document.fonts.ready : null; }).then(() => { layout(); Ink.settle(); tools(); });
+  // in a narrow window the notes reflow and the marks cannot be shown: say that they are still there
+  let told = false; const hidden = () => { if (told || !narrow()) return; const n = [...Ink.pages.values()].reduce((s, P) => s + P.marks.length, 0); if (!n) return; told = true; say(`Your ${n === 1 ? 'mark is' : n + ' marks are'} kept, but not shown in a window this narrow. A wider window or a tablet shows ${n === 1 ? 'it' : 'them'}.`, ['Back up', backup]); };
+  ready.then(() => { if (/^#p\d+$/.test(first)) go(first.slice(1), true); hidden(); }); addEventListener('resize', () => { clearTimeout(hidden.t); hidden.t = setTimeout(hidden, 400); });
+  window.Reader = { ready, setValues, make, go, jobs, figs, notes, slides, savePdf, here, addPage, dropPage, setLook: Look.set, layout, setDock };      // for the checks in tools/
+})();
+
+/* Questions with a few choices and a reply to each of them. A wrong choice says why, and the reader can choose again.
+   The answers of the starting check (the questions in a .qset) are kept in this browser; those of the other questions are not. */
+(() => {
+  const KEY = 'mae5020-check', all = [...document.querySelectorAll('.quiz')], sets = [...document.querySelectorAll('.qset')]; let kept = {};
+  if (sets.length) try { kept = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* none */ }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) { /* private window: the answers stay until the page is closed */ } };
+  const el = (tag, text, more) => Object.assign(document.createElement(tag), { textContent: text }, more);
+  all.forEach(q => {
+    const l = [...q.querySelectorAll('button')], out = q.querySelector('.rep'), set = q.closest('.qset'), id = set && q.dataset.b;
+    if (set) { const b = el('button', 'I do not know', { type: 'button' }), t = document.createElement('template'); b.setAttribute('aria-pressed', 'false'); b.dataset.pass = ''; t.content.append('This is useful to know. The module of this part explains it. Choose an answer now, if you like, and read the reply.'); q.querySelector('.picks').append(b, t); l.push(b); }
+    const show = i => {
+      const b = l[i], right = b.dataset.right != null, w = el('b', right ? 'Right. ' : b.dataset.pass != null ? 'Noted. ' : 'Not quite. ');
+      l.forEach(o => { o.setAttribute('aria-pressed', o === b); }); if (b.dataset.pass == null) b.classList.add(right ? 'ok' : 'no'); out.replaceChildren(w, b.nextElementSibling.content.cloneNode(true));
+    };
+    l.forEach((b, i) => { b.onclick = () => { if (!q.dataset.first) q.dataset.first = b.dataset.right != null ? 'yes' : 'no'; show(i); out.scrollIntoView({ block: 'nearest' }); if (set) { kept[id] = [q.dataset.first, i]; keep(); score(set); plan(); } }; });
+    const was = id && kept[id]; if (Array.isArray(was) && l[was[1]]) { q.dataset.first = was[0] === 'yes' ? 'yes' : 'no'; show(was[1]); }
+  });
+  // the first choice of each question counts, and the line below a part says whether to repeat it
+  const link = set => el('a', set.dataset.page, { className: 'inl', href: set.dataset.to });
+  function count(set) { const l = [...set.querySelectorAll('.quiz')]; return { of: l.length, done: l.filter(q => q.dataset.first).length, good: l.filter(q => q.dataset.first === 'yes').length }; }
+  function score(set) {
+    const c = count(set), out = set.querySelector('.score'); if (!c.done) return; if (c.done < c.of) { out.textContent = `${c.done} of ${c.of} answered.`; return; }
+    out.replaceChildren(el('b', `${set.dataset.title}: ${c.good} of ${c.of} at the first try. `), c.good >= c.of - 1 ? 'You can skip this module, or use it to look things up: ' : 'Work through this module: ', link(set), '.');
+  }
+  // the plan: the modules to repeat, in the order in which the course needs them
+  const WHEN = { Python: 'this week, before homework 1', Statistics: 'before homework 2', 'Linear algebra': 'before Monday of week 3', Calculus: 'before Monday of week 3' };
+  function plan() {
+    const box = document.getElementById('plan'); if (!box) return; const l = sets.map(set => ({ set, ...count(set) })), open = l.filter(x => x.done < x.of); if (!l.some(x => x.done)) return;
+    const weak = Object.keys(WHEN).map(k => l.find(x => x.set.dataset.title === k)).filter(x => x && x.done === x.of && x.good < x.of - 1), p = el('p', ''), again = el('button', 'Clear my answers', { type: 'button', className: 'btn' }), kids = [p];
+    p.append(el('b', open.length ? 'Your plan so far. ' : 'Your plan. '), open.length ? `Not finished yet: ${open.map(x => x.set.dataset.title).join(', ')}. ` : '', weak.length ? `Repeat ${weak.length === 1 ? 'one module' : weak.length + ' modules'}, about one to two hours each:` : open.length ? '' : 'You need no module. Go on with the sections of week 1.');
+    if (weak.length) { const ol = document.createElement('ol'); weak.forEach(x => { const li = document.createElement('li'); li.append(link(x.set), ', ' + WHEN[x.set.dataset.title]); ol.append(li); }); kids.push(ol); }
+    again.onclick = () => { if (!confirm('Clear all answers of this check?')) return; kept = {}; try { localStorage.removeItem(KEY); } catch (e) { /* none */ } location.reload(); };
+    box.replaceChildren(...kids, again);
+  }
+  sets.forEach(score); plan();
+})();
+
+/* The rank of the pages for a question. Only calculation, so that it can be tested without a page (tools/check-search.js).
+   An entry is [title, address, kind, where, theme, more words or the definition, other names]. A word of the question has to be in the
+   title, the entry or the text of the page, at the beginning of a word. When no page has all the words, those with the rarest of them
+   come first, and the reader is told so. */
+const Find = (() => {
+  const KIND = { Definition: 6, 'Start here': 6, Topic: 5, Section: 4, Playground: 3, Review: 3, Path: 2, Course: 7, Basics: 5, Schedule: 3, Tool: 2, Notebook: 0, Page: 1 };
+  const SMALL = new Set('a an and are as at be between by calculate can compute could derive did difference do does explain find for formula from function get give has have how i in interactive is it its keep large many mean means me most much must my need of off on one or really should so solve some step that the their there this to use used using vs versus was what when where which why will with work works would you your'.split(' '));
+  // other spellings and other words for the same thing
+  const ALSO = { aerofoil: 'airfoil', aeroplane: 'airplane', airliner: 'airplane', aircraft: 'airplane', swept: 'sweep', centre: 'center', modelling: 'modeling', vapour: 'vapor', colour: 'color', metre: 'meter', optimisation: 'optimization', linearised: 'linearized', discretisation: 'discretization', behaviour: 'behavior', komega: 'k-ω', kω: 'k-ω', minimise: 'minimize', maximise: 'maximize', rho: 'density', yplus: 'y+', delays: 'delay' };
+  const flat = s => s.replace(/Γ/g, ' gammacap ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘']/g, '').toLowerCase();
+  const clean = s => ' ' + flat(s).replace(/[^a-z0-9α-ω+]+/g, ' ').trim() + ' ', stem = x => (x.length > 3 && /[^s]s$/.test(x) ? x.slice(0, -1) : x), start = x => (x.length > 1 ? ' ' + x : ` ${x} `);
+  const root = x => (x.length > 6 ? x.replace(/(ations?|ating|ated|ing|ers?|ed|ly|es?)$/, '') : x);      // only for the closest pages
+  function prepare(rows) {
+    let list = rows.map(r => ({ r, title: clean(r[0]), names: (r[6] || []).map(clean), all: clean(r.slice(0, 6).concat(r[6] || []).join(' ')), text: /^(Page|Start here|Tool)$/.test(r[2]) ? r[1] : '' }));
+    const at = new Map(list.filter(o => o.r[2] === 'Section').map(o => [o.r[1], o]));      // the first page of a section is the section
+    return list.filter(o => { const s = o.text && at.get(o.r[1].split('#')[0]); if (!s || s.title !== o.title) return true; s.text = o.text; return false; });
+  }
+  const kept = ask => { const every = ask.trim().split(' ').filter(Boolean), some = every.filter(x => !SMALL.has(x)); return some.length ? some : every; }, words = ask => kept(ask).map(stem);
+  function score(o, ask, w, inText) {
+    const phrase = ' ' + w.join(' ');
+    return (o.title === ask ? 40 : 0) + (o.names.includes(ask) ? 40 : 0) + (o.title.startsWith(phrase) ? 12 : 0) + (w.length > 1 && inText(o, w.join(' ')) ? 4 : 0) + w.reduce((n, x) => n + (o.title.includes(start(x)) ? 10 : o.names.some(m => m.startsWith(' ' + x)) ? 5 : o.all.includes(start(x)) ? 1 : 0), 0) + KIND[o.r[2]];
+  }
+  // the number of changed letters, up to 2; two letters in the wrong order are one change
+  function far(a, b) {
+    if (Math.abs(a.length - b.length) > 2) return 3; const d = [...Array(a.length + 1)].map((_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
+    return d[a.length][b.length];
+  }
+  let known = null, from = null;
+  function vocabulary(list, texts) { if (from === texts && known) return known; known = new Map(); from = texts; const add = (s, k) => { for (const x of s.split(' ')) if (x.length > 3 && /^[a-z]+$/.test(x)) known.set(x, (known.get(x) || 0) + k); }; for (const o of list) { add(o.title, 5); o.names.forEach(n => add(n, 5)); } for (const k in texts || {}) add(texts[k], 1); return known; }
+  function spelled(w, list, texts) {      // the question with the nearest known words in place of the unknown ones
+    const V = vocabulary(list, texts); let changed = false; const all = [...V.keys()].map(k => ' ' + k).join('');
+    const l = w.map(x => { const y = stem(x); if (x.length < 5 || !/^[a-z]+$/.test(x) || all.includes(' ' + y)) return x; const most = x.length > 8 ? 2 : 1; let best = null, b = [3, 0]; for (const [k, n] of V) { if (n < 2 || k[0] !== x[0]) continue; const f = far(x, k); if (f <= most && (f < b[0] || (f === b[0] && n > b[1]))) { best = k; b = [f, n]; } } if (!best) return x; changed = true; return best; });
+    return changed ? l.join(' ') : '';
+  }
+  // "a plane" is an airplane, but "plane flow" and "the plane of symmetry" are not
+  const airplane = q => q.replace(/\b(an?|the|my|your|do|does|can|how|why|are|is|big|small|large|heavy|paper)(\s+)(planes?)\b(?!\s+(?:flows?|waves?|walls?|jets?|shocks?|sheets?|surfaces?|stress|strain|mixing|couette|poiseuille|channel|of|through|at|normal|parallel))/gi, (m, a, s, p) => `${/^an?$/i.test(a) ? 'an' : a}${s}air${p.toLowerCase()}`).replace(/\bplanes?(?=\s+(?:fl(?:y|ies|ying)|stalls?|lands?|landing|takes?|taking|wings?|crash|turns?|climbs?)\b)/gi, m => 'air' + m.toLowerCase());
+  const other = s => s.trim().split(' ').map(x => clean(ALSO[x] || ALSO[stem(x)] || x).trim()).join(' ');
+  /* texts is null until the text of the pages is loaded. → { hits: [entry …], near: the last ones have only some of the words, all: how many have all of them, mean: the spelling that was used } */
+  function find(question, list, texts) {
+    question = airplane(question); let ask = clean(question.replace(/\bk[\s-]*omega\b/gi, 'k-ω').replace(/\by\s*plus\b/gi, 'y+').replace(/\brans\b/gi, 'rans')); if (!ask.trim()) return { hits: [], near: false, mean: '', all: 0 };
+    const inText = (o, x) => !!texts && !!texts[o.text] && texts[o.text].includes(start(x)), strict = a => { const w = words(a); return list.filter(o => w.every(x => o.all.includes(start(x)) || inText(o, x))).map(o => [score(o, a, w, inText), o]).sort((a, b) => b[0] - a[0]).map(x => x[1]); };
+    let hits = strict(ask), mean = ''; if (!hits.length) { const b = ` ${other(ask)} `; if (b !== ask) { ask = b; hits = strict(ask); } }
+    if (!hits.length && texts) { const s = spelled(kept(ask), list, texts); if (s) { mean = s; ask = ` ${s} `; hits = strict(ask); } }
+    // a week of the schedule names many words, but it answers no question of three words or more: it goes to the end, and does not count
+    if (words(ask).length > 2 && !/ week /.test(ask)) hits = hits.filter(o => o.r[2] !== 'Schedule').concat(hits.filter(o => o.r[2] === 'Schedule'));
+    const all = hits.length, sure = hits.filter(o => o.r[2] !== 'Schedule').length; if (!texts || sure > 3 || (sure && words(ask).length < 3)) return { hits, near: false, mean, all };
+    const w = [...new Set(words(ask).map(root))].filter(x => x.length > 1 || /[α-ω]/.test(x)), pages = list.filter(o => o.r[2] !== 'Notebook' && o.r[2] !== 'Topic');
+    const N = Object.keys(texts).length, weight = w.map(x => { const n = Object.keys(texts).reduce((n, k) => n + (texts[k].includes(start(x)) ? 1 : 0), 0); return n ? Math.log(1 + N / n) : 0; }), sum = weight.reduce((a, b) => a + b, 0);
+    const pts = o => { let s = 0, had = 0; const t = texts[o.text] || '', long = Math.sqrt(300 / Math.max(300, t.length / 6)); w.forEach((x, i) => { const n = t ? t.split(start(x)).length - 1 : 0, title = o.title.includes(start(x)), name = o.all.includes(start(x)); if (n || title || name) had += weight[i]; s += weight[i] * ((title ? 1 : name ? 0.5 : 0) + (n ? 1 + 0.6 * long * Math.log(n) : 0)); }); for (let i = 1; i < w.length; i++) if (t.includes(`${start(w[i - 1])}`) && new RegExp(` ${w[i - 1].replace(/\+/g, '\\+')}[a-z]* ${w[i].replace(/\+/g, '\\+')}`).test(t + o.all)) s += 0.5 * (weight[i] + weight[i - 1]); return [s * had / sum + 0.1 * KIND[o.r[2]], had / sum]; };
+    const more = !sum ? [] : pages.filter(o => !hits.includes(o)).map(o => [...pts(o), o]).filter(x => x[1] > 0.34).sort((a, b) => b[0] - a[0]).slice(0, 10).map(x => x[2]); if (more.length && !sure) return { hits: more.concat(hits), near: true, mean, all: 0 }; return { hits: hits.concat(more), near: more.length > 0, mean, all };
+  }
+  return { prepare, find, clean, words };
+})();
+
+/* Finding the way, on every page: the list of all topics under the bar, the search, and on the home page the place in the menu. */
+(() => {
+  const $ = id => document.getElementById(id), body = document.body, root = document.querySelector('meta[name=root]').content, bMenu = $('bMenu'), map = $('sitemap'), find = $('find'), q = $('q'), hits = $('hits');
+  { const a = map.querySelector(`[data-section="${location.pathname.split('/').pop().replace(/\.html$/, '')}"]`) || (body.dataset.part && map.querySelector(`[data-part="${body.dataset.part}"]`)); if (a) a.setAttribute('aria-current', 'page'); }
+
+  /* ---------- the list of topics ---------- */
+  const menu = (on, back) => { map.hidden = !on; bMenu.setAttribute('aria-expanded', on); if (on) { const a = map.querySelector('[aria-current]'); if (a) a.scrollIntoView({ block: 'nearest' }); } else if (back) bMenu.focus(); };
+  bMenu.onclick = () => menu(map.hidden); map.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
+  document.addEventListener('pointerdown', e => { if (!map.hidden && !map.contains(e.target) && !bMenu.contains(e.target)) menu(false); });
+  map.addEventListener('focusout', e => { if (e.relatedTarget && !map.contains(e.relatedTarget) && e.relatedTarget !== bMenu) menu(false); });
+
+  /* ---------- who made the site: the box behind the logo of the university ---------- */
+  const who = $('who'), bWho = $('bWho'), box = (on, back) => { who.hidden = !on; bWho.setAttribute('aria-expanded', on); if (on) who.querySelector('a').focus({ preventScroll: true }); else if (back) bWho.focus({ preventScroll: true }); };
+  bWho.onclick = () => box(who.hidden); document.addEventListener('pointerdown', e => { if (!who.hidden && !who.contains(e.target) && !bWho.contains(e.target)) box(false); });
+  who.addEventListener('focusout', e => { if (e.relatedTarget && !who.contains(e.relatedTarget) && e.relatedTarget !== bWho) box(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !who.hidden) box(false, true); });
+
+  const noKeys = () => { try { return JSON.parse(localStorage.getItem('mae5020-look') || '{}').keys === false; } catch (e) { return false; } };      // the switch in Appearance
+  /* ---------- search: the titles and terms are loaded when it is opened for the first time, then the text of all pages. find.js ranks them ---------- */
+  let list = null, texts = null; const script = (src, done) => { const s = document.createElement('script'); s.src = root + src; s.onload = done; s.onerror = () => { if (!list || !list.length) { list = null; $('found').textContent = 'The search could not be loaded.'; } }; document.head.append(s); };
+  function load() {
+    if (list) return; list = [];
+    script(body.dataset.search, () => { list = Find.prepare(window.OASEARCH); look(); script(body.dataset.words, () => { texts = {}; for (const k in window.OATEXT) texts[k] = Find.clean(window.OATEXT[k]); look(); }); });
+  }
+  // a piece of the text around the first of the words
+  function piece(u, w, title) { const all = window.OATEXT[u], t = all.startsWith(title + ' ') ? all.slice(title.length + 1) : all, at = w.map(x => { const m = new RegExp('(^|[^a-z0-9])' + x.replace(/[+]/g, '\\+'), 'i').exec(t); return m ? m.index : -1; }).filter(i => i >= 0), i = Math.min(...at); if (!at.length) return ''; const a = i < 50 ? 0 : t.indexOf(' ', i - 50) + 1; return (a ? '… ' : '') + t.slice(a, a + 130).replace(/\s+\S*$/, '') + ' …'; }
+  function look() {
+    hits.replaceChildren(); $('found').textContent = ''; const w = Find.words(Find.clean(q.value)); if (!w.length || !list || !list.length) return;
+    const { hits: l, near, mean, all } = Find.find(q.value, list, texts), used = mean ? Find.words(Find.clean(mean)) : w, n = near ? all : l.length;
+    $('found').textContent = (mean ? `Shown for “${mean}”. ` : '') + (near ? `${n ? (n === 1 ? 'One page has all these words' : `${n} pages have all these words`) : 'No page has all of these words'}. ${n ? 'After it, the' : 'The'} closest pages:` : n > 30 ? `The first 30 of ${n} results` : n === 1 ? '1 result' : n ? `${n} results` : texts ? 'Nothing found. Try another word.' : 'Searching …');
+    for (const { r: [t, u, kind, where, cls, says], text } of l.slice(0, 30)) { const li = document.createElement('li'), a = document.createElement('a'), b = document.createElement('b'), s = document.createElement('span'), more = kind === 'Definition' ? says : texts && window.OATEXT[text] ? piece(text, used, t) : ''; a.href = /^https?:/.test(u) ? u : root + u; a.className = cls; b.textContent = t; s.textContent = where ? `${kind} · ${where}` : kind; a.append(b, s); if (more) { const p = document.createElement('small'); p.textContent = more; a.append(p); } a.onclick = () => find.close(); li.append(a); hits.append(li); }
+  }
+  const search = () => { menu(false); load(); find.showModal(); q.focus(); q.select(); }; $('bSearch').onclick = search; q.oninput = look;
+  find.addEventListener('click', e => { if (e.target === find) find.close(); });
+  find.addEventListener('keydown', e => { const l = [...hits.querySelectorAll('a')], i = l.indexOf(document.activeElement), to = e.key === 'ArrowDown' ? l[i + 1] : e.key === 'ArrowUp' ? l[i - 1] || q : null; if (to) { e.preventDefault(); to.focus(); } else if (e.key === 'Enter' && e.target === q) { e.preventDefault(); if (l[0]) l[0].click(); } });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !map.hidden) menu(false, true); if (e.key === '/' && !noKeys() && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('input,select,textarea,[contenteditable],dialog')) { e.preventDefault(); search(); } });
+
+  /* ---------- on the home page: which part of it is on the screen ---------- */
+  const parts = document.querySelector('.front') ? ['schedule', 'learn', 'playgrounds', 'bridges', 'tools', 'reference'].map($) : [];
+  if (parts.length) { let wait = 0; const spy = () => { wait = 0; const end = innerHeight + scrollY > document.documentElement.scrollHeight - 4, s = end ? parts[parts.length - 1] : parts.filter(e => e.getBoundingClientRect().top < innerHeight * 0.4).pop(), id = s && s.id; bMenu.classList.toggle('on', id === 'learn'); document.querySelectorAll('.menu a').forEach(a => { if (a.hash === '#' + id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }; addEventListener('scroll', () => { if (!wait) wait = requestAnimationFrame(spy); }, { passive: true }); spy(); }
+})();
+
+/* The offline copy, new versions and questions, on every page. */
+(() => {
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register(document.querySelector('meta[name=root]').content + 'sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage({ page: location.pathname })).catch(() => {});
+  // a page that stays open asks from time to time whether the site has a newer one, and offers to reload; it never reloads by itself
+  const home = new URL(document.querySelector('meta[name=root]').content, location.href), mine = document.querySelector('meta[name=build]'), name = location.pathname.slice(home.pathname.length) || 'index.html';
+  if (mine && mine.content && /^https?:/.test(location.protocol)) {
+    let last = 0, later = '', note = null; const MIN = 60000;
+    const offer = v => {
+      if (note) note.remove(); note = document.createElement('div'); note.className = 'toast fresh'; note.setAttribute('role', 'status'); document.body.append(note);
+      const button = (t, f) => { const q = document.createElement('button'); q.type = 'button'; q.className = 'btn'; q.textContent = t; q.onclick = f; return q; };
+      note.append(`A new version of this page is available.${document.body.classList.contains('reader') ? ' Your marks stay.' : ''}`, button('Reload', () => location.reload()), button('Later', () => { later = v; note.remove(); note = null; }));
+    };
+    const ask = async () => {
+      if (document.hidden || document.fullscreenElement || note || Date.now() - last < 10 * MIN) return; last = Date.now();
+      try { const r = await fetch(`${home.href}pages.json?t=${last}`, { cache: 'no-store' }), v = r.ok && (await r.json())[name]; if (v && v !== mine.content && v !== later && !document.fullscreenElement) offer(v); } catch (e) { /* no connection: ask again later */ }
+    };
+    setTimeout(ask, 4000); setInterval(ask, 15 * MIN); document.addEventListener('visibilitychange', ask); addEventListener('pageshow', e => { if (e.persisted) ask(); });
+  }
+  // questions and errors: the panel is loaded when it is opened, or when a reader comes back from signing in on GitHub
+  const panel = document.body.dataset.panel, talk = by => { if (window.Ask) window.Ask.open(by); else { const s = document.createElement('script'); s.src = panel; s.onload = () => window.Ask.open(by); s.onerror = () => { if (by) location.href = by.href; }; document.body.append(s); } };
+  if (panel) { document.addEventListener('click', e => { const a = e.target.closest('a[data-ask]'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); talk(a); } }); if (new URLSearchParams(location.search).has('giscus')) (window.Reader ? window.Reader.ready : Promise.resolve()).then(() => talk()); }
+  // the page about the site: keep all of it on this device, or only what was opened
+  const w = document.getElementById('bWhole'), says = document.getElementById('wholeSays');
+  if (w && 'serviceWorker' in navigator) {
+    let whole = false; const send = m => navigator.serviceWorker.ready.then(r => r.active.postMessage({ offline: m }));
+    navigator.serviceWorker.addEventListener('message', e => { const m = e.data && e.data.offline; if (!m) return; if (m.failed) { w.disabled = false; says.textContent = 'The download stopped. Check the connection and the free space, and try again: what has arrived is kept.'; return; } if (m.of) { w.disabled = true; says.textContent = `${Math.round(100 * m.done / m.of)}%`; return; }
+      whole = m.whole; w.hidden = false; w.disabled = false; w.textContent = whole ? 'Keep only what I open' : `Keep the whole site on this device (${m.size} MB)`; says.textContent = whole ? 'All pages are on this device. The PDFs of a section are added when you open it.' : ''; });
+    w.onclick = () => { w.disabled = true; says.textContent = whole ? 'Removing …' : 'Starting …'; send(whole ? 'less' : 'whole'); }; send('ask');
+  }
+})();

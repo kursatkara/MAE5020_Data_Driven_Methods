@@ -590,7 +590,7 @@
    "self-attention"
   ],
   "says": "A network whose layers weigh every part of the input against every other one.",
-  "at": "neural-operators#n-attention"
+  "at": "sequences-and-attention#n-learned"
  },
  {
   "term": "Number of modes",
@@ -1473,6 +1473,95 @@
   ],
   "says": "70 000 handwritten digits of 28 × 28 pixels, the classic test for networks that read pictures.",
   "at": "convolutional-networks#n-digits"
+ },
+ {
+  "term": "Recurrent network",
+  "also": [
+   "rnn",
+   "recurrent neural network"
+  ],
+  "says": "A network that reads a record step by step and keeps a state as its memory.",
+  "at": "sequences-and-attention#n-memory"
+ },
+ {
+  "term": "GRU",
+  "also": [
+   "lstm",
+   "gated recurrent unit",
+   "long short-term memory"
+  ],
+  "says": "A recurrent network with gates that decide what the memory keeps. An LSTM is similar and older.",
+  "at": "sequences-and-attention#n-gates"
+ },
+ {
+  "term": "Query, key and value",
+  "also": [
+   "query",
+   "keys and values",
+   "scaled dot-product attention",
+   "attention weights"
+  ],
+  "says": "The three parts of attention: compare the query with all keys, and take the mean of the values with these weights.",
+  "at": "sequences-and-attention#n-attention"
+ },
+ {
+  "term": "Attention head",
+  "also": [
+   "multi-head attention",
+   "heads"
+  ],
+  "says": "One of several small attentions side by side. Each can look for something else.",
+  "at": "sequences-and-attention#n-learned"
+ },
+ {
+  "term": "Positional encoding",
+  "also": [
+   "positions",
+   "position embedding"
+  ],
+  "says": "Numbers added to each step that tell its place. Without them attention does not know the order.",
+  "at": "sequences-and-attention#n-learned"
+ },
+ {
+  "term": "Causal mask",
+  "also": [
+   "mask",
+   "causal attention"
+  ],
+  "says": "Scores of later steps are set to minus infinity, so that a forecast does not look into the future.",
+  "at": "sequences-and-attention#n-learned"
+ },
+ {
+  "term": "Remaining useful life",
+  "also": [
+   "rul",
+   "remaining life",
+   "prognostics",
+   "predictive maintenance",
+   "time to failure"
+  ],
+  "says": "How many flights or hours a part has left before it fails.",
+  "at": "sequences-and-attention#n-windows"
+ },
+ {
+  "term": "C-MAPSS",
+  "also": [
+   "cmapss",
+   "turbofan degradation",
+   "fd001"
+  ],
+  "says": "Records of simulated turbofan engines until failure, by NASA. The common test for remaining life.",
+  "at": "sequences-and-attention#n-idea"
+ },
+ {
+  "term": "Pretrained time series model",
+  "also": [
+   "chronos",
+   "time series foundation model",
+   "foundation model"
+  ],
+  "says": "A transformer that was trained on many records and continues new ones without training.",
+  "at": "sequences-and-attention#n-pretrained"
  },
  {
   "term": "Hessian",

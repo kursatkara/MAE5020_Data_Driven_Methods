@@ -1,0 +1,64 @@
+{
+ "questions": [
+  {
+   "ask": "You cut 100 engine records into windows of 30 flights, one after each flight, and hold out every fifth window at random. How good is the test?",
+   "choices": [
+    {
+     "text": "Good. The test windows were not in the training.",
+     "reply": "Each of them has a neighbor in the training that shares 29 of its 30 flights. The section measures what this does."
+    },
+    {
+     "text": "It says much too good a result.",
+     "reply": "The model only has to recognize the engine. Look for the two rows of errors in the section.",
+     "right": true
+    },
+    {
+     "text": "Too hard, because the windows are out of order.",
+     "reply": "The order of the windows does not matter here. What do neighboring windows share?"
+    }
+   ]
+  },
+  {
+   "ask": "The transformer, a gated network and a random forest on two features per sensor all learn from 80 engines. Which has the smallest error over all test engines?",
+   "choices": [
+    {
+     "text": "The transformer.",
+     "reply": "It must learn from 80 engines what to look for. The forest is told."
+    },
+    {
+     "text": "The gated network.",
+     "reply": "Near the end of the life it is ahead, by little. And over all engines?"
+    },
+    {
+     "text": "The random forest.",
+     "reply": "Mean and slope hold most of what matters here. The section also says where this changes.",
+     "right": true
+    }
+   ]
+  },
+  {
+   "ask": "Attention without positions gets a record, and then the same record backward. What does the mean of its outputs say?",
+   "choices": [
+    {
+     "text": "The same for both.",
+     "reply": "Attention compares contents. The place is not one of them unless you add it.",
+     "right": true
+    },
+    {
+     "text": "The second is wrong, because time runs backward.",
+     "reply": "It would be, if attention knew the time. Which part of its formula has the place in it?"
+    },
+    {
+     "text": "Nothing, because it cannot read a record backward.",
+     "reply": "It takes any set of steps. That is the problem."
+    }
+   ]
+  }
+ ],
+ "try": [
+  "A plain mean of all old windows, about 81 flights for every engine. The query no longer matters.",
+  "Only a few windows count, often one. The estimate follows the scatter of single old engines, and the error on the test engines rises from about 14 to over 20 flights.",
+  "Five flights show the level of the wear, but its scatter hides the slope. An engine at the same level that gets worse fast looks like one that does not.",
+  "Narrow near the end, where all worn engines behave alike. Wide in the middle, where the wear has just begun. For new engines it is narrow again only because the life is cut off at 125."
+ ]
+}

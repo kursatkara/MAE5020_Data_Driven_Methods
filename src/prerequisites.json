@@ -122,5 +122,11 @@
   "the normal distribution": "bayesian-estimation#n-combine",
   "a system in state space": "state-space-and-stability#n-state",
   "one step of it": "state-space-and-stability#n-step"
+ },
+ "sequences-and-attention": {
+  "A trained network": "training-in-pytorch#n-workflow",
+  "softmax": "logistic-regression#n-softmax",
+  "principal components": "svd-and-pca",
+  "groups that must stay together": "least-squares#n-fair"
  }
 }

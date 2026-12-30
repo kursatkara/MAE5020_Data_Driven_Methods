@@ -423,12 +423,12 @@ print(c, A.T @ r)                               # the second must be zero</code>
     <p>An overfitted polynomial has large coefficients of both signs that nearly cancel at the points and not between them. <b>Ridge regression</b>, or Tikhonov regularization, adds a price for their size:</p>
     {{eq:ridge}}
     <p><b>The constant \(c_0\) has no price.</b> So \(\mathbf D\) is the identity matrix with a zero in its first place. With \(\mathbf I\) in its place, the fit is pulled toward zero as a whole, and the slope of Example 2 even grows, from 0.109 to 0.128 mV/N at \(\lambda=2\).</p>
-    <p>Coefficients that the data determine well hardly change. The result is biased toward zero, but its variance is smaller.</p>
-  </div><aside>The figure uses \(z\), which is \(c_l\) mapped to \(-1\dots1\).<br><br>Instead of \(\mathbf D\) you can subtract the mean from \(\boldsymbol y\) and from each column, and leave out the ones.<br><br><b>After week 4:</b> along the singular vectors of centered data, the ordinary solution is multiplied by \(\sigma_j^2/(\sigma_j^2+\lambda)\).</aside></div>
+    <p>Coefficients that the data determine well hardly change. The result is biased, but its variance is smaller.</p>
+  </div><aside>The figure uses \(z\), which is \(c_l\) mapped to \(-1\dots1\).<br><br>Or subtract the mean from \(\boldsymbol y\) and from each column, and leave out the ones.<br><br><b>After week 4:</b> along the singular vectors of centered data, the ordinary solution is multiplied by \(\sigma_j^2/(\sigma_j^2+\lambda)\).</aside></div>
   {{fig:ridge}}
   <div class="r"><div>
     <p>Without a penalty the leave-one-out error of degree 7 is {{v:l7}} counts, and without \(c_0\) the coefficients have the size \(\sqrt{c_1^2+\dots+c_7^2}={{v:rg.size0}}\). At \(\log_{10}\lambda={{v:rg.l}}\) the error falls to {{v:rg.loo}} counts and the size to {{v:rg.size}}. The parabola has {{v:l2}}.</p>
-    <p>So there are two ways to limit a model: few terms, or many terms with a price. For neural networks the second way is called weight decay. A penalty \(\lambda\sum|c_j|\) in place of the squares sets some coefficients exactly to zero and selects terms (LASSO).</p>
+    <p>So limit a model with few terms, or with a price on many. In neural networks this price is called weight decay. A penalty \(\lambda\sum|c_j|\) in place of the squares sets some coefficients exactly to zero and selects terms (LASSO).</p>
   </div><aside>The error at the chosen \(\lambda\) is slightly too optimistic, because the same points were used for the choice.</aside></div>
 </section>
 

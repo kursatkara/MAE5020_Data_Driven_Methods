@@ -23,7 +23,7 @@ const THUMBS = (() => {
     'oscillating-airfoil': 'wake', 'gust-encounter': 'gust', 'dynamic-stall': 'stall', 'sound-sources': 'sound', 'rotor-noise': 'spinx 4 200; wave 7,8 9,10 11,12',
     'atmospheric-entry': 'ride g0 2 0.08 0.86', 'capsule-shapes': 'swing g0 8 -9 7', 'capsule-swing': 'fly g0 2 30 360 105 0.55', 'ballistic-range': 'pop 3-10 0 2.4; draw 2 2.2 1.8',
     'airfoil-noise': 'draw 1-3 0 2.4; pop 4-40 0 2.4', 'match-the-model': 'flow 0-3 45',
-    'curve-fitting': 'pop 3,5,7,9,11,13,15,17,19,21 0 2; draw 1 2 1.6', 'which-directions-stay': 'draw 2,3 0 2.4; pulse 6', 'where-to-draw-the-line': 'draw 2,3 0 2.4; pulse 5', 'find-the-groups': 'pop 3-38 0 2.4; pop 39-41 2.4 0.4', 'find-the-broken-part': 'draw 1 0 1.6; draw 3 1.6 1.6', 'two-pendulums': 'draw 0,4 0 2.4', 'which-way-is-up': 'draw 1,2 0 2.6', 'read-my-handwriting': 'draw 1 0 2; pulse 4', 'the-way-down': 'draw 1,3 0 2.6', 'through-the-layers': 'draw 9,10,11 0 2.4; pop 12,13,14,15,16,17,18,19 0 2.4; pop 20,21,22,23,24,25,26,27 0 2.4; pop 28,29,30,31,32,33,34,35 0 2.4', 'pressure-modes': 'draw 5,6 0 2.4; grow 7-9 180', 'wake-modes': 'modes', 'dynamic-modes': 'wave 3,4 5,6 7,8; pop 11-21 0 1.8; draw 10 1.8 1.8',
+    'curve-fitting': 'pop 3,5,7,9,11,13,15,17,19,21 0 2; draw 1 2 1.6', 'which-directions-stay': 'draw 2,3 0 2.4; pulse 6', 'where-to-draw-the-line': 'draw 2,3 0 2.4; pulse 5', 'find-the-groups': 'pop 3-38 0 2.4; pop 39-41 2.4 0.4', 'find-the-broken-part': 'draw 1 0 1.6; draw 3 1.6 1.6', 'two-pendulums': 'draw 0,4 0 2.4', 'which-way-is-up': 'draw 1,2 0 2.6', 'read-my-handwriting': 'draw 1 0 2; pulse 4', 'how-many-flights-left': 'draw 6 0 1.8; draw 1-5 1.2 1.8; pop 7-11 2.8 0.4', 'the-way-down': 'draw 1,3 0 2.6', 'through-the-layers': 'draw 9,10,11 0 2.4; pop 12,13,14,15,16,17,18,19 0 2.4; pop 20,21,22,23,24,25,26,27 0 2.4; pop 28,29,30,31,32,33,34,35 0 2.4', 'pressure-modes': 'draw 5,6 0 2.4; grow 7-9 180', 'wake-modes': 'modes', 'dynamic-modes': 'wave 3,4 5,6 7,8; pop 11-21 0 1.8; draw 10 1.8 1.8',
     'few-sensors': 'wave 12-15; pop 28-29 1 0.3; pop 16-25 1.4 1.2', 'next-run': 'pop 2-5 0 1.2; slide 6-7 34 0', 'pitch-damping': 'pop 15-54 0 2.4; draw 14 2 2', 'find-the-law': 'ink 0 5', 'two-numbers': 'ride 1 0 0 1',
     'suction-boundary-layer': 'row 24 380 60 60; row 24 380 120 46; slide 14-39 0 4', 'jet-flap': 'tube 0-7 45; flow 8 90', 'wake-control': 'draw 2 0 3; draw 3 1.2 1.8', 'how-long-to-average': 'draw 2-6 0 4',
     'what-the-grid-sees': 'draw 2,3 0 3', 'two-neurons': 'pop 4-20 0 2; draw 3 1.8 2', 'fool-the-surrogate': 'pop 5-26 0 2; draw 2-4 1.8 2', 'place-the-points': 'pop 3-15 0 2; draw 1 1.8 2', 'inside-the-wall-model': 'wall',
@@ -119,11 +119,13 @@ const THUMBS = (() => {
   let moving = !calm.matches; try { const m = localStorage.getItem('mae5020-motion'); if (m) moving = m === 'on'; } catch (e) { /* none */ }
 
   /* ---------- the week of today. A week begins on Monday, and its row holds until the next one begins ---------- */
+  // from Friday, 5 PM, when the homework is in, the card shows the next week
+  const day = x => [x.getFullYear(), x.getMonth() + 1, x.getDate()].map(q => String(q).padStart(2, '0')).join('-'), at = new Date(), wd = (at.getDay() + 6) % 7, over = wd > 4 || (wd === 4 && at.getHours() >= 17);
   const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'), last = document.querySelector('.weeks').dataset.last;
-  const row = today <= last && rows.filter(r => r.dataset.from <= today).pop();
+  if (over) d.setDate(d.getDate() + 7 - wd); const till = day(d) <= last ? day(d) : today, row = today <= last && rows.filter(r => r.dataset.from <= till).pop(), next = row && till !== today && row.dataset.from > today;
   if (row) {
     row.classList.add('here'); row.setAttribute('aria-current', 'date'); const n = row.dataset.week;
-    $('nowWhen').textContent = n === '0' ? 'This week' : `This week · Week ${n}`; $('nowName').textContent = row.querySelector('.wt b').textContent; $('nowText').textContent = (row.querySelector('.wt .ab') || { textContent: 'No class.' }).textContent;
+    $('nowWhen').textContent = `${next ? 'Next week' : 'This week'}${n === '0' ? '' : ` · Week ${n}`}`; $('nowName').textContent = row.querySelector('.wt b').textContent; $('nowText').textContent = (row.querySelector('.wt .ab') || { textContent: 'No class.' }).textContent;
     $('nowMore').replaceChildren(...[...row.querySelectorAll('.wt .meet, .wt .task:not([data-long]), .wt .due')].map(e => e.cloneNode(true))); $('nowMore').querySelectorAll('[data-day]').forEach(e => { if (e.dataset.day === today) e.classList.add('today'); });
     $('nowActs').replaceChildren(...[...row.querySelectorAll('.on a.sec')].map(a => { const b = a.cloneNode(true); b.className = 'btn go'; return b; }), Object.assign(document.createElement('a'), { className: 'btn', href: '#' + row.id, textContent: 'See the schedule' }));
   }

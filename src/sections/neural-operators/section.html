@@ -203,7 +203,7 @@
 <section class="page" id="n-attention" data-title="Attention and transformers">
   <h2>Attention and transformers</h2>
   <div class="r"><div>
-    <p>A car or an aircraft has no periodic length and no even grid. Many current networks for such shapes are <b>transformers</b>. Their main part is <b>attention</b>. Every point \(i\) asks all points \(j\), and takes a weighted mean of what they hold:</p>
+    <p>A car or an aircraft has no periodic length and no even grid. Many current networks for such shapes are <b>transformers</b>. Their main part is <a class="inl" href="sequences-and-attention.html#n-attention"><b>attention</b></a>. Every point \(i\) asks all points \(j\), and takes a weighted mean of what they hold:</p>
     {{eq:attention}}
     <p>The query \(\boldsymbol q_i\), the key \(\boldsymbol k_j\) and the value \(\boldsymbol v_j\) are learned linear functions of the data at the points. Compare this with a Fourier layer: both are sums over all points. There the weights depend only on the <b>shift</b> from one point to the other, its distance and its direction. Here they <b>depend on the data</b>, and the points can lie anywhere.</p>
     <h3>The price</h3>

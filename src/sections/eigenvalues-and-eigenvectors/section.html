@@ -316,7 +316,7 @@ print(lam, np.allclose(Q.T @ Q, np.eye(2)))</pre>
   <p class="eyebrow">Extension</p>
   <h2>Stable, and still growing first</h2>
   <div class="r"><div>
-    <p>Eigenvalues tell what happens in the end. They do not always tell what happens on the way. A small model of a shear flow shows it. A weak upward motion \(v\) lifts slow fluid from the wall and so feeds a streak \(u\), while viscosity damps both:</p>
+    <p>Eigenvalues tell what happens in the end, not always what happens on the way. In a small model of a shear flow, a weak upward motion \(v\) lifts slow fluid from the wall and so feeds a streak \(u\), while viscosity damps both:</p>
     {{eq:lift}}
     <p>The matrix is \(\begin{pmatrix}-1/Re&amp;1\\0&amp;-2/Re\end{pmatrix}\). Its eigenvalues are \(-1/Re\) and \(-2/Re\), both negative. Start with \(u=0\) and \(v=1\). The solution is</p>
     <div class="eq">\[ u=Re\left(e^{-t/Re}-e^{-2t/Re}\right),\qquad v=e^{-2t/Re} \]</div>
@@ -324,10 +324,10 @@ print(lam, np.allclose(Q.T @ Q, np.eye(2)))</pre>
   </div><aside>The model follows Trefethen et al. (1993). The energy grows like \(Re^2\). Pipe and channel flows can become turbulent in this way.</aside></div>
   {{fig:lift}}
   <div class="r"><div>
-    <p><b>The reason is the angle.</b> The two eigenvectors are only {{v:l.a}}° apart. The start is a difference of two long and nearly equal vectors. One of them fades faster, and what is left is long. With perpendicular eigenvectors the size can only fall.</p>
-    <p>The same angle makes eigenvalues <b>sensitive</b>. If the entries of a symmetric matrix are wrong by a matrix of the norm \(\varepsilon\), no eigenvalue moves by more than \(\varepsilon\). If the eigenvectors are nearly parallel, it can be much more: up to \(\kappa(\mathbf V)\,\varepsilon\), with the condition number \(\kappa(\mathbf V)={{v:l.k}}\) here.</p>
-    <p><b>So report more than eigenvalues</b> when a matrix is not symmetric: \(\kappa(\mathbf V)\), or the largest growth \(\max_t\lVert e^{\mathbf At}\rVert\). <b>First scale the state</b> so that all entries have one unit. The eigenvalues do not depend on it, but the angle, \(\kappa\) and the growth do.</p>
-  </div><aside>For the Boeing 747, \(\kappa(\mathbf V)\) is 283 in the units of the table and 2.3 if \(q\) and \(\theta\) are multiplied by the flight speed.<br><br>The limits are the theorems of Weyl and of Bauer and Fike.<br><br>A matrix with perpendicular eigenvectors, real or complex, is called <b>normal</b>. Symmetric matrices and turns are normal.</aside></div>
+    <p><b>The reason is the angle.</b> The two eigenvectors are only {{v:l.a}}° apart. The start is a difference of two long, nearly equal vectors. One fades faster, and a long one is left. With perpendicular eigenvectors the size can only fall.</p>
+    <p>The same angle makes eigenvalues <b>sensitive</b>. If a symmetric matrix changes by a matrix of the norm \(\varepsilon\), no eigenvalue moves by more than \(\varepsilon\). With nearly parallel eigenvectors it can be up to \(\kappa(\mathbf V)\,\varepsilon\), with the condition number \(\kappa(\mathbf V)={{v:l.k}}\) here.</p>
+    <p><b>So report more than eigenvalues</b>: \(\kappa(\mathbf V)\) or the growth \(\max_t\lVert e^{\mathbf At}\rVert\). <b>First scale the state</b> so that all entries have one unit. The eigenvalues do not depend on it, but the angle, \(\kappa\) and the growth do.</p>
+  </div><aside>For the Boeing 747, \(\kappa(\mathbf V)\) is 283 in the units of the table, and 2.3 with \(q\) and \(\theta\) times the flight speed.<br><br>Limits: Weyl; Bauer and Fike.<br><br>A matrix with perpendicular eigenvectors, real or complex, is called <b>normal</b>. Symmetric matrices and turns are normal.</aside></div>
 </section>
 
 <section class="slide" id="s-transient" data-title="Extension: stable, and still growing first">
