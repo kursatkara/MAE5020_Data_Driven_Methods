@@ -213,6 +213,28 @@
   {
    "n": 4,
    "group": "Learning from data",
+   "title": "Classification",
+   "short": "Classification",
+   "picture": "where-to-draw-the-line",
+   "summary": "Answers of yes or no, their probabilities, and the errors that cost the most.",
+   "sections": [
+    {
+     "slug": "logistic-regression",
+     "title": "Logistic Regression and Measures of Error",
+     "summary": "The probability of a yes from data, what the flights before Challenger show, and why the threshold of an alarm comes from its costs.",
+     "description": "Logistic regression for engineering decisions: odds, cross-entropy, the O-ring data of the Space Shuttle, extrapolation with a band, confusion matrix, precision and recall, ROC curves, thresholds from costs, rare faults, softmax and calibration. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "where-to-draw-the-line",
+     "notebook": "notebooks/logistic-regression.ipynb",
+     "scripts": [
+      "numerics.js",
+      "logit.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "group": "Learning from data",
    "title": "Models with uncertainty",
    "short": "Uncertainty",
    "picture": "next-run",
@@ -251,7 +273,7 @@
    ]
   },
   {
-   "n": 5,
+   "n": 6,
    "group": "Dynamics and time",
    "title": "Modes",
    "short": "Modes",
@@ -285,7 +307,7 @@
    ]
   },
   {
-   "n": 6,
+   "n": 7,
    "group": "Dynamics and time",
    "title": "Equations from data",
    "short": "Equations",
@@ -308,7 +330,7 @@
    ]
   },
   {
-   "n": 7,
+   "n": 8,
    "group": "Neural networks",
    "title": "Networks and compression",
    "short": "Networks",
@@ -342,6 +364,20 @@
      ]
     },
     {
+     "slug": "training-in-pytorch",
+     "title": "Training Networks in PyTorch",
+     "summary": "What each line of a training program does, how many units to take, where the weights start, when to stop, and how to find a fault that gives no message.",
+     "description": "Training neural networks in PyTorch: automatic differentiation by hand, the five lines of a step, overfitting on a noisy parabola, early stopping, the start of the weights, weight decay and dropout, a complete program for airfoil noise, and a program with six faults. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "through-the-layers",
+     "notebook": "notebooks/training-in-pytorch.ipynb",
+     "scripts": [
+      "numerics.js",
+      "mlp.js",
+      "signal.js",
+      "train.js"
+     ]
+    },
+    {
      "slug": "autoencoders",
      "title": "Autoencoders",
      "summary": "A flow in a few numbers with a nonlinear map: linear autoencoders and POD, training and testing, and a wake from two numbers.",
@@ -358,7 +394,7 @@
    ]
   },
   {
-   "n": 8,
+   "n": 9,
    "group": "Neural networks",
    "title": "Networks and physics",
    "short": "Physics",
@@ -394,7 +430,7 @@
    ]
   },
   {
-   "n": 9,
+   "n": 10,
    "group": "Applications",
    "title": "Design and digital twins",
    "short": "Design",
@@ -429,7 +465,7 @@
    ]
   },
   {
-   "n": 10,
+   "n": 11,
    "group": "Applications",
    "title": "Sensing and simulation",
    "short": "Simulation",
@@ -536,6 +572,15 @@
     "numerics.js",
     "ladson.js"
    ]
+  },
+  {
+   "slug": "where-to-draw-the-line",
+   "title": "Where to Draw the Line",
+   "summary": "Set the threshold of an alarm for rare faults. See what it finds, what it misses, and what it costs.",
+   "description": "Interactive classification with a threshold: move it between healthy and faulty readings, change how rare faults are and what a miss costs, and see the confusion matrix, precision, recall, ROC curve and cost.",
+   "image_alt": "Two overlapping bell curves of readings with a threshold, the four counts of an alarm, and the ROC and precision-recall curves",
+   "section": "logistic-regression",
+   "scripts": []
   },
   {
    "slug": "which-directions-stay",
@@ -669,6 +714,18 @@
     "numerics.js",
     "mlp.js",
     "ladson.js"
+   ]
+  },
+  {
+   "slug": "through-the-layers",
+   "title": "Through the Layers",
+   "summary": "Send a signal through up to 30 layers before the first training step, and find weights that neither lose it nor let it explode.",
+   "description": "Interactive start of a deep network: choose the activation, the size of the random weights, the number of layers and units, and see how the values and the gradient grow or vanish.",
+   "image_alt": "The size of the values and of the gradient in each of ten layers on a logarithmic scale, and the distribution of the values in the last layer",
+   "section": "training-in-pytorch",
+   "scripts": [
+    "numerics.js",
+    "signal.js"
    ]
   },
   {

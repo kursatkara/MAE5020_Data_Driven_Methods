@@ -456,12 +456,12 @@
  {
   "term": "Training loop",
   "also": [
-   "dropout",
-   "weight decay",
-   "training routine"
+   "training routine",
+   "patience",
+   "tuning data"
   ],
   "says": "How networks are trained in practice: mini-batches, Adam, tuning data and early stopping.",
-  "at": "neural-networks#n-routine"
+  "at": "training-in-pytorch#n-routine"
  },
  {
   "term": "PyTorch",
@@ -469,11 +469,10 @@
    "torch",
    "tensorflow",
    "keras",
-   "autograd",
    "deep learning"
   ],
   "says": "The library for networks in this course. A complete training program is on this page.",
-  "at": "neural-networks#n-workflow"
+  "at": "training-in-pytorch#n-workflow"
  },
  {
   "term": "Activation function",
@@ -846,5 +845,170 @@
   ],
   "says": "Look for the lowest place along the direction of a step before the next step.",
   "at": "gradient-descent#n-step"
+ },
+ {
+  "term": "Automatic differentiation",
+  "also": [
+   "autograd",
+   "backward",
+   "zero_grad",
+   "computational graph"
+  ],
+  "says": "The program records each operation and applies the chain rule from the end. The result is exact, not a difference.",
+  "at": "training-in-pytorch#n-lines"
+ },
+ {
+  "term": "Weight decay",
+  "also": [
+   "decoupled weight decay",
+   "adamw",
+   "price on the weights"
+  ],
+  "says": "A price on large weights of a network. Each step first makes them a little smaller, as in ridge regression.",
+  "at": "training-in-pytorch#n-price"
+ },
+ {
+  "term": "Dropout",
+  "also": [
+   "drop out"
+  ],
+  "says": "In each training step some units are switched off at random. For predictions all are on, so call net.eval().",
+  "at": "training-in-pytorch#n-price"
+ },
+ {
+  "term": "Start of the weights",
+  "also": [
+   "initialization",
+   "initialisation",
+   "xavier",
+   "glorot",
+   "kaiming",
+   "he initialization",
+   "vanishing gradient",
+   "exploding gradient",
+   "gain of a layer"
+  ],
+  "says": "Random weights with a size that keeps the signal and the gradient alive through all layers.",
+  "at": "training-in-pytorch#n-start"
+ },
+ {
+  "term": "Residual network",
+  "also": [
+   "resnet",
+   "skip connection",
+   "residual connection",
+   "layer normalization",
+   "batch normalization"
+  ],
+  "says": "A network whose layers add their result to their input. The gradient then has a direct way back.",
+  "at": "training-in-pytorch#n-deep"
+ },
+ {
+  "term": "Reproducible training",
+  "also": [
+   "random seed",
+   "manual_seed",
+   "save a model",
+   "state_dict",
+   "gpu or cpu"
+  ],
+  "says": "Fix the seeds, save the scales with the weights, and report several seeds, not the best one.",
+  "at": "training-in-pytorch#n-again"
+ },
+ {
+  "term": "Logistic regression",
+  "also": [
+   "classification",
+   "classifier",
+   "sigmoid",
+   "logit",
+   "log odds",
+   "odds"
+  ],
+  "says": "A line for the logarithm of the odds. It gives the probability of a yes.",
+  "at": "logistic-regression#n-odds"
+ },
+ {
+  "term": "Cross-entropy",
+  "also": [
+   "cross entropy",
+   "log loss",
+   "bce",
+   "bcewithlogitsloss"
+  ],
+  "says": "The loss for probabilities: minus the logarithm of the probability that the model gave to what happened.",
+  "at": "logistic-regression#n-loss"
+ },
+ {
+  "term": "Confusion matrix",
+  "also": [
+   "accuracy",
+   "recall",
+   "precision",
+   "f1 score",
+   "sensitivity",
+   "false alarm",
+   "false positive",
+   "false negative",
+   "true positive"
+  ],
+  "says": "The four counts of right and wrong alarms. Accuracy, recall and precision follow from them.",
+  "at": "logistic-regression#n-measures"
+ },
+ {
+  "term": "Threshold of an alarm",
+  "also": [
+   "decision threshold",
+   "cost of an error",
+   "imbalanced classes",
+   "rare events"
+  ],
+  "says": "The probability above which an alarm rings. It follows from the costs of the two errors and is rarely 0.5.",
+  "at": "logistic-regression#n-threshold"
+ },
+ {
+  "term": "ROC curve",
+  "also": [
+   "roc",
+   "auc",
+   "receiver operating characteristic",
+   "precision recall curve",
+   "area under the curve"
+  ],
+  "says": "Faults found against false alarms for all thresholds. The area below it is the chance that a fault gets the higher value.",
+  "at": "logistic-regression#n-curves"
+ },
+ {
+  "term": "Softmax",
+  "also": [
+   "multiclass classification",
+   "more than two classes",
+   "multinomial"
+  ],
+  "says": "Turns one number for each class into probabilities that add up to 1.",
+  "at": "logistic-regression#n-softmax"
+ },
+ {
+  "term": "Calibration of probabilities",
+  "also": [
+   "calibrated",
+   "reliability diagram",
+   "platt scaling",
+   "class weight"
+  ],
+  "says": "Of all cases with a predicted 20%, one in five should happen. Balanced training classes destroy this.",
+  "at": "logistic-regression#n-calibration"
+ },
+ {
+  "term": "Selection on the outcome",
+  "also": [
+   "selection bias",
+   "survivorship bias",
+   "survivor bias",
+   "challenger",
+   "o-ring"
+  ],
+  "says": "Looking only at the cases that failed. The cases without a failure are needed to see a cause.",
+  "at": "logistic-regression#n-cold"
  }
 ]

@@ -1,0 +1,14 @@
+{
+ "logit": "\\ln\\frac{p}{1-p}=z,\\qquad z=b+\\boldsymbol w^{\\mathsf T}\\boldsymbol x",
+ "sigma": "p=\\frac{1}{1+e^{-z}}",
+ "ce": "J=-\\frac1m\\sum_{i=1}^{m}\\Big[\\,y_i\\ln p_i+(1-y_i)\\ln(1-p_i)\\,\\Big]",
+ "grad": "\\nabla J=\\frac1m\\,\\mathbf X^{\\mathsf T}(\\boldsymbol p-\\boldsymbol y)",
+ "hess": "\\mathbf H=\\frac1m\\,\\mathbf X^{\\mathsf T}\\mathbf S\\,\\mathbf X,\\qquad S_{ii}=p_i\\,(1-p_i)",
+ "threshold": "p\\,C_\\text{miss}\\gt(1-p)\\,C_\\text{false}\\quad\\Leftrightarrow\\quad p\\gt t,\\qquad t=\\frac{C_\\text{false}}{C_\\text{false}+C_\\text{miss}}",
+ "softmax": "p_k=\\frac{e^{z_k}}{\\sum_{j=1}^{K}e^{z_j}}",
+ "multi": "J=-\\ln p_c,\\qquad\\frac{\\partial J}{\\partial z_k}=p_k-y_k",
+ "prior": "z_\\text{true}=z-\\ln\\frac{\\pi_\\text{train}}{1-\\pi_\\text{train}}+\\ln\\frac{\\pi_\\text{true}}{1-\\pi_\\text{true}}",
+ "one": "-y\\ln p-(1-y)\\ln(1-p)",
+ "gradshort": "\\nabla J=\\tfrac1m\\,\\mathbf X^{\\mathsf T}(\\boldsymbol p-\\boldsymbol y)",
+ "tshort": "t=\\frac{C_\\text{false}}{C_\\text{false}+C_\\text{miss}}"
+}

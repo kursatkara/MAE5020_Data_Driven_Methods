@@ -1,0 +1,403 @@
+<!-- One source for the notes and the slides. Class 13 of the course (Wednesday, February 24, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Classification</p>
+    <h1>Logistic Regression and Measures of Error</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Least squares, gradient descent, and the idea of a probability.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>fit the probability of a yes, explain why accuracy misleads for rare faults, and set the threshold of an alarm from its costs.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Is this bearing damaged? Will this test cell flutter? Many questions of an engineer have the answer yes or no. The data then hold only ones and zeros, and we want a <b>probability</b> for a new case.</p>
+    <p>On January 28, 1986, the Space Shuttle Challenger was lost with its crew of seven, because a joint of a solid rocket booster did not seal in the cold. The boosters of 23 earlier flights had been recovered and inspected. The dots show whether an O-ring in their joints had been damaged by hot gas.</p>
+  </div><aside>1 = erosion or gas behind an O-ring of a field joint, 0 = none. “Distress” is this damage. It did not yet mean the loss of a vehicle.<br><br>65 °F is 18 °C, and 31 °F is −1 °C.</aside></div>
+  {{fig:flights}}
+  <div class="r"><div>
+    <p>A straight line gives {{v:l.31}} at 31 °F and {{v:l.81}} at 81 °F. These are not probabilities. We need a curve that stays between 0 and 1. <b>Logistic regression</b> bends the line so that it does.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Logistic regression">
+  <p class="eyebrow">MAE 5020, class 13</p>
+  <h2>Logistic Regression and Measures of Error</h2>
+  <p class="big">The answer is yes or no. What do we fit?</p>
+  {{fig:flights}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== odds ===================================================== -->
+<section class="page" id="n-odds" data-title="Probability and odds">
+  <h2>Probability and odds</h2>
+  <div class="r"><div>
+    <p>A probability \(p\) has two walls, 0 and 1. The <b>odds</b> \(p/(1-p)\) have only one, 0. Their logarithm has none. So we set the logarithm of the odds equal to a line:</p>
+    {{eq:logit}}
+    <p>Solved for \(p\), this is the <b>logistic function</b> or sigmoid:</p>
+    {{eq:sigma}}
+  </div><aside>Odds of 3 to 1 mean three times yes for one no, so \(p=3/4\).<br><br>A line in \(\boldsymbol x\) is again meant in the wide sense: the columns may hold squares, products or logarithms.</aside></div>
+  {{fig:sigmoid}}
+  <h3>Example 1: read the coefficients</h3>
+  <div class="r"><div>
+    <p class="problem">The fit to the 23 flights gives \(b={{v:o.b}}\) and \(w={{v:o.w}}\) per °F. Find the probability at 53 °F and at 70 °F, the temperature where \(p=0.5\), and the effect of 10 °F.</p>
+    <div class="eq">\[ \begin{aligned}T=53:&\ z=15.04-0.2322\cdot53={{v:o.z53}},&&p=\frac{1}{1+e^{-2.74}}=\mathbf{ {{v:o.p53}} }\\ T=70:&\ z={{v:o.z70}},&&p=\mathbf{ {{v:o.p70}} }\end{aligned} \]</div>
+    <p>\(p=0.5\) where \(z=0\), at \(15.04/0.2322=\mathbf{ {{v:o.half}} }\) °F. If it is 10 °F colder, the odds are multiplied by \(e^{2.32}=\mathbf{ {{v:o.ten}} }\), wherever you start.</p>
+  </div><aside>A coefficient is a change of the <b>log odds</b>, not of the probability. The probability changes fastest in the middle, by at most \(w/4\) per unit: here 0.06 per °F.</aside></div>
+</section>
+
+<section class="slide" id="s-odds" data-title="Probability and odds">
+  <h2>From a line to a probability</h2>
+  {{eq:sigma}}
+  {{fig:sigmoid}}
+</section>
+
+<section class="slide" id="s-example1" data-title="Example 1">
+  <h2>Example 1: read the coefficients</h2>
+  <p class="problem">\(z=15.04-0.2322\,T\), \(T\) in °F. Find \(p\) at 53 °F and at 70 °F, the temperature where \(p=0.5\), and what 10 °F do to the odds.</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<!-- ===================================================== the loss ===================================================== -->
+<section class="page" id="n-loss" data-title="What is a good fit?">
+  <h2>What is a good fit?</h2>
+  <div class="r"><div>
+    <p>A good model gives a high probability to what really happened. For one flight this is \(p\) if the answer was yes, and \(1-p\) if it was no. For independent flights we multiply. The logarithm turns the product into a sum, and the minus sign turns the search for the largest value into a search for the smallest:</p>
+    {{eq:ce}}
+    <p>This is the <b>cross-entropy</b>, also called log loss. A flight with \(y=1\) pays \(-\ln p\): nothing if \(p=1\), and more and more if the model was sure of the opposite.</p>
+  </div><aside>\(y_i\) is 1 or 0, \(p_i\) the predicted probability, \(m\) the number of cases. This is the <b>maximum likelihood</b>. With normal errors the same idea gives least squares.</aside></div>
+  <h3>Example 2: the loss of three flights</h3>
+  <div class="r"><div>
+    <p class="problem">Flights at 53 °F (yes), 70 °F (yes) and 75 °F (no) have the probabilities {{v:o.p53}}, {{v:o.p70}} and {{v:o.p75}}. Find the mean loss.</p>
+    <div class="eq">\[ \begin{aligned}J&=\tfrac13\left(-\ln0.94-\ln0.23-\ln0.914\right)\\&=\tfrac13\,({{v:s.a}}+{{v:s.b}}+{{v:s.c}})=\mathbf{ {{v:s.J}} }\end{aligned} \]</div>
+    <p>One surprise, the flight at 70 °F, makes 90% of the loss.</p>
+  </div><aside>All 23 flights: \(J={{v:o.J}}\). The model that always says 7/23 has {{v:o.J0}}. A coin has \(\ln2=0.693\). Compare with such numbers, because a loss alone says little.</aside></div>
+  {{fig:losses}}
+</section>
+
+<section class="slide" id="s-loss" data-title="The loss">
+  <h2>What is a good fit?</h2>
+  {{eq:ce}}
+  {{fig:losses}}
+</section>
+
+<section class="page" id="n-gradient" data-title="The gradient, and one valley">
+  <h2>The gradient, and one valley</h2>
+  <div class="r"><div>
+    <p>The logistic function has a simple derivative, \(p'=p\,(1-p)\). For one case with \(y=1\) the chain rule gives</p>
+    <div class="eq">\[ \frac{d}{dz}\left(-\ln p\right)=-\frac{1}{p}\,p\,(1-p)=p-1. \]</div>
+    <p>With \(y=0\) it is \(p\). Both are the same formula, \(p-y\), and so</p>
+    {{eq:grad}}
+    <p><b>This is the gradient of least squares.</b> Only the prediction is another one. There is no formula for the minimum, since \(p\) depends on the unknowns in a curved way. We go downhill.</p>
+    <p>The second derivatives are</p>
+    {{eq:hess}}
+    <p>All weights \(p_i(1-p_i)\) are positive, so the surface curves upward in every direction. There is <b>one valley</b>. The start does not matter. With so few unknowns, Newton’s method is best: it solves a weighted least-squares problem in each step and needs {{v:o.steps}} steps for the 23 flights.</p>
+  </div><aside>\(\mathbf X\) has a column of ones for \(b\). \(\boldsymbol\beta\) holds \(b\) and all \(w\). \(\mathbf S\) is diagonal.<br><br>With the squared error the factor \(p(1-p)\) stays in the gradient. Where the model is surely wrong it is nearly zero, and the training stands still. The figure on the page before shows it.</aside></div>
+  <div class="key"><b>A case without a minimum.</b> If a line separates all yes from all no, the loss falls forever and \(\boldsymbol w\) grows without limit. A small price on \(\boldsymbol w\) cures this. It happens often with few rows and many columns.</div>
+  <div class="lines"><span>Check \(p'=p\,(1-p)\)</span></div>
+</section>
+
+<section class="slide" id="s-gradient" data-title="The gradient">
+  <h2>The gradient looks familiar</h2>
+  {{eq:grad}}
+  <div class="space"><span>Show it for one case with y = 1</span></div>
+</section>
+
+<!-- ===================================================== Challenger ===================================================== -->
+<section class="page" id="n-cold" data-title="What was left out">
+  <h2>What was left out</h2>
+  <div class="r"><div>
+    <p>The evening before the launch, engineers warned about the cold. In the discussion the flights <b>with</b> distress were compared with each other. They had happened between 53 and 75 °F, and no trend was visible:</p>
+  </div><aside>From chapter VI of the report of the Rogers Commission. It shows both pictures. The commission counts 24 flights. The boosters of one, at 80 °F, sank and could not be inspected. We leave it out.</aside></div>
+  {{fig:seven}}
+  <div class="r"><div>
+    <p>The flights without a problem were left out as if they said nothing. They say the most: <b>all four flights below 65 °F had distress, and only 3 of the 19 above.</b> With them the influence of the temperature is easy to see. Without them nobody could have found it.</p>
+    <p>This mistake has a name, <b>selection on the outcome</b>. Whoever collects only the failures learns what failures have in common, but not what causes them. The same happens with maintenance records that are written only when something breaks, and with papers that report only the cases that worked.</p>
+  </div></div>
+  <div class="lines"><span>Which cases are missing in my own data?</span></div>
+</section>
+
+<section class="page" id="n-band" data-title="A prediction at 31 °F">
+  <h2>A prediction at 31 °F</h2>
+  <div class="r"><div>
+    <p>What does the model say about 31 °F? The curve gives {{v:o.p31}}, nearly certain. But the coldest flight was at 53 °F. The band that belongs to the fit is more honest:</p>
+  </div></div>
+  {{fig:band}}
+  <div class="r"><div>
+    <p>At 31 °F the band goes from {{v:o.lo31}} to 1. So the data do not prove a certain damage. They say that it was at least as likely as not, in a place where nobody had any experience. For a launch this is a reason to stop.</p>
+    <p>Two lessons for your own work: draw the band and not only the curve, and mark where the data end. A number with four digits outside the data is not knowledge.</p>
+  </div><aside>The band is \(z\pm1.96\,s\), sent through the logistic function. \(s\) follows from the inverse of the second derivatives. Even this band believes that the line continues to 31 °F. A detailed study from 1989, listed at the end, also uses the number of damaged rings and the pressure of the leak test.</aside></div>
+  <div class="lines"><span>Where do my own data end?</span></div>
+</section>
+
+<section class="slide" id="s-seven" data-title="What was left out">
+  <h2>What was left out</h2>
+  {{fig:seven}}
+  <p class="ask">Which dots carry the information?</p>
+</section>
+
+<section class="slide" id="s-cold" data-title="A prediction at 31 °F">
+  <h2>Outside the data</h2>
+  {{fig:band}}
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Find the curve with the smallest loss by hand. Which two numbers do you get?</li>
+      <li>Make the curve as steep as possible. Which flights cost the most now, and why?</li>
+      <li>Set the steepness to 0. What does the model say, and what is its loss?</li>
+      <li>Without the warm flights with distress, at 70 and 75 °F, how steep would the best curve be?</li>
+    </ol>
+  </div><aside>The red lines are the distance from the flight to the curve. Their width is the share of the loss.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-live" data-title="Live: find the curve">
+  <h2>Find the best curve by hand</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== decisions ===================================================== -->
+<section class="page" id="n-gear" data-title="From a probability to an alarm">
+  <h2>From a probability to an alarm</h2>
+  <div class="r"><div>
+    <p>A maintenance crew does not want a probability. It wants to know whether to open the gearbox. Our example is a gearbox with two sensors. In 3% of the hours it runs with a fault. <b>These data are made up,</b> so that we know the truth. The model was fitted to 2000 hours and is tested with 4000 others.</p>
+  </div><aside>The limit \(z=0\) is a straight line in the plane of the two sensors. Another threshold moves it without turning it.</aside></div>
+  {{fig:gear}}
+  <div class="r"><div>
+    <p>An alarm at \(p\ge0.5\) finds only {{v:g.TP}} of 120 faults. The model is not poor. In most places a healthy hour is simply more likely, because there are 32 of them for each hour with a fault. With the threshold 0.02 it finds {{v:g.TPl}}, and pays with {{v:g.FPl}} false alarms. <b>The model gives the probability. The threshold is a decision, and it is yours.</b></p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-gear" data-title="Where to raise the alarm?">
+  <h2>Same model, two thresholds</h2>
+  {{fig:gear}}
+</section>
+
+<section class="page" id="n-measures" data-title="Count the errors">
+  <h2>Count the errors</h2>
+  <div class="r"><div>
+    <p>There are two ways to be right and two ways to be wrong. The table of the four counts is the <b>confusion matrix</b>. For 4000 hours and the threshold 0.5:</p>
+    <table class="words"><thead><tr><th scope="col"></th><th scope="col">Alarm</th><th scope="col">No alarm</th><th scope="col">Sum</th></tr></thead><tbody>
+      <tr><th scope="row">Fault</th><td>{{v:g.TP}} found, TP</td><td>{{v:g.FN}} missed, FN</td><td>120</td></tr>
+      <tr><th scope="row">Healthy</th><td>{{v:g.FP}} false alarms, FP</td><td>{{v:g.TN}} quiet, TN</td><td>3880</td></tr></tbody></table>
+  </div><aside>TP: true positive, FN: false negative, FP: false positive, TN: true negative. “Positive” means that the alarm rings.</aside></div>
+  <h3>Example 3: four measures from four counts</h3>
+  <table class="words"><thead><tr><th scope="col">Measure</th><th scope="col">Question</th><th scope="col">Formula</th><th scope="col">0.5</th><th scope="col">0.02</th></tr></thead><tbody>
+    <tr><th scope="row">Accuracy</th><td>How often is it right?</td><td>\((TP+TN)/m\)</td><td>{{v:g.acc}}%</td><td>{{v:g.accl}}%</td></tr>
+    <tr><th scope="row">Recall</th><td>Which share of the faults is found?</td><td>\(TP/(TP+FN)\)</td><td>{{v:g.rec}}%</td><td>{{v:g.recl}}%</td></tr>
+    <tr><th scope="row">Precision</th><td>Which share of the alarms is true?</td><td>\(TP/(TP+FP)\)</td><td>{{v:g.pre}}%</td><td>{{v:g.prel}}%</td></tr>
+    <tr><th scope="row">False alarm rate</th><td>Which share of the healthy hours is disturbed?</td><td>\(FP/(FP+TN)\)</td><td>{{v:g.fpr}}%</td><td>{{v:g.fprl}}%</td></tr></tbody></table>
+  <div class="r"><div>
+    <p><b>The accuracy misleads.</b> A device that never rings is right in 97.0% of the hours. The model with the threshold 0.5 has {{v:g.acc}}%, and it misses two faults out of three. The version that finds most faults has the lowest accuracy of all.</p>
+    <p>So never report the accuracy alone. Give the four counts. Everyone can calculate the rest from them.</p>
+  </div><aside>\(F_1=\dfrac{2\,TP}{2\,TP+FP+FN}\) puts precision and recall into one number: {{v:g.f1}} and {{v:g.f1l}} here. It treats both kinds of error alike. In your problem they rarely are.</aside></div>
+  <div class="lines"><span>The two kinds of error in my project, and which is worse</span></div>
+</section>
+
+<section class="slide" id="s-measures" data-title="Count the errors">
+  <h2>Four counts</h2>
+  <table class="words"><thead><tr><th scope="col">Threshold 0.5</th><th scope="col">Alarm</th><th scope="col">No alarm</th></tr></thead><tbody>
+    <tr><th scope="row">Fault</th><td>{{v:g.TP}}</td><td>{{v:g.FN}}</td></tr>
+    <tr><th scope="row">Healthy</th><td>{{v:g.FP}}</td><td>{{v:g.TN}}</td></tr></tbody></table>
+  <p class="ask">Accuracy, recall, precision? And the accuracy of a device that never rings?</p>
+  <div class="space"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-threshold" data-title="The threshold from the costs">
+  <h2>The threshold from the costs</h2>
+  <div class="r"><div>
+    <p>Let a missed fault cost \(C_\text{miss}\) and a false alarm \(C_\text{false}\). For a case with the probability \(p\), being quiet costs \(p\,C_\text{miss}\) on average, and an alarm costs \((1-p)\,C_\text{false}\). The alarm is the better choice if</p>
+    {{eq:threshold}}
+    <h3>Example 4: a missed fault is 50 times as bad</h3>
+    <p class="problem">\(C_\text{miss}=50\,C_\text{false}\). Find the threshold, and compare the cost of the 4000 hours with that of the threshold 0.5.</p>
+    <p>\(t=1/51=\mathbf{0.0196}\). In units of a false alarm:</p>
+    <div class="eq">\[ \begin{aligned}t=0.5:&\quad{{v:g.FP}}+50\cdot{{v:g.FN}}={{v:k.half}}\\ t=0.0196:&\quad{{v:g.FPl}}+50\cdot{{v:g.FNl}}=\mathbf{ {{v:k.low}} }\end{aligned} \]</div>
+  </div><aside>The threshold 0.5 is right only if both errors cost the same.<br><br>A true alarm also costs something, the repair. It has to be paid in both cases, so it does not change the choice.</aside></div>
+  {{fig:cost}}
+  <div class="r"><div>
+    <p>The formula needs <b>true probabilities</b>. If you do not trust them, find the lowest point of this curve on your tuning data. Never on the test data. With 120 faults the curve is rough: its lowest point is at 0.015, and with other hours it moves.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-threshold" data-title="The threshold from the costs">
+  <h2>The threshold from the costs</h2>
+  {{eq:threshold}}
+  {{fig:cost}}
+</section>
+
+<section class="page" id="n-curves" data-title="All thresholds at once">
+  <h2>All thresholds at once</h2>
+  <div class="r"><div>
+    <p>To compare two models we do not want to choose a threshold first. So we move it from 1 to 0 and draw what happens:</p>
+  </div></div>
+  {{fig:roc}}
+  <div class="r"><div>
+    <p><b>Left, the ROC curve.</b> The area below it, <b>AUC</b>, has a simple meaning: take one hour with a fault and one healthy hour at random. The AUC is the probability that the model gives the higher value to the fault, here {{v:g.auc}}. A model that guesses has 0.5.</p>
+    <p><b>Right, precision and recall.</b> This curve shows what the crew feels. At the threshold 0.02 the left picture looks excellent: 85% found, 16% false alarms. The right one says that only one alarm in seven is true. <b>For rare faults show the right picture.</b></p>
+    <h3>Example 5: a very good test for a rare fault</h3>
+    <p class="problem">A crack detector finds 95% of the cracks and rings by mistake for 5% of the sound parts. 1% of the parts have a crack. It rings. How likely is a crack?</p>
+    <p>Of 10 000 parts, 100 have a crack and 95 of them ring. Of the 9900 others, 495 ring too:</p>
+    <div class="eq">\[ P(\text{crack}\mid\text{alarm})=\frac{95}{95+495}=\mathbf{ {{v:b.p}} } \]</div>
+  </div><aside>ROC: receiver operating characteristic, a name from the radar operators of the 1940s.<br><br>The false alarm rate is divided by the many healthy hours. This hides the number of false alarms.<br><br>This is Bayes’ rule, the subject of next Wednesday.</aside></div>
+</section>
+
+<section class="slide" id="s-curves" data-title="ROC and precision">
+  <h2>All thresholds at once</h2>
+  {{fig:roc}}
+</section>
+
+<section class="slide" id="s-example5" data-title="Example 5">
+  <h2>Example 5: a very good test for a rare fault</h2>
+  <p class="problem">A crack detector finds 95% of the cracks and rings by mistake for 5% of the sound parts. 1% of the parts have a crack. It rings. How likely is a crack?</p>
+  <div class="space tall"><span>Count 10 000 parts</span></div>
+</section>
+
+<!-- ===================================================== on the computer ===================================================== -->
+<section class="page" id="n-computer" data-title="On the computer">
+  <h2>On the computer</h2>
+<pre class="code">import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import confusion_matrix, roc_auc_score, log_loss
+
+model = make_pipeline(StandardScaler(), LogisticRegression())
+model.fit(X_train, y_train)
+p = model.predict_proba(X_test)[:, 1]              # the probability of class 1
+t = 1 / 51                                         # from the costs, not 0.5
+print(confusion_matrix(y_test, p >= t))            # rows: truth, columns: alarm
+print(roc_auc_score(y_test, p), log_loss(y_test, p))</pre>
+  <div class="r"><div>
+    <p>Three traps:</p>
+    <ul>
+      <li><b>There is a price inside.</b> <code>LogisticRegression()</code> adds a price on the weights. So scale the columns first. For the plain fit of this section take <code>alpha=0</code>. Versions before 1.10 say <code>C=np.inf</code>, with \(C=1/\alpha\).</li>
+      <li><b><code>predict()</code> uses 0.5.</b> For rare faults take <code>predict_proba</code> and your own threshold.</li>
+      <li><b>Whole groups.</b> Hours of one gearbox resemble each other. Hold out whole gearboxes, not hours, as in week 3.</li></ul>
+    <p>In PyTorch this is a network without a hidden layer. With hidden layers the same loss gives a curved limit between the classes:</p>
+  </div><aside>Rows of the matrix are the truth in scikit-learn. Other programs swap rows and columns. Always look at the sums.</aside></div>
+<pre class="code">net  = nn.Linear(2, 1)                             # the output is z, not p
+loss = nn.BCEWithLogitsLoss()                      # takes z, not p
+...
+p = torch.sigmoid(net(X_test))                     # only for the prediction</pre>
+  <div class="r"><div>
+    <p>Do not put a sigmoid into the network and then take this loss. The program runs, but it bends \(z\) twice.</p>
+  </div><aside>From \(z\) the loss is calculated without \(\ln0\), as \(\max(z,0)-zy\) \(+\ln(1+e^{-|z|})\).</aside></div>
+</section>
+
+<section class="page" id="n-softmax" data-title="More than two classes">
+  <h2>More than two classes</h2>
+  <div class="r"><div>
+    <p>Cruise, climb or descent? Give every class its own line \(z_k\), and make probabilities from them that add up to 1. This is the <b>softmax</b> function:</p>
+    {{eq:softmax}}
+    <p>The loss is the logarithm of the probability of the true class \(c\), and the gradient has the same form as before:</p>
+    {{eq:multi}}
+    <h3>Example 6: three classes by hand</h3>
+    <p class="problem">A network gives \(\boldsymbol z=(2,\,1,\,0)\) for cruise, climb and descent. The aircraft was climbing. Find the probabilities, the loss and the gradient.</p>
+    <p>\(e^{\boldsymbol z}=(7.39,\,2.72,\,1)\), with the sum 11.11:</p>
+    <div class="eq">\[ \begin{gathered}\boldsymbol p=({{v:m.a}},\,{{v:m.b}},\,{{v:m.c}}),\qquad J=-\ln{{v:m.b}}=\mathbf{ {{v:m.J}} }\\ \frac{\partial J}{\partial\boldsymbol z}=(0.665,\,-0.755,\,0.090)\end{gathered} \]</div>
+    <p>The step raises the climb and lowers the other two, cruise most. The three numbers add up to zero.</p>
+  </div><aside>\(y_k\) is 1 for the true class and 0 for the others.<br><br>Adding the same number to all \(z_k\) changes nothing. Programs subtract the largest one first, so that \(e^{z}\) cannot overflow.<br><br>With two classes and \(z=z_1-z_2\) this is the logistic function again.</aside></div>
+  <div class="r"><div>
+    <p>In PyTorch: <code>nn.CrossEntropyLoss()</code>. It takes the \(z_k\), without a softmax layer before it, and the number of the true class. The confusion matrix now has one row and one column for each class, and the largest entries beside the diagonal show which classes are mixed up.</p>
+  </div></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-softmax" data-title="More than two classes">
+  <h2>More than two classes</h2>
+  {{eq:softmax}}
+  {{eq:multi}}
+  <p class="problem">\(\boldsymbol z=(2,\,1,\,0)\) for cruise, climb, descent. The aircraft was climbing. Find \(\boldsymbol p\) and \(J\).</p>
+  <div class="space"><span>Your work</span></div>
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-calibration" data-title="Extension: are the probabilities true?">
+  <p class="eyebrow">Extension</p>
+  <h2>Are the probabilities true?</h2>
+  <div class="r"><div>
+    <p>If a model says 20% for a hundred hours, about twenty of them should have a fault. Then it is <b>calibrated</b>. To test it, sort the predictions, form groups, and compare the mean prediction of each group with the share of faults in it:</p>
+  </div></div>
+  {{fig:calib}}
+  <div class="r"><div>
+    <p>A common advice for rare faults is to balance the classes in the training, by repeating the faults or with <code>class_weight="balanced"</code>. This multiplies the odds by the ratio of the classes, here \(97/3=32\). The order of the hours hardly changes, and so the ROC curve stays the same. But the mean prediction is now {{v:c.bal}}, while 0.03 of the hours have a fault.</p>
+    <p>So either leave the classes as they are and choose the threshold from the costs, or balance them and correct the result:</p>
+    {{eq:prior}}
+    <p>The same correction helps when a model from a test rig, with half of the runs damaged on purpose, goes to an aircraft where a fault is rare.</p>
+  </div><aside>\(\pi\) is the share of the class yes, in the training and in service. The correction assumes that a fault looks the same in both.<br><br>Large networks are often too sure of themselves. Platt scaling fits a second logistic curve to their \(z\) on tuning data.</aside></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-calibration" data-title="Extension: are the probabilities true?">
+  <p class="eyebrow">Extension</p>
+  <h2>Are the probabilities true?</h2>
+  {{fig:calib}}
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:logit}}
+    {{tex:gradshort}}
+    {{tex:tshort}}
+  </div><div>
+    <ul><li>The line gives log odds, the sigmoid the probability.</li><li>Cross-entropy: one valley.</li><li>Look at the cases without a problem too.</li><li>Four counts, never the accuracy alone.</li><li>The threshold comes from the costs.</li><li>Rare faults: look at the precision.</li></ul>
+    <p class="ask">Monday: a forest of yes-or-no questions.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: odds, and one step">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: counts and costs">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: pairs, and three classes">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Model</h3>{{tex:logit}}</div>
+    <div><h3>Loss of one case</h3>{{tex:one}}</div>
+    <div><h3>Gradient</h3>{{tex:gradshort}}</div>
+    <div><h3>Threshold</h3>{{tex:tshort}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(p\), \(z\)</td><td>probability of yes, logarithm of the odds</td><td>\(y\)</td><td>the truth, 1 or 0</td></tr>
+    <tr><td>\(\boldsymbol w\), \(b\)</td><td>weights and constant, together \(\boldsymbol\beta\)</td><td>\(J\), \(m\)</td><td>mean loss, number of cases</td></tr>
+    <tr><td>\(TP\), \(FN\), \(FP\), \(TN\)</td><td>found, missed, false alarm, quiet</td><td>\(t\), \(C\)</td><td>threshold, cost of an error</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/where-to-draw-the-line.html">Where to Draw the Line</a>: set the threshold of an alarm for rare faults, and see all counts, curves and costs.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Logistic regression</a>, with the 23 flights, Newton’s method in ten lines, the gearbox, its costs, and a network with a curved limit.</li>
+    <li>S. R. Dalal, E. B. Fowlkes and B. Hoadley, “Risk analysis of the space shuttle: Pre-Challenger prediction of failure,” <i>Journal of the American Statistical Association</i> 84, 1989. <a class="inl" href="https://doi.org/10.1080/01621459.1989.10478858">doi:10.1080/01621459.1989.10478858</a></li>
+    <li>Presidential Commission on the Space Shuttle Challenger Accident, <i>Report to the President</i>, chapter VI, 1986. <a class="inl" href="https://www.nasa.gov/history/rogersrep/v1ch6.htm">NASA</a></li>
+    <li>T. Saito and M. Rehmsmeier, “The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,” <i>PLOS ONE</i> 10, 2015. <a class="inl" href="https://doi.org/10.1371/journal.pone.0118432">doi:10.1371/journal.pone.0118432</a></li>
+    <li>S. Ekin, <i>ML to GenAI</i>, chapters on logistic regression and on measures for classification. <a class="inl" href="https://sabit-ekin.github.io/ml-to-genai/">Website</a></li>
+  </ul>
+</section>

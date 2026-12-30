@@ -1,0 +1,64 @@
+{
+ "questions": [
+  {
+   "ask": "3% of the hours have a fault. A device is right in 97% of the hours. How good is it?",
+   "choices": [
+    {
+     "text": "Very good.",
+     "reply": "A device that never rings is also right in 97% of the hours. Look at the page on counting the errors."
+    },
+    {
+     "text": "We cannot say.",
+     "reply": "It may find most faults, or none at all. We need the four counts.",
+     "right": true
+    },
+    {
+     "text": "It finds 97% of the faults.",
+     "reply": "This would be the recall. The accuracy counts mostly the healthy hours."
+    }
+   ]
+  },
+  {
+   "ask": "Before a launch in the cold, somebody plots the temperatures of all flights that had a problem. Is this the right picture?",
+   "choices": [
+    {
+     "text": "Yes, the flights without a problem say nothing about the problem.",
+     "reply": "They say at which temperatures it did not happen. Without them a trend cannot be seen."
+    },
+    {
+     "text": "Only if there are enough of them.",
+     "reply": "More flights with a problem do not replace those without one."
+    },
+    {
+     "text": "No, the flights without a problem belong in it.",
+     "reply": "This is the story of the second figure on Challenger. Both kinds are needed to see the influence of the temperature.",
+     "right": true
+    }
+   ]
+  },
+  {
+   "ask": "A model says: probability of a crack 10%. Should the part be opened?",
+   "choices": [
+    {
+     "text": "No, since a crack is unlikely.",
+     "reply": "It depends on what happens if the crack is there and nobody looks."
+    },
+    {
+     "text": "It depends on the costs.",
+     "reply": "If a missed crack is 50 times as bad as opening a sound part, the limit is near 2%, and 10% is far above it.",
+     "right": true
+    },
+    {
+     "text": "Yes, since any risk is too much.",
+     "reply": "Then every part would be opened every day. The question is which error costs more."
+    }
+   ]
+  }
+ ],
+ "try": [
+  "Near 64.8 °F and 0.23 per °F, with the loss 0.442. Around the minimum the loss is flat: with 0.15 or 0.35 it is only a little larger.",
+  "The two flights at 70 °F and the one at 75 °F with distress. The curve is sure that they have none, and a sure mistake is expensive.",
+  "The curve is 0.5 everywhere, and the loss is ln 2 = 0.693. With a constant of 7/23 it would be 0.614.",
+  "As steep as you like. All flights below 65 °F had distress and all others none, so the loss falls to zero while the steepness grows without limit. This is the case without a minimum."
+ ]
+}

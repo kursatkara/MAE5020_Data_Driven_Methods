@@ -1,0 +1,488 @@
+<!-- One source for the notes and the slides. Class 12 of the course (Monday, February 22, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Networks and compression</p>
+    <h1>Training Networks in PyTorch</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Gradient descent, backpropagation by hand, and the division of data into whole groups.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>write a training program, say what each line does, find its faults, and choose size, start, price and the time to stop.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Last week you calculated every derivative of a small network by hand. Nobody does this for a thousand weights. A program such as <b>PyTorch</b> writes down each operation while it calculates the prediction. Then it reads this list from the end and applies the chain rule. This is <b>automatic differentiation</b>.</p>
+  </div><aside>It is not a difference quotient. The derivatives are exact up to rounding. The cost is a few evaluations of the network, however many weights it has.</aside></div>
+  {{fig:tape}}
+  <div class="r"><div>
+    <p>So the mathematics is done for you. What remains is yours: <b>the order of the steps, the size of the network, where the weights start, and when to stop.</b> A program with a mistake in one of these does not crash. It gives a poor model and a normal-looking loss.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Training networks in PyTorch">
+  <p class="eyebrow">MAE 5020, class 12</p>
+  <h2>Training Networks in PyTorch</h2>
+  <p class="big">The computer does the derivatives. What can still go wrong?</p>
+  {{fig:tape}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== from the formula to the line ===================================================== -->
+<section class="page" id="n-lines" data-title="From the formula to the line">
+  <h2>From the formula to the line</h2>
+  <div class="r"><div>
+    <p>One step of the training has five parts. Each is one line:</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Line</th><th scope="col">Mathematics</th><th scope="col">What happens</th></tr></thead><tbody>
+    <tr><th scope="row"><code>opt.zero_grad()</code></th><td>\(\boldsymbol g=\boldsymbol 0\)</td><td>The derivatives of the last step are deleted.</td></tr>
+    <tr><th scope="row"><code>pred = net(xb)</code></th><td>\(\hat{\boldsymbol y}=N(\boldsymbol x;\boldsymbol p)\)</td><td>Forward. The operations are recorded.</td></tr>
+    <tr><th scope="row"><code>J = loss(pred, yb)</code></th><td>\(J=\frac1B\sum(\hat y_i-y_i)^2\)</td><td>One number for the batch.</td></tr>
+    <tr><th scope="row"><code>J.backward()</code></th><td>\(\boldsymbol g\leftarrow\boldsymbol g+\nabla J\)</td><td>Back through the record. The result is <b>added</b> to <code>.grad</code> of each weight.</td></tr>
+    <tr><th scope="row"><code>opt.step()</code></th><td>\(\boldsymbol p\leftarrow\boldsymbol p-\eta\,\boldsymbol g\)</td><td>The optimizer changes the weights.</td></tr></tbody></table>
+  <h3>Example 1: one step by hand and by machine</h3>
+  <div class="r"><div>
+    <p class="problem">\(\hat y=wx+b\) with \(x=3\), \(y=2\), \(w=1\), \(b=0\) and \(J=(\hat y-y)^2\). Take one step with \(\eta=0.01\).</p>
+    <p>\(\hat y=3\) and \(J=1\). With \(r=\hat y-y=1\) the derivatives are \(2rx=6\) and \(2r=2\).</p>
+    <div class="eq">\[ \begin{aligned}w&=1-0.01\cdot6={{v:e1.w}},\qquad b=0-0.01\cdot2={{v:e1.b}}\\ J&=(3\cdot0.94-0.02-2)^2=({{v:e1.y}}-2)^2=\mathbf{ {{v:e1.J}} }\end{aligned} \]</div>
+  </div><aside><code>requires_grad=True</code> marks the unknowns. In <code>nn.Linear</code> the weights are marked already.<br><br>Compare the numbers with the figure on the first page.</aside></div>
+<pre class="code">w = torch.tensor(1.0, requires_grad=True)
+b = torch.tensor(0.0, requires_grad=True)
+J = (w * 3 + b - 2)**2
+J.backward()
+print(w.grad, b.grad)                 # tensor(6.) tensor(2.)
+with torch.no_grad():                 # do not record the step itself
+    w -= 0.01 * w.grad; b -= 0.01 * b.grad</pre>
+  <div class="lines"><span>The same step with my own numbers</span></div>
+</section>
+
+<section class="slide" id="s-lines" data-title="Five lines">
+  <h2>Five lines, five formulas</h2>
+  <table class="words"><tbody>
+    <tr><th scope="row"><code>opt.zero_grad()</code></th><td>\(\boldsymbol g=\boldsymbol 0\)</td></tr>
+    <tr><th scope="row"><code>pred = net(xb)</code></th><td>\(\hat{\boldsymbol y}=N(\boldsymbol x;\boldsymbol p)\)</td></tr>
+    <tr><th scope="row"><code>J = loss(pred, yb)</code></th><td>\(J=\frac1B\sum(\hat y_i-y_i)^2\)</td></tr>
+    <tr><th scope="row"><code>J.backward()</code></th><td>\(\boldsymbol g\leftarrow\boldsymbol g+\nabla J\)</td></tr>
+    <tr><th scope="row"><code>opt.step()</code></th><td>\(\boldsymbol p\leftarrow\boldsymbol p-\eta\,\boldsymbol g\)</td></tr></tbody></table>
+  <p class="ask">Which line can you forget without an error message?</p>
+</section>
+
+<section class="slide" id="s-example1" data-title="Example 1">
+  <h2>Example 1: one step by hand</h2>
+  <p class="problem">\(\hat y=wx+b\), \(x=3\), \(y=2\), start \(w=1\), \(b=0\), \(J=(\hat y-y)^2\), \(\eta=0.01\). Find the new \(w\), \(b\) and \(J\).</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<!-- ===================================================== the order ===================================================== -->
+<section class="page" id="n-forget" data-title="A line that is easy to forget">
+  <h2>A line that is easy to forget</h2>
+  <div class="r"><div>
+    <p><code>backward()</code> adds to what is already in <code>.grad</code>. Without <code>zero_grad()</code> the step uses the sum of all gradients so far:</p>
+    {{eq:acc}}
+    <h3>Example 2: the second step</h3>
+    <p class="problem">Continue Example 1 for one more step, with and without <code>zero_grad()</code>.</p>
+    <p>Now \(r={{v:e1.y}}-2=0.8\), so \(\nabla J=(4.8,\,1.6)\). Without <code>zero_grad()</code> the step uses \((6+4.8,\,2+1.6)\).</p>
+    <div class="eq">\[ \begin{aligned}\text{with:}\quad w&=0.94-0.048={{v:e2.w}},&b&=-0.036,&J&={{v:e2.J}}\\ \text{without:}\quad w&=0.94-0.108={{v:e2.wo}},&b&=-0.056,&J&=\mathbf{ {{v:e2.Jo}} }\end{aligned} \]</div>
+    <p>The program with the mistake is <b>faster</b> at first. Look at the next steps:</p>
+  </div><aside>The sum acts like momentum with \(\beta=1\): a ball in a valley without friction. It passes the lowest point and climbs up the other side.<br><br>The addition has a use. Four batches of 16 rows, each loss divided by 4, and then one step: this is a batch of 64 that did not fit into the memory at once.</aside></div>
+  {{fig:forget}}
+  <div class="lines"><span>Which symptom would I see in my own loss curve?</span></div>
+</section>
+
+<section class="slide" id="s-forget" data-title="zero_grad forgotten">
+  <h2>One line forgotten</h2>
+  {{fig:forget}}
+  <p class="ask">Why is the program with the mistake better at first?</p>
+</section>
+
+<!-- ===================================================== size ===================================================== -->
+<section class="page" id="n-size" data-title="How many units?">
+  <h2>How many units?</h2>
+  <div class="r"><div>
+    <p>We take 24 points of \(y=x^2\) with noise of size 0.15. Twelve of them train the network, the other twelve test it. The dashed curve is the truth, which we know only here.</p>
+  </div><aside>Full dots: training. Open dots: test. One hidden layer of tanh units, 4000 steps of Adam with \(\eta=0.02\) on all twelve points.</aside></div>
+  {{fig:cap}}
+  <div class="r"><div>
+    <p>One unit <b>underfits</b>: it is one S-shaped bend and cannot turn back up. Fifty units <b>overfit</b>: they pass through the noise of the training points. Their training error of {{v:c.h50a}} is far below the noise of 0.15, and this is a warning, not a success. The error on new points cannot be below the noise.</p>
+    <h3>Example 3: count before you train</h3>
+    <p class="problem">How many weights have a 1–50–1 network and a 5–32–32–1 network?</p>
+    {{eq:count}}
+    <p>The first has 151 weights for 12 points. The second has 1281 for the 893 training rows of the airfoil noise. The number of weights alone does not decide. It says that <b>something else must hold the network back</b>: stopping early, a price on the weights, or more data.</p>
+  </div><aside>A parabola fitted by least squares has three coefficients. It gives {{v:c.qa}} on the training points and {{v:c.qb}} on the test points, as good as the best network here. If you know the form of the answer, use it.</aside></div>
+</section>
+
+<section class="slide" id="s-size" data-title="Three sizes">
+  <h2>Too simple, about right, too free</h2>
+  {{fig:cap}}
+  <p class="ask">The noise is 0.15. Which of the six errors is suspicious?</p>
+</section>
+
+<!-- ===================================================== when to stop ===================================================== -->
+<section class="page" id="n-stop" data-title="When to stop">
+  <h2>When to stop</h2>
+  <div class="r"><div>
+    <p>The large network was not poor from the start. Look at both errors during the training:</p>
+  </div></div>
+  {{fig:curves}}
+  <div class="r"><div>
+    <p>First it learns the parabola, then the noise. <b>Early stopping</b> keeps the weights with the smallest error on points that do not enter the gradient, and ends the training when this error has not improved for some time, the <b>patience</b>.</p>
+    <p>These points have now chosen something. So they are <b>tuning</b> points, and their error is a little too good. For the number in your report you need a third group.</p>
+  </div><aside>In this figure the test points play the role of tuning points. With only twelve of them the best step is itself a matter of luck.</aside></div>
+  <h3>Read the two errors</h3>
+  <table class="words"><thead><tr><th scope="col">Training error</th><th scope="col">Tuning error</th><th scope="col">Meaning</th><th scope="col">Try first</th></tr></thead><tbody>
+    <tr><td>high</td><td>high</td><td>the network does not learn</td><td>check the scales, one batch of 10 rows must be fitted exactly, then change the step size</td></tr>
+    <tr><td>low</td><td>high</td><td>overfitting, or groups that differ</td><td>more tests, a smaller network, weight decay</td></tr>
+    <tr><td>low</td><td>low</td><td>good so far</td><td>compare with the simple baseline</td></tr>
+    <tr><td>jumps or NaN</td><td>jumps or NaN</td><td>steps too long</td><td>a step size ten times smaller</td></tr></tbody></table>
+</section>
+
+<section class="slide" id="s-stop" data-title="When to stop">
+  <h2>First the parabola, then the noise</h2>
+  {{fig:curves}}
+</section>
+
+<!-- ===================================================== the start ===================================================== -->
+<section class="page" id="n-start" data-title="Where the weights start">
+  <h2>Where the weights start</h2>
+  <div class="r"><div>
+    <p>All weights zero does not work: every unit of a layer then gets the same gradient, and they stay equal forever. So we start with random weights. How large? Take one layer \(\boldsymbol z=\mathbf W\boldsymbol a\) with \(n\) inputs, and weights with mean 0 and variance \(\sigma_w^2\):</p>
+    {{eq:var}}
+    <p>The size of the signal is multiplied by \(\gamma=\sigma_w\sqrt n\), the <b>gain</b>, in every layer. After ten layers this is \(\gamma^{10}\). The gradient is multiplied by nearly the same factor on its way back.</p>
+  </div><aside>The bar is the mean over inputs and weights. The mixed products vanish, because the weights are independent and have the mean 0. This needs no assumption about \(\boldsymbol a\).</aside></div>
+  {{fig:signal}}
+  <h3>Example 4: ten layers with the default of PyTorch</h3>
+  <div class="r"><div>
+    <p class="problem"><code>nn.Linear</code> draws its weights evenly between \(-1/\sqrt n\) and \(1/\sqrt n\). How large is the signal after ten layers of tanh units?</p>
+    <p>An even distribution on \([-c,c]\) has the variance \(c^2/3\), so \(\sigma_w^2=1/(3n)\) and \(\gamma=1/\sqrt3={{v:g.def}}\). Small signals pass tanh unchanged: \(\gamma^{10}=\mathbf{ {{v:g.ten}} }\). The figure shows {{v:g.sim}}, because the first layers are not small. With two hidden layers it is only \(\gamma^2=0.33\). This is why nobody notices it in small networks.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-start" data-title="Where the weights start">
+  <h2>The signal on its way through ten layers</h2>
+  {{fig:signal}}
+  <p class="ask">Why does the gradient grow with gain 3, although the values stay below 1?</p>
+</section>
+
+<section class="page" id="n-rules" data-title="Two rules for the start">
+  <h2>Two rules for the start</h2>
+  <div class="r"><div>
+    <p><b>Tanh</b> is a straight line for small signals, so \(\gamma=1\) keeps the size. The way forward asks for \(n_\text{in}\sigma_w^2=1\), the way back for \(n_\text{out}\sigma_w^2=1\). Glorot and Bengio take the middle. <b>ReLU</b> deletes the negative half and with it half of the mean square, so He and others double the variance:</p>
+    {{eq:rules}}
+  </div><aside>ReLU is \(\max(0,z)\). Its derivative is 1 or 0, so it does not flatten for large \(z\). “Kaiming” is the first name of He.</aside></div>
+<pre class="code">for layer in net:
+    if isinstance(layer, nn.Linear):
+        nn.init.xavier_normal_(layer.weight)                           # tanh
+        # nn.init.kaiming_normal_(layer.weight, nonlinearity="relu") # ReLU
+        nn.init.zeros_(layer.bias)</pre>
+  <h3>Which activation?</h3>
+  <table class="words"><thead><tr><th scope="col">Activation</th><th scope="col">Good for</th><th scope="col">Trouble</th></tr></thead><tbody>
+    <tr><th scope="row">tanh</th><td>smooth curves, derivatives of the network, physics-informed networks</td><td>flat for large inputs, small gradients in deep networks</td></tr>
+    <tr><th scope="row">ReLU</th><td>deep and wide networks, images</td><td>kinks, second derivative zero, units that are zero for all inputs</td></tr>
+    <tr><th scope="row">SiLU or GELU</th><td>smooth and deep: surrogates, transformers</td><td>somewhat slower</td></tr>
+    <tr><th scope="row">sigmoid</th><td>the last layer of a yes-or-no question (Wednesday)</td><td>between layers: its derivative is at most 1/4</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The last layer has no activation when you predict a number such as a force. Tanh there could never give more than 1.</p>
+  </div></div>
+  <div class="lines"><span>Activation and start in my own network</span></div>
+</section>
+
+<!-- ===================================================== holding back ===================================================== -->
+<section class="page" id="n-price" data-title="Three ways to hold a network back">
+  <h2>Three ways to hold a network back</h2>
+  <div class="r"><div>
+    <p><b>1. Stop early.</b> See above. It costs nothing, and you need the tuning error anyway.</p>
+    <p><b>2. A price on the weights.</b> As in ridge regression, large weights cost something:</p>
+    {{eq:price}}
+    <p>Each step first shrinks the weights a little. This is why it is called <b>weight decay</b>. Only weights that the data ask for again and again stay large.</p>
+  </div><aside><code>Adam(…, weight_decay=λ)</code> adds \(\lambda\boldsymbol p\) to the gradient, so \(\lambda=2\alpha\). <code>AdamW</code> shrinks the weights directly, apart from Adam’s scaling. Its \(\lambda\) has another effect, so say which one you used.</aside></div>
+  {{fig:decay}}
+  <div class="r"><div>
+    <p>A small price brings the test error from {{v:c.h50b}} to {{v:d.best}}. A price above \(10^{-2}\) flattens the network until it predicts the mean.</p>
+    <p><b>3. Dropout.</b> In every training step each unit is switched off with the probability \(q\), and the others are multiplied by \(1/(1-q)\). The mean stays the same, and no unit can rely on a single other one. For predictions all units are on. PyTorch must be told which case it is: <code>net.train()</code> or <code>net.eval()</code>.</p>
+  </div><aside>Dropout helps large networks with many data. For the small regression problems of this course, try 1 and 2 first.</aside></div>
+</section>
+
+<section class="slide" id="s-price" data-title="A price on the weights">
+  <h2>A price on the weights</h2>
+  {{eq:price}}
+  {{fig:decay}}
+</section>
+
+<!-- ===================================================== the program ===================================================== -->
+<section class="page" id="n-routine" data-title="How networks are trained in practice">
+  <h2>How networks are trained in practice</h2>
+  <div class="r"><div>
+    <p>Before the whole program, the words that you will meet in it and in every paper about networks:</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th><th scope="col">A first choice</th></tr></thead><tbody>
+    <tr><th scope="row">Batch</th><td>A small random part of the training rows. One step uses the gradient of one batch. It is noisy but cheap.</td><td>64 rows</td></tr>
+    <tr><th scope="row">Epoch</th><td>One pass through all training rows. 893 rows in batches of 64 are 14 steps.</td><td>until the tuning error stops falling</td></tr>
+    <tr><th scope="row">Adam</th><td>Gradient descent that adapts the step for each weight, from the recent gradients.</td><td>step size \(10^{-3}\)</td></tr>
+    <tr><th scope="row">Tuning error</th><td>The error on tests that do not enter the gradient. We use it to choose the network and the time to stop.</td><td>whole tests, about 20%</td></tr>
+    <tr><th scope="row">Early stopping</th><td>Keep the weights with the smallest tuning error, and stop when it has not improved for some time.</td><td>100 epochs</td></tr>
+    <tr><th scope="row">Weight decay</th><td>A price for large weights, as in ridge regression.</td><td>none, then \(10^{-4}\)</td></tr>
+    <tr><th scope="row">Seed</th><td>The start of the random generator. Another seed gives another network.</td><td>five seeds, report all</td></tr></tbody></table>
+  <div class="key"><b>To remember.</b> The tuning error chose the network, so it is slightly too good. The sealed tests are opened once, at the end, for the model that you chose.</div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="page" id="n-workflow" data-title="A training program to start from">
+  <h2>A training program to start from</h2>
+  <div class="r"><div>
+    <p>Airfoil noise from five inputs. Copy it, understand it, and change it for your project. First the data:</p>
+  </div></div>
+<pre class="code">import copy
+import numpy as np, torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+web = ("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/"
+       "main/notebooks/data/")
+D = np.loadtxt(web + "airfoil_self_noise.dat")
+torch.manual_seed(0)
+# 1  whole tests in the three groups of week 1
+X, y = D[:, :5].copy(), D[:, 5:]
+X[:, 0], X[:, 4] = np.log10(X[:, 0]), np.log10(X[:, 4])
+test = np.unique(D[:, 1:5], axis=0, return_inverse=True)[1].ravel()
+split = np.loadtxt(web + "airfoil_noise_split.csv", str,
+                   delimiter=",", skiprows=1)
+train, tune = (split[test, -1] == k for k in ("training", "tuning"))
+# 2  scales from the training rows only
+m, s = X[train].mean(0), X[train].std(0)
+my, sy = y[train].mean(), y[train].std()
+put = lambda rows: TensorDataset(*(torch.tensor(a, dtype=torch.float32)
+                         for a in ((X[rows] - m) / s, (y[rows] - my) / sy)))
+batches = DataLoader(put(train), batch_size=64, shuffle=True)
+Xt, yt = put(tune).tensors</pre>
+  <div class="r"><div>
+    <p>The file holds the division of week 1. The 21 <b>sealed</b> tests are not used here. They wait for week 9.</p>
+  </div><aside><b>1</b> Rows of one test stay together.<br><br><b>2</b> The mean and the scatter come from the training rows only.<br><br>The frequency and the thickness enter as logarithms, because they span a factor of 100 and more.</aside></div>
+  <div class="lines"><span>The groups and the scales in my own data</span></div>
+</section>
+
+<section class="page" id="n-loop" data-title="The network and its training">
+  <h2>The network and its training</h2>
+<pre class="code"># 3  model, loss, optimizer
+net = nn.Sequential(nn.Linear(5, 32), nn.Tanh(), nn.Linear(32, 32), nn.Tanh(),
+                    nn.Linear(32, 1))
+loss = nn.MSELoss()
+opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+# 4  train, and keep the weights that are best on the tuning tests
+best, kept, wait = np.inf, None, 0
+for epoch in range(2000):
+    net.train()
+    for xb, yb in batches:
+        opt.zero_grad(); loss(net(xb), yb).backward(); opt.step()
+    net.eval()
+    with torch.no_grad(): e = loss(net(Xt), yt).item()
+    if e &lt; best:
+        best, kept, wait = e, copy.deepcopy(net.state_dict()), 0
+    else: wait += 1
+    if wait == 100: break
+net.load_state_dict(kept)
+print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
+  <div class="r"><div>
+    <p>It stops after some 270 epochs. Is its error small? Only a table with simple models can say. All rows use the same training and tuning tests:</p>
+    <table><tr><th>Model</th><th>Coefficients</th><th>Error on the tuning tests</th></tr>
+      <tr><td>always the mean</td><td>1</td><td>7.0 dB</td></tr>
+      <tr><td>linear, ridge</td><td>6</td><td>4.4 dB</td></tr>
+      <tr><td>the most similar training row</td><td>–</td><td>4.1 dB</td></tr>
+      <tr><td><b>cubic, ridge</b></td><td>56</td><td><b>2.4 dB</b></td></tr>
+      <tr><td><b>this network</b>, five seeds</td><td>1281</td><td><b>1.8 to 2.0 dB</b></td></tr></table>
+    <p>The real rival is the cubic, and it needs one second. The network is better by about 0.5 dB, and even this is a little too good: the tuning tests told it when to stop. The cubic never saw them. With other tests held out, five groups of the training tests in turn, the cubic has 3.1 dB. So a difference of 0.5 dB on 21 tests is not yet a proof. The notebook makes this table.</p>
+  </div><aside><b>3</b> Two hidden layers with 32 units: 1281 weights for 893 rows. Only 64 tests are independent.<br><br><b>4</b> <code>state_dict</code> holds the weights. Without <code>deepcopy</code> the kept copy would go on changing.</aside></div>
+</section>
+
+<section class="slide" id="s-program" data-title="The whole program">
+  <h2>The whole program</h2>
+  <ul>
+    <li><b>Groups:</b> whole tests for training, tuning and the sealed end.</li>
+    <li><b>Scales:</b> mean and scatter from the training rows only.</li>
+    <li><b>Network, loss, optimizer.</b></li>
+    <li><b>For every epoch:</b> five lines per batch, then the tuning error.</li>
+    <li><b>Keep</b> the best weights, stop after 100 epochs without progress.</li>
+    <li><b>Table:</b> next to the mean, a line, the nearest row and a cubic.</li></ul>
+  <p class="ask">Airfoil noise: the cubic with 56 coefficients has 2.4 dB, the network with 1281 weights 1.8 to 2.0 dB. Which one would you take?</p>
+</section>
+
+<!-- ===================================================== do it again ===================================================== -->
+<section class="page" id="n-again" data-title="So that you get the same result again">
+  <h2>So that you get the same result again</h2>
+  <div class="r"><div>
+    <p>A result that you cannot repeat is not yet a result. Put these lines into every project:</p>
+  </div><aside>Save the <b>scales with the weights</b>. Without them the network is useless.</aside></div>
+<pre class="code">torch.manual_seed(0); np.random.seed(0)          # the start of all random numbers
+torch.save({"weights": net.state_dict(), "seed": 0,
+            "mean": torch.tensor(m), "scale": torch.tensor(s),
+            "ymean": float(my), "yscale": float(sy)}, "noise_net.pt")
+# later, or in another notebook
+c = torch.load("noise_net.pt")
+net.load_state_dict(c["weights"]); net.eval()
+with torch.no_grad():
+    z = (torch.tensor(X_new) - c["mean"]) / c["scale"]
+    L = net(z.float()) * c["yscale"] + c["ymean"]</pre>
+  <div class="r"><div>
+    <p>PyTorch opens only tensors and simple values. If a file from the internet asks for <code>weights_only=False</code>, stop: such a file can run any program on your computer.</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Question</th><th scope="col">Answer</th></tr></thead><tbody>
+    <tr><th scope="row">Same seed, same result?</th><td>On the same computer and version, nearly always. Another version or a GPU adds in another order, and the last digits differ. After thousands of steps the networks differ visibly.</td></tr>
+    <tr><th scope="row">What do I report?</th><td>Five seeds: the mean and the range. Not the best one.</td></tr>
+    <tr><th scope="row">float32 or float64?</th><td>PyTorch uses float32, about 7 digits. This is enough for training. NumPy uses float64, so convert the arrays. For second derivatives, or errors below \(10^{-6}\), take float64.</td></tr>
+    <tr><th scope="row">Do I need a GPU?</th><td>Not for tables. A network with 1281 weights is often faster on the processor, because each small batch has to travel to the GPU. For images and long sequences: yes.</td></tr></tbody></table>
+<pre class="code">device = "cuda" if torch.cuda.is_available() else "cpu"
+net = net.to(device)
+# and in the loop:  xb, yb = xb.to(device), yb.to(device)</pre>
+  <div class="lines"><span>What I save with my own model</span></div>
+</section>
+
+<!-- ===================================================== faults ===================================================== -->
+<section class="page" id="n-faults" data-title="A program with six faults">
+  <h2>A program with six faults</h2>
+  <div class="r"><div>
+    <p>This program runs without an error message and prints a loss. It should predict the airfoil noise. After 500 epochs its error on the tuning tests is about {{v:f.bad}} dB. The repaired program has {{v:f.good}} dB, and the mean of the training rows 7 dB. Find the six faults before you open the answers.</p>
+  </div><aside>A quick test finds four of them: <b>fit ten rows exactly</b>. If the loss does not go to zero on ten rows, there is a fault, and more data will not help.</aside></div>
+<pre class="code">X = (X - X.mean(0)) / X.std(0)                 # all rows, then divide into groups
+net = nn.Sequential(nn.Linear(5, 32), nn.Linear(32, 32), nn.Linear(32, 1))
+opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+for epoch in range(500):
+    for xb, yb in batches:                     # xb: 64 x 5, yb: 64 x 1, in dB
+        pred = net(xb)
+        J = ((pred - yb.squeeze())**2).mean()
+        J.backward()
+        opt.step()
+    print(epoch, J.item())</pre>
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Which rows know something about the test rows?</li>
+      <li>What can this network represent?</li>
+      <li>The levels are near 125 dB. How far does one step of Adam move the output?</li>
+      <li>Which shape has <code>pred - yb.squeeze()</code>?</li>
+      <li>What is in <code>.grad</code> at the second batch?</li>
+      <li>What does the printed number tell you?</li>
+    </ol>
+  </div></div>
+  <div class="lines"><span>The six faults, in my words</span></div>
+</section>
+
+<section class="slide" id="s-faults" data-title="Find six faults">
+  <h2>It runs. Find six faults.</h2>
+<pre class="code">X = (X - X.mean(0)) / X.std(0)                 # all rows, then divide into groups
+net = nn.Sequential(nn.Linear(5, 32), nn.Linear(32, 32), nn.Linear(32, 1))
+opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+for epoch in range(500):
+    for xb, yb in batches:                     # xb: 64 x 5, yb: 64 x 1, in dB
+        pred = net(xb)
+        J = ((pred - yb.squeeze())**2).mean()
+        J.backward()
+        opt.step()
+    print(epoch, J.item())</pre>
+</section>
+
+<!-- ===================================================== live ===================================================== -->
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>50 units without a price: move the steps from 0 to 4000. When does the curve follow the noise?</li>
+      <li>Which number of units gives the smallest test error after 4000 steps?</li>
+      <li>50 units: which price is as good as five units?</li>
+      <li>Set the noise to 0. Do 50 units still do harm?</li>
+      <li>Can you find a setting with a test error far below the noise? What would it mean?</li>
+    </ol>
+  </div><aside>The same 24 points as before. Only the size of the noise changes, not its pattern. The first calculation with a new setting takes a moment: it is a real training.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-live" data-title="Live: size, steps and price">
+  <h2>Fit the parabola, not the noise</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-deep" data-title="Extension: a way around each layer">
+  <p class="eyebrow">Extension</p>
+  <h2>A way around each layer</h2>
+  <div class="r"><div>
+    <p>With 30 layers even a good start is fragile. The idea that made networks with a hundred layers possible is simple: each layer <b>adds</b> something to its input.</p>
+    {{eq:res}}
+    <p>The matrix in the product now has the form “one plus something small”. The gradient has a direct way back to the first layer.</p>
+  </div><aside>This is a <b>residual network</b>. The layer learns only the difference to its input, the residual.</aside></div>
+  {{fig:deep}}
+  <div class="r"><div>
+    <p>An aerospace engineer has seen this formula before. It is one step of the <b>explicit Euler method</b> for \(\dot{\boldsymbol a}=f(\boldsymbol a)\) with the time step 1. A deep residual network is an integration in time in which each step has its own right-hand side. This opens the way to neural differential equations.</p>
+    <p>Other tools for the same trouble: <b>normalization layers</b>, which bring the values between the layers back to mean 0 and scatter 1 (<code>nn.LayerNorm</code>, <code>nn.BatchNorm1d</code>), and <b>gradient clipping</b>, which shortens a gradient that is too long (<code>nn.utils.clip_grad_norm_</code>).</p>
+  </div><aside>Batch normalization uses the mean of the batch in training and a stored mean for predictions. So it also needs <code>net.eval()</code>, and it does not go well with very small batches.</aside></div>
+</section>
+
+<section class="slide" id="s-deep" data-title="Extension: a way around each layer">
+  <p class="eyebrow">Extension</p>
+  <h2>A way around each layer</h2>
+  {{eq:res}}
+  {{fig:deep}}
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:step}}
+    {{tex:rules2}}
+    {{tex:price2}}
+  </div><div>
+    <ul><li>Zero, predict, loss, backward, step.</li><li>Ten rows must be fitted exactly.</li><li>Training error below the noise: overfitting.</li><li>Keep the weights with the best tuning error.</li><li>Gain 1 for tanh, √2 for ReLU.</li><li>Five seeds, and the simple model beside it.</li></ul>
+    <p class="ask">Wednesday: the answer is not a number but yes or no.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: steps and counts">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: the start, and when to stop">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: a price, and dropout">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>One step</h3>{{tex:step}}</div>
+    <div><h3>The start</h3>{{tex:rules3}}</div>
+    <div><h3>A price</h3>{{tex:price}}</div>
+    <div><h3>Weights in a network</h3>{{tex:count2}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\boldsymbol p\), \(\boldsymbol g\)</td><td>all weights, the content of <code>.grad</code></td><td>\(J\), \(B\)</td><td>loss, rows in a batch</td></tr>
+    <tr><td>\(\eta\), \(\alpha\)</td><td>learning rate, price on the weights</td><td>\(q\)</td><td>probability that dropout removes a unit</td></tr>
+    <tr><td>\(n\), \(n_\text{in}\), \(n_\text{out}\)</td><td>units, inputs and outputs of a layer</td><td>\(\sigma_w\), \(\gamma\)</td><td>scatter of the first weights, gain \(\sigma_w\sqrt n\)</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/through-the-layers.html">Through the Layers</a>: keep a signal alive in up to 30 layers, forward and back.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Training networks in PyTorch</a>, with the examples, the noisy parabola, a program to repair, the airfoil noise and homework 7.</li>
+    <li>A. Paszke et al., “PyTorch: An imperative style, high-performance deep learning library,” <i>Advances in Neural Information Processing Systems</i> 32, 2019. <a class="inl" href="https://arxiv.org/abs/1912.01703">arXiv:1912.01703</a></li>
+    <li>X. Glorot and Y. Bengio, “Understanding the difficulty of training deep feedforward neural networks,” <i>AISTATS</i>, 2010. <a class="inl" href="https://proceedings.mlr.press/v9/glorot10a.html">Free copy</a></li>
+    <li>K. He, X. Zhang, S. Ren and J. Sun, “Delving deep into rectifiers,” <i>International Conference on Computer Vision</i>, 2015. <a class="inl" href="https://arxiv.org/abs/1502.01852">arXiv:1502.01852</a></li>
+    <li>N. Srivastava et al., “Dropout: A simple way to prevent neural networks from overfitting,” <i>Journal of Machine Learning Research</i> 15, 2014. <a class="inl" href="https://jmlr.org/papers/v15/srivastava14a.html">Free copy</a></li>
+    <li>I. Loshchilov and F. Hutter, “Decoupled weight decay regularization,” <i>International Conference on Learning Representations</i>, 2019. <a class="inl" href="https://arxiv.org/abs/1711.05101">arXiv:1711.05101</a></li>
+    <li>K. He, X. Zhang, S. Ren and J. Sun, “Deep residual learning for image recognition,” <i>Conference on Computer Vision and Pattern Recognition</i>, 2016. <a class="inl" href="https://arxiv.org/abs/1512.03385">arXiv:1512.03385</a></li>
+  </ul>
+</section>

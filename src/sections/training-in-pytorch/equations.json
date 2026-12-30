@@ -1,0 +1,13 @@
+{
+ "acc": "\\boldsymbol p_{k+1}=\\boldsymbol p_k-\\eta\\sum_{j=0}^{k}\\nabla J(\\boldsymbol p_j)\\qquad\\text{(the mistake)}",
+ "step": "\\boldsymbol p_{k+1}=\\boldsymbol p_k-\\eta\\,\\nabla J(\\boldsymbol p_k)",
+ "count": "\\begin{aligned}1\\text{–}50\\text{–}1:&\\quad50\\,(1+1)+1\\,(50+1)=151\\\\5\\text{–}32\\text{–}32\\text{–}1:&\\quad32\\,(5+1)+32\\,(32+1)+1\\,(32+1)=1281\\end{aligned}",
+ "var": "z_i=\\sum_{j=1}^{n}W_{ij}\\,a_j\\quad\\Rightarrow\\quad\\overline{z_i^2}=\\sum_{j=1}^{n}\\overline{W_{ij}^2}\\;\\overline{a_j^2}=n\\,\\sigma_w^2\\;\\overline{a^2}",
+ "rules": "\\text{tanh (Glorot):}\\quad\\sigma_w^2=\\frac{2}{n_\\text{in}+n_\\text{out}},\\qquad\\text{ReLU (He):}\\quad\\sigma_w^2=\\frac{2}{n_\\text{in}}",
+ "price": "J_\\alpha=J+\\alpha\\,\\lVert\\boldsymbol p\\rVert^2,\\qquad\\boldsymbol p_{k+1}=(1-2\\eta\\alpha)\\,\\boldsymbol p_k-\\eta\\,\\nabla J",
+ "res": "\\boldsymbol a_{l+1}=\\boldsymbol a_l+f(\\mathbf W_l\\,\\boldsymbol a_l),\\qquad\\frac{\\partial J}{\\partial\\boldsymbol a_l}=\\left(\\mathbf I+\\mathbf F_l\\right)^{\\mathsf T}\\frac{\\partial J}{\\partial\\boldsymbol a_{l+1}}",
+ "rules2": "\\sigma_w\\sqrt n=1\\ \\text{(tanh)},\\quad\\sqrt2\\ \\text{(ReLU)}",
+ "price2": "J_\\alpha=J+\\alpha\\,\\lVert\\boldsymbol p\\rVert^2",
+ "rules3": "\\text{tanh:}\\ \\sigma_w^2=\\frac{2}{n_\\text{in}+n_\\text{out}},\\quad\\text{ReLU:}\\ \\sigma_w^2=\\frac{2}{n_\\text{in}}",
+ "count2": "p=\\sum_{\\ell}n_\\ell\\,(n_{\\ell-1}+1)"
+}

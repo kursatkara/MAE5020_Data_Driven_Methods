@@ -10,9 +10,10 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 3. Training: the random start matters
 4. Why we scale the inputs
 5. Training points and test points
-6. A complete training program: airfoil noise
-7. Extension: long waves first
-8. Exercises
+6. Extension: long waves first
+7. Exercises
+
+The complete training program for five inputs, the airfoil noise, is in the notebook of the next section: [Training networks in PyTorch](https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/training-in-pytorch.html).
 """)
 md(r"""
 ## 0. Setup
@@ -243,78 +244,7 @@ plt.ylim(-0.6, 0.6); plt.xlabel("angle of attack, degrees"); plt.ylabel("$C_m$")
 md(r"""
 Inside the data the line is poor and the networks are good. Outside, the networks leave the truth although their test errors were small. All three trainings end at the same curve, so here the spread between them gives **no** warning. The cubic is right there **only because the truth is a cubic**: it carries knowledge that the data do not contain. A random test split says nothing about points outside the range.
 
-## 6. A complete training program: airfoil noise
-
-Now a problem with five inputs and 1,503 rows from 106 tests, with everything that training needs in practice: the division of week 1, scales from the training rows only, mini-batches, a tuning set, early stopping, several seeds, and **simple models beside the network**. The 21 sealed tests stay closed until week 9.
-""")
-code(r'''
-import copy, os, urllib.request
-from torch.utils.data import DataLoader, TensorDataset
-from sklearn.linear_model import Ridge
-from sklearn.model_selection import GridSearchCV, GroupKFold
-from sklearn.neighbors import KNeighborsRegressor
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import PolynomialFeatures, StandardScaler
-
-
-def find(name):
-    for place in ("data/", "notebooks/data/", ""):
-        if os.path.exists(place + name): return place + name
-    return urllib.request.urlretrieve("https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/notebooks/data/" + name, name)[0]
-
-
-D = np.loadtxt(find("airfoil_self_noise.dat")); XA, yA = D[:, :5].copy(), D[:, 5]
-XA[:, 0], XA[:, 4] = np.log10(XA[:, 0]), np.log10(XA[:, 4])
-test = np.unique(D[:, 1:5], axis=0, return_inverse=True)[1].ravel()                # rows of one test stay together
-part = np.loadtxt(find("airfoil_noise_split.csv"), str, delimiter=",", skiprows=1)[test, -1]
-tr, tu = part == "training", part == "tuning"
-print(tr.sum(), "training rows from", len(set(test[tr])), "tests,", tu.sum(), "tuning rows from", len(set(test[tu])), "tests")
-rms = lambda p: np.sqrt(np.mean((p - yA[tu])**2))
-
-# simple models first. The penalty is chosen inside the training tests
-score = {"always the mean": rms(yA[tr].mean())}
-for d in (1, 3):
-    m = GridSearchCV(make_pipeline(StandardScaler(), PolynomialFeatures(d, include_bias=False), StandardScaler(), Ridge()),
-                     {"ridge__alpha": 10.0**np.arange(-4, 4)}, cv=GroupKFold(5), scoring="neg_mean_squared_error").fit(XA[tr], yA[tr], groups=test[tr])
-    score[f"ridge, degree {d}"] = rms(m.predict(XA[tu])); cv = np.sqrt(-m.best_score_)
-score["the most similar row"] = rms(make_pipeline(StandardScaler(), KNeighborsRegressor(1)).fit(XA[tr], yA[tr]).predict(XA[tu]))
-print(f"cubic ridge, error over five groups of the training tests: {cv:.1f} dB")
-''')
-code(r'''
-m, s, my, sy = XA[tr].mean(0), XA[tr].std(0), yA[tr].mean(), yA[tr].std()          # scales from the training rows only
-put = lambda rows: TensorDataset(torch.tensor((XA[rows] - m) / s, dtype=torch.float32), torch.tensor((yA[rows] - my) / sy, dtype=torch.float32)[:, None])
-Xt, yt = put(tu).tensors; loss = nn.MSELoss()
-
-
-def fit(seed, lr=1e-3, batch=64, patience=100):
-    torch.manual_seed(seed); batches = DataLoader(put(tr), batch_size=batch, shuffle=True)
-    net = nn.Sequential(nn.Linear(5, 32), nn.Tanh(), nn.Linear(32, 32), nn.Tanh(), nn.Linear(32, 1)).float()
-    opt = torch.optim.Adam(net.parameters(), lr=lr); best, kept, wait, log = np.inf, None, 0, []
-    for epoch in range(2000):
-        net.train(); total = 0
-        for xb, yb in batches:
-            opt.zero_grad(); e = loss(net(xb), yb); e.backward(); opt.step(); total += e.item() * len(xb)
-        net.eval()
-        with torch.no_grad(): e = loss(net(Xt), yt).item()
-        log.append([np.sqrt(total / tr.sum()) * sy, np.sqrt(e) * sy])
-        if e < best: best, kept, wait = e, copy.deepcopy(net.state_dict()), 0
-        else: wait += 1
-        if wait == patience: break
-    net.load_state_dict(kept)
-    return net, np.sqrt(best) * sy, np.array(log)
-
-
-runs = [fit(seed) for seed in range(3)]                                             # use five or more in a report
-score["network, median of 3 seeds"] = np.median([r[1] for r in runs])
-for name, e in score.items(): print(f"{name:28s} {e:5.1f} dB")
-assert score["network, median of 3 seeds"] < score["ridge, degree 3"] < 3 < score["ridge, degree 1"]
-log = runs[0][2]; plt.semilogy(log[:, 0], color=BLUE, label="training"); plt.semilogy(log[:, 1], color=ORANGE, label="tuning")
-plt.axvline(log[:, 1].argmin(), color=GRAY, ls="--", label="kept"); plt.xlabel("epoch"); plt.ylabel("error, dB"); plt.legend(); plt.show()
-''')
-md(r"""
-The network wins, but by less than the plot suggests: a cubic model that trains in a second comes close. The tuning error chose the time to stop, so it is a little too good. Try `lr=1e-1` and `lr=1e-5`, and read the two curves with the table in the notes.
-
-## 7. Extension: long waves first
+## 6. Extension: long waves first
 
 The function $\sin\pi x+0.5\sin4\pi x+0.3\sin8\pi x$ on 64 points, 40 hidden units, Adam with the step size 0.01. We watch how much of each wave is still missing.
 """)
@@ -335,12 +265,12 @@ for (k, _), m, c in zip(waves.items(), np.array(missing).T, (ORANGE, GRAY, BLUE)
 plt.xlabel("training step"); plt.ylabel("part still missing"); plt.legend(); plt.show()
 ''')
 md(r"""
-## 8. Exercises
+## 7. Exercises
 
 1. Train the network with 1, 3 and 6 hidden units from nine starts each. How does the share of good runs change?
 2. Begin with a neuron at 17.5° (`net[0].weight`, `net[0].bias`). Is every run good now?
 3. Add noise with the standard deviation 0.02 to the lift. From how many hidden units on does the network learn the noise?
 4. Replace $\tanh$ by `nn.ReLU()`. How many straight pieces do you count for $h=4$?
-5. *Extension.* In part 7, give the network the inputs $\sin2^j\pi x$ and $\cos2^j\pi x$, $j=0\dots3$, in place of $x$. What happens to the slow wave?
+5. *Extension.* In part 6, give the network the inputs $\sin2^j\pi x$ and $\cos2^j\pi x$, $j=0\dots3$, in place of $x$. What happens to the slow wave?
 6. *Extension.* Write the backpropagation for two hidden layers in NumPy, and compare it with autograd.
 """)

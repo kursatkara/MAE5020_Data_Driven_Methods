@@ -1,0 +1,39 @@
+<svg viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<line x1="40" y1="24" x2="40" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="80" y1="24" x2="80" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="120" y1="24" x2="120" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="160" y1="24" x2="160" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="200" y1="24" x2="200" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="240" y1="24" x2="240" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="280" y1="24" x2="280" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="320" y1="24" x2="320" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<line x1="360" y1="24" x2="360" y2="186" style="stroke:var(--mach)" stroke-width="1"/>
+<path d="M40 105.0L80 95.2L120 85.5L160 75.8L200 66.0L240 56.2L280 46.5L320 36.8L360 27.0" fill="none" style="stroke:var(--comp)" stroke-width="3.2"/>
+<path d="M40 105.0L80 104.5L120 104.0L160 103.5L200 103.0L240 102.6L280 102.1L320 101.6L360 101.1" fill="none" style="stroke:var(--accent)" stroke-width="3.2"/>
+<path d="M40 105.0L80 114.8L120 124.5L160 134.2L200 144.0L240 153.8L280 163.5L320 173.2L360 183.0" fill="none" style="stroke:var(--exp)" stroke-width="3.2"/>
+<circle cx="80" cy="95.2" r="5" style="fill:var(--comp)"/>
+<circle cx="120" cy="85.5" r="5" style="fill:var(--comp)"/>
+<circle cx="160" cy="75.8" r="5" style="fill:var(--comp)"/>
+<circle cx="200" cy="66.0" r="5" style="fill:var(--comp)"/>
+<circle cx="240" cy="56.2" r="5" style="fill:var(--comp)"/>
+<circle cx="280" cy="46.5" r="5" style="fill:var(--comp)"/>
+<circle cx="320" cy="36.8" r="5" style="fill:var(--comp)"/>
+<circle cx="360" cy="27.0" r="5" style="fill:var(--comp)"/>
+<circle cx="80" cy="104.5" r="5" style="fill:var(--accent)"/>
+<circle cx="120" cy="104.0" r="5" style="fill:var(--accent)"/>
+<circle cx="160" cy="103.5" r="5" style="fill:var(--accent)"/>
+<circle cx="200" cy="103.0" r="5" style="fill:var(--accent)"/>
+<circle cx="240" cy="102.6" r="5" style="fill:var(--accent)"/>
+<circle cx="280" cy="102.1" r="5" style="fill:var(--accent)"/>
+<circle cx="320" cy="101.6" r="5" style="fill:var(--accent)"/>
+<circle cx="360" cy="101.1" r="5" style="fill:var(--accent)"/>
+<circle cx="80" cy="114.8" r="5" style="fill:var(--exp)"/>
+<circle cx="120" cy="124.5" r="5" style="fill:var(--exp)"/>
+<circle cx="160" cy="134.2" r="5" style="fill:var(--exp)"/>
+<circle cx="200" cy="144.0" r="5" style="fill:var(--exp)"/>
+<circle cx="240" cy="153.8" r="5" style="fill:var(--exp)"/>
+<circle cx="280" cy="163.5" r="5" style="fill:var(--exp)"/>
+<circle cx="320" cy="173.2" r="5" style="fill:var(--exp)"/>
+<circle cx="360" cy="183.0" r="5" style="fill:var(--exp)"/>
+<circle cx="40" cy="105" r="7" style="fill:var(--ink)"/>
+</svg>

@@ -1,0 +1,279 @@
+[
+ {
+  "title": "Two steps, with and without zero_grad",
+  "level": "warm-up",
+  "text": "<p>\\(\\hat y=wx+b\\) with \\(x=2\\), \\(y=5\\), start \\(w=1\\), \\(b=1\\), \\(J=(\\hat y-y)^2\\), \\(\\eta=0.05\\). Take two steps. Give \\(w\\) after the second step, first with <code>zero_grad()</code> in every step, then without it. Then give \\(\\hat y\\) of the program without it.</p>",
+  "parts": [
+   {
+    "label": "\\(w\\) with",
+    "unit": "",
+    "ans": 1.6,
+    "tol": 0.005,
+    "slips": [
+     [
+      1.8,
+      "This is the first step taken twice. After the first step the difference has become smaller."
+     ]
+    ]
+   },
+   {
+    "label": "\\(w\\) without",
+    "unit": "",
+    "ans": 2.0,
+    "tol": 0.005,
+    "slips": [
+     [
+      1.6,
+      "This is the result with zero_grad(). Without it the first gradient is still there in the second step."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\hat y\\) without",
+    "unit": "",
+    "ans": 5.5,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "With \\(r=\\hat y-y\\) the derivatives are \\(2rx\\) and \\(2r\\).",
+   "After the first step \\(w=1.4\\), \\(b=1.2\\) and \\(r=-1\\)."
+  ],
+  "solution": "<p>First step: \\(\\hat y=3\\), \\(r=-2\\), \\(\\nabla J=(-8,-4)\\), so \\(w=1.4\\), \\(b=1.2\\) and \\(\\hat y=4\\). Second step: \\(r=-1\\), \\(\\nabla J=(-4,-2)\\).</p><p>With: \\(w=1.4+0.05\\cdot4=\\mathbf{1.6}\\). Without: \\(w=1.4+0.05\\,(8+4)=\\mathbf{2.0}\\), \\(b=1.2+0.05\\,(4+2)=1.5\\) and \\(\\hat y=2\\cdot2+1.5=\\mathbf{5.5}\\). It has already passed the value 5.</p>"
+ },
+ {
+  "title": "What a network costs",
+  "level": "core",
+  "text": "<p>A 5–64–64–1 network is trained on 893 rows in batches of 128, for 300 epochs. Give the number of weights, the number of steps, and the memory for the weights and the two averages that Adam keeps for each weight, in kilobytes (1 kB = 1000 bytes). A float32 number has 4 bytes.</p>",
+  "parts": [
+   {
+    "label": "weights",
+    "unit": "",
+    "ans": 4609,
+    "tol": 0.0001,
+    "slips": [
+     [
+      4480,
+      "Each unit also has a constant b."
+     ]
+    ]
+   },
+   {
+    "label": "steps",
+    "unit": "",
+    "ans": 2100,
+    "tol": 0.0001,
+    "slips": [
+     [
+      1800,
+      "Seven batches, not six. The last one has only 125 rows."
+     ]
+    ]
+   },
+   {
+    "label": "memory",
+    "unit": "kB",
+    "ans": 55.3,
+    "tol": 0.005,
+    "slips": [
+     [
+      18.4,
+      "Adam stores two more numbers for each weight, the averages of the gradient and of its square."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "A layer with \\(a\\) inputs and \\(c\\) units has \\(c\\,(a+1)\\) weights.",
+   "893/128 is 6.98."
+  ],
+  "solution": "<p>\\(64\\cdot6+64\\cdot65+65=\\mathbf{4609}\\). Seven batches in each epoch, the last with 125 rows: \\(7\\cdot300=\\mathbf{2100}\\) steps. Three numbers for each weight: \\(3\\cdot4609\\cdot4=55\\,308\\) bytes, so <b>55.3 kB</b>. This is tiny. A network with a billion weights needs 12 GB for the same three lists.</p>"
+ },
+ {
+  "title": "A signal through ReLU layers",
+  "level": "core",
+  "text": "<p>A network has eight layers of 200 ReLU units. Its weights are random, and half of the values \\(z\\) are negative. ReLU therefore keeps half of the mean square. (a) Which scatter \\(\\sigma_w\\) of the weights keeps the size of the signal? (b) With the default of PyTorch, \\(\\sigma_w^2=1/(3n)\\), by which factor does the size (RMS) of the signal change in eight layers?</p>",
+  "parts": [
+   {
+    "label": "\\(\\sigma_w\\)",
+    "unit": "",
+    "ans": 0.1,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.0707,
+      "This is the rule for tanh. ReLU throws half of the mean square away."
+     ],
+     [
+      0.01,
+      "This is the variance. The scatter is its square root."
+     ]
+    ]
+   },
+   {
+    "label": "factor",
+    "unit": "",
+    "ans": 0.000772,
+    "tol": 0.015,
+    "slips": [
+     [
+      5.95e-07,
+      "This is the factor of the mean square. The size is its square root."
+     ],
+     [
+      0.01235,
+      "You forgot that each ReLU layer keeps only half of the mean square."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "In one layer the mean square is multiplied by \\(n\\sigma_w^2/2\\).",
+   "With the default this is 1/6."
+  ],
+  "solution": "<p>(a) \\(n\\sigma_w^2/2=1\\), so \\(\\sigma_w=\\sqrt{2/200}=\\mathbf{0.1}\\). This is the rule of He.</p><p>(b) In one layer the mean square is multiplied by \\(\\tfrac12\\cdot\\tfrac13=\\tfrac16\\), and the size by \\(1/\\sqrt6=0.41\\). After eight layers it is \\((1/6)^4=\\mathbf{7.7\\cdot10^{-4}}\\).</p>"
+ },
+ {
+  "title": "When does the training stop?",
+  "level": "core",
+  "text": "<p>The tuning error after epochs 1 to 12, in dB: 5.0, 3.6, 2.9, 2.5, 2.6, 2.3, 2.4, 2.2, 2.3, 2.5, 2.4, 2.6. The training stops when the best value has not improved for three epochs in a row. After which epoch does it stop, and which error have the weights that are kept? Which error would be kept if it stopped after a single epoch without progress?</p>",
+  "parts": [
+   {
+    "label": "stops after epoch",
+    "unit": "",
+    "ans": 11,
+    "tol": 0.001,
+    "slips": [
+     [
+      8,
+      "This is the best epoch. The program does not know it yet and needs three more to see it."
+     ],
+     [
+      5,
+      "One worse value is not enough. The program waits for three in a row."
+     ]
+    ]
+   },
+   {
+    "label": "error of the kept weights",
+    "unit": "dB",
+    "ans": 2.2,
+    "tol": 0.001,
+    "slips": [
+     [
+      2.4,
+      "This is the error at the end. The kept weights are those of the best epoch."
+     ]
+    ]
+   },
+   {
+    "label": "with one epoch",
+    "unit": "dB",
+    "ans": 2.5,
+    "tol": 0.001
+   }
+  ],
+  "hints": [
+   "Count the epochs since the last best value. A new best value sets the counter to zero.",
+   "Bests: epochs 1, 2, 3, 4, 6, 8."
+  ],
+  "solution": "<p>New best values come at epochs 1, 2, 3, 4, 6 and 8. Epochs 9, 10 and 11 bring none, so the training stops after epoch <b>11</b> and goes back to the weights of epoch 8 with <b>2.2 dB</b>. With a patience of one it stops after epoch 5 and keeps <b>2.5 dB</b>. The curve is noisy, so be patient. This error chose the time to stop, so it is a little too good for the report.</p>"
+ },
+ {
+  "title": "The price in numbers",
+  "level": "core",
+  "text": "<p>\\(J=(3w-6)^2+\\alpha w^2\\). (a) Where is the minimum for \\(\\alpha=1\\)? (b) A weight that the data do not need has the gradient zero. After how many steps with \\(\\eta=0.1\\) and \\(\\alpha=0.01\\) is only half of it left?</p>",
+  "parts": [
+   {
+    "label": "\\(w\\)",
+    "unit": "",
+    "ans": 1.8,
+    "tol": 0.005,
+    "slips": [
+     [
+      2,
+      "This is the minimum without the price."
+     ],
+     [
+      1.5,
+      "The derivative of (3w − 6)² brings a factor of 3."
+     ],
+     [
+      1.8947,
+      "The derivative of αw² is 2αw."
+     ]
+    ]
+   },
+   {
+    "label": "steps",
+    "unit": "",
+    "ans": 346.2,
+    "tol": 0.005,
+    "slips": [
+     [
+      693,
+      "The factor is 1 − 2ηα. The derivative of w² brings a 2."
+     ],
+     [
+      500,
+      "This is a straight fall. Each step takes a part of what is left."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Set the derivative \\(6\\,(3w-6)+2\\alpha w\\) to zero.",
+   "Each step multiplies the weight by \\(1-2\\eta\\alpha=0.998\\)."
+  ],
+  "solution": "<p>(a) \\(18w-36+2w=0\\) gives \\(w=\\mathbf{1.8}\\) in place of 2. (b) \\(0.998^k=0.5\\) gives \\(k=\\ln0.5/\\ln0.998=\\mathbf{346}\\) steps. This is the ridge regression of week 3, reached step by step.</p>"
+ },
+ {
+  "title": "A network left in training mode",
+  "level": "core",
+  "text": "<p>Dropout with \\(q=0.2\\): each unit is 0 with the probability 0.2, and otherwise multiplied by 1.25. Someone forgets <code>net.eval()</code>, so this also happens in the prediction. The last layer adds 100 units, each with the value 2 and the weight 0.1. Give the mean of the prediction, its scatter, and the scatter for \\(q=0.5\\).</p>",
+  "parts": [
+   {
+    "label": "mean",
+    "unit": "",
+    "ans": 20,
+    "tol": 0.005,
+    "slips": [
+     [
+      16,
+      "The factor 1.25 makes up for the units that are missing."
+     ]
+    ]
+   },
+   {
+    "label": "scatter",
+    "unit": "",
+    "ans": 1.0,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.1,
+      "This is the scatter from one unit. The variances of 100 independent units add up."
+     ]
+    ]
+   },
+   {
+    "label": "scatter for \\(q=0.5\\)",
+    "unit": "",
+    "ans": 2.0,
+    "tol": 0.005,
+    "slips": [
+     [
+      1,
+      "With q = 0.5 the units that stay are doubled."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "One unit gives 0 or 2.5. Its variance is \\(0.2\\cdot(0-2)^2+0.8\\cdot(2.5-2)^2\\).",
+   "The variances of independent units add."
+  ],
+  "solution": "<p>One unit has the mean \\(0.8\\cdot2.5=2\\) and the variance \\(0.2\\cdot4+0.8\\cdot0.25=1\\). The sum has the mean \\(100\\cdot0.1\\cdot2=\\mathbf{20}\\) and the scatter \\(0.1\\sqrt{100\\cdot1}=\\mathbf{1.0}\\). With \\(q=0.5\\) the unit gives 0 or 4, its variance is 4, and the scatter is <b>2.0</b>.</p><p>So the same input gives another answer each time, by 5 to 10%. If your predictions change from call to call, look for a missing <code>net.eval()</code>. Some people use this scatter on purpose as a rough measure of uncertainty.</p>",
+  "graduate": true
+ }
+]
