@@ -1,0 +1,284 @@
+[
+ {
+  "title": "Odds",
+  "level": "warm-up",
+  "text": "<p>A seal is damaged with the probability 0.8. Give the odds, and their natural logarithm \\(z\\). In another seal the odds are three times as large. What is its probability?</p>",
+  "parts": [
+   {
+    "label": "odds",
+    "unit": "",
+    "ans": 4,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.25,
+      "These are the odds of no damage."
+     ]
+    ]
+   },
+   {
+    "label": "\\(z\\)",
+    "unit": "",
+    "ans": 1.386,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.602,
+      "This is the logarithm with base 10."
+     ]
+    ]
+   },
+   {
+    "label": "\\(p\\)",
+    "unit": "",
+    "ans": 0.923,
+    "tol": 0.005,
+    "slips": [
+     [
+      2.4,
+      "A probability cannot be larger than 1. Multiply the odds, not the probability."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "The odds are \\(p/(1-p)\\).",
+   "From odds \\(o\\) back to the probability: \\(p=o/(1+o)\\)."
+  ],
+  "solution": "<p>\\(0.8/0.2=\\mathbf{4}\\), and \\(z=\\ln4=\\mathbf{1.386}\\). Odds of 12 give \\(p=12/13=\\mathbf{0.923}\\). Three times the odds is a large step for the odds, but the probability has little room left.</p>"
+ },
+ {
+  "title": "One step of the training",
+  "level": "core",
+  "text": "<p>Three cases: \\(x=-1\\) with \\(y=0\\), \\(x=0\\) with \\(y=1\\), \\(x=2\\) with \\(y=1\\). Start with \\(w=b=0\\) and take one step of gradient descent with \\(\\eta=1\\). Give the new \\(w\\), the new \\(b\\), and the probability for \\(x=2\\) after it.</p>",
+  "parts": [
+   {
+    "label": "\\(w\\)",
+    "unit": "",
+    "ans": 0.5,
+    "tol": 0.005,
+    "slips": [
+     [
+      1.5,
+      "The loss is the mean over the three cases. Divide by 3."
+     ]
+    ]
+   },
+   {
+    "label": "\\(b\\)",
+    "unit": "",
+    "ans": 0.1667,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.5,
+      "The loss is the mean over the three cases. Divide by 3."
+     ]
+    ]
+   },
+   {
+    "label": "\\(p(2)\\)",
+    "unit": "",
+    "ans": 0.763,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "At the start all probabilities are 0.5.",
+   "\\(\\partial J/\\partial w=\\frac13\\sum(p_i-y_i)\\,x_i\\), and for \\(b\\) the same without \\(x_i\\)."
+  ],
+  "solution": "<p>The differences \\(p-y\\) are \\(0.5,\\,-0.5,\\,-0.5\\). \\(\\partial J/\\partial w=\\tfrac13(-0.5+0-1)=-0.5\\) and \\(\\partial J/\\partial b=\\tfrac13(-0.5)=-0.167\\). So \\(w=\\mathbf{0.5}\\) and \\(b=\\mathbf{0.167}\\).</p><p>\\(z=0.5\\cdot2+0.167=1.167\\) and \\(p=1/(1+e^{-1.167})=\\mathbf{0.763}\\). These three cases can be separated by a limit between −1 and 0, so the weights would grow forever.</p>"
+ },
+ {
+  "title": "An inspection of panels",
+  "level": "core",
+  "text": "<p>1000 composite panels are inspected with ultrasound, and 20 of them have a hidden damage. The method rings for 67 panels, and 18 of these are really damaged. Give the recall, the precision and the accuracy in percent. Which accuracy has a person who calls every panel sound?</p>",
+  "parts": [
+   {
+    "label": "recall",
+    "unit": "%",
+    "ans": 90,
+    "tol": 0.002,
+    "slips": [
+     [
+      26.9,
+      "This is the precision. Recall asks which share of the damaged panels was found."
+     ]
+    ]
+   },
+   {
+    "label": "precision",
+    "unit": "%",
+    "ans": 26.87,
+    "tol": 0.01,
+    "slips": [
+     [
+      90,
+      "This is the recall. Precision asks which share of the alarms is true."
+     ]
+    ]
+   },
+   {
+    "label": "accuracy",
+    "unit": "%",
+    "ans": 94.9,
+    "tol": 0.002,
+    "slips": [
+     [
+      98.2,
+      "The alarms for sound panels are errors too."
+     ]
+    ]
+   },
+   {
+    "label": "all sound",
+    "unit": "%",
+    "ans": 98,
+    "tol": 0.002
+   }
+  ],
+  "hints": [
+   "Write down the four counts first. They add up to 1000.",
+   "\\(FP=67-18=49\\)."
+  ],
+  "solution": "<p>\\(TP=18\\), \\(FN=2\\), \\(FP=49\\), \\(TN=931\\). Recall \\(18/20=\\mathbf{90\\%}\\), precision \\(18/67=\\mathbf{26.9\\%}\\), accuracy \\(949/1000=\\mathbf{94.9\\%}\\). Calling every panel sound is right in <b>98%</b> of the cases, and finds nothing. The method with the lower accuracy is the useful one.</p>"
+ },
+ {
+  "title": "When to open the engine",
+  "level": "core",
+  "text": "<p>A missed crack costs 200 000 $ on average, an unnecessary inspection 4000 $. Give the threshold on the probability. For an engine with \\(p=0.05\\), give the average cost if it is not opened. At which price of an inspection would this engine be exactly at the threshold?</p>",
+  "parts": [
+   {
+    "label": "\\(t\\)",
+    "unit": "",
+    "ans": 0.0196,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.02,
+      "The formula has the sum of both costs below. The difference is small here, but not if the costs are similar."
+     ]
+    ]
+   },
+   {
+    "label": "cost",
+    "unit": "$",
+    "ans": 10000,
+    "tol": 0.005,
+    "slips": [
+     [
+      200000,
+      "The crack is there only with the probability 0.05."
+     ]
+    ]
+   },
+   {
+    "label": "price",
+    "unit": "$",
+    "ans": 10526,
+    "tol": 0.005,
+    "slips": [
+     [
+      10000,
+      "At the threshold p times 200 000 $ equals (1 − p) times the price."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(t=C_\\text{false}/(C_\\text{false}+C_\\text{miss})\\).",
+   "Set \\(p\\,C_\\text{miss}=(1-p)\\,C\\)."
+  ],
+  "solution": "<p>\\(t=4/204=\\mathbf{0.0196}\\). Without an inspection the engine costs \\(0.05\\cdot200\\,000=\\mathbf{10\\,000}\\) $ on average, with it \\(0.95\\cdot4000=3800\\) $ in the case that it is sound. So open it. Both are equal for \\(C=0.05\\cdot200\\,000/0.95=\\mathbf{10\\,526}\\) $.</p><p>If lives are at risk, this calculation with money is not the right one. Then a limit on the probability of a miss comes first.</p>"
+ },
+ {
+  "title": "The AUC by counting",
+  "level": "core",
+  "text": "<p>A model gives three hours with a fault the values 0.9, 0.6 and 0.35, and five healthy hours the values 0.7, 0.4, 0.3, 0.2 and 0.1. Count the pairs in which the fault has the higher value, and give the AUC. Then give the recall and the false alarm rate for the threshold 0.5.</p>",
+  "parts": [
+   {
+    "label": "AUC",
+    "unit": "",
+    "ans": 0.8,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.2,
+      "These are the pairs in the wrong order."
+     ]
+    ]
+   },
+   {
+    "label": "recall",
+    "unit": "",
+    "ans": 0.6667,
+    "tol": 0.005
+   },
+   {
+    "label": "false alarm rate",
+    "unit": "",
+    "ans": 0.2,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.3333,
+      "This is the share of the alarms that are false. The false alarm rate is divided by the healthy hours."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "There are \\(3\\cdot5=15\\) pairs.",
+   "0.9 beats all five healthy hours. 0.6 beats all but 0.7."
+  ],
+  "solution": "<p>0.9 wins 5 pairs, 0.6 wins 4, and 0.35 wins 3: \\(12/15=\\mathbf{0.8}\\). Above 0.5 are two of the three faults, recall <b>0.667</b>, and one of the five healthy hours, false alarm rate <b>0.2</b>. No threshold was needed for the AUC.</p>"
+ },
+ {
+  "title": "Three classes",
+  "level": "core",
+  "text": "<p>A network gives \\(\\boldsymbol z=(1,\\,3,\\,0.5)\\) for three states of an engine. The first state is the true one. Give its probability, the loss, and the derivative of the loss with respect to \\(z_1\\).</p>",
+  "parts": [
+   {
+    "label": "\\(p_1\\)",
+    "unit": "",
+    "ans": 0.1112,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.2222,
+      "Softmax takes the exponential of every z first."
+     ]
+    ]
+   },
+   {
+    "label": "\\(J\\)",
+    "unit": "",
+    "ans": 2.197,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.9541,
+      "Take the natural logarithm."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\partial J/\\partial z_1\\)",
+    "unit": "",
+    "ans": -0.8888,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.1112,
+      "For the true class subtract 1."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(e^1=2.718\\), \\(e^3=20.086\\), \\(e^{0.5}=1.649\\).",
+   "\\(\\partial J/\\partial z_k=p_k-y_k\\)."
+  ],
+  "solution": "<p>The sum of the exponentials is 24.453, so \\(p_1=2.718/24.453=\\mathbf{0.111}\\). \\(J=-\\ln0.111=\\mathbf{2.197}\\). The derivative is \\(0.111-1=\\mathbf{-0.889}\\). A guess with three equal classes would have the loss \\(\\ln3=1.10\\), so this network is worse than guessing here.</p>"
+ }
+]

@@ -180,5 +180,21 @@
     "Lift slope": "4.8"
    }
   }
+ ],
+ "training-in-pytorch": [
+  {
+   "page": "n-start",
+   "after": "The gradient is multiplied by nearly the same factor",
+   "to": "through-the-layers#challenge",
+   "say": "Keep a signal alive through 30 layers"
+  }
+ ],
+ "logistic-regression": [
+  {
+   "page": "n-threshold",
+   "after": "The formula needs",
+   "to": "where-to-draw-the-line#challenge",
+   "say": "Meet the limits of a maintenance crew"
+  }
  ]
 }

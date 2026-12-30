@@ -361,3 +361,4 @@ body[data-dock=t] .tune{top:calc(var(--bar) + var(--th,54px) + 20px)}body[data-d
 
 .page .qset .quiz{gap:4px}.page .qset .quiz+.quiz{padding-top:6px}.page .qset .picks{gap:4px}.qset [data-pass]{color:var(--muted)}.qset .score{margin:8px 0 0;padding:8px 14px;background:var(--soft);border-left:4px solid var(--accent)}
 pre.code{margin:10px 0 14px;padding:12px 16px;background:var(--soft);border-left:3px solid var(--line);font-size:13.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.slide pre.code{font-size:26px;padding:20px 28px}

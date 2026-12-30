@@ -11,6 +11,10 @@
   "missing": "Errors of a wind tunnel are not all independent. A shared error, such as that of the balance or the walls, does not show up in these numbers.",
   "compared": "The points are measured values of a wind-tunnel test. The curve is fitted to them, so its error at the points is not an independent test."
  },
+ "where-to-draw-the-line": {
+  "missing": "Real readings are rarely normal, and hours that follow each other resemble each other. A fault grows slowly, so an alarm that waits for several high readings can do better.",
+  "compared": "The areas are compared with a second formula for the normal distribution, and the cheapest threshold with a search over all thresholds. There are no data in it."
+ },
  "pressure-modes": {
   "missing": "The pressures are those of ideal flow and change almost linearly with the angle, so few modes are enough. Real pressures with stall need more.",
   "compared": "Not compared with a measurement. The data are computed."
@@ -46,6 +50,10 @@
  "two-neurons": {
   "missing": "The curve is a fit. It knows nothing of the physics, and outside the measured angles it means nothing.",
   "compared": "The points are measured values of a wind-tunnel test. The curve is fitted to them, so its error is not an independent test."
+ },
+ "through-the-layers": {
+  "missing": "The constants b, normalization layers and the training itself, which changes the weights. Real inputs are also not independent random numbers.",
+  "compared": "The sizes are compared with the formula for very wide layers, and the gradient with differences. There are no data in it."
  },
  "fool-the-surrogate": {
   "missing": "The networks learned from a solver and inherit its errors. The solver has weak points of its own near stall.",

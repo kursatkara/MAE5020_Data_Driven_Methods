@@ -224,13 +224,20 @@
      "Logistic regression and measures of error"
     ]
    ],
-   "sections": [],
-   "theme": "Neural networks",
-   "soon": "logistic regression",
+   "sections": [
+    "training-in-pytorch",
+    "logistic-regression"
+   ],
    "homework": "Backpropagation by hand, then a network in PyTorch for airfoil noise",
    "project": "Improve the baseline",
-   "note": "The training program is in the section on neural networks: <a class=\"inl\" href=\"learn/neural-networks.html#n-routine\">how networks are trained in practice</a>.",
-   "book": "5.2, 5.6 and 6.4"
+   "book": "5.2, 5.6 and 6.4",
+   "tasks": [
+    [
+     "tasks",
+     "training-in-pytorch"
+    ]
+   ],
+   "order": "Training Networks in PyTorch, up to the three ways to hold a network back, before Monday. Logistic Regression and Measures of Error, up to the count of the errors, before Wednesday. The core tasks of homework 7. Begin with the page by hand."
   },
   {
    "week": 8,
@@ -486,12 +493,16 @@
     "proper-orthogonal-decomposition": "the energy of modes, why modes come in pairs",
     "gradient-descent": "one step of gradient descent, the limit of the learning rate, batches and epochs",
     "neural-networks": "one derivative by the chain rule, training and test",
+    "training-in-pytorch": "what a training and a tuning error say together",
+    "logistic-regression": "recall and precision from four counts, a threshold from the costs",
     "bayesian-estimation": "Bayes’ rule, two normal distributions"
    },
    "sections": [
     "proper-orthogonal-decomposition",
     "gradient-descent",
     "neural-networks",
+    "training-in-pytorch",
+    "logistic-regression",
     "bayesian-estimation"
    ]
   }

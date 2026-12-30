@@ -1,0 +1,75 @@
+{
+ "questions": [
+  {
+   "ask": "PyTorch calculates the derivatives of the loss. How?",
+   "choices": [
+    {
+     "text": "It changes every weight a little and looks at the loss.",
+     "reply": "This would need one evaluation for each weight. It is a good test, but far too slow for training."
+    },
+    {
+     "text": "It records the operations and applies the chain rule from the end.",
+     "reply": "It is the calculation that you did by hand last week, done for every operation in the record.",
+     "right": true
+    },
+    {
+     "text": "It finds a formula for the whole network first.",
+     "reply": "No formula is written. Only numbers are passed back, from one operation to the one before it."
+    }
+   ]
+  },
+  {
+   "ask": "The training error of a network is far smaller than the noise of the measurements. What does this mean?",
+   "choices": [
+    {
+     "text": "The network is excellent.",
+     "reply": "The noise cannot be predicted. Whoever fits it has learned it by heart."
+    },
+    {
+     "text": "The network has learned the noise of these points.",
+     "reply": "New points have other noise. Look at the errors on the test points in the figure with three networks.",
+     "right": true
+    },
+    {
+     "text": "The noise was estimated wrongly.",
+     "reply": "This is possible, and worth a check. But first look at points that were not used for training."
+    }
+   ]
+  },
+  {
+   "ask": "The first weights of a network are random. Does their size matter?",
+   "choices": [
+    {
+     "text": "No, the training finds the right size.",
+     "reply": "In a shallow network it often does. In a deep one the gradient may be too small to begin."
+    },
+    {
+     "text": "Yes, because each layer multiplies the signal.",
+     "reply": "After ten layers a factor of 0.58 has become 0.004. The same happens to the gradient on its way back.",
+     "right": true
+    },
+    {
+     "text": "Only the seed matters.",
+     "reply": "The seed chooses which random numbers. Their size is your choice, or that of the program."
+    }
+   ]
+  }
+ ],
+ "try": [
+  [
+   "All rows. The mean and the scatter were taken before the division, so the test rows have changed the inputs of the training rows. Divide first, then scale with the training rows.",
+   "Only a straight line. Three linear layers without an activation between them are one linear layer: \\(\\mathbf W_3\\mathbf W_2\\mathbf W_1\\).",
+   "By about 0.001 for each weight. The output has to climb from 0 to 125, and this takes most of the training. Scale the output too: subtract its mean and divide by its scatter. After 20 epochs the otherwise correct program has 109 dB without and 4 dB with scales.",
+   "64 × 64. The column of 64 and the row of 64 are extended to a square, so every prediction is compared with every measured value. The best that such a loss allows is to predict the mean. Keep <code>yb</code> as a column, and print the shapes once.",
+   "The gradient of the first batch, and the new one is added. <code>opt.zero_grad()</code> is missing.",
+   "The training loss of the last batch only. It says nothing about new tests. Calculate the error on the tuning tests after each epoch, with <code>net.eval()</code> and <code>torch.no_grad()</code>."
+  ],
+  [
+   "After some 600 steps. Until then both errors fall together. Then the training error falls alone.",
+   "About five to ten units. The exact number depends on the noise of these 24 points, so do not trust a difference in the third digit.",
+   "A price near \\(10^{-4.5}\\). Fifty units with a price behave like a few units without one.",
+   "Hardly. Both errors are small, the test error a little larger. Without noise there is nothing wrong to learn, only gaps between the points.",
+   "No. If you do, something is wrong: the same points in both groups, the noise is smaller than you think, or luck with few points."
+  ]
+ ]
+}
