@@ -1,0 +1,430 @@
+<!-- One source for the notes and the slides. Class 17 of the course (Monday, March 22, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Signals and motion</p>
+    <h1>Fourier Analysis and Spectra</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Sine and cosine as complex numbers, projections, and the mean and its scatter.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>calculate and read a spectrum, choose a sampling rate and a record length, avoid aliasing, and tell from a vibration which part of a bearing is broken.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>In week 5 a number told us that a bearing had changed. It did not tell us <b>what</b> was wrong. Here is one second of the vibration itself, on the first day and after 4.9 days:</p>
+  </div><aside>Bearing 1 of the run to failure of weeks 5 and 8: 20 480 readings in one second, every ten minutes for a week. Only 50 of the 1000 ms are drawn above.</aside></div>
+  {{fig:two}}
+  <div class="r"><div>
+    <p>Over time both records look like noise. Below, the same readings are sorted by <b>frequency</b>, and the second record has a group of lines that the first one lacks. Such a picture is a <b>spectrum</b>. A machine, a wing or a wake that repeats something shows it there, even when the eye sees nothing.</p>
+    <p>Today we learn to calculate it, and above all to read it. A spectrum always gives an answer. Whether it is the right one depends on three choices: how fast you sample, how long you record, and how you cut the record out.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Fourier analysis and spectra">
+  <p class="eyebrow">MAE 5020, class 17</p>
+  <h2>Fourier Analysis and Spectra</h2>
+  <p class="big">What repeats in a signal, and how fast</p>
+  {{fig:two}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== the transform ===================================================== -->
+<section class="page" id="n-sum" data-title="Every record is a sum of waves">
+  <h2>Every record is a sum of waves</h2>
+  {{fig:sum}}
+  <div class="r"><div>
+    <p>Any \(N\) readings can be written as a sum of waves with \(0,1,2,\dots\) periods in the record. The question is only how much of each wave is in it. The answer is the <b>discrete Fourier transform</b>:</p>
+    {{eq:dft}}
+  </div><aside>\(x_n\): readings at the times \(n\,\Delta t\).<br>\(k\): number of periods in the record.<br>\(e^{-i\varphi}=\cos\varphi-i\sin\varphi\), a cosine and a sine at once.</aside></div>
+  <h3>Why this finds the waves</h3>
+  <div class="r"><div>
+    <p>The sum is a dot product of the readings and a wave. If the wave is in the signal, the products add up. If not, they cancel:</p>
+  </div></div>
+  {{fig:match}}
+  <div class="r"><div>
+    <p>So the waves are <b>perpendicular</b> to each other, like the eigenvectors of a symmetric matrix, and \(X_k\) is a projection, as in least squares. So each \(X_k\) can be found without the others, and the way back is just as simple:</p>
+    {{eq:back}}
+  </div><aside>The matrix with the entries \(e^{i2\pi kn/N}/\sqrt N\) is unitary, as in week 4.</aside></div>
+</section>
+
+<section class="slide" id="s-sum" data-title="Every record is a sum of waves">
+  <h2>Every record is a sum of waves</h2>
+  {{eq:dft}}
+  {{fig:sum}}
+</section>
+
+<section class="slide" id="s-match" data-title="Why this finds the waves">
+  <h2>Multiply by a wave and add</h2>
+  {{fig:match}}
+  <p class="ask">What does the sum give for a sine wave of 2 periods in place of the cosine?</p>
+</section>
+
+<section class="page" id="n-hand" data-title="The height of a line">
+  <h2>The height of a line</h2>
+  <div class="r"><div>
+    <p>Nothing is lost on the way. The transform is a turn of the coordinates. For real readings the second half of the \(X_k\) repeats the first, so we show only \(k\le N/2\), and count each amplitude twice:</p>
+    {{eq:height}}
+  </div><aside>The sums need \(N^2\) products. The <b>fast Fourier transform</b> (FFT) gets the same numbers with about \(N\log_2N\): for one second of the bearing {{v:fft}} times fewer.</aside></div>
+  <h3>Example 1: four readings by hand</h3>
+  <div class="r"><div>
+    <p class="problem">Readings \(x=(3,\,1,\,-1,\,1)\), taken every 0.1 s. Find all \(X_k\), the amplitudes, and the frequencies.</p>
+    <p>For \(N=4\) the factors \(e^{-i2\pi kn/4}\) are only \(1,-i,-1,i\):</p>
+    <div class="eq">\[ \begin{aligned}X_0&=3+1-1+1=4\\ X_1&=3+1\,(-i)-1\,(-1)+1\,(i)=4\\ X_2&=3-1-1-1=0\\ X_3&=3+1\,(i)-1\,(-1)+1\,(-i)=4\end{aligned} \]</div>
+    <p>The mean is \(X_0/4=1\). The amplitude of the wave with one period is \(2\cdot4/4=\mathbf2\). There is no wave with two periods. The record lasts \(T=4\cdot0.1=0.4\) s, so one period is \(1/T=\mathbf{2.5}\) <b>Hz</b>. Together:</p>
+    <div class="eq">\[ x_n=1+2\cos\frac{2\pi n}{4}\quad\text{gives}\quad3,\ 1,\ -1,\ 1\;\checkmark \]</div>
+  </div><aside>\(X_3\) is the conjugate of \(X_1\) and says nothing new.<br><br>The record lasts 0.4 s and not 0.3 s: the reading after the last one would begin the next period.</aside></div>
+  <div class="lines"><span>Try \(x=(1,\,0,\,-1,\,0)\)</span></div>
+</section>
+
+<section class="slide" id="s-example1" data-title="Example 1">
+  <h2>Example 1: four readings by hand</h2>
+  <p class="problem">\(x=(3,\,1,\,-1,\,1)\), taken every 0.1 s. Find all \(X_k\), the amplitudes, and the frequencies.</p>
+  <div class="space tall"><span>The factors are \(1,\,-i,\,-1,\,i\)</span></div>
+  <p class="foot">Answer: \(X=(4,\,4,\,0,\,4)\), mean 1, amplitude 2 at 2.5 Hz</p>
+</section>
+
+<!-- ===================================================== the axis ===================================================== -->
+<section class="page" id="n-axis" data-title="What the axis says">
+  <h2>What the axis says</h2>
+  <div class="r"><div>
+    <p>A line \(k\) means \(k\) periods in the record. So the two ends of the frequency axis come from two different choices:</p>
+    {{eq:axis}}
+    <p>The <b>record length</b> \(T\) sets the distance between the lines. The <b>sampling rate</b> \(f_s\) sets the highest frequency. Sampling faster does not separate two close frequencies. Only a longer record does.</p>
+  </div><aside>\(f_s=1/\Delta t\), \(T=N/f_s\). Half the sampling rate is called the <b>Nyquist frequency</b>.</aside></div>
+  {{fig:apart}}
+  <h3>Example 2: plan a measurement</h3>
+  <div class="r"><div>
+    <p class="problem">A shaft turns \(33.33\) times a second. Its seventh multiple, \(233.3\) Hz, has to be told apart from a bearing frequency of \(236.4\) Hz. The highest frequency of interest is 6 kHz. Choose \(T\) and \(f_s\).</p>
+    <p>The distance is \(3.1\) Hz. Two peaks need about two lines between them when the window of the next pages is used, \(2/T\lt3.1\) Hz, so \(T\gt\mathbf{ {{v:e2.T}} }\) <b>s</b>. The rate must be above \(2\cdot6=12\) kHz. In practice take more, 15 kHz or higher, to leave room for a filter. With \(T=1\) s and \(f_s=20\,480\) Hz the bearing test satisfies both.</p>
+  </div><aside><b>Check the clock.</b> The description of this data set says one second, 20 480 readings, and 20 kHz. All three cannot be true. With 20 000 Hz the line of the damage would be at {{v:clock}} Hz, where no part of the bearing has a frequency. With 20 480 Hz it is at {{v:line}} Hz, and the calculated value is {{v:o}}.</aside></div>
+</section>
+
+<section class="slide" id="s-axis" data-title="What the axis says">
+  <h2>Longer separates, faster reaches higher</h2>
+  {{eq:axis}}
+  {{fig:apart}}
+</section>
+
+<section class="slide" id="s-example2" data-title="Example 2">
+  <h2>Example 2: plan a measurement</h2>
+  <p class="problem">Tell 233.3 Hz from 236.4 Hz, and measure up to 6 kHz. How long a record, how many readings a second, how many readings?</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<!-- ===================================================== aliasing ===================================================== -->
+<section class="page" id="n-alias" data-title="Too few samples">
+  <h2>Too few samples: a frequency that is not there</h2>
+  {{fig:alias}}
+  <div class="r"><div>
+    <p>Between two readings nobody looks. A wave of 9 Hz, read ten times a second, gives exactly the readings of a wave of 1 Hz. This is <b>aliasing</b>. Every frequency above \(f_s/2\) is folded back below it:</p>
+    {{eq:alias}}
+  </div><aside>In films the wheels of a car seem to turn backward for the same reason.<br><br>For snapshots of a flow see <a class="inl" href="dynamic-mode-decomposition.html#n-sampling">what the data must contain</a> for DMD.</aside></div>
+  <div class="lines"><span>What in my data repeats faster than I read it?</span></div>
+</section>
+
+<section class="page" id="n-keep" data-title="Keep every eighth reading">
+  <h2>Example 3: keep every eighth reading</h2>
+  <div class="r"><div>
+    <p class="problem">To save space, somebody keeps only every eighth reading of the damaged bearing. Where do its lines at 4475, 4490 and 4711 Hz appear?</p>
+    <p>\(f_s=20\,480/8=2560\) Hz. For 4490 Hz: \(4490/2560=1.75\), so \(m=2\) and \(f_\text{seen}=\lvert4490-5120\rvert=\mathbf{630}\) <b>Hz</b>. In the same way 4475 becomes <b>645</b> Hz and 4711 becomes <b>409</b> Hz. The measured data do exactly this:</p>
+  </div></div>
+  {{fig:fold}}
+  <div class="r"><div>
+    <p>On the left the lines look as real as the one at 1009 Hz. Nothing in the data shows that they are false, and no later step can remove them. On the right, all frequencies above 1280 Hz were taken out <b>before</b> readings were thrown away.</p>
+  </div></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>Filter first, then sample. A filter after the sampling comes too late. If you cannot filter, for example with snapshots, take a second record with another rate: a true frequency stays, an alias moves.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-alias" data-title="Too few samples">
+  <h2>Too few samples: a frequency that is not there</h2>
+  {{eq:alias}}
+  {{fig:alias}}
+</section>
+
+<section class="slide" id="s-example3" data-title="Example 3">
+  <h2>Example 3: keep every eighth reading</h2>
+  <p class="problem">20 480 readings a second, every eighth is kept. Where do 4475, 4490 and 4711 Hz appear?</p>
+  <div class="space"><span>Your work</span></div>
+</section>
+<section class="slide" id="s-fold" data-title="Filter first, then sample">
+  <h2>Filter first, then sample</h2>
+  {{fig:fold}}
+  <p class="ask">Could you see from the left picture alone that three of the lines are false?</p>
+</section>
+
+<!-- ===================================================== leakage ===================================================== -->
+<section class="page" id="n-leak" data-title="A wave that does not fit">
+  <h2>A wave that does not fit</h2>
+  <div class="r"><div>
+    <p>The transform knows only waves with a whole number of periods in the record. A machine does not care about our record. If 20.5 periods fit in, the end does not meet the beginning, and the sum needs all lines to describe this jump:</p>
+  </div><aside>The vertical axis is in decibels: 20 dB less is a tenth of the amplitude, 40 dB less a hundredth.</aside></div>
+  {{fig:leak}}
+  <div class="r"><div>
+    <p>This is <b>leakage</b>. In the middle picture a wave with a hundredth of the amplitude has disappeared behind it. The cure is a <b>window</b>, a weight that goes smoothly to zero at both ends:</p>
+    {{eq:hann}}
+  </div><aside>This is the window of Hann. Divide by the sum of the weights, or all amplitudes are half as high.</aside></div>
+  <div class="r"><div>
+    <p>There is a price. Each line gets about twice as wide, and a peak between two lines is up to {{v:scallop}}% too low, without a window up to {{v:scallop0}}%. So read amplitudes from a peak with care, and use a window whenever you do not know the periods in advance, which is nearly always.</p>
+  </div></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-leak" data-title="A wave that does not fit">
+  <h2>A wave that does not fit</h2>
+  {{fig:leak}}
+  <p class="ask">Why does half a period more change every line of the spectrum?</p>
+</section>
+
+<!-- ===================================================== noise ===================================================== -->
+<section class="page" id="n-noise" data-title="A line in the noise">
+  <h2>A line in the noise</h2>
+  {{fig:noise}}
+  <div class="r"><div>
+    <p>The left signal is a wave with the amplitude 0.2 in noise with \(\sigma=1\). No eye can see the wave. The spectrum of a longer record can. The wave puts all its strength into one line, however long we measure. The noise is spread over all lines, and a longer record has more of them. So the noise sinks like \(1/\sqrt N\), and the line stays.</p>
+  </div><aside>The mean amplitude of a noise line is about \(\sigma\sqrt{\pi/N}\) without a window: {{v:n1}} for half a second and {{v:n2}} for 8 s here.</aside></div>
+  <h3>Amplitude or density?</h3>
+  <div class="r"><div>
+    <p>For noise the height of a line therefore says little. What stays the same is the strength per hertz, the <b>power spectral density</b> \(S\). Its area is the mean square of the signal, the rule of <b>Parseval</b>:</p>
+    {{eq:parseval}}
+    {{eq:psd}}
+  </div><aside>The units tell you which one a plot shows: V for an amplitude, V²/Hz for a density.<br><br>The mean is taken out before, and \(S\) counts both halves of the \(X_k\), hence the 2.</aside></div>
+  <h3>Example 4: how loud is the noise?</h3>
+  <div class="r"><div>
+    <p class="problem">A sensor has white noise with \(S=2\cdot10^{-6}\) V²/Hz up to 5 kHz. How large is its RMS value? How large is it behind a filter at 50 Hz?</p>
+    <p>\(\sqrt{2\cdot10^{-6}\cdot5000}=\mathbf{0.1}\) <b>V</b>, and \(\sqrt{2\cdot10^{-6}\cdot50}=\mathbf{0.01}\) <b>V</b>. A slow signal can be measured well with a noisy sensor, if the fast noise is filtered out.</p>
+  </div><aside>Use amplitudes for lines, such as machines and wakes. Use the density for turbulence, gusts and noise.</aside></div>
+</section>
+
+<section class="slide" id="s-noise" data-title="A line in the noise">
+  <h2>The noise sinks, the line stays</h2>
+  {{fig:noise}}
+  {{eq:parseval}}
+</section>
+
+<section class="slide" id="s-example4" data-title="Example 4">
+  <h2>Example 4: how loud is the noise?</h2>
+  <p class="problem">White noise with \(S=2\cdot10^{-6}\) V²/Hz up to 5 kHz. RMS value? And behind a filter at 50 Hz?</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<!-- ===================================================== the bearing ===================================================== -->
+<section class="page" id="n-bearing" data-title="Which part is broken?">
+  <h2>Which part is broken?</h2>
+  <div class="r"><div>
+    <p>Back to the bearing. A small pit in one of its parts is hit again and again while the shaft turns, and each part has its own rhythm. With \(z\) rollers of the diameter \(d\) on a circle of the diameter \(D\), the contact angle \(\alpha\), and \(f_r\) revolutions per second:</p>
+    {{eq:outer}}
+  </div><aside>The rollers move with about half the speed of the shaft. That is why a pit in the ring that stands still is hit less often than one in the ring that turns.<br><br>These formulas assume that the rollers roll and do not slip.</aside></div>
+  <h3>Example 5: the rhythm of the outer race</h3>
+  <div class="r"><div>
+    <p class="problem">\(z=16\), \(d=0.331\) in, \(D=2.815\) in, \(\alpha=15.17^\circ\), 2000 revolutions per minute.</p>
+    <div class="eq">\[ f_\text{outer}=8\cdot33.33\cdot(1-0.1135)=\mathbf{ {{v:o}} }\ \mathbf{Hz} \]</div>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Part</th><th scope="col">shaft</th><th scope="col">cage</th><th scope="col">roller</th><th scope="col">outer race</th><th scope="col">inner race</th></tr></thead><tbody>
+    <tr><th scope="row">Frequency</th><td>{{v:sh}} Hz</td><td>{{v:cg}} Hz</td><td>{{v:ro}} Hz</td><td><b>{{v:o}} Hz</b></td><td>{{v:in}} Hz</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>Now look at the first figure again. There is <b>no</b> line at 236 Hz. The high lines are at 4475, 4490, 4711 and 4726 Hz. But look at their distances: \(4711-4475=236\) and \(4726-4490=236\).</p>
+    <p>Each hit is like the stroke on a bell. The bell rings with its own frequency, here about 4500 Hz, and the strokes come 236 times a second. The spectrum shows the note of the bell. The damage is in the rhythm of the strokes:</p>
+  </div></div>
+  {{fig:ring}}
+</section>
+
+<section class="slide" id="s-bearing" data-title="Which part is broken?">
+  <h2>The note of the bell, the rhythm of the strokes</h2>
+  {{fig:ring}}
+  {{eq:outer}}
+</section>
+
+<section class="slide" id="s-example5" data-title="Example 5">
+  <h2>Example 5: the rhythm of the outer race</h2>
+  <p class="problem">\(z=16\), \(d=0.331\) in, \(D=2.815\) in, \(\alpha=15.17^\circ\), 2000 revolutions per minute. Find \(f_\text{outer}\) and \(f_\text{inner}\). How many ms lie between two hits?</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-envelope" data-title="The spectrum of the envelope">
+  <h2>The spectrum of the envelope</h2>
+  <div class="r"><div>
+    <p>So we first take the ringing away and keep its strength, the <b>envelope</b>. Then we take the spectrum of the envelope:</p>
+    <ol>
+      <li>Choose the band in which the damage rings, here 3000 to 6000 Hz. Set all other \(X_k\) to zero.</li>
+      <li>Set the negative frequencies to zero too, double the rest, and transform back. The result is complex, and its <b>size</b> is the envelope.</li>
+      <li>Subtract the mean of the envelope, multiply by a window, and transform again.</li>
+    </ol>
+  </div><aside>Step 2 turns \(a\cos\omega t\) into \(a\,e^{i\omega t}\), whose size is \(a\). It is called the Hilbert transform.<br><br>The band is a choice. With 2000 to 9000 Hz or 4000 to 5000 Hz the result is the same here.</aside></div>
+  {{fig:envelope}}
+  <div class="r"><div>
+    <p>The line is at <b>{{v:line}} Hz</b>, with multiples at twice and three times the frequency. The calculated value for the outer race is {{v:o}} Hz. The other parts show nothing. When the bearing was taken apart after the test, the <b>outer race</b> was broken.</p>
+    <p>The mean size of the vibration could not tell this. Neither could PCA in week 5 nor k-means in week 8. One formula from mechanics and one spectrum can.</p>
+  </div><aside>The difference of {{v:slip}}% is normal: a little slip, and a speed that is not exactly 2000 revolutions per minute.</aside></div>
+  <div class="lines"><span>Which rhythm would I look for in my own data?</span></div>
+</section>
+
+<section class="slide" id="s-envelope" data-title="The spectrum of the envelope">
+  <h2>236 Hz: the outer race</h2>
+  {{fig:envelope}}
+  <p class="ask">Why are there lines at two and three times the frequency too?</p>
+</section>
+
+<section class="page" id="n-week" data-title="One week in one picture">
+  <h2>One week in one picture</h2>
+  {{fig:week}}
+  <div class="r"><div>
+    <p>Did the spectrum know it <b>earlier</b>? We use the rule of week 5: an alarm when six records in a row lie above everything seen in the first 500. For the line at 236 Hz, divided by the middle height of its neighbors, the alarm comes at record {{v:al}}, after {{v:al.d}} days. For the plain size of the vibration it comes at record {{v:al.r}}, <b>the same one</b>.</p>
+    <p>So here the spectrum does not win time. It gives the <b>reason</b>: which part is broken, and that it is no loose screw. Then a mechanic knows what to order.</p>
+  </div><aside>Between days 5 and 7 the line falls and rises again. The edges of a fresh pit are rolled smooth, and then the damage spreads. So a lower line is no sign of repair.</aside></div>
+  <h3>A line that means nothing</h3>
+  <div class="r"><div>
+    <p>The highest single line of the first figure, at 1009 Hz, is there from the first day to the last, always with about 40 mV. We do not know where it comes from. It is not a sign of damage, because it does not change. Always compare with a healthy record before you explain a line.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-week" data-title="One week in one picture">
+  <h2>One week in one picture</h2>
+  {{fig:week}}
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Make the record shorter, 0.5 s, 0.2 s, 0.1 s. When do the two peaks become one? Does faster sampling help?</li>
+      <li>Set the sampling back to 250 Hz and the record to 1 s. Raise wave 1 from 40 to 200 Hz. Where does its peak go after 125 Hz?</li>
+      <li>Wave 1 at 40 Hz, wave 2 at 52.5 Hz, record 1 s. Switch the window off. Which of the two peaks changes its shape, and why only this one?</li>
+      <li>Noise 3, record 1 s. Is there a wave? Now take 4 s.</li>
+      <li>Sampling 90 Hz, waves 40 and 50 Hz. What do you see, and how could you find out that something is wrong?</li>
+    </ol>
+  </div><aside>Wave 1 has the amplitude 1, wave 2 has 0.5. The red marks at the top show their true frequencies. The gray region is above half the sampling frequency.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-live" data-title="Live: sampling and record length">
+  <h2>Live: sampling and record length</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-welch" data-title="Extension: averages over blocks">
+  <p class="eyebrow">Extension</p>
+  <h2>Averages over blocks</h2>
+  <div class="r"><div>
+    <p>Repeat a measurement of noise, and each line of its spectrum has another height. The scatter of \(S(f_k)\) is as large as \(S\) itself. A longer record does <b>not</b> help: it gives more lines, not better ones. The method of <b>Welch</b> trades lines for certainty. Cut the record into \(K\) blocks of \(M\) readings, take the spectrum of each, and the mean of them all:</p>
+    {{eq:welch}}
+  </div><aside>The blocks may overlap by half when a window is used, because the window hides their ends. Overlapping blocks are not quite independent, so the scatter is a little larger than \(1/\sqrt K\).</aside></div>
+  {{fig:welch}}
+  <div class="r"><div>
+    <p>All three pictures come from the same second of the damaged bearing. On the left are 10 240 lines, and each is a guess. In the middle {{v:w.k}} blocks give a density with peaks that can be trusted to about {{v:w.s}}%. On the right the curve is smooth, but lines 80 Hz apart cannot show a distance of 236 Hz any more. There is no right answer, only a choice: <b>as many blocks as possible, as long as the lines you need stay apart.</b></p>
+    <p>For a sharp line of a machine one long record is better. For turbulence, gusts and any other noise, average.</p>
+  </div></div>
+  <h3>Example 6: gusts</h3>
+  <div class="r"><div>
+    <p class="problem">Wind is measured for 10 minutes at 20 Hz. You want lines 0.02 Hz apart. How many blocks without overlap, and how large is the scatter?</p>
+    <p>A block lasts \(1/0.02=50\) s, so \(K=600/50=\mathbf{12}\) and the scatter is about \(1/\sqrt{12}=\mathbf{ {{v:e6}}\%}\).</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-welch" data-title="Extension: averages over blocks">
+  <p class="eyebrow">Extension</p>
+  <h2>Fewer lines, more certainty</h2>
+  {{eq:welch}}
+  {{fig:welch}}
+</section>
+
+<section class="page" id="n-library" data-title="On the computer">
+  <h2>On the computer</h2>
+  <pre class="code">x = x - x.mean()                                       # the mean is no vibration
+w = np.hanning(N + 1)[:-1]                             # Hann window
+X = np.fft.rfft(w * x)                                 # only k = 0 ... N/2
+f = np.fft.rfftfreq(N, d=1 / fs)                       # the axis in Hz
+a = 2 * np.abs(X) / w.sum()                            # amplitudes, unit of x
+
+F = np.fft.fftfreq(N, d=1 / fs); Z = np.fft.fft(x)     # envelope of a band
+Z[(F &lt; lo) | (F &gt; hi)] = 0
+env = np.abs(np.fft.ifft(2 * Z))
+
+f, S = scipy.signal.welch(x, fs, nperseg=2048)         # density in unit² / Hz</pre>
+  <div class="r"><div>
+    <ul>
+      <li><b>The axis.</b> Without <code>d</code> the frequencies come in periods per reading, not in Hz.</li>
+      <li><b>Radians or hertz.</b> \(\omega=2\pi f\). An equation of motion gives \(\omega\) in rad/s, a spectrum shows \(f\) in Hz.</li>
+      <li><b>256 readings.</b> <code>welch</code> cuts the record into blocks of 256 readings if you do not say otherwise, whatever your frequencies are.</li>
+      <li><b>Missing readings.</b> The transform needs equal time steps. A gap that is simply closed shifts everything after it.</li>
+    </ul>
+  </div></div>
+  <h3>Which picture for which question?</h3>
+  <table class="words"><thead><tr><th scope="col">Question</th><th scope="col">Tool</th></tr></thead><tbody>
+    <tr><th scope="row">How strong is the wave at this frequency?</th><td>amplitude spectrum, one long record with a window</td></tr>
+    <tr><th scope="row">How is the noise or the turbulence spread over the frequencies?</th><td>power spectral density, averages over blocks</td></tr>
+    <tr><th scope="row">Which rhythm do short bursts have?</th><td>spectrum of the envelope</td></tr>
+    <tr><th scope="row">When does a frequency appear, and does it move?</th><td>spectra of short blocks one after another, a spectrogram</td></tr>
+    <tr><th scope="row">Does it grow or decay, and where in the flow?</th><td>dynamic mode decomposition, next week</td></tr></tbody></table>
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:axisshort}}
+    {{tex:aliasshort}}
+    {{tex:parsevalshort}}
+  </div><div>
+    <ul><li>A spectrum is a projection on waves.</li><li>Longer records separate, faster sampling reaches higher.</li><li>Filter before you sample. An alias cannot be removed later.</li><li>Use a window when the periods do not fit.</li><li>Compare with a healthy record, and calculate the frequencies that you expect.</li></ul>
+    <p class="ask">Wednesday: where do such frequencies come from? The state of a system, and what an input does to it.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: by hand and a plan">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: an alias and a density">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: another bearing and blocks">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Transform</h3>{{tex:dftshort}}</div>
+    <div><h3>Axis</h3>{{tex:axisshort}}</div>
+    <div><h3>Alias</h3>{{tex:aliasshort}}</div>
+    <div><h3>Mean square</h3>{{tex:parsevalshort}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(x_n\), \(N\)</td><td>readings and their number</td><td>\(X_k\), \(a_k\)</td><td>transform, amplitude with \(k\) periods</td></tr>
+    <tr><td>\(f_s\), \(T\)</td><td>sampling rate, length of the record</td><td>\(\Delta f\)</td><td>distance of two lines</td></tr>
+    <tr><td>\(w_n\)</td><td>window</td><td>\(S(f)\)</td><td>power spectral density</td></tr>
+    <tr><td>\(f_r\), \(z\)</td><td>revolutions per second, number of rollers</td><td>\(K\), \(M\)</td><td>number of blocks, readings in a block</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/find-the-broken-part.html">Find the Broken Part</a>: the two measured records, a filter, an envelope and a spectrum, and the rhythms of all parts.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Fourier analysis and spectra</a>, from four readings by hand to the envelope of the bearing, with homework 10.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022, Sections 2.1 and 2.2.</li>
+    <li>J. W. Cooley and J. W. Tukey, “An algorithm for the machine calculation of complex Fourier series,” <i>Mathematics of Computation</i> 19, 1965. <a class="inl" href="https://doi.org/10.1090/S0025-5718-1965-0178586-1">doi:10.1090/S0025-5718-1965-0178586-1</a></li>
+    <li>P. D. Welch, “The use of fast Fourier transform for the estimation of power spectra,” <i>IEEE Transactions on Audio and Electroacoustics</i> 15, 1967. <a class="inl" href="https://doi.org/10.1109/TAU.1967.1161901">doi:10.1109/TAU.1967.1161901</a></li>
+    <li>R. B. Randall and J. Antoni, “Rolling element bearing diagnostics: A tutorial,” <i>Mechanical Systems and Signal Processing</i> 25, 2011. <a class="inl" href="https://doi.org/10.1016/j.ymssp.2010.07.017">doi:10.1016/j.ymssp.2010.07.017</a></li>
+    <li>H. Qiu, J. Lee, J. Lin and G. Yu, “Wavelet filter-based weak signature detection method and its application on rolling element bearing prognostics,” <i>Journal of Sound and Vibration</i> 289, 2006, with the test of the bearings. <a class="inl" href="https://doi.org/10.1016/j.jsv.2005.03.007">doi:10.1016/j.jsv.2005.03.007</a></li>
+    <li>Data: IMS, University of Cincinnati, <a class="inl" href="https://catalog.data.gov/dataset/ims-bearings">NASA Prognostics Center of Excellence</a>.</li>
+  </ul>
+</section>

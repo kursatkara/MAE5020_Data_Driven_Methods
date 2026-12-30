@@ -1,0 +1,19 @@
+{
+ "ss": "\\dot{\\mathbf x}=\\mathbf A\\,\\mathbf x+\\mathbf B\\,\\mathbf u,\\qquad\\mathbf y=\\mathbf C\\,\\mathbf x+\\mathbf D\\,\\mathbf u",
+ "steady": "\\mathbf 0=\\mathbf A\\,\\mathbf x_\\infty+\\mathbf B\\,\\mathbf u\\quad\\Rightarrow\\quad\\mathbf x_\\infty=-\\mathbf A^{-1}\\mathbf B\\,\\mathbf u",
+ "hold": "\\mathbf x_{k+1}=\\mathbf E\\,\\mathbf x_k+\\mathbf F\\,\\mathbf u_k,\\qquad\\mathbf E=e^{\\mathbf A\\Delta t},\\qquad\\mathbf F=\\int_0^{\\Delta t}e^{\\mathbf As}\\,ds\\;\\mathbf B",
+ "block": "\\exp\\!\\left(\\begin{bmatrix}\\mathbf A&\\mathbf B\\\\\\mathbf 0&\\mathbf 0\\end{bmatrix}\\Delta t\\right)=\\begin{bmatrix}\\mathbf E&\\mathbf F\\\\\\mathbf 0&\\mathbf I\\end{bmatrix}",
+ "euler": "\\mathbf x_{k+1}=(\\mathbf I+\\mathbf A\\Delta t)\\,\\mathbf x_k,\\qquad\\text{eigenvalues }1+\\lambda\\Delta t",
+ "limit": "\\lvert1+\\lambda\\Delta t\\rvert\\lt1\\quad\\Leftrightarrow\\quad\\Delta t\\lt\\frac{-2\\,\\mathrm{Re}\\,\\lambda}{\\lvert\\lambda\\rvert^2}",
+ "linear": "\\frac{d}{dt}\\,\\delta\\mathbf x=\\mathbf J\\,\\delta\\mathbf x,\\qquad J_{ij}=\\frac{\\partial f_i}{\\partial x_j}\\Big|_{\\mathbf x^*}",
+ "feedback": "\\mathbf u=-\\mathbf K\\,\\mathbf x\\quad\\Rightarrow\\quad\\dot{\\mathbf x}=(\\mathbf A-\\mathbf B\\mathbf K)\\,\\mathbf x",
+ "gain": "\\mathbf G(i\\omega)=\\mathbf C\\,(i\\omega\\mathbf I-\\mathbf A)^{-1}\\mathbf B+\\mathbf D,\\qquad S_y(f)=\\lvert G(i2\\pi f)\\rvert^2\\,S_u(f)",
+ "observe": "\\mathcal O=\\begin{bmatrix}\\mathbf C\\\\\\mathbf C\\mathbf A\\\\\\vdots\\\\\\mathbf C\\mathbf A^{n-1}\\end{bmatrix},\\qquad\\operatorname{rank}\\mathcal O=n",
+ "logistic": "x_{n+1}=r\\,x_n\\,(1-x_n)",
+ "spread": "\\lvert\\delta(t)\\rvert\\approx\\lvert\\delta_0\\rvert\\,e^{\\lambda t}\\quad\\Rightarrow\\quad T=\\frac1\\lambda\\ln\\frac{\\Delta}{\\lvert\\delta_0\\rvert}",
+ "observeshort": "\\operatorname{rank}\\begin{bmatrix}\\mathbf C\\\\\\mathbf C\\mathbf A\\\\\\vdots\\end{bmatrix}=n",
+ "ssshort": "\\dot{\\mathbf x}=\\mathbf A\\mathbf x+\\mathbf B\\mathbf u",
+ "holdshort": "\\mathbf x_{k+1}=e^{\\mathbf A\\Delta t}\\mathbf x_k+\\mathbf F\\mathbf u_k",
+ "stableshort": "\\mathrm{Re}\\,\\lambda\\lt0,\\quad\\text{in steps: }\\lvert\\lambda\\rvert\\lt1",
+ "feedshort": "\\dot{\\mathbf x}=(\\mathbf A-\\mathbf B\\mathbf K)\\,\\mathbf x"
+}

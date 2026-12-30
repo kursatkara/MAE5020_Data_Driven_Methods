@@ -1,0 +1,314 @@
+[
+ {
+  "title": "Four other readings",
+  "level": "warm-up",
+  "text": "<p>The readings \\(x=(5,\\,1,\\,-1,\\,-1)\\) are taken every 0.05 s. Give the mean, the amplitude of the wave with one period in the record, and its frequency.</p>",
+  "parts": [
+   {
+    "label": "mean",
+    "unit": "",
+    "ans": 1,
+    "tol": 0.002,
+    "slips": [
+     [
+      4,
+      "This is X₀. Divide by N."
+     ]
+    ]
+   },
+   {
+    "label": "amplitude",
+    "unit": "",
+    "ans": 3.162,
+    "tol": 0.003,
+    "slips": [
+     [
+      6.325,
+      "This is the size of X₁. Take it twice and divide by N."
+     ],
+     [
+      1.581,
+      "The conjugate X₃ belongs to the same wave. Take the amplitude twice."
+     ]
+    ]
+   },
+   {
+    "label": "frequency",
+    "unit": "Hz",
+    "ans": 5,
+    "tol": 0.002,
+    "slips": [
+     [
+      6.667,
+      "Four readings stand for four steps, not three. The record lasts 0.2 s."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "The factors for \\(k=1\\) are \\(1,\\,-i,\\,-1,\\,i\\).",
+   "\\(X_1=6-2i\\). Its size is \\(\\sqrt{40}\\)."
+  ],
+  "solution": "<p>\\(X_0=4\\), so the mean is <b>1</b>. \\(X_1=5-i+1-i=6-2i\\) with \\(\\lvert X_1\\rvert=6.325\\), so the amplitude is \\(2\\cdot6.325/4=\\mathbf{3.162}\\). The record lasts \\(4\\cdot0.05=0.2\\) s, one period of it is <b>5 Hz</b>.</p><p>\\(X_2=5-1-1+1=4\\). This is the wave with two periods, at half the sampling rate. It has no partner, so its amplitude is \\(4/4=1\\), not 2. Check: \\(1+3\\cos\\frac{\\pi n}2+\\sin\\frac{\\pi n}2+\\cos\\pi n\\) gives 5, 1, −1, −1.</p>"
+ },
+ {
+  "title": "Two modes of a wing",
+  "level": "core",
+  "text": "<p>A wing has a bending mode at 4.1 Hz and a torsion mode at 4.5 Hz. You want to see both as separate peaks, with a Hann window and two lines between the peaks, and also vibrations up to 40 Hz. Give the shortest record, the lowest sampling rate in theory, and the number of readings.</p>",
+  "parts": [
+   {
+    "label": "\\(T\\)",
+    "unit": "s",
+    "ans": 5,
+    "tol": 0.003,
+    "slips": [
+     [
+      2.5,
+      "This puts only one line between the peaks. With the window you need two."
+     ],
+     [
+      0.8,
+      "The distance of the lines is 1/T, so T grows when the distance shrinks."
+     ]
+    ]
+   },
+   {
+    "label": "\\(f_s\\)",
+    "unit": "Hz",
+    "ans": 80,
+    "tol": 0.003,
+    "slips": [
+     [
+      40,
+      "Each period needs more than two readings."
+     ]
+    ]
+   },
+   {
+    "label": "\\(N\\)",
+    "unit": "",
+    "ans": 400,
+    "tol": 0.003,
+    "slips": [
+     [
+      16,
+      "N is the sampling rate times T."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(2\\,\\Delta f=0.4\\) Hz and \\(\\Delta f=1/T\\).",
+   "The highest frequency is half the sampling rate."
+  ],
+  "solution": "<p>\\(\\Delta f=0.2\\) Hz, so \\(T=\\mathbf5\\) s. \\(f_s\\gt2\\cdot40=\\mathbf{80}\\) Hz and \\(N=80\\cdot5=\\mathbf{400}\\).</p><p>In practice sample at 100 to 200 Hz behind a filter at 40 Hz, because no filter cuts off sharply. If the modes are lightly damped, ask also how long they ring: a record is of no use after the vibration has died out.</p>"
+ },
+ {
+  "title": "A propeller in a film",
+  "level": "core",
+  "text": "<p>A propeller with three equal blades makes 2400 revolutions per minute. How often in a second does a blade pass the same place? Which frequency does a film with 50 pictures a second show, and which one with 35 pictures a second?</p>",
+  "parts": [
+   {
+    "label": "blades",
+    "unit": "Hz",
+    "ans": 120,
+    "tol": 0.003,
+    "slips": [
+     [
+      40,
+      "This is the shaft. Three blades pass in each revolution."
+     ]
+    ]
+   },
+   {
+    "label": "at 50 per second",
+    "unit": "Hz",
+    "ans": 20,
+    "tol": 0.003,
+    "slips": [
+     [
+      70,
+      "70 is still above half the rate of 25. Take the integer nearest to 120/50."
+     ],
+     [
+      30,
+      "Subtract the nearest multiple of 50, which is 100, not 150."
+     ]
+    ]
+   },
+   {
+    "label": "at 35 per second",
+    "unit": "Hz",
+    "ans": 15,
+    "tol": 0.003,
+    "slips": [
+     [
+      50,
+      "50 is still above half the rate of 17.5."
+     ],
+     [
+      20,
+      "The nearest multiple of 35 is 105, not 140."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(f_\\text{seen}=\\lvert f-mf_s\\rvert\\) with the integer nearest to \\(f/f_s\\).",
+   "\\(120/50=2.4\\) and \\(120/35=3.43\\)."
+  ],
+  "solution": "<p>\\(2400/60\\cdot3=\\mathbf{120}\\) Hz. At 50 pictures: \\(\\lvert120-2\\cdot50\\rvert=\\mathbf{20}\\) Hz. At 35 pictures: \\(\\lvert120-3\\cdot35\\rvert=\\mathbf{15}\\) Hz.</p><p>The two films disagree, and this is the warning: a true frequency does not depend on the camera. 60 pictures a second are the worst choice. The propeller then seems to stand still.</p>"
+ },
+ {
+  "title": "Gusts and a noisy sensor",
+  "level": "core",
+  "text": "<p>Between 0 and 0.5 Hz gusts have the density \\(S=4\\) (m/s)²/Hz, and nothing above. The sensor adds white noise of 0.01 (m/s)²/Hz up to 10 Hz. Give the RMS value of the gusts, of the noise, and of the noise behind a sharp filter at 0.5 Hz.</p>",
+  "parts": [
+   {
+    "label": "gusts",
+    "unit": "m/s",
+    "ans": 1.414,
+    "tol": 0.003,
+    "slips": [
+     [
+      2,
+      "This is the mean square. Take the root."
+     ]
+    ]
+   },
+   {
+    "label": "noise",
+    "unit": "m/s",
+    "ans": 0.3162,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.1,
+      "The density is not the mean square. Multiply by the width of 10 Hz first."
+     ],
+     [
+      0.03162,
+      "The noise reaches to 10 Hz, not to 0.1 Hz."
+     ]
+    ]
+   },
+   {
+    "label": "noise, filtered",
+    "unit": "m/s",
+    "ans": 0.07071,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.01581,
+      "The mean square falls by a factor of 20, so the RMS value falls by the root of 20."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "The area under \\(S\\) is the mean square.",
+   "The filter leaves \\(0.01\\cdot0.5\\)."
+  ],
+  "solution": "<p>\\(\\sqrt{4\\cdot0.5}=\\mathbf{1.414}\\) m/s, \\(\\sqrt{0.01\\cdot10}=\\mathbf{0.316}\\) m/s and \\(\\sqrt{0.01\\cdot0.5}=\\mathbf{0.0707}\\) m/s.</p><p>The filter costs nothing here, because the gusts end at 0.5 Hz. If they went on to 2 Hz, it would take a part of them away too, and the choice of its limit would be a compromise.</p>"
+ },
+ {
+  "title": "Another bearing",
+  "level": "core",
+  "text": "<p>A ball bearing of an electric motor has 9 balls of 7.94 mm on a circle of 39.04 mm, contact angle 0. The shaft makes 1797 revolutions per minute. Give the frequencies of the outer and of the inner race. The spectrum of its envelope has a line at the frequency of the inner race and a smaller one on each side of it. How far away do you expect them?</p>",
+  "parts": [
+   {
+    "label": "\\(f_\\text{outer}\\)",
+    "unit": "Hz",
+    "ans": 107.4,
+    "tol": 0.004,
+    "slips": [
+     [
+      162.2,
+      "This is the inner race. For the ring that stands still the sign is minus."
+     ],
+     [
+      214.7,
+      "The formula has half the number of balls."
+     ]
+    ]
+   },
+   {
+    "label": "\\(f_\\text{inner}\\)",
+    "unit": "Hz",
+    "ans": 162.2,
+    "tol": 0.004,
+    "slips": [
+     [
+      107.4,
+      "This is the outer race. For the ring that turns the sign is plus."
+     ]
+    ]
+   },
+   {
+    "label": "distance",
+    "unit": "Hz",
+    "ans": 29.95,
+    "tol": 0.004,
+    "slips": [
+     [
+      54.8,
+      "This is the distance between the two races. Ask how often the pit passes through the loaded side."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(f_r=1797/60\\) and \\(d/D=0.2034\\).",
+   "The pit in the inner race turns with the shaft. It is hit hard only on the loaded side."
+  ],
+  "solution": "<p>\\(f_r=29.95\\) Hz. \\(f_\\text{outer}=4.5\\cdot29.95\\cdot0.7966=\\mathbf{107.4}\\) Hz, \\(f_\\text{inner}=4.5\\cdot29.95\\cdot1.2034=\\mathbf{162.2}\\) Hz.</p><p>The pit in the inner race turns with the shaft and passes the loaded side once in every revolution. There the hits are strong, elsewhere weak. So the strength changes <b>29.95</b> times a second, and \\(\\cos a\\cos b=\\frac12\\cos(a-b)+\\frac12\\cos(a+b)\\) makes two side lines at 132 and 192 Hz. The outer race stands still, and its lines have no such neighbors. The side lines can even be higher than the line in the middle.</p>"
+ },
+ {
+  "title": "How long must the wind tunnel run?",
+  "level": "challenge",
+  "text": "<p>A hot wire is read 10 000 times a second for 60 s. You want lines 5 Hz apart, blocks without overlap. Give the number of readings in a block, the scatter of the density in percent, and the length of a record for a scatter of 2%.</p>",
+  "parts": [
+   {
+    "label": "\\(M\\)",
+    "unit": "",
+    "ans": 2000,
+    "tol": 0.003,
+    "slips": [
+     [
+      50000,
+      "M is the sampling rate divided by the distance of the lines, not a product."
+     ]
+    ]
+   },
+   {
+    "label": "scatter",
+    "unit": "%",
+    "ans": 5.774,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.3333,
+      "The scatter falls with the root of the number of blocks."
+     ]
+    ]
+   },
+   {
+    "label": "record",
+    "unit": "s",
+    "ans": 500,
+    "tol": 0.005,
+    "slips": [
+     [
+      173.2,
+      "The number of blocks goes with the square of the scatter, not in proportion."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\Delta f=f_s/M\\). A block lasts 0.2 s.",
+   "\\(1/\\sqrt K=0.02\\)."
+  ],
+  "solution": "<p>\\(M=10\\,000/5=\\mathbf{2000}\\), so a block lasts 0.2 s and \\(K=300\\). The scatter is \\(1/\\sqrt{300}=\\mathbf{5.77}\\%\\). For 2% we need \\(K=2500\\) blocks, that is <b>500 s</b>.</p><p>With a Hann window and an overlap of one half, nearly twice as many blocks come from the same record. The tunnel then needs only a little more than half the time.</p>"
+ }
+]

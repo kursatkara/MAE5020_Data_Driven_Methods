@@ -1,0 +1,65 @@
+{
+ "questions": [
+  {
+   "ask": "You record a vibration for two seconds in place of one, with the same sampling rate. What changes in the spectrum?",
+   "choices": [
+    {
+     "text": "It reaches higher frequencies.",
+     "reply": "Only faster sampling does this. Look at the page “What the axis says”."
+    },
+    {
+     "text": "The lines stand closer together.",
+     "reply": "The distance of the lines is one over the length of the record.",
+     "right": true
+    },
+    {
+     "text": "Nothing, the machine is the same.",
+     "reply": "The machine is, but the longer record can tell two close frequencies apart."
+    }
+   ]
+  },
+  {
+   "ask": "A fan makes 3000 revolutions per minute. You read a sensor 45 times a second, and the spectrum has a clear line at 5 Hz. What is it?",
+   "choices": [
+    {
+     "text": "A second, slow vibration.",
+     "reply": "It could be, but calculate first: the fan turns 50 times a second, and you read only 45 times."
+    },
+    {
+     "text": "The fan itself, seen at a wrong frequency.",
+     "reply": "50 minus 45 is 5. The readings cannot tell the two apart.",
+     "right": true
+    },
+    {
+     "text": "Noise.",
+     "reply": "Noise does not make one clear line in a long record."
+    }
+   ]
+  },
+  {
+   "ask": "A small pit in a bearing is hit 236 times a second. Where do you expect the highest new lines in the spectrum of the vibration?",
+   "choices": [
+    {
+     "text": "At 236 Hz.",
+     "reply": "That is the rhythm of the hits. But what do you hear when a bell is struck twice a second?"
+    },
+    {
+     "text": "Far above, where the metal rings.",
+     "reply": "Every hit makes the metal ring with its own frequency. The rhythm is hidden in the distance of the lines.",
+     "right": true
+    },
+    {
+     "text": "Nowhere, one pit is too small.",
+     "reply": "It is small, but it is hit 236 times in every second."
+    }
+   ]
+  }
+ ],
+ "try": [
+  "At 0.5 s they are still clear. At 0.2 s the second one is only a bump beside the first, read at 50 Hz in place of 52. At 0.1 s one peak is left: the lines are then 10 Hz apart, and the waves only 12 Hz. Faster sampling does not help. It only reaches higher.",
+  "It turns back at 125 Hz. A wave of 200 Hz appears at 50 Hz, right beside wave 2, and nothing tells you that it is false.",
+  "Wave 2. It has 52.5 periods in the record, so without a window it gets a broad foot. Wave 1 has exactly 40 periods and stays one sharp line.",
+  "In one second you cannot be sure. In four seconds the line at 40 Hz stands clearly above the noise, because the noise has sunk to half its height. Wave 2 is still doubtful.",
+  "One of them is at 40 Hz, the other one at 40 too: 50 Hz is above half the rate of 45 and appears at 90 − 50 = 40 Hz. There is only one peak. Take a second record with 100 Hz or more and compare."
+ ]
+}

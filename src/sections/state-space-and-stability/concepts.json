@@ -1,0 +1,65 @@
+{
+ "questions": [
+  {
+   "ask": "An airliner flies level. The pilot pulls the stick a little and holds it, with the same thrust. What does the airplane do after ten minutes?",
+   "choices": [
+    {
+     "text": "It climbs steadily.",
+     "reply": "It climbs at first. But from where does the energy for a steady climb come?"
+    },
+    {
+     "text": "It flies more slowly and hardly climbs.",
+     "reply": "The elevator sets the speed, the thrust sets the climb. The first page shows it for a Boeing 747.",
+     "right": true
+    },
+    {
+     "text": "It does one loop after the other.",
+     "reply": "A small pull only disturbs it. The swings die out."
+    }
+   ]
+  },
+  {
+   "ask": "You simulate a damped oscillation with the Euler method and steps of 0.2 s. The amplitude grows. What is the reason?",
+   "choices": [
+    {
+     "text": "The system is unstable.",
+     "reply": "It has damping, so it comes to rest. Try a step of 0.02 s."
+    },
+    {
+     "text": "The step is too long for the method.",
+     "reply": "The step can turn decay into growth. The section shows how long it may be.",
+     "right": true
+    },
+    {
+     "text": "Rounding errors.",
+     "reply": "They are about 16 digits smaller than the result."
+    }
+   ]
+  },
+  {
+   "ask": "The motion of a system is chaotic. You measure the start a hundred times better. How much longer is your forecast good?",
+   "choices": [
+    {
+     "text": "A hundred times longer.",
+     "reply": "Only if the error grew in proportion to the time. It grows by a factor in each second."
+    },
+    {
+     "text": "Longer by a fixed time.",
+     "reply": "And the next hundred times better wins only the same time again.",
+     "right": true
+    },
+    {
+     "text": "Not longer at all.",
+     "reply": "A better start does help, but by how much?"
+    }
+   ]
+  }
+ ],
+ "try": [
+  "At 2. Below it the push is weaker than the weight, and the largest eigenvalue is above 1. For 1.5 the linear model runs away forever. The true pendulum ends leaning at 73 degrees, where weight and push are equal again.",
+  "It is the damping. With 0 only the friction is left, and the swing dies out slowly. With −0.4 the feedback pushes along with the motion. The swing grows, and the pendulum falls after 6 seconds.",
+  "At 0.2 s it works even a little better than with a look all the time, at 0.4 s it already swings. At 0.5 s it hardly settles, the size is 0.991. At 0.6 s it is lost and falls after 5.6 seconds.",
+  "Smaller ones, for example 3 and 1, with the size 0.70. If you see the world late, push gently.",
+  "From 25 degrees it comes back, from 35 it falls, with the same eigenvalues. The weight at 35 degrees is stronger than the largest push. Eigenvalues know only small errors and no limits."
+ ]
+}

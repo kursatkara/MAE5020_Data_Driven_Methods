@@ -210,5 +210,33 @@
    "to": "find-the-groups#t=No groups&n=30",
    "say": "Three groups where there are none"
   }
+ ],
+ "fourier-and-spectra": [
+  {
+   "page": "n-envelope",
+   "after": "The line is at",
+   "to": "find-the-broken-part#challenge",
+   "say": "Find the band yourself"
+  },
+  {
+   "page": "n-keep",
+   "after": "On the left the lines look as real",
+   "to": "find-the-broken-part#up=2 kHz&part=none&m=8&flt=0",
+   "say": "Keep every eighth reading"
+  }
+ ],
+ "state-space-and-stability": [
+  {
+   "page": "n-chaos",
+   "after": "For nine seconds the two move as one",
+   "to": "two-pendulums#e=-4&t=20",
+   "say": "A start that is a hundred times better"
+  },
+  {
+   "page": "n-chaos",
+   "after": "And chaos belongs to the motion",
+   "to": "two-pendulums#challenge",
+   "say": "Find where the calm region ends"
+  }
  ]
 }

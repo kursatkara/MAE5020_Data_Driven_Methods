@@ -94,5 +94,13 @@
  "find-the-groups": {
   "missing": "Real data have more than two columns, and then no picture shows whether the groups make sense. The number of groups is not known, and the best start can only be searched for.",
   "compared": "The steps are compared with a second program, and the lowest sum of squares with a search over many starts. The points are made up."
+ },
+ "find-the-broken-part": {
+  "missing": "A real machine has gears, belts and other bearings whose rhythms lie between those of this one, and its speed changes. Then the lines smear, and the readings must be taken per revolution and not per second.",
+  "compared": "The spectra and the envelopes are compared with a second program. The readings are measured, and the mean size of every record agrees with a published table of the same test."
+ },
+ "two-pendulums": {
+  "missing": "Friction, the weight of the rods and the play of the joints. With friction every real pendulum comes to rest, and before that it leaves the wild region for the calm one.",
+  "compared": "The paths are compared with an integrator of eighth order with a small error limit, up to the time at which the errors of both have grown too much. The energy is checked at every step."
  }
 }

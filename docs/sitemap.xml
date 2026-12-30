@@ -21,6 +21,8 @@
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/trees-and-clusters.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/bayesian-estimation.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/gaussian-processes.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/fourier-and-spectra.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/state-space-and-stability.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/proper-orthogonal-decomposition.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/dynamic-mode-decomposition.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/learn/governing-equations.html</loc></url>
@@ -59,4 +61,6 @@
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/train-the-closure.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/design-by-gradient.html</loc></url>
   <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/ice-on-the-wing.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/find-the-broken-part.html</loc></url>
+  <url><loc>https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/two-pendulums.html</loc></url>
 </urlset>

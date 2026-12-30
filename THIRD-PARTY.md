@@ -56,6 +56,9 @@ N. Smith. Works of NASA are generally not protected by copyright in the United S
 - `notebooks/data/bearings.csv`, and the bearing values in `src/shared/classics.js`: made from "IMS Bearings", Center for Intelligent Maintenance Systems, University of Cincinnati,
   given to the public by the [NASA Prognostics Center of Excellence](https://catalog.data.gov/dataset/ims-bearings) (the run of February 2004). One value, the size of the vibration, for each bearing
   and time, as reduced by J. Prosise ([Machine-Learning](https://github.com/jeffprosise/Machine-Learning)). Changed: rounded to 5 decimals.
+- `src/shared/vibration.js` and `notebooks/data/bearing-vibration.npz`: single records of the same tests ("IMS Bearings", see above), read from the raw files, of which there is a copy on
+  [GitHub](https://github.com/RicardoPSLopes/IMS-DATASET). Changed: a few records and spectra of about a thousand, readings as whole millivolts, the sampling rate given as 20 480 Hz and not as 20 kHz
+  (the section on spectra says why). The mean size of all 984 records agrees with `bearings.csv`. `tools/make-vibration.py` writes both files.
 - The blood samples in `src/shared/classics.js`: ten scores for each of 216 people, calculated from the ovarian cancer set of the FDA-NCI Clinical Proteomics Program Databank. The spectra
   themselves are not in this repository; the notebook loads them.
 - The singular values of a picture of Jupiter in `src/shared/classics.js`: from PIA04866, NASA/JPL/Space Science Institute. The notebook loads the picture.
