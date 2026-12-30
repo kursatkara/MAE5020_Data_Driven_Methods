@@ -317,12 +317,20 @@
      "State space with inputs; stability"
     ]
    ],
-   "sections": [],
-   "theme": "Dynamics and time",
-   "soon": "spectra and state space",
-   "homework": "Short: the spectrum of one vibration signal",
+   "sections": [
+    "fourier-and-spectra",
+    "state-space-and-stability"
+   ],
+   "homework": "Short: an alias and four readings by hand, and the unknown vibration of a bearing: which part is broken?",
    "due": "Progress report 1, Mar 24",
-   "book": "2.1, 2.2 and 8.2"
+   "book": "2.1, 2.2 and 8.2",
+   "tasks": [
+    [
+     "tasks",
+     "fourier-and-spectra"
+    ]
+   ],
+   "order": "Fourier Analysis and Spectra, up to the wave that does not fit, before Monday, and the pages on the bearing after class. State Space and Stability, up to one exact step, before Wednesday. Homework 10 is short, because progress report 1 is due on Wednesday."
   },
   {
    "week": 11,

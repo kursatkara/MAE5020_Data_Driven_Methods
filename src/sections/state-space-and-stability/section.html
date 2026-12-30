@@ -1,0 +1,448 @@
+<!-- One source for the notes and the slides. Class 18 of the course (Wednesday, March 24, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Signals and motion</p>
+    <h1>State Space and Stability</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Eigenvalues of a small matrix, growth and frequency, and the Taylor series.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>write a system with its state and its input, calculate its answer step by step, find its equilibria, judge their stability, and stabilize it by feedback.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>A Boeing 747 flies level at Mach 0.8. The pilot pulls the stick a little, so that the elevator goes up by one degree, holds it there, and leaves the thrust as it is. Does the airplane climb?</p>
+  </div><aside>Matrices of the 747 as in week 4, linear model for small changes. The true elevator moves with a small delay that is left out.</aside></div>
+  {{fig:pull}}
+  <div class="r"><div>
+    <p>For {{v:top.t}} seconds it does, by {{v:top.h}} meters. Then it sinks again, swings for many minutes, and in the end it flies {{v:end.u}} m/s slower and does not climb at all. The elevator sets the <b>speed</b>. A steady climb needs thrust.</p>
+    <p>In week 4 the airplane moved by itself. Now something acts on it. We need two words: the <b>state</b>, all numbers that decide how the motion goes on, and the <b>input</b>, what we do from outside. With them one formula describes airplanes, heaters, vibrating wings and the filters of next week.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="State space and stability">
+  <p class="eyebrow">MAE 5020, class 18</p>
+  <h2>State Space and Stability</h2>
+  <p class="big">What an input does, and what a small error does</p>
+  {{fig:pull}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== the state ===================================================== -->
+<section class="page" id="n-state" data-title="State and input">
+  <h2>State and input</h2>
+  <div class="r"><div>
+    <p>A pendulum hangs at the angle zero. What will it do? You cannot say, because it may be at rest or just swinging through. You need the angle <b>and</b> its rate. These two numbers are the state. A linear system with the state \(\mathbf x\) and the input \(\mathbf u\) is</p>
+    {{eq:ss}}
+    <p>The second equation says what we measure. Often this is only a part of the state.</p>
+  </div><aside>\(\mathbf x\): \(n\) numbers, \(\mathbf A\) is \(n\times n\).<br>\(\mathbf B\): effect of each input.<br>\(\mathbf y\): outputs, the sensors.<br>\(\mathbf D\): what goes straight from the input to a sensor, often zero.</aside></div>
+  <h3>Example 1: a model on a pivot</h3>
+  <div class="r"><div>
+    <p class="problem">A wind tunnel model turns about a pivot like a weathervane: \(\ddot\theta=-4\,\theta-0.4\,\dot\theta+2\,u\), with the flap angle \(u\). Write it in state space. Where does it come to rest for \(u=0.1\) rad, and how does it get there?</p>
+    <p>Each higher derivative gets a name of its own, \(q=\dot\theta\). Then there are only first derivatives:</p>
+    <div class="eq">\[ \frac{d}{dt}\begin{bmatrix}\theta\\q\end{bmatrix}=\begin{bmatrix}0&1\\-4&-0.4\end{bmatrix}\begin{bmatrix}\theta\\q\end{bmatrix}+\begin{bmatrix}0\\2\end{bmatrix}u \]</div>
+    <p>At rest both derivatives are zero: \(q=0\) and \(\theta=2u/4=\mathbf{0.05}\) <b>rad</b>. The eigenvalues follow from \(\lambda^2+0.4\lambda+4=0\): \(\lambda=-0.2\pm{{v:piv.w}}\,i\). It swings with {{v:piv.w}} rad/s, one period in {{v:piv.T}} s, and the swing falls to half in \(\ln2/0.2={{v:piv.h}}\) s.</p>
+  </div><aside>The input decides <b>where</b> it goes. The matrix \(\mathbf A\) alone decides <b>how</b>.</aside></div>
+  <div class="lines"><span>State, input and output in my own project</span></div>
+</section>
+
+<section class="slide" id="s-state" data-title="State and input">
+  <h2>State and input</h2>
+  {{eq:ss}}
+  <table class="words"><thead><tr><th scope="col">System</th><th scope="col">State</th><th scope="col">Input</th></tr></thead><tbody>
+    <tr><th scope="row">Pendulum</th><td>angle, rate</td><td>torque</td></tr>
+    <tr><th scope="row">Airplane</th><td>speed, angle of attack, pitch rate, pitch angle</td><td>elevator, thrust</td></tr>
+    <tr><th scope="row">Battery</th><td>charge, temperature</td><td>current</td></tr>
+    <tr><th scope="row">Flow in a grid</th><td>velocity and pressure in every cell</td><td>flap, blowing</td></tr></tbody></table>
+  <p class="ask">Why is the pitch angle alone not a state?</p>
+</section>
+<section class="slide" id="s-example1" data-title="Example 1">
+  <h2>Example 1: a model on a pivot</h2>
+  <p class="problem">\(\ddot\theta=-4\,\theta-0.4\,\dot\theta+2\,u\). Write it in state space. Where does it rest for \(u=0.1\) rad? Eigenvalues?</p>
+  <div class="space"><span>Name the rate \(q\)</span></div>
+</section>
+
+<!-- ===================================================== the airplane ===================================================== -->
+<section class="page" id="n-jet" data-title="A Boeing 747 with an elevator">
+  <h2>A Boeing 747 with an elevator</h2>
+  <div class="r"><div>
+    <p>The state is \((u,w,q,\theta)\): changes of the forward and of the downward speed in m/s, the pitch rate, and the pitch angle. The input \(\delta\) is the elevator angle in rad, positive when the trailing edge goes down:</p>
+    <div class="eq">\[ \mathbf A=\begin{bmatrix}-0.00687&0.01395&0&-9.81\\-0.0906&-0.315&235.9&0\\0.00039&-0.00337&-0.4285&0\\0&0&1&0\end{bmatrix},\quad\mathbf B=\begin{bmatrix}0\\-5.47\\-1.16\\0\end{bmatrix} \]</div>
+    <p>The elevator pushes the tail and so changes \(q\). It hardly touches anything else. In the first seconds the nose follows, as every pilot expects:</p>
+  </div><aside>Mach 0.8 at 40 000 ft, 235.9 m/s. Third row: a push of the elevator turns the airplane. Fourth row: the rate of \(\theta\) is \(q\).</aside></div>
+  {{fig:stick}}
+  <h3>Where does it end?</h3>
+  <div class="r"><div>
+    <p>All eigenvalues have a negative real part, so the swings die out and all derivatives become zero:</p>
+    {{eq:steady}}
+    <p>For one degree up, \(\delta=-0.01745\), this gives \(u=\mathbf{ {{v:st.u}} }\) m/s, \(w={{v:st.w}}\) m/s, \(q=0\) and \(\theta={{v:st.th}}\) rad. The rate of climb is \(235.9\,\theta-w={{v:st.c}}\) m/s. It sinks a little.</p>
+    <p>No swing of the first minutes shows this. It is one linear system of equations, and it is worth solving <b>before</b> any simulation.</p>
+  </div><aside>A lecture of MIT has the same number for one degree down: 14.14 m/s faster.<br><br>Lower speed means more drag at the same lift here, and nothing pays for a climb.</aside></div>
+</section>
+
+<section class="slide" id="s-jet" data-title="The nose follows">
+  <h2>The first 30 seconds: the nose follows</h2>
+  {{fig:stick}}
+  <p class="ask">The elevator stays up. Why does the pitch rate go back to zero?</p>
+</section>
+<section class="slide" id="s-steady" data-title="Where does it end?">
+  <h2>Where does it end?</h2>
+  {{eq:steady}}
+  {{fig:pull}}
+</section>
+
+<!-- ===================================================== steps ===================================================== -->
+<section class="page" id="n-step" data-title="One exact step">
+  <h2>One exact step</h2>
+  <div class="r"><div>
+    <p>Data come in steps, and so does a computer that steers. If the input is constant during a step \(\Delta t\), the linear system can be solved exactly:</p>
+    {{eq:hold}}
+    <p>\(e^{\mathbf A\Delta t}\) is the <b>matrix exponential</b>. It has the eigenvectors of \(\mathbf A\) and the eigenvalues \(e^{\lambda\Delta t}\). A decay, \(\mathrm{Re}\,\lambda\lt0\), becomes a factor with a size below 1. Both matrices come from one call:</p>
+    {{eq:block}}
+  </div><aside>\(e^{\mathbf M}=\mathbf I+\mathbf M+\frac12\mathbf M^2+\dots\) It is <b>not</b> the exponential of each entry.<br><br>Dynamic mode decomposition finds a matrix like \(\mathbf E\) from data alone.</aside></div>
+  <h3>Example 2: roll rate by hand</h3>
+  <div class="r"><div>
+    <p class="problem">With full aileron the roll rate \(p\) of a trainer follows \(\dot p=-p/\tau+c\), with \(\tau=0.5\) s and \(c=120\) °/s². Find the final rate, and the rate after 0.1 and 0.2 s in exact steps of 0.1 s.</p>
+    <p>Final: \(0=-p/\tau+c\), so \(p=c\,\tau=\mathbf{60}\) <b>°/s</b>.</p>
+    <p>One step: \(E=e^{-0.1/0.5}={{v:r.E}}\) and \(F=\tau(1-E)\,c={{v:r.F}}\) °/s.</p>
+    <p>After 0.1 s: \(p_1=E\cdot0+F=\mathbf{ {{v:r.1}} }\). After 0.2 s: \(p_2={{v:r.E}}\cdot{{v:r.1}}+{{v:r.F}}=\mathbf{ {{v:r.2}} }\) <b>°/s</b>.</p>
+    <p>The formula \(60\,(1-e^{-0.4})={{v:r.2}}\) confirms it. The steps have no error at all, however long they are.</p>
+  </div><aside>\(\tau\) is the time constant. After \(3\tau\) the airplane has 95% of its final roll rate.</aside></div>
+  <div class="lines"><span>The same with \(\Delta t=0.5\) s</span></div>
+</section>
+
+<section class="slide" id="s-step" data-title="One exact step">
+  <h2>One exact step</h2>
+  {{eq:hold}}
+  {{eq:block}}
+  <p class="ask">What must be true of the input so that this is exact?</p>
+</section>
+<section class="slide" id="s-example2" data-title="Example 2">
+  <h2>Example 2: roll rate by hand</h2>
+  <p class="problem">\(\dot p=-p/\tau+c\), \(\tau=0.5\) s, \(c=120\) °/s². Final rate? Rate after 0.1 and 0.2 s in exact steps?</p>
+  <div class="space"><span>\(E=e^{-\Delta t/\tau}\), \(F=\tau(1-E)\,c\)</span></div>
+</section>
+
+<!-- ===================================================== Euler ===================================================== -->
+<section class="page" id="n-euler" data-title="A stable system, an unstable calculation">
+  <h2>A stable system, an unstable calculation</h2>
+  <div class="r"><div>
+    <p>The simplest step uses the slope at its beginning, the <b>Euler</b> method. It replaces \(e^{\lambda\Delta t}\) by \(1+\lambda\Delta t\):</p>
+    {{eq:euler}}
+  </div></div>
+  {{fig:euler}}
+  <div class="r"><div>
+    <p>The model on the pivot always comes to rest. The red curve grows without limit, and only the method is to blame. The calculation is stable if every factor has a size below 1:</p>
+    {{eq:limit}}
+  </div><aside>\(\lvert1+\lambda\Delta t\rvert^2=1+2\,\mathrm{Re}\,\lambda\,\Delta t+\lvert\lambda\rvert^2\Delta t^2\). Set it below 1 and divide by \(\Delta t\).</aside></div>
+  <h3>Example 3: how long may a step be?</h3>
+  <div class="r"><div>
+    <p class="problem">Find the longest Euler step for the model on the pivot, and for the 747 with \(\lambda=-0.372\pm0.888i\) and \(\lambda=-0.00329\pm0.0672i\).</p>
+    <p>Pivot: \(\lvert\lambda\rvert^2=4\), so \(\Delta t\lt0.4/4=\mathbf{0.1}\) <b>s</b>. That is {{v:e.n}} steps in each period, and at this limit the swing does not even decay.</p>
+    <p>747: \(0.744/0.927=\mathbf{0.80}\) <b>s</b> and \(0.00658/0.00453=\mathbf{1.45}\) <b>s</b>. The faster motion sets the limit, also when only the slow one is of interest.</p>
+  </div><aside>Such systems with fast and slow parts are called <b>stiff</b>. Use the exact step, or a solver with a check of its error, such as <code>solve_ivp</code>.</aside></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>If a simulation blows up, halve the step first. If the growth stays the same, the system is unstable. If it changes, the method is.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-euler" data-title="A stable system, an unstable calculation">
+  <h2>A stable system, an unstable calculation</h2>
+  {{fig:euler}}
+  {{eq:limit}}
+</section>
+<section class="slide" id="s-example3" data-title="Example 3">
+  <h2>Example 3: how long may a step be?</h2>
+  <p class="problem">Longest Euler step for \(\lambda=-0.2\pm1.99i\), and for the 747 with \(\lambda=-0.372\pm0.888i\) and \(-0.00329\pm0.0672i\)?</p>
+  <div class="space"><span>\(\Delta t\lt-2\,\mathrm{Re}\,\lambda/\lvert\lambda\rvert^2\)</span></div>
+</section>
+
+<!-- ===================================================== equilibria ===================================================== -->
+<section class="page" id="n-stable" data-title="Will it come back?">
+  <h2>Will it come back?</h2>
+  <div class="r"><div>
+    <p>Real systems are not linear. A pendulum with friction obeys \(\ddot\theta=-4\sin\theta-0.4\,\dot\theta\). Still, two questions can be answered without solving it. Where can it rest? And does it come back after a small push?</p>
+  </div></div>
+  {{fig:portrait}}
+  <div class="r"><div>
+    <p>A state \(\mathbf x^*\) with \(\mathbf f(\mathbf x^*)=\mathbf 0\) is an <b>equilibrium</b>. Near it, the Taylor series leaves only the matrix of the first derivatives, the <b>Jacobian</b>:</p>
+    {{eq:linear}}
+    <p>If all eigenvalues of \(\mathbf J\) have a negative real part, small errors die out: <b>stable</b>. One positive real part is enough for <b>unstable</b>.</p>
+  </div><aside>Each arrow shows where a state goes next. The blue curves start in different states, the orange ones beside the upright position.<br><br>A real part of exactly zero decides nothing. Then the terms that were left out decide.</aside></div>
+  <h3>Example 4: hanging and upright</h3>
+  <div class="r"><div>
+    <p class="problem">Find both equilibria of the pendulum and judge them.</p>
+    <p>At rest \(\sin\theta=0\), so \(\theta=0\) or \(\theta=\pi\). The Jacobian is \(\begin{bmatrix}0&1\\-4\cos\theta&-0.4\end{bmatrix}\).</p>
+    <p>Hanging, \(\cos\theta=1\): the model on the pivot again, \(\lambda=-0.2\pm1.99i\), <b>stable</b>.</p>
+    <p>Upright, \(\cos\theta=-1\): \(\lambda^2+0.4\lambda-4=0\), so \(\lambda=\mathbf{+{{v:up.1}}}\) and \({{v:up.2}}\), <b>unstable</b>. Each error doubles in \(\ln2/{{v:up.1}}={{v:up.d}}\) s.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-stable" data-title="Will it come back?">
+  <h2>Will it come back?</h2>
+  {{fig:portrait}}
+  {{eq:linear}}
+</section>
+<section class="slide" id="s-example4" data-title="Example 4">
+  <h2>Example 4: hanging and upright</h2>
+  <p class="problem">\(\ddot\theta=-4\sin\theta-0.4\,\dot\theta\). Find both equilibria and their eigenvalues.</p>
+  <div class="space"><span>Your work</span></div>
+</section>
+
+<!-- ===================================================== feedback ===================================================== -->
+<section class="page" id="n-feedback" data-title="Feedback changes the eigenvalues">
+  <h2>Feedback changes the eigenvalues</h2>
+  <div class="r"><div>
+    <p>Measure the state, and let the input depend on it. This is <b>feedback</b>, and it changes the matrix of the system itself:</p>
+    {{eq:feedback}}
+  </div><aside>\(\mathbf K\): gains, one row for each input. The minus sign pushes against the error.</aside></div>
+  <h3>Example 5: hold the pendulum upright</h3>
+  <div class="r"><div>
+    <p class="problem">Near the upright position \(\ddot\theta=4\,\theta-0.4\,\dot\theta+2u\), with \(\theta\) from the vertical. Which gains in \(u=-k_1\theta-k_2\dot\theta\) make it stable? Which give the frequency 3 rad/s with the damping ratio 0.5?</p>
+    <p>\(\ddot\theta=(4-2k_1)\,\theta-(0.4+2k_2)\,\dot\theta\). Both brackets must push back: \(k_1\gt\mathbf2\) and \(k_2\gt\mathbf{-0.2}\).</p>
+    <p>Compare with \(\ddot\theta=-\omega_0^2\,\theta-2\zeta\omega_0\,\dot\theta\): \(2k_1-4=9\) gives \(k_1=\mathbf{6.5}\), and \(0.4+2k_2=2\cdot0.5\cdot3=3\) gives \(k_2=\mathbf{1.3}\).</p>
+  </div><aside>Fighter airplanes such as the F-16 are built nearly neutral or unstable in pitch, because this makes them quick. A computer holds them many times a second.</aside></div>
+  {{fig:balance}}
+  <div class="r"><div>
+    <p>On the left feedback works, if it is strong enough. On the right the same gains are used, but the computer looks only from time to time and holds its push in between. With 0.6 s it pushes against an error of the past, and the pendulum falls. The limit follows from the exact step: the largest eigenvalue of \(\mathbf E-\mathbf F\mathbf K\) reaches the size 1 at \(\Delta t={{v:f.lim}}\) s.</p>
+    <p><b>Delay turns good feedback into bad feedback.</b> A learned controller needs time to calculate too, and this time belongs into its test.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-feedback" data-title="Feedback changes the eigenvalues">
+  <h2>Feedback changes the eigenvalues</h2>
+  {{eq:feedback}}
+  {{fig:balance}}
+</section>
+<section class="slide" id="s-example5" data-title="Example 5">
+  <h2>Example 5: hold the pendulum upright</h2>
+  <p class="problem">\(\ddot\theta=4\,\theta-0.4\,\dot\theta+2u\) with \(u=-k_1\theta-k_2\dot\theta\). When is it stable? Which gains give 3 rad/s and the damping ratio 0.5?</p>
+  <div class="space"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Lower \(k_1\) from 6.5 to 1.5. At which value does the pendulum stop coming back? Where does it go?</li>
+      <li>Set \(k_1=6.5\) and \(k_2=0\), then \(k_2=-0.4\). What does the second gain do?</li>
+      <li>Set \(k_2=1.3\). Look every 0.2, 0.4, 0.5 and 0.6 s. When is it lost?</li>
+      <li>Stay at 0.6 s and find gains that work. Are they larger or smaller?</li>
+      <li>Set all values back, and the largest push to 1. Start at 25°, then at 35°. What do the eigenvalues say?</li>
+    </ol>
+  </div><aside>The curves use the full equation with \(\sin\theta\). The eigenvalues belong to one step of the linear one. Inside the circle: stable.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+<section class="slide" id="s-live" data-title="Live: hold it upright">
+  <h2>Live: hold it upright</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== extensions ===================================================== -->
+<section class="page" id="n-response" data-title="Extension: the answer to a sine">
+  <p class="eyebrow">Extension</p>
+  <h2>The answer to a sine, and Monday’s spectra</h2>
+  <div class="r"><div>
+    <p>A sine at the input of a stable linear system becomes a sine of the same frequency at the output. Only its size and its phase change. Put \(\mathbf u=\mathbf u_0e^{i\omega t}\) into the equations:</p>
+    {{eq:gain}}
+  </div><aside>This is the <b>frequency response</b>. For one input and one output \(G\) is one complex number for each \(\omega\).</aside></div>
+  {{fig:gain}}
+  <div class="r"><div>
+    <p>So a system is a filter. It takes the spectrum of the input and multiplies it. On the right the model on the pivot was shaken by noise with a flat spectrum. The spectrum of its angle has a hill at its own frequency. This is what gusts do to a wing, and what a hit does to a bearing: <b>the machine answers with its own frequencies</b>, whatever shakes it.</p>
+  </div><aside>\(S_u\), \(S_y\): power spectral densities of input and output.</aside></div>
+  <h3>Example 6: slow, equal, fast</h3>
+  <div class="r"><div>
+    <p class="problem">For the pivot \(\lvert G\rvert=2/\sqrt{(4-\omega^2)^2+(0.4\,\omega)^2}\). Compare \(\omega=0\), 2 and 4 rad/s.</p>
+    <p>\(2/4=\mathbf{0.5}\), \(2/0.8=\mathbf{2.5}\) and \(2/\sqrt{144+2.56}=\mathbf{ {{v:g.4}} }\). At its own frequency the model answers five times as strongly, in the spectrum 25 times.</p>
+    <p>The 747 has two such hills. An elevator that moves by 1° with the period of the phugoid, {{v:ph.T}} s, would in the linear model change the speed by {{v:ph.u}} m/s. The model does not hold for so large a change, but the warning is right: keep slow inputs away from a weakly damped motion.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-response" data-title="Extension: the answer to a sine">
+  <p class="eyebrow">Extension</p>
+  <h2>A system is a filter</h2>
+  {{fig:gain}}
+  {{eq:gain}}
+</section>
+
+<section class="page" id="n-see" data-title="Extension: what a sensor can know">
+  <p class="eyebrow">Extension</p>
+  <h2>What a sensor can know</h2>
+  <div class="r"><div>
+    <p>Feedback needs the state. We measure only \(\mathbf y=\mathbf C\mathbf x\). Can the rest be found from the way \(\mathbf y\) changes? The derivatives of the measurement are \(\mathbf C\mathbf x\), \(\mathbf C\mathbf A\mathbf x\), \(\mathbf C\mathbf A^2\mathbf x\) and so on. If they fix \(\mathbf x\), the system is <b>observable</b>:</p>
+    {{eq:observe}}
+  </div><aside>Shown without input. A known input can be subtracted.<br><br>Higher powers than \(n-1\) add nothing, because \(\mathbf A\) satisfies its own characteristic equation.</aside></div>
+  <h3>Example 7: a gyro, and an altimeter that is missing</h3>
+  <div class="r"><div>
+    <p class="problem">The model on the pivot has a gyro that measures only the rate \(q\). Can the angle be found? What if the model has no restoring moment, \(\ddot\theta=-0.4\,\dot\theta\)?</p>
+    <p>\(\mathbf C=[0\;\;1]\) and \(\mathbf C\mathbf A=[-4\;\;-0.4]\). The rows are independent, rank 2, so <b>yes</b>: the angle shows in the way the rate changes. Without the moment \(\mathbf C\mathbf A=[0\;\;-0.4]\), rank 1, <b>no</b>. Two motions with different angles give the same record forever.</p>
+    <p>The same holds in the 747. Add the altitude as a fifth state, with \(\dot h=235.9\,\theta-w\). From speed, pitch rate and pitch angle the rank is 4 of 5. No filter and no neural network can find the altitude from these sensors. An altimeter can.</p>
+  </div><aside>Ask this question before you train a network that shall find hidden values: does the measurement contain them?</aside></div>
+  <div class="r"><div>
+    <p>The rank says yes or no. In practice the singular values of \(\mathcal O\) say more: a very small one means that this direction can be seen only with a very good sensor. Next week the <b>Kalman filter</b> takes the noise into account.</p>
+  </div></div>
+  <div class="lines"><span>What in my own project is measured, and what is hidden?</span></div>
+</section>
+
+<section class="slide" id="s-see" data-title="Extension: what a sensor can know">
+  <p class="eyebrow">Extension</p>
+  <h2>What a sensor can know</h2>
+  {{tex:observeshort}}
+  <p class="problem">A gyro measures \(q\) of \(\ddot\theta=-4\,\theta-0.4\,\dot\theta\). Can \(\theta\) be found? And without the term \(-4\,\theta\)?</p>
+  <div class="space"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-logistic" data-title="Extension: a simple rule without a forecast">
+  <p class="eyebrow">Extension</p>
+  <h2>A simple rule without a forecast</h2>
+  <div class="r"><div>
+    <p>A linear system rests, swings, or runs away. A system that is not linear can do more. The shortest example is one number and one rule, the <b>logistic map</b>:</p>
+    {{eq:logistic}}
+  </div><aside>First used for a population that grows, \(r\,x\), and runs out of food, \(1-x\). \(x\) stays between 0 and 1 for \(r\le4\).</aside></div>
+  {{fig:logistic}}
+  <h3>Example 8: when does the map settle?</h3>
+  <div class="r"><div>
+    <p class="problem">Find the value at which the map can rest, and the range of \(r\) in which this value is stable.</p>
+    <p>\(x^*=r\,x^*(1-x^*)\) gives \(x^*=1-1/r\). The slope there is \(r(1-2x^*)=2-r\). An error is multiplied by it in each step, so we need \(\lvert2-r\rvert\lt1\): <b>stable for \(1\lt r\lt3\)</b>.</p>
+    <p>Beyond 3 the map jumps between two values, then four, eight and so on. From about 3.57 on most values of \(r\) give no pattern that ever repeats. This is <b>chaos</b>: a rule without any chance in it, and no long forecast.</p>
+  </div><aside>As for the Euler steps, the size of a factor decides, not its sign. At \(r=2.8\) the factor is −0.8: the errors change sides and shrink.</aside></div>
+  <div class="r"><div>
+    <p>How fast do two close starts part? The mean of \(\ln\lvert\text{slope}\rvert\) along the way is the <b>Lyapunov exponent</b>. It is \({{v:l.28}}\) at \(r=2.8\), \({{v:l.37}}\) at 3.7, and \(\ln2={{v:l.4}}\) at \(r=4\): there each step doubles an error. Near 3.83 it is negative again. In the middle of chaos is a window of order.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-logistic" data-title="Extension: a simple rule without a forecast">
+  <p class="eyebrow">Extension</p>
+  <h2>A simple rule without a forecast</h2>
+  {{eq:logistic}}
+  {{fig:logistic}}
+</section>
+
+<section class="page" id="n-chaos" data-title="Extension: how long can a forecast be?">
+  <p class="eyebrow">Extension</p>
+  <h2>How long can a forecast be?</h2>
+  <div class="r"><div>
+    <p>Hang a second pendulum on the first one and let both go from 90 degrees. The equations are those of mechanics, without noise and without friction. Now start a second one a hundredth of a degree higher:</p>
+  </div><aside>Two rods of 0.4 m, two equal masses. State: two angles and two rates.</aside></div>
+  {{fig:chaos}}
+  <div class="r"><div>
+    <p>For nine seconds the two move as one. Then they have nothing in common. On the logarithmic axis the distance rises on average along a straight line, so an error grows by a factor in each second:</p>
+    {{eq:spread}}
+  </div><aside>\(\lambda\): largest Lyapunov exponent. For a linear system it is the largest \(\mathrm{Re}\,\lambda\).<br>\(\Delta\): the error that is too large for us.</aside></div>
+  <h3>Example 9: a better start</h3>
+  <div class="r"><div>
+    <p class="problem">Here \(\lambda\approx{{v:c.l}}\) per second. How much longer is the forecast if the start is known a hundred times better?</p>
+    <p>\(\ln100/{{v:c.l}}=\mathbf{ {{v:c.100}} }\) <b>s</b>. In the figure the start gets a million times better, and the forecast becomes only {{v:c.gain}} s longer.</p>
+    <p>So chaos has a limit that no better sensor and no better network removes. A fair test of a learned model of such a system asks two things: how long is the forecast in units of \(1/\lambda\), and are the <b>statistics</b> right after that? The mean and the spectrum of a turbulent flow can be predicted when its path cannot.</p>
+    <p>And chaos belongs to the motion, not to the equations. From 60 degrees the same double pendulum swings calmly, and two starts stay together.</p>
+  </div><aside>Weather forecasts lose their value after about two weeks for this reason. Lorenz found it in 1963 in a model with three variables.</aside></div>
+</section>
+
+<section class="slide" id="s-chaos" data-title="Extension: how long can a forecast be?">
+  <p class="eyebrow">Extension</p>
+  <h2>How long can a forecast be?</h2>
+  {{fig:chaos}}
+  {{eq:spread}}
+</section>
+
+<!-- ===================================================== computer ===================================================== -->
+<section class="page" id="n-library" data-title="On the computer">
+  <h2>On the computer</h2>
+  <pre class="code">lam = np.linalg.eigvals(A)                       # stable if all lam.real &lt; 0
+
+M = np.zeros((n + m, n + m))                     # exact step, n states, m inputs
+M[:n, :n], M[:n, n:] = A, B
+X = scipy.linalg.expm(M * dt)
+E, F = X[:n, :n], X[:n, n:]
+x = E @ x + F @ u                                # one step, u constant during dt
+
+x_end = -np.linalg.solve(A, B @ u)               # where a stable system ends
+K = scipy.signal.place_poles(A, B, [p1, p2]).gain_matrix   # feedback u = -K x
+
+sol = solve_ivp(f, (0, 10), x0, rtol=1e-9, atol=1e-9)      # not linear</pre>
+  <div class="r"><div>
+    <ul>
+      <li><b><code>np.exp(A)</code></b> takes the exponential of each entry. You need <code>scipy.linalg.expm</code>.</li>
+      <li><b>Units.</b> Elevator in rad, angles in rad. A gain that was found for degrees is wrong by a factor of 57 in a model in radians.</li>
+      <li><b><code>solve_ivp</code></b> allows an error of 0.1% per step if you do not say otherwise. For a system without friction this is too much.</li>
+      <li><b>Small changes.</b> \(\mathbf A\) and \(\mathbf B\) hold near one flight condition. Say which one, and how far you went from it.</li>
+    </ul>
+  </div></div>
+  <h3>Is it stable?</h3>
+  <table class="words"><thead><tr><th scope="col">System</th><th scope="col">Look at</th><th scope="col">Stable if</th></tr></thead><tbody>
+    <tr><th scope="row">\(\dot{\mathbf x}=\mathbf A\mathbf x\)</th><td>eigenvalues of \(\mathbf A\)</td><td>all real parts negative</td></tr>
+    <tr><th scope="row">\(\mathbf x_{k+1}=\mathbf E\mathbf x_k\)</th><td>eigenvalues of \(\mathbf E\)</td><td>all sizes below 1</td></tr>
+    <tr><th scope="row">\(\dot{\mathbf x}=\mathbf f(\mathbf x)\), near rest</th><td>eigenvalues of the Jacobian</td><td>all real parts negative, for small errors only</td></tr>
+    <tr><th scope="row">feedback in steps</th><td>eigenvalues of \(\mathbf E-\mathbf F\mathbf K\)</td><td>all sizes below 1</td></tr>
+    <tr><th scope="row">a learned model</th><td>the same, for its own matrix or Jacobian</td><td>test it before a long forecast</td></tr></tbody></table>
+</section>
+
+<!-- ===================================================== summary ===================================================== -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:ssshort}}
+    {{tex:holdshort}}
+    {{tex:stableshort}}
+    {{tex:feedshort}}
+  </div><div>
+    <ul><li>State: all numbers that decide what comes next.</li><li>The matrix decides how, the input decides where.</li><li>A blow-up can come from the step and not from the system.</li><li>Feedback moves the eigenvalues. Delay moves them back.</li><li>Chaos: a better start buys only a little time.</li></ul>
+    <p class="ask">Monday: the state is hidden and the sensor is noisy. The Kalman filter.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: by hand">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: steps and equilibria">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: feedback and a forecast">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>State space</h3>{{tex:ssshort}}</div>
+    <div><h3>Exact step</h3>{{tex:holdshort}}</div>
+    <div><h3>Stable</h3>{{tex:stableshort}}</div>
+    <div><h3>Feedback</h3>{{tex:feedshort}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\mathbf x\), \(\mathbf u\), \(\mathbf y\)</td><td>state, input, output</td><td>\(\mathbf A,\mathbf B,\mathbf C,\mathbf D\)</td><td>matrices of the system</td></tr>
+    <tr><td>\(\mathbf E\), \(\mathbf F\)</td><td>matrices of one step \(\Delta t\)</td><td>\(\mathbf J\)</td><td>Jacobian at an equilibrium</td></tr>
+    <tr><td>\(\mathbf K\)</td><td>gains of the feedback</td><td>\(\lambda\)</td><td>eigenvalue, or Lyapunov exponent</td></tr>
+    <tr><td>\(u,w,q,\theta\)</td><td>speeds, pitch rate, pitch angle</td><td>\(\delta\)</td><td>elevator angle, or an error</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/two-pendulums.html">Two Pendulums</a>: start two double pendulums nearly alike and watch them part.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">State space and stability</a>, the 747 with its elevator, feedback, the logistic map and the double pendulum.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022, Sections 8.1 to 8.3.</li>
+    <li>K. J. Åström and R. M. Murray, <i>Feedback Systems</i>, 2nd ed., Princeton University Press, 2021. Free <a class="inl" href="https://fbswiki.org/">from the authors</a>.</li>
+    <li>MIT OpenCourseWare 16.61, <i>Aerospace Dynamics</i>, <a class="inl" href="https://ocw.mit.edu/courses/16-61-aerospace-dynamics-spring-2003/6437b0a10b1c80fd20fbc67cac2ccac7_Lecture17.pdf">Lecture 17</a>, with the elevator of the 747.</li>
+    <li>R. M. May, “Simple mathematical models with very complicated dynamics,” <i>Nature</i> 261, 1976. <a class="inl" href="https://doi.org/10.1038/261459a0">doi:10.1038/261459a0</a></li>
+    <li>E. N. Lorenz, “Deterministic nonperiodic flow,” <i>Journal of the Atmospheric Sciences</i> 20, 1963. <a class="inl" href="https://doi.org/10.1175/1520-0469(1963)020%3C0130:DNF%3E2.0.CO;2">On the site of the journal</a></li>
+  </ul>
+</section>

@@ -503,18 +503,12 @@
    "fft",
    "dft",
    "fourier",
-   "spectrum",
-   "spectra",
-   "spectral analysis",
-   "power spectral density",
-   "psd",
-   "aliasing",
-   "nyquist",
-   "sampling rate",
+   "discrete fourier transform",
+   "fast fourier transform",
    "frequency analysis"
   ],
-  "says": "A signal as a sum of waves. The section on spectra comes with week 10. What the sampling rate must be is explained here.",
-  "at": "dynamic-mode-decomposition#n-sampling"
+  "says": "A record as a sum of waves with 0, 1, 2 … periods in it. Each value is a dot product of the readings with one wave.",
+  "at": "fourier-and-spectra#n-sum"
  },
  {
   "term": "Kernel",
@@ -665,10 +659,7 @@
   "term": "Lorenz equations",
   "also": [
    "lorenz system",
-   "chaos",
-   "butterfly",
-   "lyapunov exponent",
-   "chaotic"
+   "butterfly"
   ],
   "says": "Three simple equations whose solutions are chaotic: small errors grow until the forecast is useless, while the statistics stay the same.",
   "at": "governing-equations#n-lorenz"
@@ -745,8 +736,7 @@
   "also": [
    "non-normal",
    "nonnormal",
-   "normal matrix",
-   "matrix exponential"
+   "normal matrix"
   ],
   "says": "A stable linear system whose disturbances first grow, because its eigenvectors are far from perpendicular.",
   "at": "eigenvalues-and-eigenvectors#n-transient"
@@ -1124,5 +1114,172 @@
   ],
   "says": "Groups with their own center, width and weight. Each row gets a share in every group by Bayes’ rule.",
   "at": "trees-and-clusters#n-mixture"
+ },
+ {
+  "term": "Spectrum",
+  "also": [
+   "spectra",
+   "amplitude spectrum",
+   "spectral analysis",
+   "frequency axis",
+   "spectral resolution"
+  ],
+  "says": "The size of each wave in a record against its frequency. The lines are one over the record length apart and end at half the sampling rate.",
+  "at": "fourier-and-spectra#n-axis"
+ },
+ {
+  "term": "Aliasing",
+  "also": [
+   "alias",
+   "nyquist",
+   "nyquist frequency",
+   "sampling rate",
+   "sampling theorem",
+   "undersampling"
+  ],
+  "says": "A frequency above half the sampling rate that appears at a lower one. Only a filter before the sampling prevents it.",
+  "at": "fourier-and-spectra#n-alias"
+ },
+ {
+  "term": "Window",
+  "also": [
+   "hann window",
+   "hanning",
+   "hamming",
+   "spectral leakage",
+   "tapering"
+  ],
+  "says": "A weight that goes smoothly to zero at both ends of a record, so that a wave which does not fit spoils only the lines beside it.",
+  "at": "fourier-and-spectra#n-leak"
+ },
+ {
+  "term": "Power spectral density",
+  "also": [
+   "psd",
+   "spectral density",
+   "parseval",
+   "white noise"
+  ],
+  "says": "The strength of a signal per hertz. Its area is the mean square of the signal.",
+  "at": "fourier-and-spectra#n-noise"
+ },
+ {
+  "term": "Welch average",
+  "also": [
+   "welch",
+   "welch method",
+   "periodogram",
+   "averaged spectrum"
+  ],
+  "says": "The mean of the spectra of many blocks of a record. More blocks give less scatter and a coarser frequency axis.",
+  "at": "fourier-and-spectra#n-welch"
+ },
+ {
+  "term": "Envelope",
+  "also": [
+   "envelope spectrum",
+   "envelope analysis",
+   "hilbert transform",
+   "analytic signal",
+   "demodulation",
+   "bearing fault"
+  ],
+  "says": "The slowly changing strength of a fast vibration. Its spectrum shows how often a machine part is hit.",
+  "at": "fourier-and-spectra#n-envelope"
+ },
+ {
+  "term": "State space",
+  "also": [
+   "state",
+   "state vector",
+   "state-space model",
+   "input matrix",
+   "system matrix"
+  ],
+  "says": "First-order equations for all numbers that decide how a motion goes on, with an input from outside and an output that is measured.",
+  "at": "state-space-and-stability#n-state"
+ },
+ {
+  "term": "Matrix exponential",
+  "also": [
+   "expm",
+   "exact step",
+   "zero-order hold",
+   "discretization",
+   "state transition matrix"
+  ],
+  "says": "The matrix that takes a linear system over a time step without any error, if the input is constant during the step.",
+  "at": "state-space-and-stability#n-step"
+ },
+ {
+  "term": "Equilibrium",
+  "also": [
+   "fixed point",
+   "rest state",
+   "linearization",
+   "jacobian of a system"
+  ],
+  "says": "A state that does not change. It is stable if all eigenvalues of the Jacobian there have a negative real part.",
+  "at": "state-space-and-stability#n-stable"
+ },
+ {
+  "term": "Feedback",
+  "also": [
+   "feedback control",
+   "closed loop",
+   "controller",
+   "gain matrix",
+   "pole placement",
+   "state feedback",
+   "lqr"
+  ],
+  "says": "An input that depends on the measured state. It changes the eigenvalues of the system, and a delay can spoil it.",
+  "at": "state-space-and-stability#n-feedback"
+ },
+ {
+  "term": "Frequency response",
+  "also": [
+   "transfer function",
+   "bode",
+   "bode plot",
+   "resonance",
+   "filter"
+  ],
+  "says": "The size and phase of the answer of a linear system to a sine, for each frequency.",
+  "at": "state-space-and-stability#n-response"
+ },
+ {
+  "term": "Observability",
+  "also": [
+   "observable",
+   "observability matrix",
+   "hidden state"
+  ],
+  "says": "Whether the whole state can be found from what is measured. If not, no filter and no network can find it.",
+  "at": "state-space-and-stability#n-see"
+ },
+ {
+  "term": "Logistic map",
+  "also": [
+   "bifurcation",
+   "period doubling",
+   "bifurcation diagram"
+  ],
+  "says": "The rule x → r x (1 − x). It settles for small r and is chaotic for large r.",
+  "at": "state-space-and-stability#n-logistic"
+ },
+ {
+  "term": "Lyapunov exponent",
+  "also": [
+   "lyapunov",
+   "chaos",
+   "chaotic",
+   "butterfly effect",
+   "predictability",
+   "double pendulum",
+   "sensitive dependence"
+  ],
+  "says": "The rate at which two close states part on average. If it is positive, a better start makes a forecast only a little longer.",
+  "at": "state-space-and-stability#n-chaos"
  }
 ]

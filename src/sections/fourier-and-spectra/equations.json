@@ -1,0 +1,16 @@
+{
+ "dft": "X_k=\\sum_{n=0}^{N-1}x_n\\,e^{-i2\\pi kn/N},\\qquad k=0,1,\\dots,N-1",
+ "back": "x_n=\\frac1N\\sum_{k=0}^{N-1}X_k\\,e^{i2\\pi kn/N}",
+ "height": "a_k=\\frac{2\\,\\lvert X_k\\rvert}{N}\\quad\\text{for }0\\lt k\\lt\\tfrac N2,\\qquad a_0=\\frac{\\lvert X_0\\rvert}{N}",
+ "axis": "f_k=\\frac kT=k\\,\\Delta f,\\qquad\\Delta f=\\frac1T=\\frac{f_s}{N},\\qquad f_\\text{max}=\\frac{f_s}2",
+ "alias": "f_\\text{seen}=\\lvert f-m f_s\\rvert,\\qquad m=\\text{the integer nearest to }f/f_s",
+ "hann": "w_n=\\tfrac12-\\tfrac12\\cos\\frac{2\\pi n}{N},\\qquad a_k=\\frac{2}{\\sum_nw_n}\\,\\Big\\lvert\\sum_nw_nx_n\\,e^{-i2\\pi kn/N}\\Big\\rvert",
+ "parseval": "\\overline{x^2}=\\frac1N\\sum_{n}x_n^2=\\frac1{N^2}\\sum_{k}\\lvert X_k\\rvert^2=\\int_0^{f_s/2}\\!S(f)\\,df",
+ "psd": "S(f_k)=\\frac{2\\,\\lvert X_k\\rvert^2}{f_s\\,N},\\qquad\\text{white noise: }\\;S=\\frac{2\\sigma^2}{f_s}",
+ "outer": "f_\\text{outer}=\\frac{z}{2}\\,f_r\\Big(1-\\frac dD\\cos\\alpha\\Big),\\qquad f_\\text{inner}=\\frac{z}{2}\\,f_r\\Big(1+\\frac dD\\cos\\alpha\\Big)",
+ "welch": "\\hat S(f_k)=\\frac1K\\sum_{j=1}^{K}S_j(f_k),\\quad\\frac{\\text{scatter}}{S}\\approx\\frac1{\\sqrt K},\\quad\\Delta f=\\frac{f_s}{M}",
+ "dftshort": "X_k=\\sum_nx_n\\,e^{-i2\\pi kn/N}",
+ "axisshort": "\\Delta f=1/T,\\quad f_\\text{max}=f_s/2",
+ "aliasshort": "f_\\text{seen}=\\lvert f-mf_s\\rvert",
+ "parsevalshort": "\\overline{x^2}=\\int_0^{f_s/2}S\\,df"
+}

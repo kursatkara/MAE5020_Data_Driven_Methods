@@ -1,0 +1,331 @@
+[
+ {
+  "title": "A stiffer pivot",
+  "level": "warm-up",
+  "text": "<p>\\(\\ddot\\theta=-9\\,\\theta-0.6\\,\\dot\\theta+3\\,u\\). Where does it come to rest for \\(u=0.6\\) rad? Give the real part and the size of the imaginary part of the eigenvalues.</p>",
+  "parts": [
+   {
+    "label": "\\(\\theta_\\infty\\)",
+    "unit": "rad",
+    "ans": 0.2,
+    "tol": 0.002,
+    "slips": [
+     [
+      1.8,
+      "This is the push. At rest it is balanced by nine times the angle."
+     ]
+    ]
+   },
+   {
+    "label": "real part",
+    "unit": "1/s",
+    "ans": -0.3,
+    "tol": 0.003,
+    "slips": [
+     [
+      -0.6,
+      "The two eigenvalues share the damping. Each has half of it."
+     ]
+    ]
+   },
+   {
+    "label": "imaginary part",
+    "unit": "rad/s",
+    "ans": 2.985,
+    "tol": 0.002,
+    "slips": [
+     [
+      3,
+      "This is the value without damping. Take the root of 9 − 0.3²."
+     ],
+     [
+      2.939,
+      "Subtract the square of half the damping, not of all of it."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "At rest \\(\\dot\\theta=\\ddot\\theta=0\\).",
+   "\\(\\lambda^2+0.6\\,\\lambda+9=0\\)."
+  ],
+  "solution": "<p>\\(9\\,\\theta=3\\cdot0.6\\), so \\(\\theta_\\infty=\\mathbf{0.2}\\) rad. \\(\\lambda=-0.3\\pm\\sqrt{0.09-9}=\\mathbf{-0.3}\\pm\\mathbf{2.985}\\,i\\).</p><p>In state space \\(\\mathbf A=\\begin{bmatrix}0&1\\\\-9&-0.6\\end{bmatrix}\\) and \\(\\mathbf B=\\begin{bmatrix}0\\\\3\\end{bmatrix}\\). The sum of the eigenvalues is the trace, −0.6, and their product the determinant, 9.</p>"
+ },
+ {
+  "title": "A jet engine is slow",
+  "level": "core",
+  "text": "<p>The thrust \\(P\\) of an engine follows the command \\(u\\) with \\(\\dot P=(u-P)/\\tau\\), \\(\\tau=4\\) s. It runs at 10% when the pilot commands 100%. Give the factor \\(E\\) of an exact step of 1 s, the thrust after 2 s, and what two Euler steps of 1 s give.</p>",
+  "parts": [
+   {
+    "label": "\\(E\\)",
+    "unit": "",
+    "ans": 0.7788,
+    "tol": 0.002,
+    "slips": [
+     [
+      0.75,
+      "This is the factor of Euler. The exact one is an exponential."
+     ],
+     [
+      0.01832,
+      "Divide the step by the time constant, not the other way round."
+     ]
+    ]
+   },
+   {
+    "label": "after 2 s",
+    "unit": "%",
+    "ans": 45.41,
+    "tol": 0.003,
+    "slips": [
+     [
+      54.59,
+      "This is what is still missing. Subtract it from 100."
+     ],
+     [
+      39.35,
+      "This would be so from zero thrust. It starts at 10%."
+     ]
+    ]
+   },
+   {
+    "label": "Euler",
+    "unit": "%",
+    "ans": 49.38,
+    "tol": 0.003,
+    "slips": [
+     [
+      55,
+      "This is one step of 2 s. Take two steps of 1 s."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "What is missing to 100% shrinks by the factor \\(E\\) in each step.",
+   "\\(100-90\\,E^2\\)."
+  ],
+  "solution": "<p>\\(E=e^{-1/4}=\\mathbf{0.7788}\\). At first 90% are missing, after two steps \\(90\\cdot0.7788^2=54.59\\), so the thrust is <b>45.41%</b>. Euler has the factor \\(1-1/4=0.75\\): \\(100-90\\cdot0.5625=\\mathbf{49.38}\\%\\).</p><p>Euler is too fast here by four points. It is stable up to \\(\\Delta t=2\\tau=8\\) s, but stable does not mean correct. The delay itself is real: pilots add thrust before they need it.</p>"
+ },
+ {
+  "title": "A step that is too long",
+  "level": "core",
+  "text": "<p>A structure vibrates with \\(\\lambda=-0.5\\pm5i\\). Somebody simulates it by the Euler method with \\(\\Delta t=0.1\\) s. Give the longest step that would be stable, the factor by which the amplitude changes in each step of 0.1 s, and the simulated time until it is 1000 times as large.</p>",
+  "parts": [
+   {
+    "label": "longest step",
+    "unit": "s",
+    "ans": 0.0396,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.0198,
+      "The formula has twice the real part."
+     ],
+     [
+      0.199,
+      "The square of the size is 0.25 + 25, not the size alone."
+     ]
+    ]
+   },
+   {
+    "label": "factor",
+    "unit": "",
+    "ans": 1.0735,
+    "tol": 0.001,
+    "slips": [
+     [
+      0.95,
+      "This is only the real part of the factor. Take the size of the complex number."
+     ],
+     [
+      0.9512,
+      "This is what the true structure does in 0.1 s."
+     ]
+    ]
+   },
+   {
+    "label": "time",
+    "unit": "s",
+    "ans": 9.74,
+    "tol": 0.01,
+    "slips": [
+     [
+      97.4,
+      "This is the number of steps. Each is 0.1 s long."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\lvert\\lambda\\rvert^2=25.25\\).",
+   "\\(1+\\lambda\\Delta t=0.95\\pm0.5i\\).",
+   "\\(\\ln1000/\\ln(\\text{factor})\\) steps."
+  ],
+  "solution": "<p>\\(1/25.25=\\mathbf{0.0396}\\) s. The factor is \\(\\sqrt{0.95^2+0.5^2}=\\mathbf{1.0735}\\). \\(\\ln1000/\\ln1.0735=97.4\\) steps, that is <b>9.74 s</b>.</p><p>In the same time the true vibration falls to \\(e^{-4.87}=0.8\\%\\) of its start. The exact step has the factor \\(e^{-0.05}=0.951\\), whatever the step.</p>"
+ },
+ {
+  "title": "Wing rock",
+  "level": "core",
+  "text": "<p>At a high angle of attack a slender delta wing starts to rock by itself. A simple model for the amplitude \\(a\\) of the roll angle in rad is \\(\\dot a=0.5\\,a-2\\,a^3\\). Find the amplitude above zero at which it stays, and the eigenvalue at \\(a=0\\) and at this amplitude.</p>",
+  "parts": [
+   {
+    "label": "amplitude",
+    "unit": "rad",
+    "ans": 0.5,
+    "tol": 0.002,
+    "slips": [
+     [
+      0.25,
+      "This is the square of the amplitude."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\lambda\\) at 0",
+    "unit": "1/s",
+    "ans": 0.5,
+    "tol": 0.002,
+    "slips": [
+     [
+      -1.5,
+      "Take the derivative first, 0.5 − 6a², and then put in a = 0."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\lambda\\) there",
+    "unit": "1/s",
+    "ans": -1,
+    "tol": 0.002,
+    "slips": [
+     [
+      -2.5,
+      "The derivative of 2a³ is 6a². Put in a² = 0.25, not a = 0.5."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(0.5\\,a-2\\,a^3=a\\,(0.5-2a^2)\\).",
+   "\\(f'(a)=0.5-6a^2\\)."
+  ],
+  "solution": "<p>\\(2a^2=0.5\\) gives \\(a=\\mathbf{0.5}\\) rad, about 29°. \\(f'(0)=\\mathbf{0.5}\\): the wing at rest is unstable, the smallest push grows. \\(f'(0.5)=0.5-1.5=\\mathbf{-1}\\): this amplitude is stable.</p><p>So the wing neither rests nor breaks away. It ends in an oscillation of a fixed size, a <b>limit cycle</b>, whatever its start. The linear model at rest sees the beginning, but it would predict growth without end.</p>"
+ },
+ {
+  "title": "An unstable airplane",
+  "level": "core",
+  "text": "<p>For an airplane that is unstable in pitch \\(\\ddot\\alpha=3\\,\\alpha-\\dot\\alpha+5\\,u\\), with the angle of attack \\(\\alpha\\) and the elevator \\(u\\). Use \\(u=-k_1\\alpha-k_2\\dot\\alpha\\). Give the smallest \\(k_1\\) for a stable airplane, and the gains for \\(\\omega_0=4\\) rad/s and the damping ratio 0.7.</p>",
+  "parts": [
+   {
+    "label": "smallest \\(k_1\\)",
+    "unit": "",
+    "ans": 0.6,
+    "tol": 0.003,
+    "slips": [
+     [
+      3,
+      "The elevator acts with the factor 5."
+     ]
+    ]
+   },
+   {
+    "label": "\\(k_1\\)",
+    "unit": "",
+    "ans": 3.8,
+    "tol": 0.003,
+    "slips": [
+     [
+      2.6,
+      "The feedback must first cancel the +3, then add 16."
+     ],
+     [
+      3.2,
+      "This gives 16 only without the unstable part."
+     ]
+    ]
+   },
+   {
+    "label": "\\(k_2\\)",
+    "unit": "s",
+    "ans": 0.92,
+    "tol": 0.004,
+    "slips": [
+     [
+      1.12,
+      "The airplane has a damping of 1 of its own."
+     ],
+     [
+      0.36,
+      "The damping term is twice the damping ratio times the frequency."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\ddot\\alpha=-(5k_1-3)\\,\\alpha-(1+5k_2)\\,\\dot\\alpha\\).",
+   "Compare with \\(-\\omega_0^2\\,\\alpha-2\\zeta\\omega_0\\,\\dot\\alpha\\)."
+  ],
+  "solution": "<p>\\(5k_1\\gt3\\), so \\(k_1\\gt\\mathbf{0.6}\\). \\(5k_1-3=16\\) gives \\(k_1=\\mathbf{3.8}\\). \\(1+5k_2=2\\cdot0.7\\cdot4=5.6\\) gives \\(k_2=\\mathbf{0.92}\\) s.</p><p>Without feedback \\(\\lambda^2+\\lambda-3=0\\) has the root +1.30: an error doubles in half a second. No pilot can hold this for long. The feedback also needs both sensors, or a filter that finds one from the other.</p>"
+ },
+ {
+  "title": "A forecast and its limit",
+  "level": "challenge",
+  "text": "<p>In a weather model a small error doubles every 2 days. The temperature at the start is known within 0.5 K, and a forecast is useless when its error reaches 8 K. Give \\(\\lambda\\), the length of the useful forecast, and its length if the start were known ten times better.</p>",
+  "parts": [
+   {
+    "label": "\\(\\lambda\\)",
+    "unit": "1/day",
+    "ans": 0.3466,
+    "tol": 0.004,
+    "slips": [
+     [
+      0.5,
+      "Doubling means a factor of 2, not of e. Use ln 2."
+     ],
+     [
+      1.386,
+      "ln 2 divided by 2 days, not multiplied."
+     ]
+    ]
+   },
+   {
+    "label": "useful forecast",
+    "unit": "days",
+    "ans": 8,
+    "tol": 0.005,
+    "slips": [
+     [
+      4,
+      "This is the number of doublings. Each takes 2 days."
+     ],
+     [
+      32,
+      "From 0.5 to 8 K it doubles four times, not sixteen times."
+     ]
+    ]
+   },
+   {
+    "label": "ten times better",
+    "unit": "days",
+    "ans": 14.64,
+    "tol": 0.005,
+    "slips": [
+     [
+      80,
+      "The error grows by a factor in each day, so ten times better adds a fixed time."
+     ],
+     [
+      6.644,
+      "This is only the time that is won."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(8/0.5=16=2^4\\).",
+   "A factor of 10 is worth \\(\\ln10/\\lambda\\)."
+  ],
+  "solution": "<p>\\(\\lambda=\\ln2/2=\\mathbf{0.3466}\\) per day. \\(0.5\\to8\\) K takes four doublings, <b>8 days</b>. A start ten times better adds \\(\\ln10/0.3466=6.64\\) days: <b>14.64 days</b>.</p><p>The next factor of ten would add 6.64 days again, if small errors grew no faster. In the real atmosphere they do: errors in single clouds double in hours. This is why sensors alone do not extend the forecast without end.</p>"
+ }
+]

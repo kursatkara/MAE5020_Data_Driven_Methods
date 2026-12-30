@@ -101,5 +101,15 @@
   "Flow Fields from a Few Sensors": "flow-from-sensors",
   "Bayesian Estimation": "bayesian-estimation",
   "Mean, variance and covariance": "start/averages-and-scatter#n-products"
+ },
+ "fourier-and-spectra": {
+  "Sine and cosine as complex numbers": "start/matrices-and-oscillations#n-complex",
+  "projections": "least-squares#n-geometry",
+  "the mean and its scatter": "averages-and-noise#n-mean"
+ },
+ "state-space-and-stability": {
+  "Eigenvalues of a small matrix": "eigenvalues-and-eigenvectors#n-find",
+  "growth and frequency": "eigenvalues-and-eigenvectors#n-time",
+  "the Taylor series": "start/derivatives-and-gradients"
  }
 }

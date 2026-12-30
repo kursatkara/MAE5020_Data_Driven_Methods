@@ -291,6 +291,43 @@
   {
    "n": 6,
    "group": "Dynamics and time",
+   "title": "Signals and motion",
+   "short": "Signals",
+   "picture": "find-the-broken-part",
+   "summary": "What repeats in a signal, and how a system with a state answers an input.",
+   "sections": [
+    {
+     "slug": "fourier-and-spectra",
+     "title": "Fourier Analysis and Spectra",
+     "summary": "What repeats in a signal and how fast: sampling, aliasing, windows and noise, and a spectrum that names the broken part of a bearing.",
+     "description": "Fourier analysis for engineering data: the discrete Fourier transform by hand, sampling rate and record length, aliasing, leakage and windows, amplitude and power spectral density, Parseval, Welch averages, and the envelope spectrum of a bearing on its way to failure. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "find-the-broken-part",
+     "notebook": "notebooks/fourier-and-spectra.ipynb",
+     "scripts": [
+      "numerics.js",
+      "spectra.js",
+      "vibration.js"
+     ]
+    },
+    {
+     "slug": "state-space-and-stability",
+     "title": "State Space and Stability",
+     "summary": "The state of a system, what an input does to it, stable and unstable motion, feedback, and systems without a long forecast.",
+     "description": "State space models for engineering data: a Boeing 747 with an elevator, exact steps in time, the limit of the Euler method, equilibria and their stability, feedback, frequency response, observability, the logistic map, and chaos in a double pendulum. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "two-pendulums",
+     "notebook": "notebooks/state-space-and-stability.ipynb",
+     "scripts": [
+      "numerics.js",
+      "rule.js",
+      "spectra.js",
+      "motion.js"
+     ]
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "group": "Dynamics and time",
    "title": "Modes",
    "short": "Modes",
    "picture": "wake-modes",
@@ -323,7 +360,7 @@
    ]
   },
   {
-   "n": 7,
+   "n": 8,
    "group": "Dynamics and time",
    "title": "Equations from data",
    "short": "Equations",
@@ -346,7 +383,7 @@
    ]
   },
   {
-   "n": 8,
+   "n": 9,
    "group": "Neural networks",
    "title": "Networks and compression",
    "short": "Networks",
@@ -410,7 +447,7 @@
    ]
   },
   {
-   "n": 9,
+   "n": 10,
    "group": "Neural networks",
    "title": "Networks and physics",
    "short": "Physics",
@@ -446,7 +483,7 @@
    ]
   },
   {
-   "n": 10,
+   "n": 11,
    "group": "Applications",
    "title": "Design and digital twins",
    "short": "Design",
@@ -481,7 +518,7 @@
    ]
   },
   {
-   "n": 11,
+   "n": 12,
    "group": "Applications",
    "title": "Sensing and simulation",
    "short": "Simulation",
@@ -826,6 +863,31 @@
    "section": "data-assimilation",
    "scripts": [
     "assim.js"
+   ]
+  },
+  {
+   "slug": "find-the-broken-part",
+   "title": "Find the Broken Part",
+   "summary": "Two measured seconds of a bearing. Filter them, take the envelope and the spectrum, and find out which part is damaged.",
+   "description": "Interactive vibration analysis with measured data: choose the band of the envelope, the length of the record and the sampling rate, compare the spectrum with the rhythms of shaft, cage, rollers and races, and see aliases appear.",
+   "image_alt": "The vibration of a bearing with its envelope, and the spectrum of the envelope with high lines at 236 hertz and its multiples",
+   "section": "fourier-and-spectra",
+   "scripts": [
+    "spectra.js",
+    "vibration.js"
+   ]
+  },
+  {
+   "slug": "two-pendulums",
+   "title": "Two Pendulums",
+   "summary": "Let two double pendulums go from nearly the same angle, and see how long a forecast can be.",
+   "description": "Interactive double pendulum: two pendulums with nearly the same start, their paths, and the distance between them on a logarithmic axis. Compare large and small swings, a simple pendulum, and two time steps of the computer.",
+   "image_alt": "Two double pendulums that started nearly alike and have parted, and the distance between them, which grows by a factor in each second",
+   "section": "state-space-and-stability",
+   "scripts": [
+    "numerics.js",
+    "rule.js",
+    "motion.js"
    ]
   }
  ],
