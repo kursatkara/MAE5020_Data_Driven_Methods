@@ -1,0 +1,16 @@
+{
+ "conv": "Z_{ij}=b+\\sum_{p=0}^{k-1}\\sum_{q=0}^{k-1}K_{pq}\\,X_{i+p,\\,j+q}",
+ "curl": "\\omega=\\frac{\\partial v}{\\partial x}-\\frac{\\partial u}{\\partial y}\\approx\\frac{v_{j,\\,i+1}-v_{j,\\,i-1}}{2h}-\\frac{u_{j+1,\\,i}-u_{j-1,\\,i}}{2h}",
+ "fit": "\\min_{\\mathbf K}\\ \\sum_{\\text{points}}\\big(\\mathbf K\\star\\tilde{\\boldsymbol u}-\\omega\\big)^2,\\qquad\\tilde{\\boldsymbol u}=\\boldsymbol u+\\text{noise}",
+ "noise": "\\operatorname{Var}\\Big(\\sum_pK_p\\,\\varepsilon_p\\Big)=\\sigma^2\\sum_pK_p^2",
+ "layer": "\\mathbf Z_c=\\varphi\\Big(b_c+\\sum_{a=1}^{C_\\text{in}}\\mathbf K_{ca}\\star\\mathbf X_a\\Big),\\qquad c=1,\\dots,C_\\text{out}",
+ "count": "\\underbrace{(k^2\\,C_\\text{in}+1)\\,C_\\text{out}}_{\\text{convolution}}\\qquad\\text{against}\\qquad\\underbrace{(n_\\text{in}+1)\\,n_\\text{out}}_{\\text{dense}}",
+ "move": "\\mathbf K\\star(\\mathcal T\\mathbf X)=\\mathcal T(\\mathbf K\\star\\mathbf X)",
+ "size": "o=\\left\\lfloor\\frac{n+2p-k}{s}\\right\\rfloor+1",
+ "sees": "r=1+\\sum_{\\ell}(k_\\ell-1)\\prod_{m<\\ell}s_m",
+ "jacobi": "\\mathbf P^{\\text{new}}=\\frac14\\begin{bmatrix}0&1&0\\\\1&0&1\\\\0&1&0\\end{bmatrix}\\star\\mathbf P-\\frac{h^2}4\\,\\mathbf F",
+ "convshort": "Z_{ij}=b+\\sum_{p,q}K_{pq}\\,X_{i+p,\\,j+q}",
+ "countshort": "(k^2\\,C_\\text{in}+1)\\,C_\\text{out}",
+ "sizeshort": "o=\\lfloor(n+2p-k)/s\\rfloor+1",
+ "seesshort": "r=1+\\sum_\\ell(k_\\ell-1)\\prod_{m<\\ell}s_m"
+}

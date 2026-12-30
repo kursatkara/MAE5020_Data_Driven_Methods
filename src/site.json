@@ -445,6 +445,20 @@
      ]
     },
     {
+     "slug": "convolutional-networks",
+     "title": "Convolutional Networks",
+     "summary": "A few weights used at every place: filters by hand and from data, what a small network sees, and why it can fail when the picture moves.",
+     "description": "Convolutional neural networks for images and flow fields: a filter by hand, finite differences as filters, a filter for vorticity learned from noisy velocities, weights, padding, stride, pooling and the receptive field, handwritten digits with three networks, moved pictures, U-Net and multigrid, and transfer learning. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "read-my-handwriting",
+     "notebook": "notebooks/convolutional-networks.ipynb",
+     "scripts": [
+      "numerics.js",
+      "wake.js",
+      "pictures.js",
+      "conv.js"
+     ]
+    },
+    {
      "slug": "autoencoders",
      "title": "Autoencoders",
      "summary": "A flow in a few numbers with a nonlinear map: linear autoencoders and POD, training and testing, and a wake from two numbers.",
@@ -914,6 +928,19 @@
    "scripts": [
     "attitude.js",
     "kalman.js"
+   ]
+  },
+  {
+   "slug": "read-my-handwriting",
+   "title": "Read My Handwriting",
+   "summary": "Write a digit, move it, turn it, and see which of three trained networks still reads it.",
+   "description": "Interactive digit recognition with three trained networks: write a digit with a pen, a finger or the mouse, or take one from the MNIST test set, move and turn it, look at the maps of the filters, and find out what a convolutional network can and cannot do.",
+   "image_alt": "A handwritten digit on a grid of pixels, the feature maps of a convolutional network, and the probabilities of the ten digits for three networks",
+   "section": "convolutional-networks",
+   "scripts": [
+    "numerics.js",
+    "pictures.js",
+    "conv.js"
    ]
   }
  ],

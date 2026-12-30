@@ -41,6 +41,8 @@
               flow. With box: [x0, y0, x1, y1] instead of inlet and out they start anywhere in it and live a few seconds
      f.handles = [{ name, x, y, to(x, y) }]      points to drag: to() gives the new value of the parameter,
               or an object with the new values of several. Everything that it changes needs a visible control
+     f.pad = { x, y, w, h, down(x, y, v), move(x, y, v) }   a sheet to draw on: down() gives the new values where a stroke begins, move() where it goes on; v = the values just before. The drawing is a text in a
+              hidden parameter with drawn: true, see CONV.ink in conv.js
      f.fields = [{ name, label, value, lo, hi, step, set(x) }]   number fields for what has no control of its own, such as the place of a point
               that is dragged; name is that of the hidden parameter, and the rest is taken from it unless given
               tap = the values that a click on it sets, on = true for the chosen one
@@ -282,6 +284,7 @@ const Play = (function () {
     if (p.of) { const o = p.of.find(o => String(o) === String(x)); return o !== undefined ? { x: o } : { say: `${p.label}: there is no choice “${x}”.` }; }
     if (p.text) return /^\d{4,5}$/.test(String(x).trim()) ? { x: String(x).trim() } : { say: `${p.label}: type four or five digits.` };
     if (typeof p.v === 'boolean') return x === true || x === '1' ? { x: true } : x === false || x === '0' ? { x: false } : { say: `${p.label}: 0 or 1.` };
+    if (p.drawn) return /^[A-Za-z0-3-]{0,1600}$/.test(x) ? { x } : { say: 'The drawing cannot be read.' };
     return typeof x === 'string' && x.length < 40 ? { x } : { say: `${p.label || p.name}: not known.` };
   }
 
@@ -319,7 +322,7 @@ const Play = (function () {
     if (t.play && values && values.ref) { v.ref = read(values.ref); v.tag = values.tag === 'A' ? 'A' : 'B'; }      // a second case, to compare with
     const f = new Fig(held), note = t.make(f, v), warn = (t.limits || []).filter(l => l.when(v, f)).map(l => (typeof l.say === 'function' ? l.say(v, f) : l.say));
     const fields = (f.fields || []).map(q => { const p = t.params.find(p => p.name === q.name); return { lo: p.lo, hi: p.hi, step: p.step, whole: p.whole, value: v[q.name], set: x => ({ [q.name]: x }), ...q }; });
-    return { marks: f.m, note, v, held: f.next, flow: f.flow, tip: f.tip, handles: f.handles, facts: f.facts, model: f.model, warn, goals: t.play && t.play.challenge ? t.play.challenge.goals(v, f) : [], fields, data: [results(t, v, f), ...f.data.map(d => ({ file: `${id}-${d.name}`, about: [...head(t, v, f), ...(d.more || [])], ...d }))], parts: f.parts };
+    return { marks: f.m, note, v, held: f.next, flow: f.flow, tip: f.tip, handles: f.handles, facts: f.facts, pad: f.pad, model: f.model, warn, goals: t.play && t.play.challenge ? t.play.challenge.goals(v, f) : [], fields, data: [results(t, v, f), ...f.data.map(d => ({ file: `${id}-${d.name}`, about: [...head(t, v, f), ...(d.more || [])], ...d }))], parts: f.parts };
   }
   // In place of a figure whose values the theory does not cover: a frame as large as the usual figure, with the values and the reason.
   function refuse(id, values, message, widthOf) {

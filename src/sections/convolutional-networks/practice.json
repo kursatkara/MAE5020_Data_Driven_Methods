@@ -1,0 +1,354 @@
+[
+ {
+  "title": "Heat in a plate",
+  "level": "warm-up",
+  "text": "<p>Nine temperatures on a grid with \\(h=10\\) mm, in °C:</p><p>\\[\\begin{bmatrix}20&22&20\\\\24&30&26\\\\20&28&20\\end{bmatrix}\\]</p><p>Use the filter of the Laplacian, \\(\\dfrac1{h^2}\\begin{bmatrix}0&1&0\\\\1&-4&1\\\\0&1&0\\end{bmatrix}\\), and then the mean of all nine values. What do they give?</p>",
+  "parts": [
+   {
+    "label": "Laplacian",
+    "unit": "K/m²",
+    "ans": -200000,
+    "tol": 0.003,
+    "slips": [
+     [
+      -20,
+      "Divide by the square of the spacing, in meters."
+     ],
+     [
+      200000,
+      "The point is hotter than its neighbors. Which sign has the weight in the middle?"
+     ],
+     [
+      -2000,
+      "The filter has the square of the spacing, not the spacing itself."
+     ]
+    ]
+   },
+   {
+    "label": "mean",
+    "unit": "°C",
+    "ans": 23.33,
+    "tol": 0.002,
+    "slips": [
+     [
+      25,
+      "This is the mean of the four neighbors."
+     ],
+     [
+      26,
+      "This is the mean of five values, without the corners."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Multiply place by place and add.",
+   "\\(h^2=10^{-4}\\) m²."
+  ],
+  "solution": "<p>\\(22+24+26+28-4\\cdot30=-20\\) K, and \\(-20/10^{-4}=\\mathbf{-2\\cdot10^5}\\) K/m². The mean is \\(210/9=\\mathbf{23.33}\\) °C.</p><p>The Laplacian is negative at a hot spot, so heat flows away and the point cools. Its weights add up to zero. A plate with the same temperature everywhere gives 0, whatever the temperature is.</p>"
+ },
+ {
+  "title": "A photograph through three layers",
+  "level": "core",
+  "text": "<p>A schlieren photograph has 64 × 64 pixels. Layer 1 has filters of 5 × 5 with \\(s=2\\) and \\(p=2\\). Then comes pooling of 2 × 2. Layer 2 has 24 filters of 3 × 3 with \\(s=1\\) and \\(p=0\\). How large are the maps after each step, along one side? How many numbers go into a dense layer after them?</p>",
+  "parts": [
+   {
+    "label": "after layer 1",
+    "unit": "",
+    "ans": 32,
+    "tol": 0.001,
+    "slips": [
+     [
+      31,
+      "The first place of the filter counts too. Add 1."
+     ],
+     [
+      30,
+      "This is without padding."
+     ]
+    ]
+   },
+   {
+    "label": "after layer 2",
+    "unit": "",
+    "ans": 14,
+    "tol": 0.001,
+    "slips": [
+     [
+      16,
+      "With no padding a filter of 3 × 3 takes away one pixel at each edge."
+     ],
+     [
+      30,
+      "You forgot the pooling."
+     ]
+    ]
+   },
+   {
+    "label": "into the dense layer",
+    "unit": "",
+    "ans": 4704,
+    "tol": 0.001,
+    "slips": [
+     [
+      196,
+      "This is one map. There are 24."
+     ],
+     [
+      6144,
+      "This is with maps of 16 × 16."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\lfloor(64+4-5)/2\\rfloor+1\\).",
+   "Rounding down comes before adding 1."
+  ],
+  "solution": "<p>Layer 1: \\(\\lfloor63/2\\rfloor+1=31+1=\\mathbf{32}\\). Pooling: 16. Layer 2: \\(16-3+1=\\mathbf{14}\\). Into the dense layer: \\(24\\cdot14\\cdot14=\\mathbf{4704}\\).</p>"
+ },
+ {
+  "title": "Velocity and pressure as channels",
+  "level": "core",
+  "text": "<p>The input is a flow field on 64 × 64 points with three channels, \\(u\\), \\(v\\) and \\(P\\). Layer 1 has 16 filters of 3 × 3, layer 2 has 32 filters of 3 × 3. How many weights has each of them, with \\(b\\)? How many has one dense layer with 16 units on the same input?</p>",
+  "parts": [
+   {
+    "label": "layer 1",
+    "unit": "",
+    "ans": 448,
+    "tol": 0.001,
+    "slips": [
+     [
+      160,
+      "Each filter has a table for each of the three channels."
+     ],
+     [
+      432,
+      "Each filter has one more weight, b."
+     ]
+    ]
+   },
+   {
+    "label": "layer 2",
+    "unit": "",
+    "ans": 4640,
+    "tol": 0.001,
+    "slips": [
+     [
+      320,
+      "Layer 2 has 16 channels at its input."
+     ],
+     [
+      4608,
+      "Each filter has one more weight, b."
+     ]
+    ]
+   },
+   {
+    "label": "dense",
+    "unit": "",
+    "ans": 196624,
+    "tol": 1e-07,
+    "slips": [
+     [
+      65552,
+      "The input has three channels."
+     ],
+     [
+      196608,
+      "Each unit has one more weight, b."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\((k^2\\,C_\\text{in}+1)\\,C_\\text{out}\\).",
+   "The channels at the input of layer 2 are the maps of layer 1."
+  ],
+  "solution": "<p>Layer 1: \\((9\\cdot3+1)\\cdot16=\\mathbf{448}\\). Layer 2: \\((9\\cdot16+1)\\cdot32=\\mathbf{4640}\\). Dense: \\((64\\cdot64\\cdot3+1)\\cdot16=\\mathbf{196\\,624}\\).</p><p>On a grid of 128 × 128 points the first two numbers stay as they are. The third grows by a factor of four.</p>"
+ },
+ {
+  "title": "Large enough to see a vortex",
+  "level": "core",
+  "text": "<p>A vortex is 40 cells wide. One value of the last map should know all of it. All layers are 3 × 3 with stride 1. How many layers are needed without pooling? Now put a pooling of 2 × 2 between every two layers. What is the receptive field after four layers, and how many layers are needed?</p>",
+  "parts": [
+   {
+    "label": "without pooling",
+    "unit": "",
+    "ans": 20,
+    "tol": 0.001,
+    "slips": [
+     [
+      19,
+      "19 layers see 39 cells."
+     ],
+     [
+      14,
+      "Each layer adds two cells, not three."
+     ]
+    ]
+   },
+   {
+    "label": "after four layers, with pooling",
+    "unit": "",
+    "ans": 38,
+    "tol": 0.001,
+    "slips": [
+     [
+      9,
+      "This is without pooling."
+     ],
+     [
+      46,
+      "There is no pooling after the last layer."
+     ]
+    ]
+   },
+   {
+    "label": "needed with pooling",
+    "unit": "",
+    "ans": 5,
+    "tol": 0.001,
+    "slips": [
+     [
+      4,
+      "Four layers see 38 cells, two too few."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Each layer adds \\(k-1=2\\) steps. The length of a step doubles with each pooling.",
+   "After one, two, three layers with pooling between them: 3, 8, 18."
+  ],
+  "solution": "<p>Without pooling \\(1+2n\\ge40\\), so \\(n=\\mathbf{20}\\). With pooling the four layers add \\(2,4,8,16\\), and the three poolings between them \\(1,2,4\\): \\(r=1+30+7=\\mathbf{38}\\). The next pooling adds 8 and the fifth layer 32, so \\(r=78\\), and <b>5</b> layers are enough.</p>"
+ },
+ {
+  "title": "The same filter on another grid",
+  "level": "core",
+  "text": "<p>A filter for \\(\\partial u/\\partial y\\) was learned from clean data with a spacing of 2 mm. It is the central difference. Now somebody uses it on a grid of 1 mm, in a shear flow with \\(\\partial u/\\partial y=500\\) 1/s. How large is its weight above the point? What does it say there? And how large is the noise in this value, if each velocity has independent noise with \\(\\sigma=0.02\\) m/s?</p>",
+  "parts": [
+   {
+    "label": "weight",
+    "unit": "1/m",
+    "ans": 250,
+    "tol": 0.003,
+    "slips": [
+     [
+      500,
+      "A central difference spans two spacings."
+     ],
+     [
+      0.25,
+      "This is in 1/mm."
+     ]
+    ]
+   },
+   {
+    "label": "result",
+    "unit": "1/s",
+    "ans": 250,
+    "tol": 0.003,
+    "slips": [
+     [
+      500,
+      "This would be right. But the points are now only half as far apart."
+     ],
+     [
+      1000,
+      "On the finer grid the differences are smaller, not larger."
+     ]
+    ]
+   },
+   {
+    "label": "noise",
+    "unit": "1/s",
+    "ans": 7.071,
+    "tol": 0.004,
+    "slips": [
+     [
+      10,
+      "Independent errors add with their squares."
+     ],
+     [
+      5,
+      "There are two weights, above and below."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(1/(2h)\\) with \\(h=0.002\\) m.",
+   "On the new grid \\(u_{j+1}-u_{j-1}=500\\cdot0.002=1\\) m/s."
+  ],
+  "solution": "<p>\\(1/(2\\cdot0.002)=\\mathbf{250}\\) 1/m. Across two cells of 1 mm the velocity changes by 1 m/s, so the filter gives <b>250 1/s</b>, half of the truth. The noise is \\(250\\cdot0.02\\cdot\\sqrt2=\\mathbf{7.07}\\) 1/s.</p><p>No program complains about this. A learned network with many layers makes the same mistake, only less visibly.</p>"
+ },
+ {
+  "title": "One pixel further",
+  "level": "challenge",
+  "text": "<p>A row of pixels is \\(X=(0,0,1,3,1,0,0,0,0)\\). The filter \\((1,1)\\) gives a row of eight values. Pooling keeps the larger of each pair: values 1 and 2, 3 and 4, and so on. A dense unit with weights 1 adds them all. What does it give? What does it give after the picture has moved to the right by one pixel, and by two? And what is the largest pooled value after the move by one pixel?</p>",
+  "parts": [
+   {
+    "label": "sum",
+    "unit": "",
+    "ans": 6,
+    "tol": 0.001,
+    "slips": [
+     [
+      10,
+      "This is the sum before the pooling."
+     ],
+     [
+      4,
+      "This is the largest value."
+     ]
+    ]
+   },
+   {
+    "label": "moved by one",
+    "unit": "",
+    "ans": 8,
+    "tol": 0.001,
+    "slips": [
+     [
+      6,
+      "The pairs stay where they are. The row moves through them."
+     ],
+     [
+      10,
+      "This is the sum before the pooling."
+     ]
+    ]
+   },
+   {
+    "label": "moved by two",
+    "unit": "",
+    "ans": 6,
+    "tol": 0.001,
+    "slips": [
+     [
+      8,
+      "This is the result after one pixel."
+     ]
+    ]
+   },
+   {
+    "label": "largest, moved by one",
+    "unit": "",
+    "ans": 4,
+    "tol": 0.001,
+    "slips": [
+     [
+      8,
+      "This is the sum."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "The filter gives \\((0,1,4,4,1,0,0,0)\\).",
+   "After one pixel: \\((0,0,1,4,4,1,0,0)\\). Which values are now in one pair?"
+  ],
+  "solution": "<p>Pooled: \\((1,4,1,0)\\), sum <b>6</b>. After one pixel: \\((0,4,4,0)\\), sum <b>8</b>. After two pixels: \\((0,1,4,1)\\), sum <b>6</b> again. The largest value is <b>4</b> in all cases.</p><p>With pooling, or with a stride, the maps move with the picture only for moves by whole strides. In between even the plain sum changes. The largest value does not depend on the place, here not even after an odd move.</p>"
+ }
+]

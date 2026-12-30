@@ -258,5 +258,25 @@
    "to": "which-way-is-up#challenge",
    "say": "Make a filter honest"
   }
+ ],
+ "convolutional-networks": [
+  {
+   "page": "n-move",
+   "after": "The plain network is lost after three pixels",
+   "to": "read-my-handwriting#dx=5",
+   "say": "A three, moved by five pixels"
+  },
+  {
+   "page": "n-trust",
+   "after": "None of these pictures is a digit",
+   "to": "read-my-handwriting#digit=own",
+   "say": "Draw something yourself"
+  },
+  {
+   "page": "n-digits",
+   "after": "Three networks learn from the same",
+   "to": "read-my-handwriting#challenge",
+   "say": "Lead two networks astray"
+  }
  ]
 }

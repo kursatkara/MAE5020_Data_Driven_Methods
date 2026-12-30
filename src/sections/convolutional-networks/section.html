@@ -1,0 +1,468 @@
+<!-- One source for the notes and the slides. Class 24 of the course (Monday, April 12, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Neural networks</p>
+    <h1>Convolutional Networks</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Networks and their training, softmax, and derivatives.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>calculate a filter by hand, choose the layers of a small network, count its weights and what it sees, and test if it holds when the picture moves.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Where are the shock waves? You see them at once. For a computer the photograph is a table of numbers. Take <b>nine weights</b>, lay them on a patch of 3 × 3 pixels, multiply and add. Then move on to the next patch, with the same nine weights:</p>
+  </div><aside>Two T-38 airplanes, seen through their density gradients. Photograph: NASA, J. T. Heineck and N. Smith.</aside></div>
+  {{fig:shocks}}
+  <div class="r"><div>
+    <p>This filter takes the row below minus the row above. Thin lines that lie flat stand out, and the slow changes between them are gone. A <b>convolutional network</b> is made of such filters. Nobody chooses their weights. The network finds them from examples.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Convolutional networks">
+  <p class="eyebrow">MAE 5020, class 24</p>
+  <h2>Convolutional Networks</h2>
+  <p class="big">A few weights, used at every place</p>
+  {{fig:shocks}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== one filter ===================================================== -->
+<section class="page" id="n-filter" data-title="One filter, all places">
+  <h2>One filter, all places</h2>
+  <div class="r"><div>
+    <p>\(\mathbf X\) is an image, \(\mathbf K\) a <b>filter</b> of \(k\times k\) weights, also called a kernel, and \(b\) one more weight. The result \(\mathbf Z\) is a new image, a <b>feature map</b>:</p>
+    {{eq:conv}}
+  </div><aside>\(i\): row, \(j\): column, both from 0.<br><br>In signal processing a convolution first turns the filter around. The layers of PyTorch do not, and we write \(\mathbf K\star\mathbf X\). For learned weights it makes no difference.</aside></div>
+  <h3>Example 1: a jump in pressure</h3>
+  <div class="r"><div>
+    <p class="problem">A pressure field jumps from 1 to 3 along an oblique line. The filter takes the right column minus the left column of its patch. What are the values of \(Z\) in the first row?</p>
+  </div></div>
+  {{fig:slide}}
+  <div class="r"><div>
+    <p>First patch: \((1+1+3)-(1+1+1)=\mathbf2\). One step to the right: \((3+3+3)-(1+1+1)=\mathbf6\). Then \((3+3+3)-(1+1+3)=\mathbf4\).</p>
+    <p>The result is large where the pressure rises from left to right. In the lower right corner it is zero, although the pressure is high there. <b>This filter sees change, not size.</b> In the other direction, from 3 to 1, it gives negative values.</p>
+  </div><aside>A sum of products is largest where the patch looks like the filter. So \(\mathbf Z\) is a map of the places where the pattern of \(\mathbf K\) occurs.</aside></div>
+</section>
+
+<section class="slide" id="s-filter" data-title="One filter, all places">
+  <h2>One filter, all places</h2>
+  {{eq:conv}}
+  <p class="ask">Which filter would find the lower edge of a dark line?</p>
+  <div class="space"><span>Notes</span></div>
+</section>
+<section class="slide" id="s-example1" data-title="Example 1">
+  <h2>Example 1: a jump in pressure</h2>
+  {{fig:slide}}
+</section>
+
+<!-- ===================================================== stencils ===================================================== -->
+<section class="page" id="n-stencil" data-title="Filters that you know">
+  <h2>Filters that you know</h2>
+  <div class="r"><div>
+    <p>A finite difference on a uniform grid is a filter. Its weights are the stencil:</p>
+    {{eq:curl}}
+    <p>The velocity has two components, so the picture has two <b>channels</b>, and the filter has a 3 × 3 table for each. For the vorticity only four of the 18 weights are not zero, \(\pm1/(2h)\).</p>
+  </div><aside>\(h\): distance of the grid points. \(j\) counts them upward here.<br><br>The mean of nine neighbors, a blur, is a filter with the weights 1/9. So are the Laplacian and each stage of an explicit scheme with constant coefficients.</aside></div>
+  <h3>Can data find it?</h3>
+  <div class="r"><div>
+    <p>Take velocities of a cylinder wake, and as the answer the vorticity. Now forget the formula. Let least squares find the 18 weights:</p>
+    {{eq:fit}}
+    <p>Without noise it returns the central difference, to {{v:l.digits}} digits. But a measured velocity has noise. Then something better appears:</p>
+  </div><aside>One filter without \(\varphi\) is a linear model. The fit has one solution, and no training steps are needed.</aside></div>
+  {{fig:weights}}
+  <div class="r"><div>
+    <p>The learned filter takes the <b>mean of three differences</b>, one from each row or column. Nobody told it to. The next page shows why this is wise.</p>
+  </div></div>
+</section>
+
+<section class="page" id="n-learned" data-title="A filter learned from data">
+  <h2>A filter learned from data</h2>
+  {{fig:learned}}
+  <div class="r"><div>
+    <p>The noise is 5% of the free stream. The central difference makes it so large that its error is {{v:l.c5}}% of the vorticity. The learned filter with 3 × 3 points has {{v:l.35}}%, and one with 5 × 5 points {{v:l.55}}%. It was fitted on the first half of the wake, and the error is from the second half, at other times.</p>
+  </div><aside>Our own simulation at \(Re=100\), with noise added. For training, the clean vorticity must be known. For a real measurement it could come from a simulation of a similar flow.</aside></div>
+  <h3>Example 2: how much noise gets through?</h3>
+  <div class="r"><div>
+    <p class="problem">Each velocity has independent noise with \(\sigma=0.05\,U\), and \(h=D/8\). How large is the noise in the vorticity, with the central difference and with the mean of three of them?</p>
+    {{eq:noise}}
+    <p>Central difference: four weights \(1/(2h)\), so \(\sigma\sqrt{4/(4h^2)}=\sigma/h=\mathbf{0.40}\) \(U/D\). Mean of three: twelve weights \(1/(6h)\), so \(\sigma\sqrt{12/(36h^2)}=\sigma/(\sqrt3\,h)=\mathbf{0.23}\) \(U/D\).</p>
+    <p>The vorticity itself has an RMS value of {{v:l.w}} \(U/D\) there. Many small weights carry less noise than few large ones. But a wide filter also blurs the vortices. <b>The data decide between the two.</b></p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-stencil" data-title="Filters that you know">
+  <h2>A stencil is a filter</h2>
+  {{eq:curl}}
+  {{fig:weights}}
+</section>
+<section class="slide" id="s-learned" data-title="A filter learned from data">
+  <h2>A filter learned from data</h2>
+  {{fig:learned}}
+</section>
+<section class="slide" id="s-example2" data-title="Example 2">
+  <h2>Example 2: how much noise gets through?</h2>
+  {{eq:noise}}
+  <p class="problem">\(\sigma=0.05\,U\), \(h=D/8\). Noise in the vorticity with the central difference? With the mean of three?</p>
+  <div class="space"><span>Which weights, and how many of them?</span></div>
+</section>
+
+<!-- ===================================================== a layer ===================================================== -->
+<section class="page" id="n-layer" data-title="A layer shares its weights">
+  <h2>A layer shares its weights</h2>
+  <div class="r"><div>
+    <p>One filter finds one pattern. A <b>convolutional layer</b> has many. Each looks at all channels of the input, adds the results and sends them through \(\varphi\). So a layer turns \(C_\text{in}\) maps into \(C_\text{out}\) maps:</p>
+    {{eq:layer}}
+    <p>In a <b>dense</b> layer every unit has its own weight for every pixel. Compare the number of weights:</p>
+    {{eq:count}}
+  </div><aside>\(\varphi(z)=\max(0,z)\) in this section.<br><br>The size of the image is not in the first expression. The same layer works on an image of any size.</aside></div>
+  <h3>Example 3: the network of the class of 2025</h3>
+  <div class="r"><div>
+    <p class="problem">Images of 28 × 28 pixels. Layer 1: 32 filters of 3 × 3. Layer 2: 64 filters of 3&nbsp;×&nbsp;3. After pooling, 9216 numbers go into a dense layer with 128 units, and then into 10 outputs. Where are the weights?</p>
+    <p>Layer 1: \((9+1)\cdot32=\mathbf{320}\). Layer 2: \((9\cdot32+1)\cdot64=\mathbf{18\,496}\). Dense: \(9217\cdot128=\mathbf{1\,179\,776}\). Output: \(129\cdot10=\mathbf{1290}\).</p>
+    <p>98% of the 1 199 882 weights are in one dense layer. If you want a smaller network, start there.</p>
+  </div></div>
+  <h3>What is built in</h3>
+  <div class="r"><div>
+    <p><b>Neighbors belong together.</b> Shuffle the pixels of all images in the same way, and a dense network learns as well as before. A convolutional network gets worse. <b>And a pattern is the same everywhere.</b> If the input moves by whole pixels, the result moves with it:</p>
+    {{eq:move}}
+    <p>This property is called <b>equivariance</b>. A flow has it too: far from walls, a vortex has the same laws at each place.</p>
+  </div><aside>\(\mathcal T\): move the image. This holds away from the edges, where the filter meets pixels that do not exist.</aside></div>
+</section>
+
+<section class="slide" id="s-layer" data-title="A layer shares its weights">
+  <h2>A layer shares its weights</h2>
+  {{eq:layer}}
+  {{eq:count}}
+  {{eq:move}}
+</section>
+<section class="slide" id="s-example3" data-title="Example 3">
+  <h2>Example 3: where are the weights?</h2>
+  <p class="problem">Input 28 × 28. 32 filters of 3 × 3, then 64 filters of 3 × 3, pooling to 9216 numbers, a dense layer with 128 units, 10 outputs. Count the weights of each layer.</p>
+  <div class="space"><span>Do not forget the \(b\)</span></div>
+</section>
+
+<!-- ===================================================== size ===================================================== -->
+<section class="page" id="n-size" data-title="How large is the result?">
+  <h2>How large is the result?</h2>
+  <div class="r"><div>
+    <p>A filter of 3 × 3 has only 26 places along 28 pixels. Three choices set the size \(o\) of the result:</p>
+    <ul>
+      <li><b>Padding</b> \(p\): add \(p\) rows of zeros at each edge. With \(p=(k-1)/2\) the size stays.</li>
+      <li><b>Stride</b> \(s\): move the filter by \(s\) pixels at a time. With \(s=2\) the result is half as large.</li>
+      <li><b>Pooling</b>: keep only the largest of each 2 × 2 values. It has no weights.</li>
+    </ul>
+    {{eq:size}}
+  </div><aside>\(n\): size of the input along this axis.<br>\(\lfloor\;\rfloor\): round down.<br><br>For pooling use \(k=s=2\) and \(p=0\).</aside></div>
+  {{fig:pool}}
+  <div class="r"><div>
+    <p>Pooling says “the pattern is somewhere here” and forgets where exactly. The maps get smaller, so there is room for more of them. A usual network halves the size and doubles the number of maps.</p>
+  </div><aside>Zeros at the edge are a wall that is not there. For a periodic flow set the padding mode to <code>circular</code>.</aside></div>
+  <h3>Example 4: through a small network</h3>
+  <div class="r"><div>
+    <p class="problem">Input 28 × 28. Layer 1: 8 filters of 5 × 5 with \(p=2\), then pooling. Layer 2: 16 filters of 5 × 5 with \(p=2\), then pooling. Then a dense layer to 10 outputs. Give the sizes and the weights.</p>
+    <p>\(\lfloor(28+4-5)/1\rfloor+1=28\), pooling 14, again 14, pooling <b>7</b>. So \(16\cdot7\cdot7=\mathbf{784}\) numbers go into the last layer. Weights: \(26\cdot8+(25\cdot8+1)\cdot16+785\cdot10=208+3216+7850=\mathbf{11\,274}\).</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-size" data-title="How large is the result?">
+  <h2>How large is the result?</h2>
+  {{eq:size}}
+  {{fig:pool}}
+  <p class="ask">Which of the three choices adds weights?</p>
+</section>
+<section class="slide" id="s-example4" data-title="Example 4">
+  <h2>Example 4: through a small network</h2>
+  <p class="problem">Input 28 × 28. 8 filters of 5 × 5, \(p=2\), pooling. 16 filters of 5 × 5, \(p=2\), pooling. Dense to 10. Sizes? Weights?</p>
+  <div class="space"><span>28, …</span></div>
+</section>
+
+<!-- ===================================================== what it sees ===================================================== -->
+<section class="page" id="n-sees" data-title="How far does it see?">
+  <h2>How far does it see?</h2>
+  <div class="r"><div>
+    <p>A value after one layer of 3 × 3 knows about three pixels along each axis. After two layers it knows about five. This number is the <b>receptive field</b> \(r\):</p>
+    {{eq:sees}}
+    <p>Each layer adds \(k_\ell-1\) steps, and a step is as long as all strides before it. So <b>halving the maps makes every later filter see twice as far</b>.</p>
+  </div><aside>\(k_\ell\), \(s_\ell\): size and stride of layer \(\ell\). Pooling is a layer with \(k=s=2\).</aside></div>
+  {{fig:sees}}
+  <h3>Example 5: does it see the whole digit?</h3>
+  <div class="r"><div>
+    <p class="problem">How far does the network of example 4 see before its dense layer? A digit is 20 pixels high. What does one more layer of 3 × 3 change?</p>
+    <p>\(r=1+4\cdot1+1\cdot1+4\cdot2+1\cdot2=\mathbf{16}\). No value of the last maps has seen a whole digit. The dense layer must put the parts together. One more layer of 3 × 3 adds \(2\cdot4\): \(r=\mathbf{24}\), and now a single value can know all of it.</p>
+  </div></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>What you look for must fit into the receptive field. A vortex that is 60 pixels wide is invisible to three layers of 3 × 3, however many filters they have.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-sees" data-title="How far does it see?">
+  <h2>How far does it see?</h2>
+  {{eq:sees}}
+  {{fig:sees}}
+</section>
+<section class="slide" id="s-example5" data-title="Example 5">
+  <h2>Example 5: does it see the whole digit?</h2>
+  <p class="problem">5 × 5, pooling, 5 × 5, pooling. Receptive field? And with one more layer of 3 × 3?</p>
+  <div class="space"><span>Layer by layer: \(r\), and the length of a step</span></div>
+</section>
+
+<!-- ===================================================== a whole network ===================================================== -->
+<section class="page" id="n-digits" data-title="A whole network">
+  <h2>A whole network</h2>
+  <div class="r"><div>
+    <p>The classic test for such networks is MNIST: 70 000 handwritten digits, 28 × 28 pixels each. The network gives ten numbers, and softmax turns them into probabilities. The loss is the cross-entropy and the training is that of week 7:</p>
+  </div><aside>MNIST: Y. LeCun and C. Cortes, <a class="inl" href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</aside></div>
+  {{fig:net}}
+  <div class="r"><div>
+    <p>Three networks learn from the same 55 000 images. The first is plain: each of its 32 hidden units sees all pixels. The second is that of example 4. The third has one more layer, and of each of its 32 maps it keeps <b>only the largest value</b>:</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Network</th><th scope="col">Weights</th><th scope="col">Wrong, of 10 000 test images</th></tr></thead><tbody>
+    {{v:rows}}</tbody></table>
+  <div class="r"><div>
+    <p>With less than half of the weights, the second network makes {{v:ratio}} times fewer mistakes. That is about as good as the network of the class of 2025, which has 100 times more weights and made {{v:kk.c}} mistakes.</p>
+  </div><aside>Mean of five trainings, and the smallest and largest of them.</aside></div>
+</section>
+
+<section class="page" id="n-few" data-title="When there are few images">
+  <h2>When there are few images</h2>
+  {{fig:few}}
+  <div class="r"><div>
+    <p>To reach {{v:few.goal}}% the plain network needs {{v:few.p}} images. The convolutional one needs about {{v:few.c}}. It does not have to learn anew at each place what a stroke looks like.</p>
+    <p>This is the same reason for which a model with the right units, or with a conservation law built in, needs fewer data: <b>what you build in, the data need not teach</b>. For your project, where a simulation gives a few hundred fields and not 60 000, this matters more than the last percent.</p>
+  </div><aside>Mean of three trainings. Both networks take the same number of steps on the same images.</aside></div>
+  <div class="lines"><span>What is the same everywhere in the data of my project? What is not?</span></div>
+</section>
+
+<section class="slide" id="s-digits" data-title="A whole network">
+  <h2>A whole network</h2>
+  {{fig:net}}
+</section>
+<section class="slide" id="s-few" data-title="When there are few images">
+  <h2>When there are few images</h2>
+  {{fig:few}}
+  <p class="ask">What do the two networks have at the start that the data need not teach?</p>
+</section>
+
+<!-- ===================================================== move ===================================================== -->
+<section class="page" id="n-move" data-title="Move the digit">
+  <h2>Move the digit</h2>
+  <div class="r"><div>
+    <p>All digits of MNIST are in the center. Now we move the test images a few pixels to the right. For us nothing changes:</p>
+  </div></div>
+  {{fig:move}}
+  <div class="r"><div>
+    <p>The plain network is lost after three pixels. More surprising is the second one. At four pixels it already fails in {{v:mv.c4}}% of the cases. Its filters find the strokes at the new place. But the <b>dense layer</b> behind them has a separate weight for each place, and it has never seen a stroke there.</p>
+    <p>Equivariance only says that the maps move with the digit. That the <b>answer</b> stays the same is another property, <b>invariance</b>. There are two ways to get it:</p>
+    <ul>
+      <li><b>Build it in.</b> The third network keeps the largest value of each map and forgets where it was. At four pixels it has {{v:mv.t4}}%.</li>
+      <li><b>Show it.</b> Move the training images at random, up to 6 pixels, in each step. The second network then has {{v:au.c4}}% at four pixels. The plain network needs more units for this: it gets {{v:au.p0}}% wrong even in the center.</li>
+    </ul>
+  </div><aside>New training images made by moves, turns or mirrors are called <b>data augmentation</b>.<br><br><b>At the edge it is harder.</b> A digit is 20 pixels high and has 4 free pixels above and below. Four pixels <b>down</b>, it touches the edge, and the third network is wrong in {{v:mv.d4}}%. No training digit ever stood beside the zeros of the padding.</aside></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>Decide first what may change without a change of the answer. “Is there a vortex?” does not depend on the place. “Where does the shock sit?” is only about the place, and a network that forgets it cannot answer. And a 6 that is turned becomes a 9.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-move" data-title="Move the digit">
+  <h2>Move the digit</h2>
+  {{fig:move}}
+  <p class="ask">All filters move with the digit. Why does the second network fail?</p>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Set the noise to zero with 3 × 3 points. Which weights are left?</li>
+      <li>Raise the noise to 1%, step by step. When do the outer rows begin to work?</li>
+      <li>At 5% noise go from 3 × 3 to 5 × 5 and to 7 × 7. How much does each step bring?</li>
+      <li>At 10% noise, is a filter of 7 × 7 with 98 weights still better than one of 5&nbsp;×&nbsp;5? Why does it not overfit?</li>
+    </ol>
+  </div><aside>The vorticity of the wake from noisy velocities. The filter is fitted anew each time, on the left half of the wake (\(1\lt x/D\lt5\)). The errors are from the right half.<br><br>Weights in units of \(1/(2h)\).</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+<section class="slide" id="s-live" data-title="Live: a filter from data">
+  <h2>Live: a filter from data</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== trust ===================================================== -->
+<section class="page" id="n-trust" data-title="Before you trust it">
+  <h2>Before you trust it</h2>
+  {{fig:nonsense}}
+  <div class="r"><div>
+    <p>None of these pictures is a digit. The network must choose among ten answers, and its probabilities always add up to one. It has no way to say “this is something else”. In the T-38 it sees a {{v:no.d}}, with {{v:no.p}}%. <b>A high probability is not a proof that the picture belongs to the problem.</b></p>
+    <h3>A checklist for fields and pictures</h3>
+    <ol>
+      <li><b>Keep the grid.</b> A filter knows pixels, not meters. A derivative that was learned with the spacing \(h\) has weights \(\sim1/h\). On a grid that is twice as fine it gives half of the true value, and no error message. Bring all data to one spacing.</li>
+      <li><b>Scale the channels.</b> Pressure in Pa and velocity in m/s differ by a factor of thousands. Divide by \(\rho U^2\) and \(U\), and the network can serve at another speed.</li>
+      <li><b>Hold out whole flows.</b> Two snapshots of one simulation, a moment apart, are nearly the same picture. If one is in training and the other in the test, you test the memory.</li>
+      <li><b>Start simple.</b> A threshold on the vorticity, or logistic regression on a few POD coefficients, is the baseline to beat.</li>
+      <li><b>Look at the mistakes.</b> Print the ten worst. Often the label is wrong and not the network.</li>
+    </ol>
+  </div><aside>Use a CNN if the data are on a uniform grid, neighbors matter and patterns repeat.<br><br>Do not use it for a table: the order of its columns means nothing.<br><br>An unstructured mesh has no rows and columns. Interpolate to a grid, or use a graph network.</aside></div>
+</section>
+
+<section class="slide" id="s-trust" data-title="Before you trust it">
+  <h2>Before you trust it</h2>
+  {{fig:nonsense}}
+  <ul><li>One grid spacing, dimensionless channels.</li><li>Hold out whole flows, not single snapshots.</li><li>A simple baseline first. Then look at the mistakes.</li></ul>
+</section>
+
+<!-- ===================================================== extensions ===================================================== -->
+<section class="page" id="n-unet" data-title="Extension: down and up again">
+  <p class="eyebrow">Extension</p>
+  <h2>Down and up again</h2>
+  <div class="r"><div>
+    <p>Often the answer is not a word but a <b>field</b>: the pressure from the velocity, or a map of all vortices. Then the network must end at the full size. The pressure in an incompressible flow also depends on the whole domain, through a Poisson equation \(\nabla^2P=F\). Its oldest solver is a convolutional network without training. One step of Jacobi is one layer:</p>
+    {{eq:jacobi}}
+    <p>Each step sees one cell further. On 256 cells it takes hundreds of steps until one end knows about the other. <b>Multigrid</b> goes to a coarse grid, where the ends are close, and comes back. A <b>U-Net</b> does the same with learned filters:</p>
+  </div><aside>\(\mathbf F\): right side on the grid.<br><br>Nobody needs to learn a Laplacian that is known. A network pays where the input is incomplete, or where thousands of similar problems must be solved.</aside></div>
+  {{fig:unet}}
+  <h3>Example 6: how many levels?</h3>
+  <div class="r"><div>
+    <p class="problem">Two layers of 3 × 3 on each level, with pooling between the levels. How many levels are needed on the way down to see 256 cells?</p>
+    <p>Level \(\ell=0,1,\dots\) adds \(4\cdot2^\ell\), and the pooling after it \(2^\ell\). Five levels: \(1+4\cdot31+15=140\). <b>Six levels</b>: \(1+4\cdot63+31=\mathbf{284}\). Twelve layers without pooling see only 25 cells.</p>
+    <p>The arrows across bring the fine maps to the way up. Without them the small structures would be lost in the narrow part, as in an autoencoder.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-unet" data-title="Extension: down and up again">
+  <p class="eyebrow">Extension</p>
+  <h2>Down and up again</h2>
+  {{eq:jacobi}}
+  {{fig:unet}}
+  <p class="ask">Which classical method for the Poisson equation has the same shape?</p>
+</section>
+
+<section class="page" id="n-reuse" data-title="Extension: use filters again">
+  <p class="eyebrow">Extension</p>
+  <h2>Use filters again</h2>
+  <div class="r"><div>
+    <p>You have 25 labeled pictures. That is too few to train a network. But strokes are strokes: filters that were learned on another task may do. This is <b>transfer learning</b>. We test it. The filters come from the digits 0 to 4, of which there are many images. The task is to tell apart 5, 6, 7, 8 and 9, with few images of each:</p>
+  </div></div>
+  {{fig:reuse}}
+  <div class="r"><div>
+    <p>With five images of each digit, a new network is wrong in {{v:re.n5}}% of the cases. With the old filters, kept as they are, only the last layer is trained, and the error is {{v:re.f5}}%. With 200 images of each digit it is {{v:re.n200}}% against {{v:re.f200}}%. Training all weights a little further did not pay in this test: {{v:re.t200}}%.</p>
+    <h3>A recipe</h3>
+    <ol>
+      <li>Take a network that was trained on many similar pictures. Remove its last layer.</li>
+      <li><b>Few data:</b> keep the filters fixed. Train only a new last layer, which is logistic regression.</li>
+      <li><b>More data:</b> then release all weights and go on with a small learning rate. Keep the result only if the validation error falls.</li>
+      <li>Compare with a network from random weights. It is not always worse.</li>
+    </ol>
+  </div><aside>Mean of three trainings.<br><br>In <code>torchvision.models</code> there are networks trained on a million photographs. A flow field is not a photograph: its first filters may help, the later ones less. Test it.</aside></div>
+</section>
+
+<section class="slide" id="s-reuse" data-title="Extension: use filters again">
+  <p class="eyebrow">Extension</p>
+  <h2>Use filters again</h2>
+  {{fig:reuse}}
+  <p class="ask">Which part of the network can stay, and which must be new?</p>
+</section>
+
+<!-- ===================================================== computer ===================================================== -->
+<section class="page" id="n-library" data-title="On the computer">
+  <h2>On the computer</h2>
+  <pre class="code">import torch
+from torch import nn
+
+net = nn.Sequential(
+    nn.Conv2d(1, 8, 5, padding=2), nn.ReLU(), nn.MaxPool2d(2),    # 8 x 14 x 14
+    nn.Conv2d(8, 16, 5, padding=2), nn.ReLU(), nn.MaxPool2d(2),   # 16 x 7 x 7
+    nn.Flatten(), nn.Linear(16 * 7 * 7, 10))
+
+print(sum(p.numel() for p in net.parameters()))                   # 11274
+print(net(torch.zeros(1, 1, 28, 28)).shape)                       # first test
+
+opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+for epoch in range(8):
+    for x, y in loader:                      # x: (64, 1, 28, 28), y: (64,)
+        opt.zero_grad()
+        loss = nn.functional.cross_entropy(net(x), y)             # no softmax
+        loss.backward()
+        opt.step()</pre>
+  <div class="r"><div>
+    <ul>
+      <li><b>The order is (images, channels, rows, columns).</b> A field that is stored as (ny, nx, 2) must be turned: <code>x.permute(0, 3, 1, 2)</code>. A <code>reshape</code> to this shape gives no message and mixes the values.</li>
+      <li><b>Rows go down</b> in a picture. In your grid \(y\) goes up. A learned filter does not care, but a stencil that you type does.</li>
+      <li><b>No softmax before the loss.</b> <code>cross_entropy</code> has it inside. <code>LogSoftmax</code> with <code>NLLLoss</code>, as in older notebooks, is the same.</li>
+      <li><b>Send a zero image first.</b> It shows wrong sizes in a second.</li>
+      <li><b>Forget the place</b> with <code>x.amax((2, 3))</code> in place of <code>Flatten</code>. Then the network takes images of any size.</li>
+      <li><b>Records are images with one axis.</b> <code>Conv1d</code> does the same for vibration or pressure over time.</li>
+    </ul>
+  </div><aside>On a processor the whole training takes one or two minutes. In Colab a GPU does it in seconds.</aside></div>
+</section>
+
+<!-- ===================================================== summary ===================================================== -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:convshort}}
+    {{tex:countshort}}
+    {{tex:sizeshort}}
+    {{tex:seesshort}}
+  </div><div>
+    <ul><li>A filter is a stencil that data can find.</li><li>The same weights at every place: few weights, few images.</li><li>What you look for must fit into the receptive field.</li><li>The maps move with the picture. The answer may not stay.</li><li>One spacing, dimensionless channels, whole flows held out.</li></ul>
+    <p class="ask">Next: autoencoders, a flow in two numbers.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: filters by hand">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: weights and view">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: noise and moves">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>One filter</h3>{{tex:convshort}}</div>
+    <div><h3>Weights of a layer</h3>{{tex:countshort}}</div>
+    <div><h3>Size of the result</h3>{{tex:sizeshort}}</div>
+    <div><h3>Receptive field</h3>{{tex:seesshort}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\mathbf X\), \(\mathbf Z\)</td><td>image or map, and the result</td><td>\(\mathbf K\), \(b\)</td><td>weights of a filter</td></tr>
+    <tr><td>\(k\), \(p\), \(s\)</td><td>size, padding, stride</td><td>\(C_\text{in}\), \(C_\text{out}\)</td><td>number of channels or maps</td></tr>
+    <tr><td>\(n\), \(o\)</td><td>size before and after</td><td>\(r\)</td><td>receptive field</td></tr>
+    <tr><td>\(\varphi\)</td><td>activation</td><td>\(\mathcal T\)</td><td>a move of the image</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/read-my-handwriting.html">Read My Handwriting</a>. Write a digit, move it, turn it, and see which network still reads it.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Convolutional networks</a>, from the filter by hand to MNIST with both networks of the class of 2025, and homework 13.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022, Section 6.5.</li>
+    <li>S. Ekin, <i>ML to GenAI</i>, chapter on convolutional networks. <a class="inl" href="https://sabit-ekin.github.io/ml-to-genai/">Website</a></li>
+    <li>Y. LeCun, L. Bottou, Y. Bengio and P. Haffner, “Gradient-based learning applied to document recognition,” <i>Proceedings of the IEEE</i> 86, 1998. <a class="inl" href="https://doi.org/10.1109/5.726791">doi:10.1109/5.726791</a></li>
+    <li>O. Ronneberger, P. Fischer and T. Brox, “U-Net: Convolutional networks for biomedical image segmentation,” <i>MICCAI</i>, 2015. <a class="inl" href="https://doi.org/10.1007/978-3-319-24574-4_28">doi:10.1007/978-3-319-24574-4_28</a></li>
+    <li>A. Azulay and Y. Weiss, “Why do deep convolutional networks generalize so poorly to small image transformations?” <i>Journal of Machine Learning Research</i> 20, 2019. <a class="inl" href="https://arxiv.org/abs/1805.12177">arXiv:1805.12177</a></li>
+    <li>S. Lee and D. You, “Data-driven prediction of unsteady flow over a circular cylinder using deep learning,” <i>Journal of Fluid Mechanics</i> 879, 2019. <a class="inl" href="https://doi.org/10.1017/jfm.2019.700">doi:10.1017/jfm.2019.700</a></li>
+  </ul>
+</section>

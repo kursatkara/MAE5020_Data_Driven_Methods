@@ -8,3 +8,5 @@ __pycache__/
 /jupiter.jpg
 /allFaces.mat
 /mae5020_dmd_unknown_case_generated.npz
+# downloaded by the notebook on convolutional networks
+*-ubyte.gz

@@ -51,6 +51,14 @@ The JavaScript file has the rows grouped by test. `airfoil_noise_split.csv` list
 `notebooks/data/t38-shocks.png`: two T-38 airplanes in supersonic flight, made visible by the schlieren method. NASA image ACD21-0016-003, credit NASA, J. T. Heineck and
 N. Smith. Works of NASA are generally not protected by copyright in the United States ([media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/)). Changed: made gray, cut and made smaller.
 
+`src/shared/pictures.js` holds a copy of 100 x 80 gray pixels of it.
+
+## Handwritten digits (MNIST)
+
+`src/shared/pictures.js`: 20 test images, unchanged, and three small networks trained on the training images (`tools/make-digits.py`). MNIST is by Y. LeCun and C. Cortes, derived from data of NIST,
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) as stated by [Keras](https://keras.io/api/datasets/mnist/). **The images keep this license.** The notebook `convolutional-networks` downloads the data and does not contain them,
+except for the few images in its figures.
+
 ## Classic data in the sections on the SVD and on least squares
 
 - `notebooks/data/bearings.csv`, and the bearing values in `src/shared/classics.js`: made from "IMS Bearings", Center for Intelligent Maintenance Systems, University of Cincinnati,
