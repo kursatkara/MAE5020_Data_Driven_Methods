@@ -12,5 +12,6 @@
  "dftshort": "X_k=\\sum_nx_n\\,e^{-i2\\pi kn/N}",
  "axisshort": "\\Delta f=1/T,\\quad f_\\text{max}=f_s/2",
  "aliasshort": "f_\\text{seen}=\\lvert f-mf_s\\rvert",
- "parsevalshort": "\\overline{x^2}=\\int_0^{f_s/2}S\\,df"
+ "parsevalshort": "\\overline{x^2}=\\int_0^{f_s/2}S\\,df",
+ "frf": "H(f_k)=\\frac{A_k}{F_k},\\qquad\\text{line by line, for }F_k\\ne0"
 }

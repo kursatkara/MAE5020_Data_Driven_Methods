@@ -59,6 +59,9 @@ N. Smith. Works of NASA are generally not protected by copyright in the United S
 - `src/shared/vibration.js` and `notebooks/data/bearing-vibration.npz`: single records of the same tests ("IMS Bearings", see above), read from the raw files, of which there is a copy on
   [GitHub](https://github.com/RicardoPSLopes/IMS-DATASET). Changed: a few records and spectra of about a thousand, readings as whole millivolts, the sampling rate given as 20 480 Hz and not as 20 kHz
   (the section on spectra says why). The mean size of all 984 records agrees with `bearings.csv`. `tools/make-vibration.py` writes both files.
+- `src/shared/f16.js`, `notebooks/data/f16-vibration.npz`, the photograph `src/photos/fourier-and-spectra.jpg` and the two figures of the F-16 in the section on spectra: made from J. P. Noël and
+  M. Schoukens, *F-16 Aircraft Benchmark Based on Ground Vibration Test Data*, 4TU.ResearchData, https://doi.org/10.4121/12954911, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  **They keep this license**, not the CC BY 4.0 of the rest. Changed: means of eight periods of the seven tests with a sum of waves, rounded, and spectra of them; the photograph cut. `tools/make-f16.py` writes both files.
 - The blood samples in `src/shared/classics.js`: ten scores for each of 216 people, calculated from the ovarian cancer set of the FDA-NCI Clinical Proteomics Program Databank. The spectra
   themselves are not in this repository; the notebook loads them.
 - The singular values of a picture of Jupiter in `src/shared/classics.js`: from PIA04866, NASA/JPL/Space Science Institute. The notebook loads the picture.

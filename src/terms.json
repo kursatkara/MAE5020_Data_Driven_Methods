@@ -1242,11 +1242,45 @@
    "transfer function",
    "bode",
    "bode plot",
-   "resonance",
    "filter"
   ],
   "says": "The size and phase of the answer of a linear system to a sine, for each frequency.",
   "at": "state-space-and-stability#n-response"
+ },
+ {
+  "term": "Response function",
+  "also": [
+   "frf",
+   "frequency response function",
+   "resonance",
+   "resonance frequency",
+   "natural frequency of a wing"
+  ],
+  "says": "The spectrum of the answer divided by the spectrum of the input. Its hills are the resonances.",
+  "at": "fourier-and-spectra#n-wing"
+ },
+ {
+  "term": "Ground vibration test",
+  "also": [
+   "gvt",
+   "shaker",
+   "shaker test",
+   "multisine",
+   "f-16",
+   "f16"
+  ],
+  "says": "A shaker moves an airplane on the ground, and sensors measure its resonances before it flies.",
+  "at": "fourier-and-spectra#n-photo"
+ },
+ {
+  "term": "Nonlinear structure",
+  "also": [
+   "loose joint",
+   "rattle",
+   "new frequencies"
+  ],
+  "says": "Its response function changes with the size of the input, and it answers at frequencies that nobody put in.",
+  "at": "fourier-and-spectra#n-loose"
  },
  {
   "term": "Observability",
