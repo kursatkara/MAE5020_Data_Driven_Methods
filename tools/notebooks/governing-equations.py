@@ -12,6 +12,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 5. Extension: which terms are certain? An ensemble
 6. Extension: the Lorenz equations, the right law and a short forecast
 7. Exercises
+8. **Homework 12**
 """)
 md(r"""
 ## 0. Setup and data
@@ -279,4 +280,47 @@ md(r"""
 6. Lorenz: sample every 0.01 instead of 0.002. Which coefficients become wrong first, and why?
 
 **Sources:** S. L. Brunton, J. L. Proctor and J. N. Kutz, PNAS 113, 2016. D. A. Messenger and D. M. Bortz, Multiscale Modeling & Simulation 19, 2021. U. Fasel et al., Proc. R. Soc. A 478, 2022. B. R. Noack et al., J. Fluid Mech. 497, 2003.
+""")
+md(r"""
+## 8. Homework 12: the law of a pendulum (short)
+
+**Due Friday, April 9, 5:00 PM.** About 80 minutes.
+
+A thin rod with a weight at its end swings in air. A sensor gives its angle $\theta$ from the lowest position in radians and its rate $\omega=\dot\theta$ in rad/s, 100 times per second. `my_pendulum(SEED)` gives you the record of one swing and the length $\ell$ that you measured with a ruler, good to 1%. You know gravity, 9.81 m/s². You pretend that you do not know the law.
+
+A law from data has to pass two tests that no error of a fit can show: **units**, and **energy**.
+
+**Core tasks**
+
+1. **By hand (20 minutes).** Every term of $\dot\omega=\sum_jc_j\,\theta_j(\theta,\omega)$ has the unit 1/s². Which units have the coefficients of $\theta$, $\omega$, $\sin\theta$, $\theta^3$, $\omega^2$ and $\theta^2\omega$? Then take $\dot\omega=-a\sin\theta-b\,\omega$ and the energy per $m\ell^2$, $E=\tfrac12\omega^2+a\,(1-\cos\theta)$. Show that $\dot E=-b\,\omega^2$. What does this say about the sign of $b$? Hand in a photo.
+2. **Two libraries (20 minutes).** Get $\dot\omega$ from the record with a method of section 2. Find the law twice: with the ten powers of `library`, and with the same powers plus $\sin\theta$ and $\cos\theta$. The coefficients have different units, so one threshold for all of them has no meaning. Scale each column to the standard deviation 1 before the threshold, as in the notes, and scale the coefficients back. Say how you chose the threshold. Give both laws with units, and their errors on the last third of the record, which you kept out of the fit.
+3. **Units (10 minutes).** What does the coefficient of $\sin\theta$ mean? Calculate $\ell$ from it, and compare with your ruler. Which coefficient of the law of powers can you check in the same way, and how well does it fit?
+4. **Energy (20 minutes).** Let both laws swing for 10 s from a new start, $\theta=2.8$ and $\omega=0$. Draw $\theta(t)$ and $E(t)$ of both, with $a=g/\ell$ from your ruler. If one of them runs away, stop it at $|\theta|=20$ and say so. In air $E$ can only fall. Which law breaks this rule, where, and why did the error of task 2 not warn you?
+5. **Report (10 minutes).** At most four sentences: which law do you keep, for which angles, and what would you measure next?
+
+**Extensions (choose one)**
+
+- **A. Until it fails.** Add normal noise to both columns of the record, from 0.001 up to 0.3 (rad and rad/s), ten draws each. At which noise does the search no longer find exactly $\sin\theta$ and $\omega$ in more than half of the draws? Compare central differences, smoothing, and the weak form of section 3.
+- **B. One sensor.** Only the angle is measured. Find the law of $\ddot\theta$ from it. How much smaller must the noise be?
+- **C. Small swings.** Use only the part of the record with $|\theta|<0.3$, or make such a record yourself. Which terms does the search choose now? Show with the condition number of the scaled library why it cannot tell $\theta$ from $\sin\theta$.
+- **D.** A record of your own project with a rate in it. Which quantity can only fall, or must stay the same? Test a fitted law with it.
+
+**Checks before you submit:** the last third of the record is in no fit; every coefficient has a unit; $E$ is drawn for both laws from the same start; the integration did not stop early without a remark; the notebook runs from top to bottom.
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
+""")
+code(r'''
+SEED = 1                                                # your number
+
+def my_pendulum(seed):
+    "Times in s, columns angle in rad and rate in rad/s, and the length from the ruler in m"
+    g = np.random.default_rng(120_000 + seed); ell = g.uniform(0.4, 1.2); b, start = g.uniform(0.075, 0.1) * np.sqrt(9.81 / ell), g.uniform(1.7, 2.1) * g.choice([-1, 1])
+    T = np.arange(0, 10, 0.01); u = solve_ivp(lambda t, u: [u[1], -9.81 / ell * np.sin(u[0]) - b * u[1]], (0, 10), [start, 0], t_eval=T, rtol=1e-10, atol=1e-10).y.T
+    return T, u + 0.002 * g.standard_normal(u.shape), round(ell * (1 + 0.004 * g.standard_normal()), 3)
+
+T, swing, ruler = my_pendulum(SEED); print(swing.shape, f"largest angle {np.abs(swing[:, 0]).max():.2f} rad, length from the ruler {ruler} m")
+fig, ax = plt.subplots(figsize=(10, 3)); ax.plot(T, swing[:, 0], color=ORANGE, label="angle, rad"); ax.plot(T, swing[:, 1], color=BLUE, label="rate, rad/s"); ax.set_xlabel("time, s"); ax.legend(); plt.show()
+''')
+code(r"""
+# Task 1
 """)
