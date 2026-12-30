@@ -1010,5 +1010,119 @@
   ],
   "says": "Looking only at the cases that failed. The cases without a failure are needed to see a cause.",
   "at": "logistic-regression#n-cold"
+ },
+ {
+  "term": "Decision tree",
+  "also": [
+   "regression tree",
+   "classification tree",
+   "cart",
+   "leaf",
+   "split",
+   "max_depth"
+  ],
+  "says": "A model made of questions about one column at a time. Each end, a leaf, predicts the share or the mean of its training rows.",
+  "at": "trees-and-clusters#n-idea"
+ },
+ {
+  "term": "Gini impurity",
+  "also": [
+   "gini",
+   "impurity",
+   "entropy of a node",
+   "split criterion"
+  ],
+  "says": "How mixed a group is: the probability that two cases drawn from it have different answers. A tree takes the question that lowers it most.",
+  "at": "trees-and-clusters#n-split"
+ },
+ {
+  "term": "Random forest",
+  "also": [
+   "forest",
+   "bagging",
+   "ensemble of trees",
+   "max_features",
+   "bootstrap aggregating"
+  ],
+  "says": "The mean of many different trees, each grown on its own random sample of the rows and with few columns to choose from at each question.",
+  "at": "trees-and-clusters#n-forest"
+ },
+ {
+  "term": "Out-of-bag error",
+  "also": [
+   "oob",
+   "out of bag"
+  ],
+  "says": "The error of a forest on rows that its trees have not seen. Too good if rows belong together in groups.",
+  "at": "trees-and-clusters#n-honest"
+ },
+ {
+  "term": "Importance of a column",
+  "also": [
+   "feature importance",
+   "permutation importance",
+   "variable importance"
+  ],
+  "says": "How much a model uses a column. Columns that know the same share it, and it says nothing about a cause.",
+  "at": "trees-and-clusters#n-matter"
+ },
+ {
+  "term": "Gradient boosting",
+  "also": [
+   "boosting",
+   "xgboost",
+   "lightgbm",
+   "boosted trees"
+  ],
+  "says": "Small trees one after another, each fitted to what the sum of the others still gets wrong.",
+  "at": "trees-and-clusters#n-boost"
+ },
+ {
+  "term": "Clustering",
+  "also": [
+   "cluster",
+   "cluster analysis",
+   "unsupervised learning",
+   "groups without labels",
+   "dbscan",
+   "hierarchical clustering"
+  ],
+  "says": "Finding groups in rows without labels. The method always gives groups, also where there are none.",
+  "at": "trees-and-clusters#n-groups"
+ },
+ {
+  "term": "k-means",
+  "also": [
+   "kmeans",
+   "k means",
+   "lloyd's algorithm",
+   "centroid",
+   "k-means++"
+  ],
+  "says": "Each row goes to the nearest of k centers, each center moves to the mean of its rows, again and again. The result depends on the start and on the scales.",
+  "at": "trees-and-clusters#n-groups"
+ },
+ {
+  "term": "Silhouette",
+  "also": [
+   "silhouette score",
+   "elbow method",
+   "number of clusters",
+   "number of groups"
+  ],
+  "says": "Compares the distance to the own group with the one to the nearest other group. Near 1 for clear groups, near 0 if they touch.",
+  "at": "trees-and-clusters#n-howmany"
+ },
+ {
+  "term": "Mixture of normal distributions",
+  "also": [
+   "gaussian mixture",
+   "gmm",
+   "expectation maximization",
+   "em algorithm",
+   "soft clustering"
+  ],
+  "says": "Groups with their own center, width and weight. Each row gets a share in every group by Bayes’ rule.",
+  "at": "trees-and-clusters#n-mixture"
  }
 ]

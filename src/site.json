@@ -213,10 +213,10 @@
   {
    "n": 4,
    "group": "Learning from data",
-   "title": "Classification",
+   "title": "Classification and groups",
    "short": "Classification",
    "picture": "where-to-draw-the-line",
-   "summary": "Answers of yes or no, their probabilities, and the errors that cost the most.",
+   "summary": "Answers of yes or no, models made of questions, and groups that nobody has named.",
    "sections": [
     {
      "slug": "logistic-regression",
@@ -228,6 +228,22 @@
      "scripts": [
       "numerics.js",
       "logit.js"
+     ]
+    },
+    {
+     "slug": "trees-and-clusters",
+     "title": "Trees, Forests and Clusters",
+     "summary": "Models made of questions, the mean of many of them, honest tests of both, and groups in data that has no labels.",
+     "description": "Decision trees, random forests, boosting and k-means for engineering data: Gini impurity by hand, the O-ring flights, airfoil noise with whole tests held out, a dimensionless column, extrapolation, importance of columns, starts and scales of k-means, silhouettes, bearings on their way to failure, and mixtures. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "find-the-groups",
+     "notebook": "notebooks/trees-and-clusters.ipynb",
+     "scripts": [
+      "numerics.js",
+      "logit.js",
+      "noise.js",
+      "classics.js",
+      "trees.js",
+      "groups.js"
      ]
     }
    ]
@@ -581,6 +597,18 @@
    "image_alt": "Two overlapping bell curves of readings with a threshold, the four counts of an alarm, and the ROC and precision-recall curves",
    "section": "logistic-regression",
    "scripts": []
+  },
+  {
+   "slug": "find-the-groups",
+   "title": "Find the Groups",
+   "summary": "Place the centers and take the steps of k-means one at a time. See when it is stuck, what the units do, and that it finds groups where there are none.",
+   "description": "Interactive k-means clustering: drag the centers, step between choosing and moving, change the shape of the data, the number of groups and the scale of a column, and compare the sum of squares with the best of many starts.",
+   "image_alt": "Points in the plane in the colors of their groups with the centers and the straight limits between them, and the sum of squares after each round",
+   "section": "trees-and-clusters",
+   "scripts": [
+    "numerics.js",
+    "groups.js"
+   ]
   },
   {
    "slug": "which-directions-stay",

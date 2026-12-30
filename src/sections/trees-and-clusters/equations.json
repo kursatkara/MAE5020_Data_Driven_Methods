@@ -1,0 +1,15 @@
+{
+ "gini": "G=1-\\sum_{k}p_k^{\\,2},\\qquad\\text{two classes: }\\;G=2\\,p\\,(1-p)",
+ "mean": "G_\\text{after}=\\frac{n_1G_1+n_2G_2}{n_1+n_2}",
+ "fall": "S=\\sum_i(y_i-\\bar y)^2,\\qquad S-S_1-S_2=\\frac{n_1n_2}{n_1+n_2}\\,(\\bar y_1-\\bar y_2)^2",
+ "forest": "\\hat y(\\boldsymbol x)=\\frac1B\\sum_{b=1}^{B}T_b(\\boldsymbol x),\\qquad\\operatorname{Var}\\hat y=\\rho\\,\\sigma^2+\\frac{1-\\rho}{B}\\,\\sigma^2",
+ "boost": "F_b(\\boldsymbol x)=F_{b-1}(\\boldsymbol x)+\\nu\\,T_b(\\boldsymbol x),\\qquad T_b\\text{ fitted to }y_i-F_{b-1}(\\boldsymbol x_i)",
+ "kmeans": "J=\\sum_{i=1}^{m}\\big\\lVert\\boldsymbol x_i-\\boldsymbol c_{g_i}\\big\\rVert^2",
+ "steps": "g_i=\\arg\\min_k\\lVert\\boldsymbol x_i-\\boldsymbol c_k\\rVert,\\qquad\\boldsymbol c_k=\\frac1{n_k}\\sum_{g_i=k}\\boldsymbol x_i",
+ "sil": "s_i=\\frac{b_i-a_i}{\\max(a_i,\\,b_i)}",
+ "share": "r_k(\\boldsymbol x)=\\frac{w_k\\,\\mathcal N(\\boldsymbol x;\\boldsymbol\\mu_k,\\mathbf\\Sigma_k)}{\\sum_{j}w_j\\,\\mathcal N(\\boldsymbol x;\\boldsymbol\\mu_j,\\mathbf\\Sigma_j)}",
+ "ginishort": "G=2\\,p\\,(1-p)",
+ "fallshort": "S-S_1-S_2=\\tfrac{n_1n_2}{n}\\,(\\bar y_1-\\bar y_2)^2",
+ "varshort": "\\rho\\,\\sigma^2+\\tfrac{1-\\rho}{B}\\,\\sigma^2",
+ "jshort": "J=\\sum_i\\lVert\\boldsymbol x_i-\\boldsymbol c_{g_i}\\rVert^2"
+}

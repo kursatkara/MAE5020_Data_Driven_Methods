@@ -1,0 +1,65 @@
+{
+ "questions": [
+  {
+   "ask": "A forest is trained on tests with speeds up to 71 m/s. We ask it about 100 m/s. What does it say?",
+   "choices": [
+    {
+     "text": "It continues the trend.",
+     "reply": "A tree has no trend, only questions and means. Look at the page “Outside of the data”."
+    },
+    {
+     "text": "About the same as at 71 m/s.",
+     "reply": "Every question such as “faster than 63 m/s?” gets the same answer for 71 and for 100. So the prediction is the same too.",
+     "right": true
+    },
+    {
+     "text": "It gives a warning.",
+     "reply": "No. A number comes out, and nothing in it shows that it is a guess."
+    }
+   ]
+  },
+  {
+   "ask": "A paper holds out a random fifth of all rows and reports an error of 2 dB. Each airfoil has 14 rows on average. What error do you expect for a new airfoil?",
+   "choices": [
+    {
+     "text": "About 2 dB.",
+     "reply": "Only if a new airfoil were as familiar as the rows between two known ones."
+    },
+    {
+     "text": "Less, with more training data.",
+     "reply": "A new airfoil is not one more row. The model has seen nothing of it."
+    },
+    {
+     "text": "More than 2 dB.",
+     "reply": "The left-out rows had neighbors from the same airfoil in the training. A new airfoil has none.",
+     "right": true
+    }
+   ]
+  },
+  {
+   "ask": "We scatter points evenly over a square, without any groups, and ask k-means for three. What happens?",
+   "choices": [
+    {
+     "text": "It finds three groups.",
+     "reply": "It always does. The number of groups is our order, not its discovery.",
+     "right": true
+    },
+    {
+     "text": "It finds no groups.",
+     "reply": "The method has no way to say this. Look at the page “Units decide”."
+    },
+    {
+     "text": "It does not come to an end.",
+     "reply": "Each step lowers the sum of squares or leaves it, so it always ends."
+    }
+   ]
+  }
+ ],
+ "try": [
+  "Much. The error of the open dots goes from about 2.0 to 2.8 dB, only because other points were drawn. Not even the full dots are met, since each sample lacks some of them.",
+  "It falls to about 1 dB for every sample. The single trees still differ, but their mean hardly does.",
+  "It cannot show the peak. The error stays near 2.8 dB. Nearly every tree uses its only question to cut off the quiet high frequencies, so all make the same mistake, and a mean does not remove that.",
+  "At the ends and at the peak. A leaf with six of the thirteen points is a wide mean: at 200 Hz it says 124 dB in place of 118, at 10 000 Hz 117 or 118 in place of 112.",
+  "About 111 dB, near its last steps. The last points fall by 2.5 dB from one to the next, so you would say about 105. The forest sees no slope."
+ ]
+}

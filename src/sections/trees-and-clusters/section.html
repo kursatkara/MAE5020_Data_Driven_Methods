@@ -1,0 +1,555 @@
+<!-- One source for the notes and the slides. Class 14 of the course (Monday, March 1, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Classification and groups</p>
+    <h1>Trees, Forests and Clusters</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Training and test on whole groups, the probability of a yes, and the mean and its scatter.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>grow a tree by hand, say why a forest is better than a tree and where it fails, test it honestly, and find groups in data without labels.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>A mechanic finds a fault with questions: does it start? Is there fuel? Each answer leads to the next question. A <b>decision tree</b> does the same with data. The computer chooses the questions.</p>
+    <p>Here are the 23 shuttle flights of last week again. One question is enough to say most of what they show:</p>
+  </div><aside>The flights before Challenger with recovered boosters. 1 = distress of an O-ring, 0 = none.</aside></div>
+  {{fig:tree}}
+  <div class="r"><div>
+    <p>The end of a branch is a <b>leaf</b>. It predicts the share of yes among its flights, or the mean if the answer is a number. So the model is a curve made of steps. No line, no scales, no gradient.</p>
+    <p>Today has two parts. First trees, and what many of them can do together. Then a question without any answers in the data: which rows belong together?</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Trees, forests and clusters">
+  <p class="eyebrow">MAE 5020, class 14</p>
+  <h2>Trees, Forests and Clusters</h2>
+  <p class="big">A model made of questions, and groups without labels</p>
+  {{fig:tree}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== trees ===================================================== -->
+<section class="page" id="n-split" data-title="Which question first?">
+  <h2>Which question first?</h2>
+  <div class="r"><div>
+    <p>A good question makes two groups that are each nearly pure. The <b>Gini impurity</b> measures how mixed a group is:</p>
+    {{eq:gini}}
+    <p>It is 0 if all cases are alike, and at most 0.5 for two classes. The value of a question is the mean impurity of its two groups, weighted with their sizes:</p>
+    {{eq:mean}}
+  </div><aside>\(p_k\) is the share of class \(k\) in the group.<br><br>\(G\) is the probability that two cases, drawn from the group with repetition, have different answers.</aside></div>
+  <h3>Example 1: the first question for the flights</h3>
+  <div class="r"><div>
+    <p class="problem">23 flights, 7 with distress. Colder than 64.5 °F were 4 flights, all with distress. Find the impurity before and after this question.</p>
+    <div class="eq">\[ \begin{aligned}G&=2\cdot\tfrac{7}{23}\cdot\tfrac{16}{23}={{v:o.g0}},\qquad G_1=0\\ G_2&=2\cdot\tfrac{3}{19}\cdot\tfrac{16}{19}={{v:o.g2}}\\ G_\text{after}&=\frac{4\cdot0+19\cdot{{v:o.g2}}}{23}=\mathbf{ {{v:o.g}} }\end{aligned} \]</div>
+    <p>The computer tries every limit between two neighboring temperatures, here 15 of them, and takes the best:</p>
+  </div></div>
+  {{fig:impurity}}
+  <div class="r"><div>
+    <p>With several columns it tries all limits in all columns. Then it does the same in each of the two groups, and so on.</p>
+  </div><aside>The first question is the best one <b>for this step</b>. Nobody tests whether a worse first question would lead to a better tree.</aside></div>
+</section>
+
+<section class="slide" id="s-split" data-title="Which question first?">
+  <h2>Which question first?</h2>
+  {{eq:gini}}
+  {{fig:impurity}}
+</section>
+
+<section class="slide" id="s-example1" data-title="Example 1">
+  <h2>Example 1: the first question</h2>
+  <p class="problem">23 flights, 7 with distress. Below 64.5 °F: 4 flights, all with distress. Find \(G\) before and after the question.</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-numbers" data-title="A tree for numbers">
+  <h2>A tree for numbers</h2>
+  <div class="r"><div>
+    <p>If the answer is a number, a leaf predicts the mean of its rows. The best question is then the one that lowers the sum of squares \(S\) most:</p>
+    {{eq:fall}}
+    <p>So a good question separates two groups with <b>different means</b>, and neither of them should be very small.</p>
+  </div><aside>\(n_1\), \(n_2\): rows in the two groups. \(\bar y_1\), \(\bar y_2\): their means.<br><br>For answers of 0 and 1 this is the Gini rule, because \(p\,(1-p)\) is the variance.</aside></div>
+  <h3>Example 2: six readings</h3>
+  <div class="r"><div>
+    <p class="problem">At \(x=1,\dots,6\) the readings are 10, 12, 11, 20, 22, 21. Compare the limits 2.5 and 3.5.</p>
+    <div class="eq">\[ \begin{aligned}x\lt2.5:&\quad\tfrac{2\cdot4}{6}\,(11-18.5)^2=75\\ x\lt3.5:&\quad\tfrac{3\cdot3}{6}\,(11-21)^2=\mathbf{150}\end{aligned} \]</div>
+    <p>The sum of squares was 154. After the better question only 4 is left. The tree predicts 11 on the left and 21 on the right, also at \(x=100\).</p>
+  </div></div>
+  {{fig:stairs}}
+  <div class="r"><div>
+    <p>The dots are one test of the airfoil noise: 19 frequencies at one speed and one angle. Three questions in a row give up to \(2^3=8\) steps.</p>
+  </div></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-numbers" data-title="A tree for numbers">
+  <h2>A curve made of steps</h2>
+  {{eq:fall}}
+  {{fig:stairs}}
+</section>
+
+<section class="slide" id="s-example2" data-title="Example 2">
+  <h2>Example 2: six readings</h2>
+  <p class="problem">\(x=1,\dots,6\), readings 10, 12, 11, 20, 22, 21. Which limit is better, 2.5 or 3.5? What does the tree predict at \(x=100\)?</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-deep" data-title="How many questions?">
+  <h2>How many questions?</h2>
+  <div class="r"><div>
+    <p>If nobody stops it, a tree asks until every leaf is pure. For the flights this gives a strange curve:</p>
+  </div></div>
+  {{fig:islands}}
+  <div class="r"><div>
+    <p>Two of the four flights at 70 °F had distress, so the tree believes in a danger between 69.5 and 71 °F. This is luck, not physics. To test it, leave out one flight, grow the tree with the other 22, and predict the one that was left out. The mean squared error over all 23 flights is {{v:l.one}} with one question and {{v:l.all}} with the full tree. A constant probability has {{v:l.mean}}.</p>
+    <p><b>Brakes for a tree:</b> a largest number of questions in a row (<code>max_depth</code>), a smallest number of rows in a leaf (<code>min_samples_leaf</code>), or a price for each leaf (<code>ccp_alpha</code>).</p>
+  </div><aside>Logistic regression has {{v:l.logit}} in the same test. With 23 flights the difference to one question means nothing.</aside></div>
+  <h3>The airfoil noise has little noise</h3>
+  {{fig:leaves}}
+  <div class="r"><div>
+    <p>Here the full tree with {{v:a.leaves}} leaves for {{v:a.rows}} rows does little harm. But it does not get better than {{v:a.tree}} dB either. The cubic polynomial of week 3 has 2.4 dB.</p>
+  </div><aside>Training: 64 tests. Tuning: 21 others. The sealed tests stay closed until next week.</aside></div>
+</section>
+
+<section class="slide" id="s-deep" data-title="How many questions?">
+  <h2>Too many questions</h2>
+  {{fig:islands}}
+  <p class="ask">Would you believe the island at 70 °F? How could you test it?</p>
+</section>
+
+<!-- ===================================================== forests ===================================================== -->
+<section class="page" id="n-forest" data-title="Many trees">
+  <h2>Many trees</h2>
+  <div class="r"><div>
+    <p>A tree has a second weakness. Remove a few rows, and the first question may change, and with it the whole tree. A <b>random forest</b> makes use of this: it grows many different trees and takes their mean.</p>
+    <ol>
+      <li>Draw \(n\) rows from the \(n\) rows <b>with repetition</b>, the bootstrap of week 2. Some rows come twice, and about 37% not at all.</li>
+      <li>Grow a full tree on this sample. At each question look only at a few columns, chosen at random.</li>
+      <li>Repeat this 100 to 500 times. The prediction is the mean of all trees.</li>
+    </ol>
+  </div><aside>The probability that a row is never drawn is \((1-1/n)^n\approx e^{-1}=0.37\).<br><br>For classes the mean of the shares is the probability of the forest.</aside></div>
+  {{fig:wood}}
+  <h3>Why the mean is better</h3>
+  <div class="r"><div>
+    <p>Let the error of one tree have the variance \(\sigma^2\), and the errors of two trees the correlation \(\rho\). Then</p>
+    {{eq:forest}}
+    <p>More trees remove the second term. The first one stays. It becomes small only if the trees <b>make different mistakes</b>. This is the purpose of the random columns.</p>
+  </div><aside>\(B\) is the number of trees, \(T_b\) one tree. For \(\rho=0\) this is the rule \(\sigma^2/B\) of the mean in week 2.<br><br>More trees do not make a forest overfit. They only cost time.</aside></div>
+</section>
+
+<section class="slide" id="s-forest" data-title="Many trees">
+  <h2>The mean of many different trees</h2>
+  {{fig:wood}}
+  <ul><li>Each tree gets its own sample of the rows, drawn with repetition.</li><li>Each question sees only a few columns.</li><li>The mean of all trees is the prediction.</li></ul>
+</section>
+
+<section class="page" id="n-many" data-title="How many trees, how many columns?">
+  <h2>How many trees, how many columns?</h2>
+  <h3>Example 3: more trees or other trees?</h3>
+  <div class="r"><div>
+    <p class="problem">One tree is wrong by \(\sigma=3\) dB. Find the error of the mean of 10 trees, of 100 trees and of infinitely many, if \(\rho=0.5\). Then take 100 trees with \(\rho=0.3\).</p>
+    <div class="eq">\[ \begin{aligned}B=10:&\quad3\sqrt{0.5+0.5/10}={{v:e3.a}}\\ B=100:&\quad3\sqrt{0.5+0.5/100}={{v:e3.b}}\\ B\to\infty:&\quad3\sqrt{0.5}={{v:e3.c}}\\ B=100,\ \rho=0.3:&\quad3\sqrt{0.3+0.7/100}=\mathbf{ {{v:e3.d}} }\end{aligned} \]</div>
+    <p>From 10 to 100 trees we win little. Trees that differ more win much. The airfoil noise shows the same:</p>
+  </div></div>
+  {{fig:many}}
+  <div class="r"><div>
+    <p>If every question may use all five columns, the forest ends at {{v:a.forest}} dB. With two columns, chosen at random for each question, it ends at {{v:a.forest2}} dB. The single trees are not better, about {{v:t.s2}} dB in both cases. But the correlation of their errors is {{v:t.r2}} and not {{v:t.r5}}, so their mean is better.</p>
+    <p>A forest needs almost no settings: 300 trees, a third to all of the columns, full depth. It needs no scales either, because a question compares a column only with itself. This makes it an excellent <b>second model for any table</b>, right after the line.</p>
+  </div><aside>In scikit-learn a forest for numbers looks at all columns unless you set <code>max_features</code>. A forest for classes takes the square root of their number.</aside></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-example3" data-title="Example 3">
+  <h2>Example 3: more trees or other trees?</h2>
+  {{eq:forest}}
+  <p class="problem">\(\sigma=3\) dB. Find the error for \(\rho=0.5\) with 10, 100 and infinitely many trees, and for \(\rho=0.3\) with 100 trees.</p>
+  <div class="space"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-honest" data-title="How good is it really?">
+  <h2>How good is it really?</h2>
+  <div class="r"><div>
+    <p>Each tree has not seen about 37% of the rows. So we can predict every row with the trees that do not know it. This is the <b>out-of-bag</b> error, a test that costs nothing. Many papers report it, or the error on a random part of the rows. Look at both:</p>
+  </div></div>
+  {{fig:honest}}
+  <div class="r"><div>
+    <p>The same forest has {{v:h.oob}} dB in one test and {{v:h.tune}} dB in the other. Which one is true? Both, but they answer different questions. A row that was left out has neighbors in the sample: the same airfoil at the same speed, one frequency lower and one higher. The forest only has to fill a gap in a spectrum it knows.</p>
+    <p>Nobody needs this. We want the noise of an airfoil that was <b>not</b> in the tunnel. So hold out whole tests, as in week 3: <code>GroupKFold</code> gives {{v:h.group}} dB, close to the {{v:h.tune}} dB of the tuning tests.</p>
+  </div><aside>The 893 rows of the training are 64 tests, each a spectrum of 8 to 19 rows.<br><br>The error of the training rows, {{v:h.train}} dB, says nothing at all: each row was seen by two thirds of the trees.</aside></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>A number for the error is worth as much as the distance between the test rows and the training rows. Ask of every paper: what was new in the test?</p>
+  </div>
+  <div class="lines"><span>What is one independent test in my own data?</span></div>
+</section>
+
+<section class="slide" id="s-honest" data-title="How good is it really?">
+  <h2>One forest, five errors</h2>
+  {{fig:honest}}
+  <p class="ask">Which number would you put into your paper?</p>
+</section>
+
+<section class="page" id="n-physics" data-title="Give the tree a better column">
+  <h2>Give the tree a better column</h2>
+  <div class="r"><div>
+    <p>A question looks at one column. If the answer depends on a product such as \(f\,\delta/U\), the tree must build the oblique limit from many small steps, and it has not enough rows for them. We can calculate the product before. It is a <b>Strouhal number</b> of week 1, with the thickness \(\delta\) of the boundary layer as the length:</p>
+  </div><aside>\(f\) is the frequency, \(U\) the speed. The authors of the data scaled the noise with this number in 1989.</aside></div>
+  {{fig:strouhal}}
+  <div class="r"><div>
+    <p>We add \(\log(f\delta/U)\) as a sixth column, and then \(\log(fc/U)\) with the chord \(c\) as a seventh. No new measurement, only dimensional analysis:</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Model</th><th scope="col">Columns</th><th scope="col">Error on the tuning tests</th></tr></thead><tbody>
+    <tr><th scope="row">Always the mean</th><td>none</td><td>{{v:a.mean}} dB</td></tr>
+    <tr><th scope="row">Line</th><td>5</td><td>4.4 dB</td></tr>
+    <tr><th scope="row">One full tree</th><td>5</td><td>{{v:a.tree}} dB</td></tr>
+    <tr><th scope="row">Forest</th><td>5, all or 2 at each question</td><td>{{v:a.forest}} or {{v:a.forest2}} dB</td></tr>
+    <tr><th scope="row">Cubic polynomial with ridge</th><td>5</td><td>2.4 dB</td></tr>
+    <tr><th scope="row">Forest</th><td>5 and \(f\delta/U\)</td><td>{{v:a.s}} dB</td></tr>
+    <tr><th scope="row">Forest</th><td>5, \(f\delta/U\) and \(fc/U\)</td><td><b>{{v:a.t}} dB</b></td></tr>
+    <tr><th scope="row">Neural network of last week</th><td>5</td><td>1.8 to 2.0 dB</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>One column from physics helps more than any setting of the forest that we tried. With both, the forest is nearly as good as the network, and it trains in a second.</p>
+  </div><aside>We have looked at the tuning tests many times by now. So all these numbers are a little too good. Next week we open the sealed tests once.</aside></div>
+</section>
+
+<section class="slide" id="s-physics" data-title="Give the tree a better column">
+  <h2>One column from physics</h2>
+  {{fig:strouhal}}
+  <p>Forest with five columns: {{v:a.forest}} dB. With \(f\delta/U\): {{v:a.s}} dB. With \(fc/U\) too: <b>{{v:a.t}} dB</b>.</p>
+</section>
+
+<section class="page" id="n-outside" data-title="Outside of the data">
+  <h2>Outside of the data</h2>
+  <div class="r"><div>
+    <p>A leaf holds a mean of training rows. So a forest can never predict more than the largest value it has seen, and beyond the last row it stays level. We hold out one speed, all tests at 71.3 m/s, and train with the other three:</p>
+  </div></div>
+  {{fig:outside}}
+  <div class="r"><div>
+    <p>The forest does not know that the speed goes on. For all {{v:u.n}} rows at 71.3 m/s it predicts {{v:u.off}} dB too little on average. The cubic polynomial goes on, but far too steeply. Now hold out each speed in turn:</p>
+  </div><aside>1000 Hz, chord 152 mm, angle 9.9°. The thickness between the measured speeds is interpolated.<br><br>Training and tuning tests together, without the sealed ones.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Speed held out</th><th scope="col">Place in the data</th><th scope="col">Forest</th><th scope="col">Cubic</th><th scope="col">Line</th></tr></thead><tbody>
+    <tr><th scope="row">31.7 m/s</th><td>the slowest</td><td>{{v:u.f1}} dB</td><td>{{v:u.c1}} dB</td><td>{{v:u.l1}} dB</td></tr>
+    <tr><th scope="row">39.6 m/s</th><td>inside</td><td>{{v:u.f2}} dB</td><td>{{v:u.c2}} dB</td><td>{{v:u.l2}} dB</td></tr>
+    <tr><th scope="row">55.5 m/s</th><td>inside</td><td>{{v:u.f3}} dB</td><td>{{v:u.c3}} dB</td><td>{{v:u.l3}} dB</td></tr>
+    <tr><th scope="row">71.3 m/s</th><td>the fastest</td><td>{{v:u.f4}} dB</td><td><b>{{v:u.c4}} dB</b></td><td>{{v:u.l4}} dB</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>Outside of the data the forest is the least bad of the three. But this is because the level depends only weakly on the speed here. It fails <b>quietly</b>: the prediction looks normal, and nothing warns you. The polynomial fails loudly. In the homework you hold out a chord.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-outside" data-title="Outside of the data">
+  <h2>Outside of the data a forest stays level</h2>
+  {{fig:outside}}
+  <p class="ask">Which model would you trust at 100 m/s?</p>
+</section>
+
+<section class="page" id="n-matter" data-title="Which column matters?">
+  <h2>Which column matters?</h2>
+  <div class="r"><div>
+    <p>A forest can say how much it used each column. There are two measures. The first adds up how much the questions in this column lowered the sum of squares in the training. The second takes the finished forest and new rows, <b>mixes one column at random</b>, and looks how much worse the prediction gets:</p>
+  </div><aside>In scikit-learn: <code>feature_importances_</code> and <code>permutation_importance</code>. Take the second, on rows that were not used for training.</aside></div>
+  {{fig:matter}}
+  <div class="r"><div>
+    <p>Does the angle of attack not matter? Every aerodynamicist knows that it does. The angle makes the boundary layer thicker, and the thickness \(\delta\) is a column of its own. So the forest reads the angle from \(\delta\). Take \(\delta\) away and grow the forest again: the share of the angle rises from {{v:m.a}}% to {{v:m.b}}%, and the error does not grow, it is {{v:m.e}} dB.</p>
+    <p>So an importance answers only one question: what does <b>this model</b> use, with <b>these columns</b> beside it? It does not say what causes the noise, and columns that know the same share their importance.</p>
+  </div></div>
+  <div class="lines"><span>Two columns in my data that know the same</span></div>
+</section>
+
+<section class="slide" id="s-matter" data-title="Which column matters?">
+  <h2>Does the angle of attack not matter?</h2>
+  {{fig:matter}}
+  <p class="ask">What happens to the bars if we remove the column δ?</p>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>One tree: change the sample a few times. How much does the staircase move?</li>
+      <li>Raise the number of trees to 100. What happens to the error of the open dots? Try three samples.</li>
+      <li>100 trees, but only one question in a row. What can this forest not do, however many trees it has?</li>
+      <li>100 trees: raise the smallest leaf from 1 to 6. Where does the curve lose most?</li>
+      <li>What does the forest say at 20 000 Hz? What would you say?</li>
+    </ol>
+  </div><aside>One spectrum of the airfoil noise. Thirteen points train the trees, six are left out.<br><br>At most eight single trees are drawn.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+
+<section class="slide" id="s-live" data-title="Live: from a tree to a forest">
+  <h2>Live: from a tree to a forest</h2>
+  {{fig:live}}
+</section>
+
+<section class="page" id="n-boost" data-title="Extension: small trees one after another">
+  <p class="eyebrow">Extension</p>
+  <h2>Small trees one after another</h2>
+  <div class="r"><div>
+    <p>A forest grows large trees side by side. <b>Gradient boosting</b> grows small trees in a row. Each new tree is fitted to what the sum of the others still gets wrong, and only a small part \(\nu\) of it is added:</p>
+    {{eq:boost}}
+  </div><aside>\(F_0\) is the mean. \(\nu\) is the learning rate, often 0.05 to 0.1.<br><br>The differences \(y-F\) are the negative gradient of half the squared error. So this is gradient descent with trees as the steps.</aside></div>
+  {{fig:boost}}
+  <div class="r"><div>
+    <p>Three questions in a row, \(\nu=0.1\). After 1000 trees the error on the tuning tests is {{v:b.e}} dB, better than the forest with the same five columns. With both Strouhal numbers it is {{v:b.s}} dB. Unlike a forest, a sum of trees <b>can</b> overfit if it grows for too long. So stop early, with tuning data.</p>
+    <p>The libraries XGBoost and LightGBM and <code>HistGradientBoostingRegressor</code> of scikit-learn work like this. For tables with up to about 10 000 rows such trees are still hard to beat. Grinsztajn and others (2022) compared them with neural networks on 45 public data sets, and trees were still the best choice.</p>
+  </div></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<!-- ===================================================== groups ===================================================== -->
+<section class="page" id="n-groups" data-title="Groups without labels">
+  <h2>Groups without labels</h2>
+  <div class="r"><div>
+    <p>So far somebody had written down the right answer. Often nobody has: thousands of flights, hours of vibration, snapshots of a flow. Which rows are alike? <b>k-means</b> looks for \(k\) centers, so that every row is close to one of them:</p>
+    {{eq:kmeans}}
+    <p>It repeats two steps. Each row chooses the nearest center. Then each center moves to the mean of its rows:</p>
+    {{eq:steps}}
+  </div><aside>\(g_i\) is the number of the group of row \(i\), \(\boldsymbol c_k\) the center of group \(k\), \(n_k\) the number of its rows.</aside></div>
+  {{fig:walk}}
+  <div class="r"><div>
+    <p>Neither step can raise \(J\): the nearest center is by definition the best choice, and the mean is the point with the smallest sum of squares. There are only finitely many ways to divide the rows, so the search ends.</p>
+  </div></div>
+  <h3>Example 4: five readings by hand</h3>
+  <div class="r"><div>
+    <p class="problem">Readings 1, 2, 3, 8, 10, two groups, first centers at 1 and 2.</p>
+    <table><tr><th>Centers</th><th>Groups</th><th>\(J\)</th></tr>
+      <tr><td>1 and 2</td><td>{1} and {2, 3, 8, 10}</td><td>\(0+0+1+36+64=101\)</td></tr>
+      <tr><td>1 and 5.75</td><td>{1, 2, 3} and {8, 10}</td><td>\(0+1+4+5.06+18.06=28.1\)</td></tr>
+      <tr><td>2 and 9</td><td>{1, 2, 3} and {8, 10}</td><td>\(1+0+1+1+1=\mathbf 4\)</td></tr></table>
+    <p>No reading changes its group any more. Finished.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-groups" data-title="Groups without labels">
+  <h2>k-means: choose, move, repeat</h2>
+  {{eq:steps}}
+  {{fig:walk}}
+</section>
+
+<section class="slide" id="s-example4" data-title="Example 4">
+  <h2>Example 4: five readings by hand</h2>
+  <p class="problem">Readings 1, 2, 3, 8, 10. Two groups, first centers at 1 and 2. Find the groups, the centers and \(J\) in each round.</p>
+  <div class="space tall"><span>Your work</span></div>
+</section>
+
+<section class="page" id="n-start" data-title="It depends on the start">
+  <h2>It depends on the start</h2>
+  <div class="r"><div>
+    <p>The search ends, but not always at the lowest \(J\). Four points at the corners of a rectangle are enough:</p>
+  </div></div>
+  {{fig:stuck}}
+  <div class="r"><div>
+    <p>On the left no point can win anything by changing its group, and each center is the mean of its points. Still \(J\) is 16 times as large as on the right. It is a local minimum, as in week 6. Two cures belong together:</p>
+    <ul>
+      <li>Start with rows that are <b>far apart</b>. The method k-means++ draws each new center with a probability that grows with the squared distance to the others.</li>
+      <li>Start <b>several times</b>, for example 20 times, and keep the lowest \(J\).</li>
+    </ul>
+  </div><aside>For the bearings on the next pages, with four groups, some starts end at \(J/m={{v:k.hi}}\) and the best at {{v:k.lo}}.</aside></div>
+  <div class="lines"><span>Notes</span></div>
+</section>
+
+<section class="slide" id="s-start" data-title="It depends on the start">
+  <h2>It depends on the start</h2>
+  {{fig:stuck}}
+  <p class="ask">Why does the left result not improve?</p>
+</section>
+
+<section class="page" id="n-howmany" data-title="How many groups?">
+  <h2>How many groups?</h2>
+  <div class="r"><div>
+    <p>\(J\) cannot choose \(k\). It falls with every further group and is zero when each row is its own group. Two aids: look for a bend in \(J\), or calculate the <b>silhouette</b>. For each row take the mean distance \(a\) to its own group and \(b\) to the nearest other group:</p>
+    {{eq:sil}}
+    <p>The mean over all rows is near 1 for clear groups and near 0 if they touch. For the bearing data:</p>
+  </div></div>
+  {{fig:elbow}}
+  <div class="r"><div>
+    <p>There is a soft bend at two or three, and the silhouette prefers two. In real data there is rarely one right number. Choose \(k\) for the <b>purpose</b>, and say that you chose it. On the page after the next we take four, because we want to see stages of a damage, not because the data ask for four.</p>
+  </div><aside>\(m\) is the number of rows. With one group \(J/m=4\), because each of the four scaled columns has the variance 1.</aside></div>
+  <div class="lines"><span>A number of groups for my own data, and the reason</span></div>
+</section>
+
+<section class="slide" id="s-howmany" data-title="How many groups?">
+  <h2>How many groups?</h2>
+  {{fig:elbow}}
+  <p class="ask">How many groups would you take, and why?</p>
+</section>
+
+<section class="page" id="n-units" data-title="Units decide">
+  <h2>Units decide</h2>
+  <div class="r"><div>
+    <p>A tree does not care about units. k-means does, because it adds up squared differences of all columns. Take altitude in meters and speed in meters per second. A difference of 1000 m counts ten times as much as one of 100 m/s, only because of the units:</p>
+  </div><aside>90 made-up flight states: low and slow, low and fast, high and fast.</aside></div>
+  {{fig:units}}
+  <div class="r"><div>
+    <p>On the left the slow and the fast flight at low altitude are mixed. So divide each column by its scatter first. Better still, use dimensionless numbers, as in week 1. Then the distance has a meaning.</p>
+  </div></div>
+  <h3>It always finds groups</h3>
+  {{fig:odd}}
+  <div class="r"><div>
+    <p>k-means divides the plane with straight lines, halfway between the centers. It expects round groups of similar size. And it <b>never says that there are none</b>. The left picture has the silhouette {{v:q.none}}, the three flight states {{v:q.fl}}. Before you give your groups names, do the same with a column-wise mixed copy of your data. If the result looks as good, there is nothing to name.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-units" data-title="Units decide">
+  <h2>Units decide</h2>
+  {{fig:units}}
+</section>
+
+<section class="slide" id="s-odd" data-title="It always finds groups">
+  <h2>It always finds groups</h2>
+  {{fig:odd}}
+</section>
+
+<section class="page" id="n-bearings" data-title="Four bearings without a clock">
+  <h2>Four bearings without a clock</h2>
+  <div class="r"><div>
+    <p>In week 5 we watched four bearings on one shaft until one of them failed. Now we forget the time. k-means gets {{v:be.n}} rows with four numbers each, scaled, and is asked for four groups. Afterwards we look at when the rows were taken:</p>
+  </div><aside>Data: IMS, University of Cincinnati, and NASA. One row every ten minutes. At the end the outer race of bearing 1 was broken.</aside></div>
+  {{fig:bearings}}
+  <table class="words"><thead><tr><th scope="col">Group</th><th scope="col">Rows</th><th scope="col">First at</th><th scope="col">Mean vibration of bearing 1</th><th scope="col">A name that we give</th></tr></thead><tbody>
+    <tr><th scope="row">1</th><td>{{v:be.n1}}</td><td>0 days</td><td>{{v:be.v1}}</td><td>normal</td></tr>
+    <tr><th scope="row">2</th><td>{{v:be.n2}}</td><td>{{v:be.t2}} days</td><td>{{v:be.v2}}</td><td>first damage</td></tr>
+    <tr><th scope="row">3</th><td>{{v:be.n3}}</td><td>{{v:be.t3}} days</td><td>{{v:be.v3}}</td><td>growing damage</td></tr>
+    <tr><th scope="row">4</th><td>{{v:be.n4}}</td><td>{{v:be.t4}} days</td><td>{{v:be.v4}}</td><td>shortly before the end</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The groups follow each other in time, although nobody told the method about time. Only near day 5.5 the readings go back to group 1 for ten hours. This order is a good sign that the groups mean something. But look twice:</p>
+    <ul>
+      <li>The last two rows are in group 1, “normal”, because the machine <b>stood still</b>. Near to a center does not mean healthy.</li>
+      <li>The alarm of week 5 rang at {{v:be.al}} days. Group 2 begins more than a day later. Small changes do not make a new group.</li>
+      <li>The centers were found with all rows, also with the last day. During the test nobody has these. So this is a way to <b>look back</b>, not an alarm.</li>
+    </ul>
+  </div><aside>The names are ours. The method only gives numbers from 1 to 4, in any order.</aside></div>
+</section>
+
+<section class="slide" id="s-bearings" data-title="Four bearings without a clock">
+  <h2>Four bearings without a clock</h2>
+  {{fig:bearings}}
+  <p class="ask">Why are the last two readings in the group “normal”?</p>
+</section>
+
+<section class="page" id="n-computer" data-title="On the computer">
+  <h2>On the computer</h2>
+  <pre class="code">from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import GroupKFold, cross_val_score
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+forest = RandomForestRegressor(300, max_features=2, random_state=0)
+e = cross_val_score(forest, X, y, groups=test, cv=GroupKFold(5),  # hold out tests
+                    scoring="neg_root_mean_squared_error")
+forest.fit(X, y).predict(X_new)
+
+Z = StandardScaler().fit_transform(X)                             # scales first
+km = KMeans(4, n_init=20, random_state=0).fit(Z)                  # 20 starts
+km.labels_, km.cluster_centers_, km.inertia_                      # g, c, J</pre>
+  <div class="r"><div>
+    <ul>
+      <li><b>One start only.</b> Without <code>n_init</code> scikit-learn starts k-means just once.</li>
+      <li><b>All columns.</b> Without <code>max_features</code> a forest for numbers looks at all of them.</li>
+      <li><b>Groups for the test.</b> <code>oob_score=True</code> knows nothing about your groups.</li>
+    </ul>
+  </div></div>
+  <h3>Other ways to find groups</h3>
+  <table class="words"><thead><tr><th scope="col">Method</th><th scope="col">Idea</th><th scope="col">Good for</th><th scope="col">Trouble</th></tr></thead><tbody>
+    <tr><th scope="row">k-means</th><td>nearest of \(k\) centers</td><td>many rows, round groups</td><td>start, scales, choice of \(k\)</td></tr>
+    <tr><th scope="row">Mixture of normal distributions</th><td>each group has its own center, width and direction</td><td>oblique groups, shares in place of a hard limit</td><td>more unknowns, local minima</td></tr>
+    <tr><th scope="row">Hierarchical clustering</th><td>join the two nearest groups, again and again</td><td>a few hundred rows, a family tree of all groups</td><td>distances between all pairs</td></tr>
+    <tr><th scope="row">DBSCAN</th><td>dense regions, separated by thin ones</td><td>any shape, single rows are called noise</td><td>one density for all groups</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>Snapshots of a flow are rows too. Kaiser and others (2014) divided them into groups and counted how often the flow goes from one group to another. This gives a simple model of a mixing layer: a map of its typical states with the probabilities of the ways between them.</p>
+  </div></div>
+</section>
+
+<!-- ===================================================== extension ===================================================== -->
+<section class="page" id="n-mixture" data-title="Extension: a share in each group">
+  <p class="eyebrow">Extension</p>
+  <h2>A share in each group</h2>
+  <div class="r"><div>
+    <p>k-means gives every row to one group, even a row in the middle. A <b>mixture of normal distributions</b> gives it a share in each group. With the weights \(w_k\), the centers \(\boldsymbol\mu_k\) and the covariances \(\mathbf\Sigma_k\) of the groups,</p>
+    {{eq:share}}
+    <p>This is Bayes’ rule, the subject of Wednesday: the weight is what we expect before the reading, the bell curve what the reading says.</p>
+  </div><aside>\(\mathcal N\) is the density of the normal distribution. The weights add up to 1.</aside></div>
+  {{fig:mix}}
+  <h3>Example 5: whose reading is it?</h3>
+  <div class="r"><div>
+    <p class="problem">\(w=(0.7,\,0.3)\), centers 0 and 3, both with the scatter 1. Find the share of group 2 in a reading of 1.5, and the reading with the share one half.</p>
+    <p>At 1.5 both bell curves have the same height, so the weights decide: the share is <b>0.3</b>. In general \(\ln\frac{r_2}{r_1}=\ln\frac{0.3}{0.7}+3x-4.5\). It is zero at \(x=\mathbf{ {{v:x.half}} }\). k-means with these centers would cut at 1.5.</p>
+    <p>The logarithm of the odds is a line in \(x\). So the share is the logistic curve of last week.</p>
+  </div></div>
+  <div class="r"><div>
+    <p>If weights, centers and covariances are unknown, repeat two steps, as before. Calculate the shares of all rows, then new weights, means and covariances, in which each row counts with its share. This is <b>expectation and maximization</b>. If all scatters are equal and go to zero, it becomes k-means.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-mixture" data-title="Extension: a share in each group">
+  <p class="eyebrow">Extension</p>
+  <h2>A share in each group</h2>
+  {{fig:mix}}
+</section>
+
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:ginishort}}
+    {{tex:varshort}}
+    {{tex:jshort}}
+  </div><div>
+    <ul><li>A tree is a curve of steps. A forest is the mean of many different trees.</li><li>Hold out whole tests. Rows left out by chance know too much.</li><li>Outside of the data a forest stays level, without a warning.</li><li>A column from dimensional analysis can beat a larger model.</li><li>k-means needs scales, several starts, and doubt: it always finds groups.</li></ul>
+    <p class="ask">Wednesday: Bayes, and an estimate that changes with each reading.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: questions">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: a forest, and centers by hand">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: scales and shares">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Impurity</h3>{{tex:ginishort}}</div>
+    <div><h3>Fall of the sum of squares</h3>{{tex:fallshort}}</div>
+    <div><h3>Variance of a forest</h3>{{tex:varshort}}</div>
+    <div><h3>k-means</h3>{{tex:jshort}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(G\), \(p\)</td><td>Gini impurity, share of yes</td><td>\(S\), \(\bar y\)</td><td>sum of squares, mean in a group</td></tr>
+    <tr><td>\(B\), \(T_b\)</td><td>number of trees, one tree</td><td>\(\sigma^2\), \(\rho\)</td><td>variance of one tree, correlation of two</td></tr>
+    <tr><td>\(k\), \(\boldsymbol c_k\), \(g_i\)</td><td>number of groups, center, group of row \(i\)</td><td>\(w_k\), \(r_k\)</td><td>weight of a group, share of a row</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/find-the-groups.html">Find the Groups</a>: place the centers, take the two steps one at a time, and see what units and shapes do.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Trees, forests and clusters</a>, with a tree in twenty lines, the forest on the airfoil noise, the bearings, and homework 8.</li>
+    <li>L. Breiman, “Random forests,” <i>Machine Learning</i> 45, 2001. <a class="inl" href="https://doi.org/10.1023/A:1010933404324">doi:10.1023/A:1010933404324</a></li>
+    <li>J. H. Friedman, “Greedy function approximation: A gradient boosting machine,” <i>Annals of Statistics</i> 29, 2001. <a class="inl" href="https://doi.org/10.1214/aos/1013203451">doi:10.1214/aos/1013203451</a></li>
+    <li>L. Grinsztajn, E. Oyallon and G. Varoquaux, “Why do tree-based models still outperform deep learning on typical tabular data?” <i>Advances in Neural Information Processing Systems</i> 35, 2022. <a class="inl" href="https://arxiv.org/abs/2207.08815">arXiv:2207.08815</a></li>
+    <li>S. P. Lloyd, “Least squares quantization in PCM,” <i>IEEE Transactions on Information Theory</i> 28, 1982. <a class="inl" href="https://doi.org/10.1109/TIT.1982.1056489">doi:10.1109/TIT.1982.1056489</a></li>
+    <li>E. Kaiser et al., “Cluster-based reduced-order modelling of a mixing layer,” <i>Journal of Fluid Mechanics</i> 754, 2014. <a class="inl" href="https://doi.org/10.1017/jfm.2014.355">doi:10.1017/jfm.2014.355</a></li>
+    <li>S. Ekin, <i>ML to GenAI</i>, chapters on decision trees, forests and k-means. <a class="inl" href="https://sabit-ekin.github.io/ml-to-genai/">Website</a></li>
+  </ul>
+</section>

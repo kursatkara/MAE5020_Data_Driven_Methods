@@ -90,5 +90,9 @@
  "the-way-down": {
   "missing": "Real problems have thousands of unknowns or more. Nobody can see their surface, and flat saddles are more common there than separate hollows.",
   "compared": "The gradients are compared with differences, and the walks with a second program. There are no data in it."
+ },
+ "find-the-groups": {
+  "missing": "Real data have more than two columns, and then no picture shows whether the groups make sense. The number of groups is not known, and the best start can only be searched for.",
+  "compared": "The steps are compared with a second program, and the lowest sum of squares with a search over many starts. The points are made up."
  }
 }

@@ -18,6 +18,11 @@
   "Least squares": "least-squares",
   "gradient descent": "gradient-descent"
  },
+ "trees-and-clusters": {
+  "Training and test on whole groups": "least-squares#n-fair",
+  "the probability of a yes": "logistic-regression",
+  "the mean and its scatter": "averages-and-noise#n-mean"
+ },
  "eigenvalues-and-eigenvectors": {
   "Matrix multiplication": "start/matrices-and-oscillations",
   "complex numbers": "start/matrices-and-oscillations#n-complex"
