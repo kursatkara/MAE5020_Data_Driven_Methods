@@ -35,7 +35,7 @@ DEALINGS IN THE SOFTWARE.
 
 ## Space Shuttle O-ring data
 
-`ORINGS` in `src/shared/logit.js` and the table in `tools/notebooks/logistic-regression.py`: joint temperature at launch and thermal distress of the field-joint O-rings for the
+`ORINGS` in `src/shared/logit.js` and the tables in `tools/notebooks/logistic-regression.py` and `tools/notebooks/trees-and-clusters.py`: joint temperature at launch and thermal distress of the field-joint O-rings for the
 23 flights before Challenger whose boosters were recovered. Facts from the *Report of the Presidential Commission on the Space Shuttle Challenger Accident*, 1986, volume 1,
 chapter VI (a publication of the United States government), in the form studied by S. R. Dalal, E. B. Fowlkes and B. Hoadley, “Risk analysis of the space shuttle: Pre-Challenger prediction
 of failure,” *Journal of the American Statistical Association* 84, 1989, https://doi.org/10.1080/01621459.1989.10478858.

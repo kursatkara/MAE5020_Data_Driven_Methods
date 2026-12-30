@@ -1,0 +1,44 @@
+<svg viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<line x1="201.4" y1="180.4" x2="87.1" y2="12.0" style="stroke:var(--mach)" stroke-width="1.6"/>
+<line x1="201.4" y1="180.4" x2="321.0" y2="12.0" style="stroke:var(--mach)" stroke-width="1.6"/>
+<line x1="201.4" y1="180.4" x2="201.5" y2="198.0" style="stroke:var(--mach)" stroke-width="1.6"/>
+<circle cx="100.7" cy="145.1" r="5" style="fill:var(--comp)"/>
+<circle cx="188.8" cy="76.3" r="5" style="fill:var(--accent)"/>
+<circle cx="302.4" cy="110.3" r="5" style="fill:var(--exp)"/>
+<circle cx="110.4" cy="137.9" r="5" style="fill:var(--comp)"/>
+<circle cx="179.1" cy="82.8" r="5" style="fill:var(--accent)"/>
+<circle cx="260.0" cy="153.8" r="5" style="fill:var(--exp)"/>
+<circle cx="69.6" cy="144.7" r="5" style="fill:var(--comp)"/>
+<circle cx="187.0" cy="83.9" r="5" style="fill:var(--accent)"/>
+<circle cx="297.3" cy="150.6" r="5" style="fill:var(--exp)"/>
+<circle cx="78.5" cy="131.9" r="5" style="fill:var(--comp)"/>
+<circle cx="238.0" cy="76.6" r="5" style="fill:var(--accent)"/>
+<circle cx="297.1" cy="146.0" r="5" style="fill:var(--exp)"/>
+<circle cx="63.2" cy="125.6" r="5" style="fill:var(--comp)"/>
+<circle cx="218.5" cy="22.3" r="5" style="fill:var(--accent)"/>
+<circle cx="275.5" cy="168.5" r="5" style="fill:var(--exp)"/>
+<circle cx="149.8" cy="168.2" r="5" style="fill:var(--comp)"/>
+<circle cx="179.5" cy="56.5" r="5" style="fill:var(--accent)"/>
+<circle cx="328.2" cy="132.0" r="5" style="fill:var(--exp)"/>
+<circle cx="138.6" cy="120.2" r="5" style="fill:var(--comp)"/>
+<circle cx="177.8" cy="46.1" r="5" style="fill:var(--accent)"/>
+<circle cx="338.7" cy="131.1" r="5" style="fill:var(--exp)"/>
+<circle cx="75.3" cy="134.5" r="5" style="fill:var(--comp)"/>
+<circle cx="217.2" cy="48.3" r="5" style="fill:var(--accent)"/>
+<circle cx="344.9" cy="177.3" r="5" style="fill:var(--exp)"/>
+<circle cx="74.5" cy="150.3" r="5" style="fill:var(--comp)"/>
+<circle cx="221.6" cy="92.1" r="5" style="fill:var(--accent)"/>
+<circle cx="337.2" cy="148.5" r="5" style="fill:var(--exp)"/>
+<circle cx="96.0" cy="148.0" r="5" style="fill:var(--comp)"/>
+<circle cx="214.3" cy="77.9" r="5" style="fill:var(--accent)"/>
+<circle cx="337.0" cy="162.7" r="5" style="fill:var(--exp)"/>
+<circle cx="39.6" cy="154.1" r="5" style="fill:var(--comp)"/>
+<circle cx="260.8" cy="50.8" r="5" style="fill:var(--accent)"/>
+<circle cx="258.5" cy="147.1" r="5" style="fill:var(--exp)"/>
+<circle cx="48.2" cy="175.5" r="5" style="fill:var(--comp)"/>
+<circle cx="207.8" cy="99.0" r="5" style="fill:var(--accent)"/>
+<circle cx="349.7" cy="162.9" r="5" style="fill:var(--exp)"/>
+<path d="M82 132L98 148M82 148L98 132" fill="none" style="stroke:var(--ink)" stroke-width="4"/>
+<path d="M197 54L213 70M197 70L213 54" fill="none" style="stroke:var(--ink)" stroke-width="4"/>
+<path d="M304 130L320 146M304 146L320 130" fill="none" style="stroke:var(--ink)" stroke-width="4"/>
+</svg>

@@ -1,0 +1,288 @@
+[
+ {
+  "title": "Two questions, the same errors",
+  "level": "warm-up",
+  "text": "<p>40 hours of a machine, 10 of them with a fault. Question A separates 8 hours with 6 faults from 32 hours with 4 faults. Question B separates 16 hours with all 10 faults from 24 hours without any. Give the Gini impurity before, after A, and after B.</p>",
+  "parts": [
+   {
+    "label": "before",
+    "unit": "",
+    "ans": 0.375,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.1875,
+      "For two classes there is a factor 2, because both orders count."
+     ]
+    ]
+   },
+   {
+    "label": "after A",
+    "unit": "",
+    "ans": 0.25,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.2969,
+      "The two groups have different sizes. Weight them."
+     ]
+    ]
+   },
+   {
+    "label": "after B",
+    "unit": "",
+    "ans": 0.1875,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.2344,
+      "The two groups have different sizes. Weight them."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(G=2p(1-p)\\) with \\(p=10/40\\).",
+   "A: the groups have \\(p=6/8\\) and \\(p=4/32\\). Weight with 8 and 32."
+  ],
+  "solution": "<p>Before: \\(2\\cdot0.25\\cdot0.75=\\mathbf{0.375}\\). A: \\((8\\cdot0.375+32\\cdot0.21875)/40=\\mathbf{0.25}\\). B: \\((16\\cdot0.46875+24\\cdot0)/40=\\mathbf{0.1875}\\).</p><p>If each group simply gets the answer of its majority, both questions make 6 errors. The impurity prefers B, because 24 hours are settled and only 16 need another question.</p>"
+ },
+ {
+  "title": "One question for a number",
+  "level": "core",
+  "text": "<p>At \\(x=1,2,3,4,5\\) the readings are 2, 4, 3, 9, 12. Give the sum of squares \\(S\\) about the mean, its fall with the limit 3.5, and the prediction of this tree with one question at \\(x=10\\).</p>",
+  "parts": [
+   {
+    "label": "\\(S\\)",
+    "unit": "",
+    "ans": 74,
+    "tol": 0.001,
+    "slips": [
+     [
+      14.8,
+      "This is the variance. Do not divide by 5."
+     ]
+    ]
+   },
+   {
+    "label": "fall",
+    "unit": "",
+    "ans": 67.5,
+    "tol": 0.002,
+    "slips": [
+     [
+      6.5,
+      "This is what is left after the question."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\hat y(10)\\)",
+    "unit": "",
+    "ans": 10.5,
+    "tol": 0.002,
+    "slips": [
+     [
+      12,
+      "A leaf predicts the mean of its rows, not the last one."
+     ],
+     [
+      23.5,
+      "This is the least-squares line. A tree does not continue a trend."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "The mean is 6. Left of the limit the mean is 3.",
+   "\\(\\frac{n_1n_2}{n_1+n_2}(\\bar y_1-\\bar y_2)^2\\)."
+  ],
+  "solution": "<p>\\(S=16+4+9+9+36=\\mathbf{74}\\). The means are 3 and 10.5, so the fall is \\(\\frac{3\\cdot2}{5}\\cdot7.5^2=\\mathbf{67.5}\\), and 6.5 is left. At \\(x=10\\) the answer to the question is the same as at 4 and 5: <b>10.5</b>. The least-squares line through the readings says 23.5 there.</p>"
+ },
+ {
+  "title": "How many trees are enough?",
+  "level": "core",
+  "text": "<p>Single trees have the error \\(\\sigma=2.5\\) dB, and the errors of two trees have the correlation 0.4. Give the error of a forest with 25 trees and with infinitely many. From how many trees on is the error at most 1% above this limit? Then: a sample of 5 rows is drawn with repetition from 5 rows. With which probability is the first row missing?</p>",
+  "parts": [
+   {
+    "label": "25 trees",
+    "unit": "dB",
+    "ans": 1.628,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.5,
+      "This is the rule for independent errors. The trees are correlated."
+     ]
+    ]
+   },
+   {
+    "label": "limit",
+    "unit": "dB",
+    "ans": 1.581,
+    "tol": 0.003,
+    "slips": [
+     [
+      1,
+      "Take the root of the correlation."
+     ]
+    ]
+   },
+   {
+    "label": "trees",
+    "unit": "",
+    "ans": 75,
+    "tol": 0.014
+   },
+   {
+    "label": "missing",
+    "unit": "",
+    "ans": 0.3277,
+    "tol": 0.004,
+    "slips": [
+     [
+      0.2,
+      "This is the probability that one draw takes the row."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\sigma\\sqrt{\\rho+(1-\\rho)/B}\\).",
+   "1% in the error is 2.01% in the variance: \\(0.6/B=0.0201\\cdot0.4\\)."
+  ],
+  "solution": "<p>\\(2.5\\sqrt{0.4+0.6/25}=\\mathbf{1.628}\\) dB and \\(2.5\\sqrt{0.4}=\\mathbf{1.581}\\) dB. \\(B=0.6/0.00804=74.6\\), so <b>75</b> trees. After that only trees that differ more can help.</p><p>\\((4/5)^5=\\mathbf{0.328}\\). For many rows this goes to \\(e^{-1}=0.368\\).</p>"
+ },
+ {
+  "title": "Two centers and five points",
+  "level": "core",
+  "text": "<p>Five points: \\(A(0,0)\\), \\(B(2,0)\\), \\(C(2,3)\\), \\(D(5,4)\\), \\(E(7,4)\\). Start k-means with the centers \\(A\\) and \\(B\\). Give the first coordinate of the second center after the first round, and \\(J\\) at the end. Then give \\(J\\) for the groups \\(\\{A,B,C\\}\\) and \\(\\{D,E\\}\\).</p>",
+  "parts": [
+   {
+    "label": "\\(c_{2,1}\\)",
+    "unit": "",
+    "ans": 4,
+    "tol": 0.002,
+    "slips": [
+     [
+      5.6667,
+      "In the first round B is a center itself, and belongs to its own group."
+     ]
+    ]
+   },
+   {
+    "label": "\\(J\\) at the end",
+    "unit": "",
+    "ans": 15.333,
+    "tol": 0.003,
+    "slips": [
+     [
+      21.1875,
+      "This is one round too early. B changes its group, so both centers move once more."
+     ]
+    ]
+   },
+   {
+    "label": "\\(J\\), other groups",
+    "unit": "",
+    "ans": 10.667,
+    "tol": 0.003,
+    "slips": [
+     [
+      6.9769,
+      "Add the squares of the distances, not the distances."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "First round: \\(\\{A\\}\\) and \\(\\{B,C,D,E\\}\\).",
+   "In the second round \\(B\\) changes to \\(A\\). \\(C\\) stays with \\(D\\) and \\(E\\)."
+  ],
+  "solution": "<p>First the groups are \\(\\{A\\}\\) and \\(\\{B,C,D,E\\}\\), so the centers go to \\((0,0)\\) and \\((\\mathbf4,\\,2.75)\\). Now \\(B\\) is nearer to the first one. The centers move to \\((1,0)\\) and \\((4.67,\\,3.67)\\). \\(C\\) has the squared distances 10 and 7.6 and stays. End: \\(J=2+13.33=\\mathbf{15.33}\\).</p><p>With \\(C\\) in the first group: \\(J=8.67+2=\\mathbf{10.67}\\). This is lower, but k-means does not find it from this start. Take several starts.</p>"
+ },
+ {
+  "title": "Which flight is nearer?",
+  "level": "core",
+  "text": "<p>Three flight states: \\(A\\) at 1000 m and 100 m/s, \\(B\\) at 1000 m and 200 m/s, \\(C\\) at 1400 m and 100 m/s. In the whole data the altitude has the scatter 4000 m and the speed 50 m/s. Give the distances of \\(B\\) and of \\(C\\) from \\(A\\) after both columns are divided by their scatter. In another analysis a row has the mean distance 0.4 to its own group and 1.0 to the nearest other group. Give its silhouette.</p>",
+  "parts": [
+   {
+    "label": "\\(AB\\)",
+    "unit": "",
+    "ans": 2,
+    "tol": 0.002,
+    "slips": [
+     [
+      100,
+      "This is the distance before the scaling."
+     ]
+    ]
+   },
+   {
+    "label": "\\(AC\\)",
+    "unit": "",
+    "ans": 0.1,
+    "tol": 0.002,
+    "slips": [
+     [
+      400,
+      "This is the distance before the scaling."
+     ]
+    ]
+   },
+   {
+    "label": "\\(s\\)",
+    "unit": "",
+    "ans": 0.6,
+    "tol": 0.003,
+    "slips": [
+     [
+      1.5,
+      "Divide by the larger one of the two distances."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Divide each difference by the scatter of its column.",
+   "\\(s=(b-a)/\\max(a,b)\\)."
+  ],
+  "solution": "<p>\\(AB=100/50=\\mathbf2\\) and \\(AC=400/4000=\\mathbf{0.1}\\). Without the scaling \\(C\\) looks four times as far from \\(A\\) as \\(B\\), with it 20 times nearer. \\(s=(1.0-0.4)/1.0=\\mathbf{0.6}\\).</p>"
+ },
+ {
+  "title": "Healthy or damaged?",
+  "level": "challenge",
+  "text": "<p>For the page “A share in each group”. 90% of the machines are healthy and their readings are normal with the mean 2. The others have the mean 5. Both have the scatter 1. A machine shows 4. Give its share in the damaged group. At which reading is the share one half? Which share would the reading 4 have if both groups were equally frequent?</p>",
+  "parts": [
+   {
+    "label": "share",
+    "unit": "",
+    "ans": 0.3324,
+    "tol": 0.004
+   },
+   {
+    "label": "reading",
+    "unit": "",
+    "ans": 4.232,
+    "tol": 0.002,
+    "slips": [
+     [
+      3.5,
+      "This is the limit of k-means, halfway between the centers. The weights move it."
+     ]
+    ]
+   },
+   {
+    "label": "equal weights",
+    "unit": "",
+    "ans": 0.8176,
+    "tol": 0.003
+   }
+  ],
+  "hints": [
+   "\\(\\ln\\frac{r_2}{r_1}=\\ln\\frac{w_2}{w_1}+\\frac{(x-2)^2-(x-5)^2}{2}\\).",
+   "The last part is \\(3x-10.5\\), and \\(\\ln\\frac{0.1}{0.9}=-2.197\\)."
+  ],
+  "solution": "<p>For \\(x=4\\): \\(-2.197+1.5=-0.697\\), so the share is \\(1/(1+e^{0.697})=\\mathbf{0.332}\\). It is one half for \\(3x=12.697\\), \\(x=\\mathbf{4.23}\\). With equal weights: \\(1/(1+e^{-1.5})=\\mathbf{0.818}\\).</p><p>A reading nearer to “damaged” is still more probably a healthy machine, because there are nine times as many of these.</p>"
+ }
+]

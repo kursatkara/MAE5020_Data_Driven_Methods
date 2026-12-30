@@ -196,5 +196,19 @@
    "to": "where-to-draw-the-line#challenge",
    "say": "Meet the limits of a maintenance crew"
   }
+ ],
+ "trees-and-clusters": [
+  {
+   "page": "n-start",
+   "after": "Start <b>several times</b>",
+   "to": "find-the-groups#challenge",
+   "say": "Free a search that is stuck"
+  },
+  {
+   "page": "n-units",
+   "after": "k-means divides the plane",
+   "to": "find-the-groups#t=No groups&n=30",
+   "say": "Three groups where there are none"
+  }
  ]
 }

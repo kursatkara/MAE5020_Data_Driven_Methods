@@ -255,12 +255,19 @@
     ]
    ],
    "sections": [
+    "trees-and-clusters",
     "bayesian-estimation"
    ],
-   "soon": "trees, forests and clustering",
-   "homework": "Short: a forest on airfoil noise, tested on a chord length not used in training",
+   "homework": "Short: a first question and k-means by hand, and a forest on airfoil noise, tested on a chord that was not in the training",
    "due": "Final proposal, Mar 3",
-   "book": "5.3 and 5.8"
+   "book": "5.3 and 5.8",
+   "tasks": [
+    [
+     "tasks",
+     "trees-and-clusters"
+    ]
+   ],
+   "order": "Trees, Forests and Clusters, up to the test on whole groups, before Monday, and the pages on k-means after class. Bayesian Estimation, up to two normal distributions, before Wednesday. Homework 8 is short, because the final proposal is due on Wednesday."
   },
   {
    "week": 9,
@@ -495,6 +502,7 @@
     "neural-networks": "one derivative by the chain rule, training and test",
     "training-in-pytorch": "what a training and a tuning error say together",
     "logistic-regression": "recall and precision from four counts, a threshold from the costs",
+    "trees-and-clusters": "the Gini impurity of a question, one round of k-means, what a forest says outside of the data",
     "bayesian-estimation": "Bayes’ rule, two normal distributions"
    },
    "sections": [
@@ -503,6 +511,7 @@
     "neural-networks",
     "training-in-pytorch",
     "logistic-regression",
+    "trees-and-clusters",
     "bayesian-estimation"
    ]
   }
