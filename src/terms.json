@@ -447,26 +447,18 @@
   "term": "Learning rate",
   "also": [
    "step size",
-   "gradient descent",
-   "sgd",
-   "stochastic gradient descent"
+   "learning rate limit",
+   "learning rate too large"
   ],
-  "says": "The length of a step downhill in the weights. Too long and the loss grows, too short and nothing happens.",
-  "at": "neural-networks#n-train"
+  "says": "The factor before the gradient in each step. Close to a minimum it must stay below 2 divided by the largest curvature.",
+  "at": "gradient-descent#n-rate"
  },
  {
   "term": "Training loop",
   "also": [
-   "epoch",
-   "epochs",
-   "mini-batch",
-   "minibatch",
-   "batch size",
-   "adam",
-   "optimizer",
-   "early stopping",
    "dropout",
-   "weight decay"
+   "weight decay",
+   "training routine"
   ],
   "says": "How networks are trained in practice: mini-batches, Adam, tuning data and early stopping.",
   "at": "neural-networks#n-routine"
@@ -759,5 +751,100 @@
   ],
   "says": "A stable linear system whose disturbances first grow, because its eigenvectors are far from perpendicular.",
   "at": "eigenvalues-and-eigenvectors#n-transient"
+ },
+ {
+  "term": "Gradient descent",
+  "also": [
+   "steepest descent",
+   "downhill",
+   "optimization"
+  ],
+  "says": "Go against the gradient in small steps until the error no longer falls. It finds a low place, not always the lowest.",
+  "at": "gradient-descent#n-step"
+ },
+ {
+  "term": "Momentum",
+  "also": [
+   "heavy ball",
+   "polyak"
+  ],
+  "says": "A memory of the last steps. In a narrow valley the zigzag cancels and the parts along the valley add up.",
+  "at": "gradient-descent#n-narrow"
+ },
+ {
+  "term": "Mini-batch",
+  "also": [
+   "minibatch",
+   "mini batch",
+   "batch size",
+   "sgd",
+   "stochastic gradient descent",
+   "epoch",
+   "epochs"
+  ],
+  "says": "A few random rows of the data that give one step. An epoch is one pass through all rows.",
+  "at": "gradient-descent#n-batch"
+ },
+ {
+  "term": "Noise floor of the training",
+  "also": [
+   "learning rate schedule",
+   "learning rate decay",
+   "robbins monro"
+  ],
+  "says": "The level at which training with mini-batches jitters. It falls with a smaller rate or a larger batch.",
+  "at": "gradient-descent#n-floor"
+ },
+ {
+  "term": "Adam",
+  "also": [
+   "optimizer",
+   "adaptive learning rate"
+  ],
+  "says": "Momentum with a rate of its own for every unknown, from the usual size of its gradient.",
+  "at": "gradient-descent#n-adam"
+ },
+ {
+  "term": "BFGS",
+  "also": [
+   "l-bfgs",
+   "newton method",
+   "newtons method",
+   "quasi-newton",
+   "levenberg-marquardt",
+   "which optimizer"
+  ],
+  "says": "Descent that estimates the second derivatives from the last gradients. The standard for smooth problems without noise.",
+  "at": "gradient-descent#n-adam"
+ },
+ {
+  "term": "Convex",
+  "also": [
+   "saddle",
+   "saddle point",
+   "local minimum",
+   "global minimum",
+   "rosenbrock"
+  ],
+  "says": "A surface that never lies above the line between two of its points. Each of its minima is a global one.",
+  "at": "gradient-descent#n-surface"
+ },
+ {
+  "term": "Early stopping",
+  "also": [
+   "stop training",
+   "implicit regularization"
+  ],
+  "says": "End the training before it has converged. It acts like ridge regression.",
+  "at": "gradient-descent#n-stop"
+ },
+ {
+  "term": "Line search",
+  "also": [
+   "exact line search",
+   "best step"
+  ],
+  "says": "Look for the lowest place along the direction of a step before the next step.",
+  "at": "gradient-descent#n-step"
  }
 ]

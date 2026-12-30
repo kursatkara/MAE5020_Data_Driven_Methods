@@ -1,0 +1,234 @@
+[
+ {
+  "title": "One step",
+  "level": "warm-up",
+  "text": "<p>\\(J=2x^2+y^2\\). Take one step from \\((1,\\,4)\\) with \\(\\eta=0.2\\). Give the new point and the new error.</p>",
+  "parts": [
+   {
+    "label": "\\(x\\)",
+    "unit": "",
+    "ans": 0.2,
+    "tol": 0.005,
+    "slips": [
+     [
+      1.8,
+      "You went uphill. The step goes against the gradient."
+     ]
+    ]
+   },
+   {
+    "label": "\\(y\\)",
+    "unit": "",
+    "ans": 2.4,
+    "tol": 0.005,
+    "slips": [
+     [
+      5.6,
+      "You went uphill. The step goes against the gradient."
+     ],
+     [
+      3.2,
+      "Is the derivative of y² equal to y, or 2y?"
+     ]
+    ]
+   },
+   {
+    "label": "\\(J\\)",
+    "unit": "",
+    "ans": 5.84,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "The gradient is \\((4x,\\,2y)\\)."
+  ],
+  "solution": "<p>\\(\\boldsymbol g=(4,\\,8)\\), so the new point is \\((1-0.8,\\;4-1.6)=\\mathbf{(0.2,\\,2.4)}\\). The error falls from 18 to \\(2\\cdot0.04+5.76=\\mathbf{5.84}\\).</p>"
+ },
+ {
+  "title": "The largest rate",
+  "level": "standard",
+  "text": "<p>An error with the second derivatives \\(\\mathbf H=\\begin{pmatrix}5&amp;3\\\\3&amp;5\\end{pmatrix}\\) is minimized. Which rate is the limit of stability, which one is best, and by which factor does the distance then shrink per step, in the long run?</p>",
+  "parts": [
+   {
+    "label": "Limit",
+    "unit": "",
+    "ans": 0.25,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.4,
+      "You used the diagonal entry 5. The eigenvalues of H decide."
+     ],
+     [
+      0.125,
+      "This is 1/λ, where the steepest direction is finished in one step. The limit is twice as large."
+     ]
+    ]
+   },
+   {
+    "label": "\\(\\eta_\\text{best}\\)",
+    "unit": "",
+    "ans": 0.2,
+    "tol": 0.005
+   },
+   {
+    "label": "Factor",
+    "unit": "",
+    "ans": 0.6,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "The eigenvalues are \\(5\\pm3\\)."
+  ],
+  "solution": "<p>\\(\\lambda=8\\) and 2. The limit is \\(2/8=\\mathbf{0.25}\\), the best rate \\(2/(8+2)=\\mathbf{0.2}\\). The factors are \\(1-0.2\\cdot8=-0.6\\) and \\(1-0.2\\cdot2=0.6\\), so the distance shrinks by \\(\\mathbf{0.6}\\), which is also \\((\\kappa-1)/(\\kappa+1)\\) with \\(\\kappa=4\\).</p>"
+ },
+ {
+  "title": "Units that hurt",
+  "level": "standard",
+  "text": "<p>A model is linear in two inputs. After subtracting the means they do not correlate. The first is a chord in m, with the standard deviation 0.1 m. The second is a speed in m/s, with the standard deviation 20 m/s. The error is the mean of the squares, so \\(\\lambda_j=2s_j^2\\). Find \\(\\kappa\\), and the number of plain steps with the best rate that reduce the distance to 1%. How many are needed if both inputs are scaled to the standard deviation 1?</p>",
+  "parts": [
+   {
+    "label": "\\(\\kappa\\)",
+    "unit": "",
+    "ans": 40000,
+    "tol": 0.005,
+    "slips": [
+     [
+      200,
+      "The second derivatives go with the squares of the standard deviations."
+     ]
+    ]
+   },
+   {
+    "label": "Steps",
+    "unit": "",
+    "ans": 92103,
+    "tol": 0.01,
+    "slips": [
+     [
+      184207,
+      "This is for η = 1/λmax. The best rate is nearly twice as large."
+     ]
+    ]
+   },
+   {
+    "label": "Steps, scaled",
+    "unit": "",
+    "ans": 1,
+    "tol": 0.001
+   }
+  ],
+  "hints": [
+   "For large \\(\\kappa\\): \\(\\ln\\dfrac{\\kappa+1}{\\kappa-1}\\approx\\dfrac2\\kappa\\)."
+  ],
+  "solution": "<p>\\(\\kappa=(20/0.1)^2=\\mathbf{40\\,000}\\). The number of steps is \\(\\ln100\\cdot\\kappa/2=4.605\\cdot20\\,000=\\mathbf{ {{v:p3.k}} }\\). With scaled inputs \\(\\kappa=1\\), and \\(\\eta=1/\\lambda\\) reaches the minimum in \\(\\mathbf1\\) step. The physics is the same. Only the units have changed.</p>"
+ },
+ {
+  "title": "A flywheel",
+  "level": "standard",
+  "text": "<p>A walk with momentum, \\(\\beta=0.9\\) and \\(\\eta=0.01\\), runs along a long slope with the constant gradient \\(g=2\\). It starts at rest. How long is the first step, how long is a step after a long time, and after how many steps has the step reached half of this final length? Give the first whole number.</p>",
+  "parts": [
+   {
+    "label": "First step",
+    "unit": "",
+    "ans": 0.02,
+    "tol": 0.005
+   },
+   {
+    "label": "Final step",
+    "unit": "",
+    "ans": 0.2,
+    "tol": 0.005,
+    "slips": [
+     [
+      0.022222,
+      "Divide by 1 − β, not by β."
+     ]
+    ]
+   },
+   {
+    "label": "Steps",
+    "unit": "",
+    "ans": 7,
+    "tol": 0.001,
+    "slips": [
+     [
+      6,
+      "After 6 steps it is 0.469 of the final length."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(v_{k+1}=\\beta v_k-\\eta g\\). At the end \\(v\\) no longer changes.",
+   "\\(v_k=v_\\infty(1-\\beta^k)\\)"
+  ],
+  "solution": "<p>The first step has the length \\(\\eta g=\\mathbf{0.02}\\). At the end \\(v=\\beta v-\\eta g\\), so \\(\\lvert v\\rvert=\\eta g/(1-\\beta)=\\mathbf{0.2}\\). Half of it is reached when \\(0.9^k\\le0.5\\), \\(k\\ge\\ln0.5/\\ln0.9={{v:p4.k}}\\), so after \\(\\mathbf7\\) steps. Momentum forgets over about \\(1/(1-\\beta)=10\\) steps.</p>"
+ },
+ {
+  "title": "Plan a training",
+  "level": "challenge",
+  "text": "<p>A network is trained on 48,000 rows with batches of 128 and \\(\\eta=0.01\\). One step takes 4 ms. How long do 40 epochs take? At the end the training error jitters \\(8\\cdot10^{-4}\\) above its minimum, and you want \\(10^{-4}\\). By which factor must the rate fall? If you change the batch and not the rate, how many rows must it have?</p>",
+  "parts": [
+   {
+    "label": "Time",
+    "unit": "s",
+    "ans": 60,
+    "tol": 0.005,
+    "slips": [
+     [
+      7680,
+      "An epoch has 375 steps, not 48,000."
+     ]
+    ]
+   },
+   {
+    "label": "Factor",
+    "unit": "",
+    "ans": 8,
+    "tol": 0.005
+   },
+   {
+    "label": "Rows",
+    "unit": "",
+    "ans": 1024,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "Steps per epoch: 48,000/128.",
+   "The floor is proportional to \\(\\eta/B\\)."
+  ],
+  "solution": "<p>An epoch has 375 steps, so 40 epochs are 15,000 steps and \\(\\mathbf{60}\\) s. The floor must fall by the factor 8, so the rate becomes \\(\\mathbf8\\) times smaller, or the batch grows to \\(8\\cdot128=\\mathbf{1024}\\) rows. The small rate only at the end is cheaper: long steps first, short ones last.</p>"
+ },
+ {
+  "title": "When to stop",
+  "level": "challenge",
+  "text": "<p><b>Extension.</b> Least squares by gradient descent from zero with \\(\\eta=0.5\\). One direction has \\(\\lambda=0.2\\) and holds a signal, another has \\(\\lambda=0.002\\) and holds mostly noise. Stop after 40 steps. Which shares of the least-squares solution are found in the two directions? Which ridge price \\(\\alpha\\) belongs to it by the simple rule?</p>",
+  "parts": [
+   {
+    "label": "Strong direction",
+    "unit": "%",
+    "ans": 98.52191,
+    "tol": 0.003
+   },
+   {
+    "label": "Weak direction",
+    "unit": "%",
+    "ans": 3.922656,
+    "tol": 0.01
+   },
+   {
+    "label": "\\(\\alpha\\)",
+    "unit": "",
+    "ans": 0.05,
+    "tol": 0.005
+   }
+  ],
+  "hints": [
+   "The share is \\(1-(1-\\eta\\lambda)^k\\)."
+  ],
+  "solution": "<p>\\(1-0.9^{40}=\\mathbf{ {{v:p6.a}}\\,\\% }\\) and \\(1-0.999^{40}=\\mathbf{ {{v:p6.b}}\\,\\% }\\). The signal is there, and the noise is still outside. \\(\\alpha=1/(0.5\\cdot40)=\\mathbf{0.05}\\) gives the shares \\(0.2/0.25=80\\,\\%\\) and \\(0.002/0.052=3.8\\,\\%\\).</p>"
+ }
+]

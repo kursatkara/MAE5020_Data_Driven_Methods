@@ -194,13 +194,20 @@
     ]
    ],
    "sections": [
+    "gradient-descent",
     "neural-networks"
    ],
-   "soon": "gradient descent and stochastic optimization",
-   "homework": "Short: gradient descent with three learning rates",
+   "homework": "Short: a step by hand, three learning rates, and mini-batches",
    "due": "Proposal, revision 1, Feb 17",
    "book": "4.2 and 6.1 to 6.4",
-   "project": "Score one simple baseline"
+   "project": "Score one simple baseline",
+   "tasks": [
+    [
+     "tasks",
+     "gradient-descent"
+    ]
+   ],
+   "order": "Gradient Descent and Stochastic Optimization, up to the noise floor, before Monday. Neural Networks up to the example by hand, before Wednesday. The core tasks of homework 6, which is short because revision 1 of the proposal is due."
   },
   {
    "week": 7,
@@ -477,11 +484,13 @@
    "day": "2027-03-10",
    "on": {
     "proper-orthogonal-decomposition": "the energy of modes, why modes come in pairs",
-    "neural-networks": "one step of gradient descent, one derivative by the chain rule, training and test",
+    "gradient-descent": "one step of gradient descent, the limit of the learning rate, batches and epochs",
+    "neural-networks": "one derivative by the chain rule, training and test",
     "bayesian-estimation": "Bayes’ rule, two normal distributions"
    },
    "sections": [
     "proper-orthogonal-decomposition",
+    "gradient-descent",
     "neural-networks",
     "bayesian-estimation"
    ]
