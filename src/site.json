@@ -471,6 +471,19 @@
       "code.js",
       "ladson.js"
      ]
+    },
+    {
+     "slug": "sequences-and-attention",
+     "title": "Sequences, Attention and Transformers",
+     "summary": "How many flights has an engine left? Memory, attention as a weighted look back, a small transformer, and a simple model that is hard to beat.",
+     "description": "Sequence models for sensor records: windows without a leak, mean and slope as a baseline, recurrent and gated networks, attention by hand, attention over a fleet of turbofan engines, self-attention, positions and masks, a transformer block with its weights counted, results on NASA C-MAPSS data, the cost of late forecasts, and pretrained models. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "how-many-flights-left",
+     "notebook": "notebooks/sequences-and-attention.ipynb",
+     "scripts": [
+      "numerics.js",
+      "fleet.js",
+      "attend.js"
+     ]
     }
    ]
   },
@@ -941,6 +954,18 @@
     "numerics.js",
     "pictures.js",
     "conv.js"
+   ]
+  },
+  {
+   "slug": "how-many-flights-left",
+   "title": "How Many Flights Are Left?",
+   "summary": "Compare an engine with 100 old ones that flew until they failed, and see how sure the answer is.",
+   "description": "Interactive attention over a fleet: choose a turbofan engine from the NASA C-MAPSS data, compare its last flights with the records of engines that failed, change the sharpness, the window and the size of the fleet, and see the estimate, its range and the error on 100 engines.",
+   "image_alt": "The wear of a turbofan engine with its best matches among old engines, the estimated flights left with a range, and the weights of the old records",
+   "section": "sequences-and-attention",
+   "scripts": [
+    "fleet.js",
+    "attend.js"
    ]
   }
  ],

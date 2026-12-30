@@ -278,5 +278,25 @@
    "to": "read-my-handwriting#challenge",
    "say": "Lead two networks astray"
   }
+ ],
+ "sequences-and-attention": [
+  {
+   "page": "n-fleet",
+   "after": "No weight was trained.",
+   "to": "how-many-flights-left#e=49&t=200",
+   "say": "Another engine, early in its wear"
+  },
+  {
+   "page": "n-windows",
+   "after": "The first row is a memory test.",
+   "to": "how-many-flights-left#who=fleet&own=1&e=1&t=140",
+   "say": "An engine finds itself"
+  },
+  {
+   "page": "n-trust",
+   "after": "Hold out whole engines",
+   "to": "how-many-flights-left#challenge",
+   "say": "Tune a small fleet"
+  }
  ]
 }

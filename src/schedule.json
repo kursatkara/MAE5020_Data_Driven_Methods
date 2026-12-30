@@ -438,18 +438,25 @@
     ]
    ],
    "sections": [
+    "sequences-and-attention",
     "physics-informed-networks",
     "neural-operators"
    ],
-   "soon": "sequences, attention and transformers",
-   "homework": "Remaining life of a turbofan with whole engines held out",
+   "homework": "Remaining life of a turbofan with whole engines held out: a simple model against a small sequence model from a starter notebook",
    "project": "Write the report",
    "note": "Neural operators are an extension, for reading and for a depth task.",
    "paper": "Raissi et al. 2019, Physics-informed neural networks",
    "paper_url": "https://doi.org/10.1016/j.jcp.2018.10.045",
    "read": "In the free preprint, part I: Sections 1 and 2.",
    "paper_free": "https://arxiv.org/abs/1711.10561",
-   "book": "6.7 and 14.5"
+   "book": "6.7 and 14.5",
+   "tasks": [
+    [
+     "tasks",
+     "sequences-and-attention"
+    ]
+   ],
+   "order": "Sequences, Attention and Transformers, up to the transformer block, before Monday, and the pages on results and trust after class. Physics-Informed Networks before Wednesday. Homework 14 has an extension that needs Wednesday’s notebook."
   },
   {
    "week": 15,

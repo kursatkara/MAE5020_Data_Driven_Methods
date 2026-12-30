@@ -1,0 +1,15 @@
+{
+ "window": "\\mathbf X_t=\\begin{bmatrix}\\mathbf x_{t-L+1}&\\cdots&\\mathbf x_{t-1}&\\mathbf x_t\\end{bmatrix}\\quad\\longrightarrow\\quad y_t=\\min(T-t,\\ 125)",
+ "slope": "\\bar x=\\frac1L\\sum_\\tau x_\\tau,\\qquad s=\\frac{\\sum_\\tau\\tau\\,x_\\tau}{\\sum_\\tau\\tau^2}",
+ "rnn": "\\boldsymbol h_t=\\tanh\\big(\\mathbf W\\boldsymbol h_{t-1}+\\mathbf U\\mathbf x_t+\\boldsymbol b\\big)",
+ "ask": "\\text{score}_j=\\frac{\\boldsymbol q\\cdot\\boldsymbol k_j}{\\sqrt d},\\qquad a_j=\\frac{e^{\\text{score}_j}}{\\sum_m e^{\\text{score}_m}},\\qquad \\boldsymbol y=\\sum_{j=1}^{n}a_j\\,\\boldsymbol v_j",
+ "fleet": "D_j=\\frac1L\\sum_{i=1}^{L}(q_i-k_{ji})^2,\\qquad a_j=\\frac{e^{-\\beta D_j}}{\\sum_me^{-\\beta D_m}},\\qquad\\hat y=\\sum_ja_j\\,y_j",
+ "self": "\\begin{gathered}\\mathbf Q=\\mathbf X\\mathbf W_Q,\\quad\\mathbf K=\\mathbf X\\mathbf W_K,\\quad\\mathbf V=\\mathbf X\\mathbf W_V\\\\\\mathbf Y=\\operatorname{softmax}\\!\\Big(\\frac{\\mathbf Q\\mathbf K^{\\mathsf T}}{\\sqrt d}\\Big)\\mathbf V\\end{gathered}",
+ "place": "p_{t,2i}=\\sin\\frac{t}{10\\,000^{2i/d}},\\qquad p_{t,2i+1}=\\cos\\frac{t}{10\\,000^{2i/d}}",
+ "score": "c(e)=\\begin{cases}e^{-e/13}-1,&e<0\\quad\\text{(too early)}\\\\ e^{\\,e/10}-1,&e\\ge0\\quad\\text{(too late)}\\end{cases}",
+ "gru": "\\begin{aligned}\\boldsymbol z&=\\sigma(\\mathbf W_z[\\boldsymbol h_{t-1},\\mathbf x_t]+\\boldsymbol b_z)\\\\\\boldsymbol r&=\\sigma(\\mathbf W_r[\\boldsymbol h_{t-1},\\mathbf x_t]+\\boldsymbol b_r)\\\\\\tilde{\\boldsymbol h}&=\\tanh(\\mathbf W[\\boldsymbol r\\odot\\boldsymbol h_{t-1},\\mathbf x_t]+\\boldsymbol b)\\\\\\boldsymbol h_t&=(1-\\boldsymbol z)\\odot\\boldsymbol h_{t-1}+\\boldsymbol z\\odot\\tilde{\\boldsymbol h}\\end{aligned}",
+ "rnnshort": "\\boldsymbol h_t=\\tanh(\\mathbf W\\boldsymbol h_{t-1}+\\mathbf U\\mathbf x_t+\\boldsymbol b)",
+ "askshort": "\\boldsymbol a=\\operatorname{softmax}\\big(\\boldsymbol q\\cdot\\boldsymbol k_j/\\sqrt d\\,\\big),\\quad\\boldsymbol y=\\sum_ja_j\\boldsymbol v_j",
+ "selfshort": "\\mathbf Y=\\operatorname{softmax}\\big(\\mathbf Q\\mathbf K^{\\mathsf T}/\\sqrt d\\,\\big)\\mathbf V",
+ "fleetshort": "a_j\\propto e^{-\\beta D_j},\\quad\\hat y=\\sum_ja_j\\,y_j"
+}

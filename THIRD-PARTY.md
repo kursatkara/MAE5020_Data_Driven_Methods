@@ -59,6 +59,13 @@ N. Smith. Works of NASA are generally not protected by copyright in the United S
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) as stated by [Keras](https://keras.io/api/datasets/mnist/). **The images keep this license.** The notebook `convolutional-networks` downloads the data and does not contain them,
 except for the few images in its figures.
 
+## Turbofan engines (C-MAPSS)
+
+`src/shared/fleet.js` and `notebooks/data/turbofan-fd001.npz`: made from the set FD001 of the [C-MAPSS jet engine simulated data](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data) of NASA, by A. Saxena and K. Goebel.
+The page of the data names no license. Works of NASA are generally not protected by copyright in the United States. Cite: A. Saxena, K. Goebel, D. Simon and N. Eklund, "Damage propagation modeling for aircraft engine
+run-to-failure simulation", PHM 2008, [doi:10.1109/PHM.2008.4711414](https://doi.org/10.1109/PHM.2008.4711414). Changed: only the 14 sensors that vary, as numbers of 32 bits; `fleet.js` has only one wear value for each flight and the errors
+of our own models (`tools/make-fleet.py`). The source files had the sha256 sums given in that program.
+
 ## Classic data in the sections on the SVD and on least squares
 
 - `notebooks/data/bearings.csv`, and the bearing values in `src/shared/classics.js`: made from "IMS Bearings", Center for Intelligent Maintenance Systems, University of Cincinnati,

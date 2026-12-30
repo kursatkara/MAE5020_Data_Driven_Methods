@@ -1,0 +1,467 @@
+<!-- One source for the notes and the slides. Class 26 of the course (Monday, April 19, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Neural networks</p>
+    <h1>Sequences, Attention and Transformers</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>A trained network, softmax, principal components, and groups that must stay together.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>cut records into examples without a leak, calculate attention by hand, read a transformer block and count its weights, and judge if a sequence model beats a simple one.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>How many flights has this engine left? Gray: the wear of 100 turbofan engines, each until it failed. Orange: an engine that still flies.</p>
+  </div><aside>Simulated by NASA with C-MAPSS, set FD001. Wear: the first principal component of 14 sensors, as in week 5.</aside></div>
+  {{fig:fleet}}
+  <div class="r"><div>
+    <p>The last reading alone says little. Readings scatter, and engines lived between {{v:life.lo}} and {{v:life.hi}} flights. The <b>record</b> says more: since when does the wear grow, and how fast? A person would look for old engines whose records ended in the same way. This look back, with weights, is <b>attention</b>. A <b>transformer</b> is a network that learns where to look.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="Sequences, attention and transformers">
+  <p class="eyebrow">MAE 5020, class 26</p>
+  <h2>Sequences, Attention and Transformers</h2>
+  <p class="big">How many flights are left?</p>
+  {{fig:fleet}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== windows ===================================================== -->
+<section class="page" id="n-windows" data-title="From records to examples">
+  <h2>From records to examples</h2>
+  <div class="r"><div>
+    <p>The records have different lengths. Most models want examples of one size. So cut each record into <b>windows</b> of the last \(L\) flights. The answer \(y\) to each window is the number of flights left after it:</p>
+    {{eq:window}}
+  </div><aside>\(\mathbf x_t\): the 14 sensors after flight \(t\). \(T\): the last flight. Here \(L=30\).</aside></div>
+  {{fig:window}}
+  <div class="r"><div>
+    <p>A new engine shows no wear, so nobody can say if it has 180 or 250 flights left. We count the life <b>only up to 125 flights</b>, as most studies of these data do. An engine with 192 flights gives 163 windows, and all 100 engines give {{v:win.n}}.</p>
+    <h3>The leak</h3>
+    <p>Two neighboring windows share 29 of their 30 flights. If one is in training and the other in the test, a forest only has to recognize the engine. Its error, in flights:</p>
+  </div><aside>RMS errors of a random forest on the mean of the 14 sensors over each window, with five-fold cross-validation.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Held out</th><th scope="col">Life up to 125</th><th scope="col">Life up to the end</th></tr></thead><tbody>
+    <tr><th scope="row">windows at random</th><td>{{v:lk.r1}}</td><td>{{v:lk.r2}}</td></tr>
+    <tr><th scope="row">whole engines</th><td>{{v:lk.e1}}</td><td>{{v:lk.e2}}</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The first row is a memory test. The next engine was never seen before, so <b>hold out whole engines</b>, always.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-windows" data-title="From records to examples">
+  <h2>From records to examples</h2>
+  {{fig:window}}
+  <p class="ask">Two neighboring windows share 29 of 30 flights. How do you divide the data?</p>
+</section>
+
+<!-- ===================================================== baseline ===================================================== -->
+<section class="page" id="n-baseline" data-title="What a sequence model must beat">
+  <h2>What a sequence model must beat</h2>
+  <div class="r"><div>
+    <p>Before any network, ask what you would look at yourself: <b>how worn</b> is the engine, and <b>how fast</b> does it get worse? For each sensor these are the mean over the window and the slope of a straight line through it:</p>
+    {{eq:slope}}
+  </div><aside>\(\tau\): place in the window, counted from its middle. So the sum of all \(\tau\) is zero.</aside></div>
+  <h3>Example 1: two features by hand</h3>
+  <div class="r"><div>
+    <p class="problem">The wear after five flights is 2.0, 2.2, 2.1, 2.5, 2.7. Find the mean and the slope. If engines fail at about 8 and the line goes on, how many flights are left?</p>
+    <p>Mean: \(11.5/5=\mathbf{2.3}\). Slope: \(\tau=-2,\dots,2\), so \((-4-2.2+0+2.5+5.4)/10=\mathbf{0.17}\) per flight. From the last reading: \((8-2.7)/0.17=\mathbf{31}\) flights.</p>
+    <p>Do not trust the 31. Wear speeds up, so the line is too optimistic. And with a slope of 0.10, well within the scatter, it says 53. The two features are good. <b>What to do with them is a question for the data</b>, that is, for a regression or a forest.</p>
+  </div></div>
+  <h3>The numbers to beat</h3>
+  <table class="words"><thead><tr><th scope="col">Input</th><th scope="col">Model</th><th scope="col">Error, flights</th></tr></thead><tbody>
+    <tr><th scope="row">14 sensors, last flight</th><td>linear regression</td><td>{{v:r.last}}</td></tr>
+    <tr><th scope="row">mean and slope of 30 flights</th><td>linear regression</td><td>{{v:r.linear}}</td></tr>
+    <tr><th scope="row">mean and slope of 30 flights</th><td>random forest</td><td>{{v:r.forest}}</td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The history is worth a lot: the slope alone takes the linear model from {{v:r.last}} to {{v:r.linear}}. Keep the last row in mind.</p>
+  </div><aside>RMS errors on the 100 test engines, each at its last known flight. Means of five fits.</aside></div>
+</section>
+
+<section class="slide" id="s-baseline" data-title="What a sequence model must beat">
+  <h2>What a sequence model must beat</h2>
+  {{eq:slope}}
+  <p class="problem">Example 1. Wear after five flights: 2.0, 2.2, 2.1, 2.5, 2.7. Mean? Slope? Flights left, if engines fail at 8?</p>
+  <div class="space"><span>Would you trust the last number?</span></div>
+</section>
+
+<!-- ===================================================== memory ===================================================== -->
+<section class="page" id="n-memory" data-title="A memory, step by step">
+  <h2>A memory, step by step</h2>
+  <div class="r"><div>
+    <p>A <b>recurrent network</b> reads the record one flight after the other. It keeps a state \(\boldsymbol h\), its memory, and mixes each new reading into it:</p>
+    {{eq:rnn}}
+    <p>The same weights act at each step, so records may have any length. You know this shape: a state, a step, and a correction by the reading, as in the <b>Kalman filter</b>. There a model gives the matrices. Here training finds them.</p>
+  </div><aside>\(\boldsymbol h_t\): state with \(m\) numbers, \(\boldsymbol h_0=\mathbf0\). \(\mathbf W\), \(\mathbf U\), \(\boldsymbol b\): weights. The last state goes into a linear layer that gives \(\hat y\).</aside></div>
+  <h3>Example 2: how long does it remember?</h3>
+  <div class="r"><div>
+    <p class="problem">The simplest memory is one number, \(h_t=0.8\,h_{t-1}+0.2\,x_t\). The readings are 1, 1, 0, 0, 0. What is \(h_5\)? How much weight has a reading that is 20 steps old?</p>
+    <p>\(0.2,\ 0.36,\ 0.288,\ 0.230,\ \mathbf{0.184}\). A reading that is \(n\) steps old has the weight \(0.2\cdot0.8^n\). For 20 steps this is <b>0.0023</b>, about 1% of the newest.</p>
+    <p>Training meets the same power. The gradient of the answer with respect to an old reading is a product of one factor per step. Below 1 it <b>vanishes</b>, above 1 it <b>explodes</b>, as in a deep network.</p>
+  </div></div>
+  {{fig:fade}}
+  <div class="r"><div>
+    <p>Right: a test. A record holds random readings, and one flag marks the moment of an event. What was the reading then? For 100 steps the simple recurrent network does no better than the answer 0. A <b>gated</b> one (GRU) learned to hold a number until it is needed. And attention, our next step, looks it up with {{v:ev.wa}} weights in place of {{v:ev.wg}}.</p>
+  </div><aside>Error in standard deviations of the readings, means of three trainings with 3000 steps.</aside></div>
+</section>
+
+<section class="slide" id="s-memory" data-title="A memory, step by step">
+  <h2>A memory, step by step</h2>
+  {{eq:rnn}}
+  {{fig:fade}}
+  <p class="ask">Where have you seen a state, a step and a correction before?</p>
+</section>
+<section class="slide" id="s-example2" data-title="Example 2">
+  <h2>Example 2: how long does it remember?</h2>
+  <p class="problem">\(h_t=0.8\,h_{t-1}+0.2\,x_t\), \(h_0=0\), readings 1, 1, 0, 0, 0. What is \(h_5\)? Which weight has a reading that is 20 steps old?</p>
+  <div class="space"><span>And its gradient?</span></div>
+</section>
+
+<!-- ===================================================== attention ===================================================== -->
+<section class="page" id="n-attention" data-title="Attention by hand">
+  <h2>Attention by hand</h2>
+  <div class="r"><div>
+    <p>A memory must decide <b>now</b> what will matter later. Attention keeps all \(n\) past steps and decides when the question comes. The question is a vector, the <b>query</b> \(\boldsymbol q\). Each step offers a <b>key</b> \(\boldsymbol k_j\), its label, and a <b>value</b> \(\boldsymbol v_j\), its content:</p>
+    {{eq:ask}}
+    <p>Compare the query with all keys. Turn the scores into weights with softmax. Take the weighted mean of the values.</p>
+  </div><aside>\(d\): number of components of \(\boldsymbol q\) and \(\boldsymbol k_j\). The weights \(a_j\) are positive and add up to 1, so the result lies between the values.</aside></div>
+  <h3>Example 3: three old engines</h3>
+  <div class="r"><div>
+    <p class="problem">Our engine has the query \((1,2)\): a little worn, but getting worse fast. Three old engines had the keys \((1,2)\), \((2,1)\) and \((0,1)\), and at that moment 40, 20 and 100 flights left. What does attention say?</p>
+  </div></div>
+  {{fig:tiny}}
+  <div class="r"><div>
+    <p>Scores: \(5/\sqrt2=3.54\), \(4/\sqrt2=2.83\), \(2/\sqrt2=1.41\). Their exponentials are 34.3, 16.9 and 4.1, with the sum 55.3. The weights are <b>0.62</b>, <b>0.31</b> and <b>0.07</b>, and the answer is \(0.62\cdot40+0.31\cdot20+0.07\cdot100=\mathbf{38.3}\) flights.</p>
+    <h3>Why the root of d?</h3>
+    <p>If the components of \(\boldsymbol q\) and \(\boldsymbol k\) are independent with variance 1, then \(\boldsymbol q\cdot\boldsymbol k\) has the variance \(d\). For \(d=64\) scores would scatter by 8, softmax would give all weight to one step, and its gradient would vanish. The division keeps the scatter at 1.</p>
+  </div><aside>With a sharper softmax attention becomes a search for the one best match. With a flat one it becomes a plain mean.</aside></div>
+</section>
+
+<section class="slide" id="s-attention" data-title="Attention by hand">
+  <h2>Attention by hand</h2>
+  {{eq:ask}}
+  <p class="ask">What happens to the weights if you multiply all scores by 100? By 0?</p>
+  <div class="space"><span>Notes</span></div>
+</section>
+<section class="slide" id="s-example3" data-title="Example 3">
+  <h2>Example 3: three old engines</h2>
+  <p class="problem">Query \((1,2)\). Keys \((1,2)\), \((2,1)\), \((0,1)\). Values 40, 20, 100 flights. Scores, weights, answer?</p>
+  <div class="space"><span>\(d=2\)</span></div>
+</section>
+
+<!-- ===================================================== the fleet ===================================================== -->
+<section class="page" id="n-fleet" data-title="Attention without training">
+  <h2>Attention without training</h2>
+  <div class="r"><div>
+    <p>Now with the real records. Query: the wear of our engine over its last 30 flights. Keys: all {{v:win.n}} windows of the fleet. Values: how many flights were left after each. As the score we take the mean square distance \(D_j\) between the two pieces of record:</p>
+    {{eq:fleet}}
+  </div><aside>\(\beta\) sets how sharp the choice is. Written out, \(-\lVert\boldsymbol q-\boldsymbol k\rVert^2\) is \(2\,\boldsymbol q\cdot\boldsymbol k\) minus the squares of the lengths: a dot product again.</aside></div>
+  {{fig:match}}
+  <div class="r"><div>
+    <p>No weight was trained. Only \(\beta\) was chosen, on 20 engines that were kept aside. On the 100 test engines this has an error of {{v:r.fleet}} flights, close to all networks of this section. Wang and others proposed the comparison with a library of old records in 2008, for the prediction challenge that used data of this kind.</p>
+    <p>It also gives something that most networks do not: <b>a spread</b>. The matches do not agree, and 80% of their weight lies between {{v:mt.lo}} and {{v:mt.hi}} flights. Over the test engines, the truth lies within this range in {{v:fl.in}}% of the cases.</p>
+  </div><aside>This engine had {{v:mt.y}} flights left. The estimate is {{v:mt.p}}.<br><br>Kernel regression is another name for the same formula. A Gaussian process also compares new points with old ones, but subtracts what the old ones have in common.</aside></div>
+</section>
+
+<section class="slide" id="s-fleet" data-title="Attention without training">
+  <h2>Attention without training</h2>
+  {{fig:match}}
+  <p class="ask">What are query, keys and values here?</p>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Set the sharpness to its smallest value. What does attention say now, for any engine?</li>
+      <li>Set it to its largest value. How many old windows still count? What happens to the error on all test engines?</li>
+      <li>Shorten the window to 5 flights at a sharpness of 20. Why does the error grow?</li>
+      <li>Go through some engines. When is the range wide, and when is it narrow?</li>
+    </ol>
+  </div><aside>Attention over the 100 engines that ran until failure. Bars: the weight of all windows after which so many flights were left.<br><br>The error is that of all 100 test engines with these settings.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+<section class="slide" id="s-live" data-title="Live: attention over a fleet">
+  <h2>Live: attention over a fleet</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== learned ===================================================== -->
+<section class="page" id="n-learned" data-title="Learn where to look">
+  <h2>Learn where to look</h2>
+  <div class="r"><div>
+    <p>We chose what to compare: the wear, over 30 flights. A network can learn this choice. In <b>self-attention</b> the steps of one record look at each other. Three matrices make a query, a key and a value from each step:</p>
+    {{eq:self}}
+    <p>All \(n\) questions are asked at once. The \(n\times n\) weights say how much step \(i\) takes from step \(j\). Several smaller attentions side by side, the <b>heads</b>, can look for several things: one for the slope, another for a jump.</p>
+  </div><aside>\(\mathbf X\): one row of \(d\) numbers for each of \(n\) steps. \(\mathbf W_Q\), \(\mathbf W_K\), \(\mathbf W_V\): weights of size \(d\times d\). Softmax acts on each row.<br><br>\(n^2\) scores: 900 for 30 flights, but \(10^8\) for a vibration record with \(10^4\) readings.</aside></div>
+  <h3>Attention does not know the order</h3>
+  <div class="r"><div>
+    <p>Shuffle the steps, and the outputs are shuffled in the same way. Their mean does not change at all. So an engine that gets better and one that gets worse look alike. Two additions repair this:</p>
+    <ul>
+      <li><b>Positions.</b> Add to each step a vector that belongs to its place, learned or made of waves:</li>
+    </ul>
+    {{eq:place}}
+    <ul>
+      <li><b>A mask.</b> For a forecast at each step, the scores of later steps are set to \(-\infty\). Then nobody looks into the future.</li>
+    </ul>
+    <p>On the engines the positions matter. Without them the error of the transformer rises from {{v:r.transformer}} to {{v:r.shuffled}} flights.</p>
+  </div><aside>\(t\): place of the step, \(i=0,1,\dots,d/2-1\). Slow waves tell far places apart, fast waves near ones.</aside></div>
+  {{fig:order}}
+</section>
+
+<section class="slide" id="s-learned" data-title="Learn where to look">
+  <h2>Learn where to look</h2>
+  {{eq:self}}
+  {{fig:order}}
+  <p class="ask">Shuffle the flights of the record. What changes in the mean of the outputs?</p>
+</section>
+
+<!-- ===================================================== transformer ===================================================== -->
+<section class="page" id="n-block" data-title="A transformer">
+  <h2>A transformer</h2>
+  <div class="r"><div>
+    <p>A transformer block has two parts. <b>Attention</b> moves information between the steps. A small <b>dense network</b>, the same for each step, then works on what arrived. Around each part leads a way that adds its input to its output, so that the gradient always has a short path:</p>
+  </div><aside>Normalization brings the \(d\) numbers of each step to mean 0 and variance 1, then scales them with learned weights.</aside></div>
+  {{fig:block}}
+  <h3>Example 4: count the weights</h3>
+  <div class="r"><div>
+    <p class="problem">Our network for the engines: 14 sensors, \(d=16\), 30 learned positions, one block with two heads and 32 units in its dense part, the mean over all steps, one output. How many weights?</p>
+  </div></div>
+  <table class="words"><thead><tr><th scope="col">Part</th><th scope="col">Weights</th><th scope="col">Number</th></tr></thead><tbody>
+    <tr><th scope="row">from the sensors to \(d\)</th><td>\((14+1)\cdot16\)</td><td>240</td></tr>
+    <tr><th scope="row">positions</th><td>\(30\cdot16\)</td><td>480</td></tr>
+    <tr><th scope="row">\(\mathbf W_Q\), \(\mathbf W_K\), \(\mathbf W_V\) and a last mix of the heads</th><td>\(4\cdot(16+1)\cdot16\)</td><td>1088</td></tr>
+    <tr><th scope="row">dense part</th><td>\((16+1)\cdot32+(32+1)\cdot16\)</td><td>1072</td></tr>
+    <tr><th scope="row">two normalizations, output</th><td>\(2\cdot2\cdot16+(16+1)\cdot1\)</td><td>81</td></tr>
+    <tr><th scope="row">together</th><td></td><td><b>2961</b></td></tr></tbody></table>
+  <div class="r"><div>
+    <p>The number of heads does not matter: each works on \(16/2=8\) of the components. And apart from the positions, the length of the record does not matter either.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-block" data-title="A transformer block">
+  <h2>A transformer block</h2>
+  {{fig:block}}
+  <p class="ask">Which part connects the steps? Which part never does?</p>
+</section>
+<section class="slide" id="s-example4" data-title="Example 4">
+  <h2>Example 4: count the weights</h2>
+  <p class="problem">14 sensors, \(d=16\), 30 positions, one block with 2 heads and 32 units in the dense part, mean over the steps, one output.</p>
+  <div class="space"><span>Input, positions, attention, dense part, normalization, output</span></div>
+</section>
+
+<!-- ===================================================== results ===================================================== -->
+<section class="page" id="n-results" data-title="Who wins?">
+  <h2>Who wins?</h2>
+  {{fig:rank}}
+  <div class="r"><div>
+    <p><b>Over all 100 engines the random forest on the mean and the slope is best</b>, with {{v:r.forest}} flights. The transformer has {{v:r.transformer}}, the GRU {{v:r.gru}}. If you draw 100 engines with replacement again and again, its lead over the GRU lies between {{v:gp.lo}} and {{v:gp.hi}}.</p>
+    <p><b>Near the end this changes.</b> For the 30 engines with fewer than 50 flights left, where it counts, the GRU errs by {{v:nr.gru}} flights, the transformer by {{v:nr.transformer}} and the forest by {{v:nr.forest}}. Yet 30 engines cannot decide it: the difference between the GRU and the forest lies between {{v:gn.lo}} and {{v:gn.hi}}.</p>
+    <p>The engines are few, with one kind of fault, and two features hold most of what matters. A sequence model can win clearly if you <b>do not know the features</b>, if the order of events counts, or with many more records.</p>
+  </div><aside>Each dot: one of five trainings, with other start weights and another 80 of the 100 old engines. The other 20 chose the moment to stop. Ranges: 95% of 4000 draws.<br><br>With more tuning, networks reach 9 to 14 flights in the literature (table III of Imbert and others, 2026).</aside></div>
+  {{fig:truth}}
+  <div class="key">
+    <h3>To remember</h3>
+    <p>Fit the simple model first, with the same care and the same test. Then look where errors count.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-results" data-title="Who wins?">
+  <h2>Who wins?</h2>
+  {{fig:rank}}
+  <p class="ask">With fewer than 50 flights left the GRU errs by {{v:nr.gru}} flights, the forest by {{v:nr.forest}}. Which one would you take?</p>
+</section>
+
+<section class="page" id="n-trust" data-title="Before you trust it">
+  <h2>Before you trust it</h2>
+  <h3>Example 5: late is worse than early</h3>
+  <div class="r"><div>
+    <p class="problem">Two forecasts miss by 10 flights. One engine fails 10 flights before the forecast, the other 10 flights after it. The challenge of 2008 used the cost below. What do the two misses cost?</p>
+    {{eq:score}}
+    <p>Too late, \(e=10\): \(e^{1}-1=\mathbf{1.72}\). Too early, \(e=-10\): \(e^{10/13}-1=\mathbf{1.16}\). At 30 flights the costs are 19.1 and 9.1. An RMS error treats both alike, and an average over many good forecasts hides the one bad one.</p>
+  </div><aside>\(e=\hat y-y\): predicted minus true life. \(c\): cost of one forecast.</aside></div>
+  <h3>A checklist for records</h3>
+  <div class="r"><div>
+    <ol>
+      <li><b>Hold out whole engines</b>, flights or patients, and later ones if you will use the model later.</li>
+      <li><b>Use only the past.</b> A smoothing filter or a scaling with the maximum of the whole record tells the model when the record ends.</li>
+      <li><b>Test at the moment of use.</b> A test on all windows counts engines with long lives more often.</li>
+      <li><b>Beat the simple rivals:</b> “the last value stays”, a line, a forest on two or three features.</li>
+      <li><b>Ask for a range</b>, and count how often it holds, as for a Gaussian process.</li>
+      <li><b>Repeat the training.</b> Our transformers scatter by {{v:tr.lo}} to {{v:tr.hi}} flights. One run can put any of them first.</li>
+      <li><b>Attention weights are not a reason.</b> They show where a layer looked. After several layers with ways around them, they do not show why the answer came out.</li>
+    </ol>
+  </div></div>
+  <div class="lines"><span>What must be held out together in my project? Which simple rival has my model?</span></div>
+</section>
+
+<section class="slide" id="s-trust" data-title="Before you trust it">
+  <h2>Before you trust it</h2>
+  {{eq:score}}
+  <ul><li>Hold out whole engines. Use only the past.</li><li>Test at the moment of use, against simple rivals.</li><li>A range, and several trainings.</li></ul>
+  <p class="problem">Example 5. What does a miss by 10 flights cost, too late and too early?</p>
+</section>
+
+<!-- ===================================================== extensions ===================================================== -->
+<section class="page" id="n-gates" data-title="Extension: a memory with gates">
+  <p class="eyebrow">Extension</p>
+  <h2>A memory with gates</h2>
+  <div class="r"><div>
+    <p>The simple memory forgets because it writes over itself at each step. A <b>gated</b> network decides at each step how much to write. In the gated recurrent unit (GRU) two gates with values between 0 and 1 do this:</p>
+    {{eq:gru}}
+    <p>If \(z=0\), the state stays exactly as it is, for as long as needed, and its gradient passes with the factor 1. If \(z=1\), the new content \(\tilde{\boldsymbol h}\) replaces it. The gate \(\boldsymbol r\) lets the new content ignore the old state.</p>
+  </div><aside>\(\sigma\): logistic function, \(\odot\): product of each pair of components, \([\boldsymbol h,\boldsymbol x]\): the two vectors one below the other. PyTorch writes \(1-z\) where we write \(z\).</aside></div>
+  <h3>Example 6: hold a reading</h3>
+  <div class="r"><div>
+    <p class="problem">One number, \(h_0=0\). The flag is up at step 3 only. With which gate does the unit hold the reading of step 3 until step 100? What is left of it if the gate is 0.01 in place of 0?</p>
+    <p>\(z_3=1\), and \(z_t=0\) at all other steps. With 0.01 the reading keeps the factor \(0.99^{97}=\mathbf{0.38}\). A gate learns to close well: \(\sigma(-10)=5\cdot10^{-5}\) keeps {{v:gt.keep}}%.</p>
+  </div></div>
+  <h3>The LSTM</h3>
+  <div class="r"><div>
+    <p>The older <b>long short-term memory</b> (LSTM) of 1997 has a second state, the cell, with one gate to forget, one to write and one to read. It works much like a GRU with a third more weights. Both must go through a record step by step, while attention looks at all steps at the same time and uses a GPU better.</p>
+    <p>For short records, or for a sensor that sends one reading after the other to a small computer, a GRU is a good choice: it needs one state and not the whole record.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-gates" data-title="Extension: a memory with gates">
+  <p class="eyebrow">Extension</p>
+  <h2>A memory with gates</h2>
+  {{eq:gru}}
+  <p class="ask">Which value of the gate \(\boldsymbol z\) holds a reading for 100 steps?</p>
+</section>
+
+<section class="page" id="n-pretrained" data-title="Extension: a model that has seen other records">
+  <p class="eyebrow">Extension</p>
+  <h2>A model that has seen other records</h2>
+  <div class="r"><div>
+    <p>Language models learn from much text before they see your question. The same is tried with records. <b>Chronos-2</b> (Ansari and others, 2025) is a transformer with 120 million weights, trained on very many series. It continues a record it has never seen, with quantiles, and without any training on your data.</p>
+    <h3>What it does, and what it does not</h3>
+    <ul>
+      <li>It <b>forecasts the next readings</b>. The remaining life of an engine is another question. For it, use the numbers inside the model as features, freeze them, and fit a regression on top. That is one of the project ideas.</li>
+      <li>It needs no units and no physics. It also knows none. A load that never occurred before is as unknown to it as to you.</li>
+    </ul>
+    <h3>A warning from the literature</h3>
+    <p>In 2022 Zeng and others compared several transformers for long forecasts with <b>one linear layer</b> on nine data sets. The linear layer was better in all cases. The field took this seriously, and newer models compare themselves with it. Do the same:</p>
+    <ol>
+      <li>Forecast with “the same as the last value”, or “the same as one period ago”.</li>
+      <li>Fit a linear model on the last \(L\) readings.</li>
+      <li>Only then try the large model, on the same held-out records.</li>
+    </ol>
+  </div><aside>State of the literature: December 2026. This field changes fast.<br><br>Ask for each pretrained model if your test records were in its training. For famous public data the answer may be yes.</aside></div>
+  <div class="lines"><span>Records in my field, and what a simple forecast for them would be</span></div>
+</section>
+
+<section class="slide" id="s-pretrained" data-title="Extension: a model that has seen other records">
+  <p class="eyebrow">Extension</p>
+  <h2>A model that has seen other records</h2>
+  <ul><li>Pretrained transformers continue records they have never seen.</li><li>Remaining life is another question: frozen features, then a regression.</li><li>One linear layer beat several transformers on nine data sets (Zeng and others, 2022).</li></ul>
+  <p class="ask">How do you find out if your test record was in the training of such a model?</p>
+</section>
+
+<!-- ===================================================== computer ===================================================== -->
+<section class="page" id="n-library" data-title="On the computer">
+  <h2>On the computer</h2>
+  <pre class="code">import torch
+from torch import nn
+
+class Transformer(nn.Module):
+    def __init__(self, sensors=14, L=30, d=16, heads=2):
+        super().__init__()
+        self.into = nn.Linear(sensors, d)
+        self.place = nn.Parameter(0.02 * torch.randn(L, d))
+        self.block = nn.TransformerEncoderLayer(d, heads, 2 * d, dropout=0.3,
+            activation="gelu", batch_first=True, norm_first=True)
+        self.out = nn.Linear(d, 1)
+
+    def forward(self, x):                      # x: (windows, flights, sensors)
+        z = self.block(self.into(x) + self.place)
+        return self.out(z.mean(1))[:, 0]       # mean over the flights
+
+net = Transformer()
+print(sum(p.numel() for p in net.parameters()))        # 2961
+print(net(torch.zeros(5, 30, 14)).shape)               # first test
+
+q, k, v = torch.randn(3, 1, 30, 8)                     # attention alone
+y = nn.functional.scaled_dot_product_attention(q, k, v)</pre>
+  <div class="r"><div>
+    <ul>
+      <li><b>Write <code>batch_first=True</code>.</b> Without it PyTorch takes the first axis for the time, and mixes different engines without a message.</li>
+      <li><b>Scale with the training engines.</b> Mean and standard deviation of each sensor come from them alone.</li>
+      <li><b>A GRU in two lines:</b> <code>nn.GRU(14, 32, batch_first=True)</code>, then a linear layer on <code>out[:, -1]</code>.</li>
+      <li><b>Records of different length</b> are filled up with zeros. Tell the block which steps are not real, with <code>src_key_padding_mask</code>.</li>
+      <li><b>For a forecast</b> give <code>is_causal=True</code> to the last function, so that no step sees a later one.</li>
+      <li><b>Call <code>net.eval()</code></b> before a test. Dropout is on in training, and here it is large, because 100 engines are few.</li>
+    </ul>
+  </div><aside>On a processor one training takes about a minute.</aside></div>
+</section>
+
+<!-- ===================================================== summary ===================================================== -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:rnnshort}}
+    {{tex:askshort}}
+    {{tex:selfshort}}
+  </div><div>
+    <ul><li>Windows from whole engines, never at random.</li><li>A memory decides now what will matter. Attention decides when asked.</li><li>Attention is a weighted mean, with weights from the data.</li><li>It needs positions to know the order.</li><li>Over all engines a forest on two features was best, near the end a GRU, by little.</li></ul>
+    <p class="ask">Wednesday: networks that learn from an equation.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: windows and memory">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: attention and weights">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: late forecasts and sharpness">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>Memory</h3>{{tex:rnnshort}}</div>
+    <div><h3>Attention, one query</h3>{{tex:askshort}}</div>
+    <div><h3>Self-attention</h3>{{tex:selfshort}}</div>
+    <div><h3>Over a fleet</h3>{{tex:fleetshort}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\mathbf x_t\), \(\mathbf X\)</td><td>readings at step \(t\), all steps</td><td>\(L\), \(n\)</td><td>length of a window, number of steps</td></tr>
+    <tr><td>\(\boldsymbol h_t\)</td><td>state of a recurrent network</td><td>\(\mathbf W\), \(\mathbf U\), \(\boldsymbol b\)</td><td>its weights</td></tr>
+    <tr><td>\(\boldsymbol q\), \(\boldsymbol k_j\), \(\boldsymbol v_j\)</td><td>query, key, value</td><td>\(a_j\), \(d\)</td><td>weight of step \(j\), length of a key</td></tr>
+    <tr><td>\(y\), \(\hat y\)</td><td>remaining life, true and predicted</td><td>\(D_j\), \(\beta\)</td><td>distance of two windows, sharpness</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/how-many-flights-left.html">How Many Flights Are Left?</a> Let an engine look for its twins in the fleet.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Sequences, attention and transformers</a>, from attention by hand to a transformer on the engines, and homework 14.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022, Section 6.7.</li>
+    <li>S. Ekin, <i>ML to GenAI</i>, chapters on recurrent networks and on transformers. <a class="inl" href="https://sabit-ekin.github.io/ml-to-genai/">Website</a></li>
+    <li>A. Vaswani et al., “Attention is all you need,” <i>NeurIPS</i>, 2017. <a class="inl" href="https://arxiv.org/abs/1706.03762">arXiv:1706.03762</a></li>
+    <li>S. Hochreiter and J. Schmidhuber, “Long short-term memory,” <i>Neural Computation</i> 9, 1997. <a class="inl" href="https://doi.org/10.1162/neco.1997.9.8.1735">doi:10.1162/neco.1997.9.8.1735</a></li>
+    <li>T. Wang, J. Yu, D. Siegel and J. Lee, “A similarity-based prognostics approach for remaining useful life estimation of engineered systems,” <i>PHM</i>, 2008. <a class="inl" href="https://doi.org/10.1109/PHM.2008.4711421">doi:10.1109/PHM.2008.4711421</a></li>
+    <li>A. Saxena, K. Goebel, D. Simon and N. Eklund, “Damage propagation modeling for aircraft engine run-to-failure simulation,” <i>PHM</i>, 2008. <a class="inl" href="https://doi.org/10.1109/PHM.2008.4711414">doi:10.1109/PHM.2008.4711414</a>. The engines of this section.</li>
+    <li>A. Zeng, M. Chen, L. Zhang and Q. Xu, “Are transformers effective for time series forecasting?” 2022. <a class="inl" href="https://arxiv.org/abs/2205.13504">arXiv:2205.13504</a></li>
+    <li>A. F. Ansari et al., “Chronos-2: From univariate to universal forecasting,” 2025. <a class="inl" href="https://arxiv.org/abs/2510.15821">arXiv:2510.15821</a></li>
+    <li>F. Imbert, T. Adewumi and H. Han, on temporal convolutional networks for these engines, 2026. <a class="inl" href="https://arxiv.org/abs/2605.02507">arXiv:2605.02507</a></li>
+  </ul>
+</section>
