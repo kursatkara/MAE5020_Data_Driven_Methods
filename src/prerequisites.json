@@ -72,6 +72,11 @@
   "backpropagation by hand": "neural-networks#n-chain",
   "division of data into whole groups": "least-squares#n-fair"
  },
+ "convolutional-networks": {
+  "Networks and their training": "training-in-pytorch#n-workflow",
+  "softmax": "logistic-regression#n-softmax",
+  "derivatives": "start/derivatives-and-gradients"
+ },
  "autoencoders": {
   "Proper orthogonal decomposition (POD)": "proper-orthogonal-decomposition",
   "least squares": "least-squares"

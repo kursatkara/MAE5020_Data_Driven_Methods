@@ -1379,5 +1379,93 @@
   ],
   "says": "A Kalman filter for models that are not linear, with the Jacobian in place of the matrix.",
   "at": "kalman-filter#n-others"
+ },
+ {
+  "term": "Convolutional network",
+  "also": [
+   "cnn",
+   "convnet",
+   "convolutional neural network",
+   "convolutional layer"
+  ],
+  "says": "A network whose layers are small filters that are used at every place of an image or a field. It needs few weights.",
+  "at": "convolutional-networks#n-layer"
+ },
+ {
+  "term": "Feature map",
+  "also": [
+   "convolution",
+   "image filter",
+   "conv2d",
+   "edge detection"
+  ],
+  "says": "The result of one filter: a new image that is large where the pattern of the filter occurs.",
+  "at": "convolutional-networks#n-filter"
+ },
+ {
+  "term": "Pooling",
+  "also": [
+   "padding",
+   "stride",
+   "max pooling"
+  ],
+  "says": "Keep only the largest of each 2 × 2 values. The map becomes half as large, and later filters see twice as far.",
+  "at": "convolutional-networks#n-size"
+ },
+ {
+  "term": "Receptive field",
+  "also": [
+   "field of view"
+  ],
+  "says": "The part of the input on which one value of a map depends. What you look for must fit into it.",
+  "at": "convolutional-networks#n-sees"
+ },
+ {
+  "term": "Equivariance",
+  "also": [
+   "invariance",
+   "translation invariance",
+   "symmetry of a network"
+  ],
+  "says": "Move the input, and the result moves with it. Invariant means that the result does not change at all.",
+  "at": "convolutional-networks#n-move"
+ },
+ {
+  "term": "Data augmentation",
+  "also": [
+   "augmentation",
+   "moved images"
+  ],
+  "says": "New training examples made by moves, turns or mirrors that do not change the answer.",
+  "at": "convolutional-networks#n-move"
+ },
+ {
+  "term": "Transfer learning",
+  "also": [
+   "fine tuning",
+   "pretrained network",
+   "frozen filters"
+  ],
+  "says": "Use the filters of a network that was trained on another task, and train only a new last layer.",
+  "at": "convolutional-networks#n-reuse"
+ },
+ {
+  "term": "U-Net",
+  "also": [
+   "unet",
+   "image to image",
+   "segmentation"
+  ],
+  "says": "A convolutional network that goes to coarse maps and back to the full size, with links across. For answers that are fields.",
+  "at": "convolutional-networks#n-unet"
+ },
+ {
+  "term": "MNIST",
+  "also": [
+   "handwritten digits",
+   "digit recognition"
+  ],
+  "says": "70 000 handwritten digits of 28 × 28 pixels, the classic test for networks that read pictures.",
+  "at": "convolutional-networks#n-digits"
  }
 ]

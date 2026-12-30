@@ -1,0 +1,64 @@
+{
+ "questions": [
+  {
+   "ask": "A layer has 16 filters of 3 × 3 pixels. You now give it pictures with twice as many pixels along each side. How many weights does the layer need?",
+   "choices": [
+    {
+     "text": "Four times as many, one for each pixel.",
+     "reply": "This is so for a dense layer. How many weights does one filter have?"
+    },
+    {
+     "text": "As many as before.",
+     "reply": "The filter is the same at each place. The section counts its weights.",
+     "right": true
+    },
+    {
+     "text": "Twice as many.",
+     "reply": "What would the new weights be for?"
+    }
+   ]
+  },
+  {
+   "ask": "A convolutional network reads handwritten digits with 99% right answers. All digits were in the center. You move the test digits to the right by four pixels, one seventh of the picture. How many does it still read?",
+   "choices": [
+    {
+     "text": "99%. A filter works the same at each place.",
+     "reply": "The filter does. But what comes after the filters?"
+    },
+    {
+     "text": "About 75%.",
+     "reply": "Something in the network still depends on the place. Look for it in the section.",
+     "right": true
+    },
+    {
+     "text": "About 10%, as by chance.",
+     "reply": "The plain network falls to 27%. The convolutional one is better, but not good."
+    }
+   ]
+  },
+  {
+   "ask": "The same network gets a photograph of an airplane. What does it say?",
+   "choices": [
+    {
+     "text": "A low probability for each of the ten digits.",
+     "reply": "The ten probabilities always add up to one. So where do they go?"
+    },
+    {
+     "text": "It reports that this is no digit.",
+     "reply": "For this it would need an eleventh answer, and examples for it."
+    },
+    {
+     "text": "One of the digits, often with a high probability.",
+     "reply": "It has nothing else to say. The section shows four such pictures.",
+     "right": true
+    }
+   ]
+  }
+ ],
+ "try": [
+  "Only the four weights ±1 of the central difference. The error is 0%, for both. The data come from this formula, and least squares finds it.",
+  "At once. With 0.5% noise the outer rows already have weights of 0.2 to 0.3. The wake is smooth, so three neighbors say nearly the same, and their mean has less noise.",
+  "The error falls from 41% to 17% and then to 16%. The first step brings much. After it the filter is as wide as it can be without blurring the vortices.",
+  "Yes, 23% against 30%. With more noise a wider mean pays. It does not overfit because 6912 points stand against 98 weights, and because the noise itself keeps the weights small, like ridge regression."
+ ]
+}

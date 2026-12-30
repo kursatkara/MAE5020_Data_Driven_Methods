@@ -41,6 +41,8 @@
               flow. With box: [x0, y0, x1, y1] instead of inlet and out they start anywhere in it and live a few seconds
      f.handles = [{ name, x, y, to(x, y) }]      points to drag: to() gives the new value of the parameter,
               or an object with the new values of several. Everything that it changes needs a visible control
+     f.pad = { x, y, w, h, down(x, y, v), move(x, y, v) }   a sheet to draw on: down() gives the new values where a stroke begins, move() where it goes on; v = the values just before. The drawing is a text in a
+              hidden parameter with drawn: true, see CONV.ink in conv.js
      f.fields = [{ name, label, value, lo, hi, step, set(x) }]   number fields for what has no control of its own, such as the place of a point
               that is dragged; name is that of the hidden parameter, and the rest is taken from it unless given
               tap = the values that a click on it sets, on = true for the chosen one
@@ -282,6 +284,7 @@ const Play = (function () {
     if (p.of) { const o = p.of.find(o => String(o) === String(x)); return o !== undefined ? { x: o } : { say: `${p.label}: there is no choice “${x}”.` }; }
     if (p.text) return /^\d{4,5}$/.test(String(x).trim()) ? { x: String(x).trim() } : { say: `${p.label}: type four or five digits.` };
     if (typeof p.v === 'boolean') return x === true || x === '1' ? { x: true } : x === false || x === '0' ? { x: false } : { say: `${p.label}: 0 or 1.` };
+    if (p.drawn) return /^[A-Za-z0-3-]{0,1600}$/.test(x) ? { x } : { say: 'The drawing cannot be read.' };
     return typeof x === 'string' && x.length < 40 ? { x } : { say: `${p.label || p.name}: not known.` };
   }
 
@@ -319,7 +322,7 @@ const Play = (function () {
     if (t.play && values && values.ref) { v.ref = read(values.ref); v.tag = values.tag === 'A' ? 'A' : 'B'; }      // a second case, to compare with
     const f = new Fig(held), note = t.make(f, v), warn = (t.limits || []).filter(l => l.when(v, f)).map(l => (typeof l.say === 'function' ? l.say(v, f) : l.say));
     const fields = (f.fields || []).map(q => { const p = t.params.find(p => p.name === q.name); return { lo: p.lo, hi: p.hi, step: p.step, whole: p.whole, value: v[q.name], set: x => ({ [q.name]: x }), ...q }; });
-    return { marks: f.m, note, v, held: f.next, flow: f.flow, tip: f.tip, handles: f.handles, facts: f.facts, model: f.model, warn, goals: t.play && t.play.challenge ? t.play.challenge.goals(v, f) : [], fields, data: [results(t, v, f), ...f.data.map(d => ({ file: `${id}-${d.name}`, about: [...head(t, v, f), ...(d.more || [])], ...d }))], parts: f.parts };
+    return { marks: f.m, note, v, held: f.next, flow: f.flow, tip: f.tip, handles: f.handles, facts: f.facts, pad: f.pad, model: f.model, warn, goals: t.play && t.play.challenge ? t.play.challenge.goals(v, f) : [], fields, data: [results(t, v, f), ...f.data.map(d => ({ file: `${id}-${d.name}`, about: [...head(t, v, f), ...(d.more || [])], ...d }))], parts: f.parts };
   }
   // In place of a figure whose values the theory does not cover: a frame as large as the usual figure, with the values and the reason.
   function refuse(id, values, message, widthOf) {
@@ -791,13 +794,13 @@ const Find = (() => {
     const held = now.held; let marks, note; $('pg_bad').hidden = true;
     try {
       const b = Play.build(game.id, v, widthOf, held); marks = enlarge(b.marks, v, held); note = b.note;
-      Object.assign(now, { v: b.v, held: b.held, flow: b.flow || null, tip: b.tip || null, handles: b.handles || [], fields: b.fields, data: b.data, facts: b.facts, warn: b.warn, goals: b.goals, model: b.model, parts: b.parts, bad: false });
+      Object.assign(now, { v: b.v, held: b.held, flow: b.flow || null, tip: b.tip || null, handles: b.handles || [], pad: b.pad || null, fields: b.fields, data: b.data, facts: b.facts, warn: b.warn, goals: b.goals, model: b.model, parts: b.parts, bad: false });
     } catch (e) {
       if (!e.theory) { $('pg_bad').innerHTML = rich(e.message + ' The figure is unchanged.'); $('pg_bad').hidden = false; return false; }
       marks = Play.refuse(game.id, v, e.message, widthOf); note = e.message; Object.assign(now, { v, flow: null, tip: null, data: [], facts: [], warn: [], goals: now.goals.map(q => ({ ...q, is: 'no result here', ok: false })), bad: true });      // the handles stay, to go back
     }
     if (!now.bad) marks = bare(marks, now.facts);
-    svg.innerHTML = marks.map(mark).join('') + now.handles.map(h => `<circle class="reach" data-name="${h.name}" cx="${r1(h.x)}" cy="${r1(h.y)}" r="${r1(reach())}"/>`).join('') + now.handles.map(h => `<circle class="grip${dragged === h.name ? ' on' : ''}" data-name="${h.name}" cx="${r1(h.x)}" cy="${r1(h.y)}" r="11"/>`).join('');
+    svg.innerHTML = marks.map(mark).join('') + (now.pad ? `<rect class="penpad" x="${r1(now.pad.x)}" y="${r1(now.pad.y)}" width="${r1(now.pad.w)}" height="${r1(now.pad.h)}"/>` : '') + now.handles.map(h => `<circle class="reach" data-name="${h.name}" cx="${r1(h.x)}" cy="${r1(h.y)}" r="${r1(reach())}"/>`).join('') + now.handles.map(h => `<circle class="grip${dragged === h.name ? ' on' : ''}" data-name="${h.name}" cx="${r1(h.x)}" cy="${r1(h.y)}" r="11"/>`).join('');
     $('pg_note').innerHTML = rich(note); $('pg_note').classList.toggle('playbad', now.bad); now.note = note; tell(); sync(); goals(); settle(); if (tipAt) explain(tipAt); showBar(); stir(); return true;
   }
   const plain = v => { const o = { ...v }; delete o.ref; delete o.tag; return o; };
@@ -1054,6 +1057,12 @@ const Find = (() => {
 
   /* ---------- points to drag ---------- */
   let grabbed = false;                 // the click after a drag or a tap on a handle belongs to the handle
+  // a sheet to draw on: f.pad of the figure
+  let pen = false; const sheetAt = (x, y) => now.pad && !now.bad && mode !== 'draw' && x >= now.pad.x && x <= now.pad.x + now.pad.w && y >= now.pad.y && y <= now.pad.y + now.pad.h;
+  svg.addEventListener('pointerdown', e => { const [x, y] = place(e); if (e.button || (e.target.dataset && e.target.dataset.name) || !sheetAt(x, y)) return; pen = true; grabbed = true; stop(); noTip(); svg.setPointerCapture(e.pointerId); e.preventDefault(); set(now.pad.down(x, y, next || now.v)); });
+  svg.addEventListener('pointermove', e => { if (pen && now.pad) { const [x, y] = place(e); if (sheetAt(x, y)) { const q = now.pad.move(x, y, next || now.v); if (q) set(q); } } });
+  ['pointerup', 'pointercancel'].forEach(k => svg.addEventListener(k, () => { if (pen) { pen = false; setTimeout(() => { grabbed = false; }); } }));
+  svg.addEventListener('touchstart', e => { const t = e.touches[0]; if (t && sheetAt(...place(t))) e.preventDefault(); }, { passive: false });
   // the handle nearest to the finger, where the areas of two of them overlap
   svg.addEventListener('pointerdown', e => { if (!(e.target.dataset && e.target.dataset.name)) return; const [x, y] = place(e), far = h => hypot(h.x - x, h.y - y), n = now.handles.slice().reverse().sort((a, b) => far(a) - far(b))[0].name; dragged = n; grabbed = true; stop(); noTip(); svg.setPointerCapture(e.pointerId); e.preventDefault(); const h = now.handles.find(q => q.name === n); if (h.tap) { set(h.tap); stage.focus({ preventScroll: true }); } });
   svg.addEventListener('pointermove', e => { const h = dragged && now.handles.find(q => q.name === dragged); if (!h) return; const q = h.to(...place(e)); set(...(typeof q === 'object' ? [q] : [h.name, q])); });

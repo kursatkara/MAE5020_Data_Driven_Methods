@@ -405,15 +405,22 @@
     ]
    ],
    "sections": [
+    "convolutional-networks",
     "autoencoders"
    ],
-   "soon": "convolutional networks",
-   "homework": "Short: a small convolutional network from a starter notebook",
+   "homework": "Short: find a vortex in a noisy velocity field, with a plain and with a small convolutional network from a starter notebook",
    "due": "Progress report 2, Apr 14",
    "paper": "Vaswani et al. 2017, Attention is all you need",
    "paper_url": "https://arxiv.org/abs/1706.03762",
    "read": "Sections 1 to 3, pages 1 to 6. Free.",
-   "book": "6.5 and 6.8"
+   "book": "6.5 and 6.8",
+   "tasks": [
+    [
+     "tasks",
+     "convolutional-networks"
+    ]
+   ],
+   "order": "Convolutional Networks, up to a whole network, before Monday, and the pages on moved digits and on trust after class. Autoencoders, up to training and testing, before Wednesday. Homework 13 is short, because progress report 2 is due on Wednesday."
   },
   {
    "week": 14,

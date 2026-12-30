@@ -106,5 +106,9 @@
  "which-way-is-up": {
   "missing": "The other two angles. The rate about the roll axis is found with all three gyros, but the filter itself follows one angle only. A full attitude filter turns in three dimensions and needs a compass or satellites for the heading.",
   "compared": "The filter is calculated again with whole matrices in another form, and the truth is measured: eight cameras followed markers on the sensor."
+ },
+ "read-my-handwriting": {
+  "missing": "Color, gray backgrounds, several digits in one picture, and everything else that a camera sees. The networks know ten classes and nothing else, so they also read a digit into a scribble.",
+  "compared": "The networks were trained in PyTorch, and their answers are compared with a second program. Their errors on all 10 000 test images are in the section."
  }
 }
