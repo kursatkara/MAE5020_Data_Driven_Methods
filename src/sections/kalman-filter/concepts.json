@@ -1,0 +1,65 @@
+{
+ "questions": [
+  {
+   "ask": "One sensor is off by 3 m on average, another by 4 m. You mix them as well as possible. How good is the mix?",
+   "choices": [
+    {
+     "text": "About 3.5 m, between the two.",
+     "reply": "This would be so if their errors were always the same. What if one is high while the other is low?"
+    },
+    {
+     "text": "Better than 3 m.",
+     "reply": "Independent errors partly cancel. The second page calculates it.",
+     "right": true
+    },
+    {
+     "text": "3 m. The poor sensor cannot help.",
+     "reply": "It helps if it gets a small weight. How small?"
+    }
+   ]
+  },
+  {
+   "ask": "The gyro of a drone shows a small rate even at rest. Nobody has measured this offset. Can the drone find it in flight?",
+   "choices": [
+    {
+     "text": "No, no sensor measures it.",
+     "reply": "Not directly. But the offset leaves a trace in the angle, and there is a sensor for the angle."
+    },
+    {
+     "text": "Yes, from the way the angle drifts away from the other sensor.",
+     "reply": "The filter does this by itself, if the offset is one of its states.",
+     "right": true
+    },
+    {
+     "text": "Only with cameras on the ground.",
+     "reply": "The cameras are only used here to check the result."
+    }
+   ]
+  },
+  {
+   "ask": "You measure the noise of a sensor on your desk, very carefully, and give it to the filter. What happens in flight?",
+   "choices": [
+    {
+     "text": "The filter works as well as possible.",
+     "reply": "It would, if the sensor behaved in flight as on the desk."
+    },
+    {
+     "text": "The filter trusts the sensor too much.",
+     "reply": "In use the sensor also feels vibration and maneuvers. The section shows how the filter itself reveals this.",
+     "right": true
+    },
+    {
+     "text": "The filter ignores the sensor.",
+     "reply": "A small noise means much trust. It is the other way round."
+    }
+   ]
+  }
+ ],
+ "try": [
+  "The error grows from 0.3° to more than 2°, because the filter follows each push of the hand. At the same time its claim shrinks to 0.03°. It is worse and more sure of itself.",
+  "The error stays near 0.3°, and the band holds it all the time. But the claim is now 1.5°, five times too large. The filter is good and does not know it.",
+  "In part. With about 0.4° to 0.5° the filter listens more to the accelerometer, and the error falls from 6.7° to about 1°. It stays three times as large as with the offset as a state. A wrong model can be hidden by noise, but not repaired.",
+  "With the offset the error stays near 2° or below, and the band grows during the gap as it should. Without it the angle runs away by 37°, and the band hardly notices.",
+  "About 20° for the accelerometer and 0.3° for the gyro, with an error of 0.27°. The claim is more than 1°, so this filter is far too modest. The smallest error and an honest claim are two different aims. And the gain over 0.29° was found on the same record that it is tested on."
+ ]
+}

@@ -203,11 +203,23 @@
  {
   "term": "Kalman filter",
   "also": [
-   "data assimilation",
-   "digital twin",
-   "state estimation"
+   "kalman",
+   "state estimation",
+   "sensor fusion",
+   "gyro",
+   "accelerometer"
   ],
-  "says": "A model corrected by each new measurement, weighted by the errors of both.",
+  "says": "A forecast of a model corrected by each new reading, with a weight that follows from the errors of both.",
+  "at": "kalman-filter"
+ },
+ {
+  "term": "Data assimilation",
+  "also": [
+   "digital twin",
+   "ensemble kalman filter",
+   "ensemble"
+  ],
+  "says": "A large simulation kept on the track of the real system by its measurements.",
   "at": "data-assimilation"
  },
  {
@@ -1315,5 +1327,57 @@
   ],
   "says": "The rate at which two close states part on average. If it is positive, a better start makes a forecast only a little longer.",
   "at": "state-space-and-stability#n-chaos"
+ },
+ {
+  "term": "Kalman gain",
+  "also": [
+   "steady gain",
+   "weight of a reading"
+  ],
+  "says": "The part of the way from the forecast to the reading. It is large if the forecast is less certain than the reading.",
+  "at": "kalman-filter#n-two"
+ },
+ {
+  "term": "Sensor offset",
+  "also": [
+   "gyro drift",
+   "sensor bias",
+   "drift of a sensor",
+   "hidden offset"
+  ],
+  "says": "A constant fault of a sensor. As an extra state a filter can find it in use, if the other sensors show its effect.",
+  "at": "kalman-filter#n-bias"
+ },
+ {
+  "term": "Innovation",
+  "also": [
+   "residual of a filter",
+   "filter tuning",
+   "process noise",
+   "measurement noise"
+  ],
+  "says": "The difference between a reading and its forecast. For an honest filter it has the expected size and is white.",
+  "at": "kalman-filter#n-check"
+ },
+ {
+  "term": "Smoother",
+  "also": [
+   "rauch tung striebel",
+   "rts smoother",
+   "offline estimate"
+  ],
+  "says": "A second run from the end of a record to its start, so that each estimate also uses the later readings.",
+  "at": "kalman-filter#n-back"
+ },
+ {
+  "term": "Extended Kalman filter",
+  "also": [
+   "ekf",
+   "unscented",
+   "particle filter",
+   "nonlinear filter"
+  ],
+  "says": "A Kalman filter for models that are not linear, with the Jacobian in place of the matrix.",
+  "at": "kalman-filter#n-others"
  }
 ]

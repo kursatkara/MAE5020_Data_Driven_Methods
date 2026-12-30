@@ -294,7 +294,7 @@
    "title": "Signals and motion",
    "short": "Signals",
    "picture": "find-the-broken-part",
-   "summary": "What repeats in a signal, and how a system with a state answers an input.",
+   "summary": "What repeats in a signal, how a system with a state answers an input, and how to find a hidden state.",
    "sections": [
     {
      "slug": "fourier-and-spectra",
@@ -322,6 +322,19 @@
       "rule.js",
       "spectra.js",
       "motion.js"
+     ]
+    },
+    {
+     "slug": "kalman-filter",
+     "title": "The Kalman Filter",
+     "summary": "A forecast and a noisy reading make one estimate: the gain, hidden states, and a check if the filter is honest.",
+     "description": "The Kalman filter from one number to a whole state, on a measured motion sensor: forecast and correction, the gain in the long run, the offset of a gyro as a hidden state, innovations as a test of the noise, the smoother, and the way to nonlinear filters. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "playground": "which-way-is-up",
+     "notebook": "notebooks/kalman-filter.ipynb",
+     "scripts": [
+      "numerics.js",
+      "attitude.js",
+      "kalman.js"
      ]
     }
    ]
@@ -889,6 +902,18 @@
     "numerics.js",
     "rule.js",
     "motion.js"
+   ]
+  },
+  {
+   "slug": "which-way-is-up",
+   "title": "Which Way Is Up?",
+   "summary": "Tune a Kalman filter on a measured motion sensor, and find out if it is as good as it claims.",
+   "description": "Interactive Kalman filter on two measured records of a motion sensor: choose the noise of the accelerometer and of the gyro, estimate the offset of the gyro, leave out surprises, switch a sensor off, and compare the error with what the filter claims.",
+   "image_alt": "The roll angle of a motion sensor from cameras and from a Kalman filter, its error with the claimed band, and an artificial horizon",
+   "section": "kalman-filter",
+   "scripts": [
+    "attitude.js",
+    "kalman.js"
    ]
   }
  ],

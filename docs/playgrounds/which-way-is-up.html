@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="root" content="../">
+<meta name="build" content="ac1efac16d">
+<title>Which Way Is Up? Playground · MAE 5020</title>
+<link rel="canonical" href="https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/which-way-is-up.html">
+<meta name="description" content="Interactive Kalman filter on two measured records of a motion sensor: choose the noise of the accelerometer and of the gyro, estimate the offset of the gyro, leave out surprises, switch a sensor off, and compare the error with what the filter claims.">
+<meta name="author" content="Kursat Kara">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MAE 5020 Data-Driven Methods in Aerospace Engineering">
+<meta property="og:title" content="Which Way Is Up? Playground · MAE 5020">
+<meta property="og:description" content="Interactive Kalman filter on two measured records of a motion sensor: choose the noise of the accelerometer and of the gyro, estimate the offset of the gyro, leave out surprises, switch a sensor off, and compare the error with what the filter claims.">
+<meta property="og:url" content="https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/which-way-is-up.html">
+<meta property="og:image" content="https://kursatkara.github.io/MAE5020_Data_Driven_Methods/assets/kalman-filter-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="../assets/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="MAE 5020">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var k=JSON.parse(localStorage.getItem("mae5020-look")||"{}");if(k.look)document.documentElement.setAttribute("data-look",k.look);if(k.lines)document.documentElement.setAttribute("data-lines",k.lines);}catch(e){}</script>
+<link rel="stylesheet" href="../assets/style.css?v=29420c3b">
+<link rel="stylesheet" href="../assets/playground.css?v=0a50c488">
+</head>
+<body data-part="6" data-here="Playgrounds" data-search="assets/search.js?v=0e0087c4" data-words="assets/search-text.js?v=6a2f6cbf">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="brand" href="../index.html" aria-label="MAE 5020, home"><img src="../assets/icon.svg" alt="" width="30" height="30"><span>MAE 5020</span></a>
+  <button type="button" class="btn" id="bMenu" aria-expanded="false" aria-controls="sitemap"><span class="long">Topics</span><span class="short">Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <nav class="menu" aria-label="Site"><a href="../index.html#schedule">Schedule</a><a href="../start/course.html">Course</a><a href="../start/project.html">Project</a><a href="../index.html#playgrounds" aria-current="true">Playgrounds</a><a href="../index.html#bridges">Basics</a><a href="../index.html#reference">Reference</a><a href="../about.html">About</a></nav>
+  <button type="button" class="btn" id="bSearch" aria-haspopup="dialog" title="Search (/)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13a6.500 6.500 0 0 0 0-13M15.500 15.500L21 21" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Search</span></button><button type="button" class="btn" id="bLook" aria-expanded="false" aria-controls="look" aria-label="Appearance" title="Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.400 0 2-1 2-2 0-1.500-1.200-1.600-1.200-2.800 0-1 .8-1.700 1.900-1.700H17a4 4 0 0 0 4-4C21 6 17 3 12 3z" fill="none" stroke="currentColor" stroke-width="1.800"/><g fill="currentColor"><circle cx="7.500" cy="12" r="1.400"/><circle cx="9.500" cy="7.800" r="1.400"/><circle cx="14.200" cy="7.300" r="1.400"/><circle cx="17.300" cy="10.500" r="1.400"/></g></svg><span>Appearance</span></button>
+  <button type="button" class="univ" id="bWho" aria-expanded="false" aria-controls="who" aria-label="Oklahoma State University: who made this site" title="Who made this site"><img src="../assets/osu-logo.png?v=a3fff31c" alt="" width="58" height="30"></button>
+</header>
+<section class="look" id="look" aria-label="Appearance" hidden>
+  <div class="set"><h2>Colors</h2><div class="cards" id="lookCards" role="group" aria-label="Colors"><button type="button" data-look="white" data-lines="none" aria-pressed="false"><i style="background:#ffffff;--b:#fcfcfb;--a:#b83e0a"></i>White</button><button type="button" data-look="warm" data-lines="none" aria-pressed="false"><i style="background:#fcf7ec;--b:#fcf7ec;--a:#9a3f0b"></i>Warm paper</button><button type="button" data-look="engineer" data-lines="eng" aria-pressed="false"><i style="background:#f3faf1;--b:#1f5130;--a:#1f5f36"></i>Engineering pad</button><button type="button" data-look="blueprint" data-lines="grid" aria-pressed="false"><i style="background:#f2f8fe;--b:#17335f;--a:#17457f"></i>Blueprint</button><button type="button" data-look="legal" data-lines="ruled" aria-pressed="false"><i style="background:#fbf8de;--b:#5b3a1c;--a:#7a3a12"></i>Legal pad</button><button type="button" data-look="journal" data-lines="dots" aria-pressed="false"><i style="background:#fbf9fe;--b:#4b3080;--a:#5a3a99"></i>Dot journal</button><button type="button" data-look="cowboy" data-lines="none" aria-pressed="false"><i style="background:#ffffff;--b:#111111;--a:#bf4300"></i>Orange and black</button><button type="button" data-look="contrast" data-lines="none" aria-pressed="false"><i style="background:#ffffff;--b:#ffffff;--a:#000000"></i>High contrast</button></div></div>
+  <div class="set"><h2>Light or dark</h2><div class="seg" id="lookTheme" role="group" aria-label="Light or dark"><button type="button" class="btn" data-v="">Like the device</button><button type="button" class="btn" data-v="light">Light</button><button type="button" class="btn" data-v="dark">Dark</button></div></div>
+  <p class="note">Your choice holds on every page, in this browser. Figures keep their own colors, because red and blue stand for high and low pressure.</p>
+</section>
+<section class="look who" id="who" aria-label="Who made this site" hidden><p class="note">Created by</p><p><b><a href="https://www.kursatkara.com/">Kursat Kara, Ph.D.</a></b><br>Associate Professor<br>Director, Kara Aerodynamics Research Laboratory<br>School of Mechanical and Aerospace Engineering<br>College of Engineering, Architecture and Technology · Oklahoma State University</p><p class="note">Made for MAE 5020</p><ul><li><a href="https://www.kursatkara.com/">Lab website</a></li><li><a href="https://experts.okstate.edu/kursat.kara">Faculty profile</a></li><li><a href="https://ceat.okstate.edu/mae">Mechanical and Aerospace Engineering</a></li><li><a href="https://ceat.okstate.edu/">College of Engineering, Architecture and Technology</a></li><li><a href="https://go.okstate.edu/">Oklahoma State University</a></li><li><a href="https://library.okstate.edu/">OSU Library</a></li><li><a href="https://kursatkara.github.io/open-aerodynamics/">Open Aerodynamics</a></li></ul></section>
+<nav class="sitemap" id="sitemap" aria-label="All topics" hidden><div class="also"><a href="../index.html#schedule">Schedule</a><a href="../start/course.html">Course</a><a href="../start/project.html">Project</a><a href="../index.html#playgrounds" aria-current="true">Playgrounds</a><a href="../index.html#bridges">Basics</a><a href="../index.html#reference">Reference</a><a href="../about.html">About</a></div><div class="cols"><div class="t1"><p><a href="../index.html#theme-t1">Foundations</a></p><ul><li><a href="../index.html#part-1" data-part="1">Data, units and noise</a><ul><li><a href="../learn/data-as-a-matrix.html" data-section="data-as-a-matrix">Data as a Matrix <small>week 1</small></a></li><li><a href="../learn/dimensionless-groups.html" data-section="dimensionless-groups">Units and Dimensionless Groups <small>week 1</small></a></li><li><a href="../learn/averages-and-noise.html" data-section="averages-and-noise">Averages, Scatter and Noise <small>week 2</small></a></li></ul></li><li><a href="../index.html#part-2" data-part="2">Matrices and decompositions</a><ul><li><a href="../learn/eigenvalues-and-eigenvectors.html" data-section="eigenvalues-and-eigenvectors">Eigenvalues and Eigenvectors <small>week 4</small></a></li><li><a href="../learn/svd-and-pca.html" data-section="svd-and-pca">Patterns in Data: SVD and PCA <small>week 4</small></a></li></ul></li></ul></div><div class="t2"><p><a href="../index.html#theme-t2">Learning from data</a></p><ul><li><a href="../index.html#part-3" data-part="3">Regression</a><ul><li><a href="../learn/least-squares.html" data-section="least-squares">Fitting Data with Least Squares <small>week 3</small></a></li></ul></li><li><a href="../index.html#part-4" data-part="4">Classification and groups</a><ul><li><a href="../learn/logistic-regression.html" data-section="logistic-regression">Logistic Regression and Measures of Error <small>week 7</small></a></li><li><a href="../learn/trees-and-clusters.html" data-section="trees-and-clusters">Trees, Forests and Clusters <small>week 8</small></a></li></ul></li><li><a href="../index.html#part-5" data-part="5">Models with uncertainty</a><ul><li><a href="../learn/bayesian-estimation.html" data-section="bayesian-estimation">Bayesian Estimation <small>week 8</small></a></li><li><a href="../learn/gaussian-processes.html" data-section="gaussian-processes">Gaussian Processes and Multifidelity Models <small>week 9</small></a></li></ul></li></ul></div><div class="t3"><p><a href="../index.html#theme-t3">Dynamics and time</a></p><ul><li><a href="../index.html#part-6" data-part="6">Signals and motion</a><ul><li><a href="../learn/fourier-and-spectra.html" data-section="fourier-and-spectra">Fourier Analysis and Spectra <small>week 10</small></a></li><li><a href="../learn/state-space-and-stability.html" data-section="state-space-and-stability">State Space and Stability <small>week 10</small></a></li><li><a href="../learn/kalman-filter.html" data-section="kalman-filter">The Kalman Filter <small>week 11</small></a></li></ul></li><li><a href="../index.html#part-7" data-part="7">Modes</a><ul><li><a href="../learn/proper-orthogonal-decomposition.html" data-section="proper-orthogonal-decomposition">Proper Orthogonal Decomposition <small>week 5</small></a></li><li><a href="../learn/dynamic-mode-decomposition.html" data-section="dynamic-mode-decomposition">Dynamic Mode Decomposition <small>week 11</small></a></li></ul></li><li><a href="../index.html#part-8" data-part="8">Equations from data</a><ul><li><a href="../learn/governing-equations.html" data-section="governing-equations">Discovering Governing Equations <small>week 12</small></a></li></ul></li></ul></div><div class="t4"><p><a href="../index.html#theme-t4">Neural networks</a></p><ul><li><a href="../index.html#part-9" data-part="9">Networks and compression</a><ul><li><a href="../learn/gradient-descent.html" data-section="gradient-descent">Gradient Descent and Stochastic Optimization <small>week 6</small></a></li><li><a href="../learn/neural-networks.html" data-section="neural-networks">Neural Networks <small>week 6</small></a></li><li><a href="../learn/training-in-pytorch.html" data-section="training-in-pytorch">Training Networks in PyTorch <small>week 7</small></a></li><li><a href="../learn/autoencoders.html" data-section="autoencoders">Autoencoders <small>week 13</small></a></li></ul></li><li><a href="../index.html#part-10" data-part="10">Networks and physics</a><ul><li><a href="../learn/physics-informed-networks.html" data-section="physics-informed-networks">Physics-Informed Networks <small>week 14</small></a></li><li><a href="../learn/neural-operators.html" data-section="neural-operators">Neural Operators and Transformers <small>week 14</small></a></li></ul></li></ul></div><div class="t5"><p><a href="../index.html#theme-t5">Applications</a></p><ul><li><a href="../index.html#part-11" data-part="11">Design and digital twins</a><ul><li><a href="../learn/surrogate-models.html" data-section="surrogate-models">Surrogate Models <small>week 15</small></a></li><li><a href="../learn/data-assimilation.html" data-section="data-assimilation">Digital Twins and Data Assimilation <small>week 15</small></a></li></ul></li><li><a href="../index.html#part-12" data-part="12">Sensing and simulation</a><ul><li><a href="../learn/flow-from-sensors.html" data-section="flow-from-sensors">Flow Fields from a Few Sensors <small>optional</small></a></li><li><a href="../learn/differentiable-solvers.html" data-section="differentiable-solvers">Differentiable Solvers <small>optional</small></a></li><li><a href="../learn/learned-closures.html" data-section="learned-closures">Learned Turbulence Closures <small>optional</small></a></li></ul></li></ul></div></div></nav>
+<main id="main" class="wrap playwrap">
+<div class="top"><nav class="crumb" aria-label="You are here"><ol><li><a href="../index.html">Home</a></li><li><a href="../index.html#playgrounds">Playgrounds</a></li><li class="t3"><a href="../index.html#play-t3">Dynamics and time</a></li><li><span aria-current="page">Which Way Is Up?</span></li></ol></nav><h1>Which Way Is Up?</h1></div>
+      <section class="playsec" id="play" aria-label="Playground">
+        <div class="lab playlab">
+          <div class="labmain">
+            <div class="playbar">
+              <div class="seg" id="pg_modes" role="group" aria-label="Ways to use the playground">
+                <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
+                <button type="button" data-mode="tutorial" aria-pressed="false">Tutorial</button>
+                <button type="button" data-mode="questions" aria-pressed="false">Guess first</button>
+              </div>
+              <div class="playrun" id="pg_runs"></div>
+              <div class="playrun">
+                <button type="button" class="mini" id="pg_compare" aria-pressed="false">Compare two cases</button>
+                <button type="button" class="mini" id="pg_swap" hidden>Change case A</button>
+                <button type="button" class="mini" id="pg_large" aria-pressed="false">Larger figure</button>
+              </div>
+            </div>
+            <div class="playsay" id="pg_say" aria-live="polite"><p>A small motion sensor was moved by hand while cameras measured its true angle. Give the filter its noise, and see how well it knows which way is up, and how sure it is. Select any part of the figure for the equation behind it.</p></div>
+            <div class="fig" id="pg_fig">
+              <div class="stage" id="pg_stage" tabindex="0" role="application" aria-label="Figure. The arrow keys move a crosshair, Enter explains the point under it with its equation, and Escape closes the explanation.">
+                <svg id="pg_svg" viewBox="0 0 1600 900" role="img" aria-label="The roll angle of a motion sensor from cameras and from a Kalman filter, its error with the claimed band, and an artificial horizon"></svg>
+                <canvas id="pg_flow" aria-hidden="true"></canvas>
+                <div class="playtip" id="pg_tip" role="status" hidden></div>
+              </div>
+            </div>
+            <p class="note" id="pg_note">The error is 0.29 degrees, and the filter claims 0.25. The truth is inside its band 91% of the time.</p>
+            <dl class="playfacts" id="pg_facts" aria-label="Results"></dl>
+            <p class="sr" id="pg_said" role="status"></p>
+            <div class="playwarn" id="pg_warn" hidden></div>
+            <noscript><p class="note">The figure needs JavaScript. The values and results below do not.</p></noscript>
+          </div>
+          <aside class="rail" aria-label="Values">
+            <div id="pg_controls" class="playctl"></div>
+            <p class="note playbad" id="pg_bad" role="alert" hidden></p>
+            <div class="sep"></div>
+            <label class="check" id="pg_tracebox"><input type="checkbox" id="pg_trace"> Moving tracers</label>
+            <button type="button" class="mini" id="pg_reset">Back to the first values</button>
+            <button type="button" class="mini" id="pg_copy">Copy a link to this case</button>
+            <div id="pg_save" role="group" aria-label="Save as CSV" hidden></div>
+            <p class="note" id="pg_link" role="status"></p>
+          </aside>
+        </div>
+      </section>
+<section class="playtext" id="pg_text" aria-labelledby="h-model">
+  <div>
+    <h2 id="h-model">Model and limits</h2>
+    <p>The model: <span id="pg_model">errors from 8 s on, noise of the offset 0.0005 °/s in 1 s. Measured by Laidig and others, BROAD, 2021, CC BY 4.0, records 12 and 25.</span></p>
+    <p>The other two angles. The rate about the roll axis is found with all three gyros, but the filter itself follows one angle only. A full attitude filter turns in three dimensions and needs a compass or satellites for the heading.</p>
+    <h2>Compared with</h2>
+    <p>The filter is calculated again with whole matrices in another form, and the truth is measured: eight cameras followed markers on the sensor.</p>
+    <p class="note">Status of the section <a href="../learn/kalman-filter.html">The Kalman Filter</a>: Checked by calculation. Results in its text were calculated a second time with separate code.</p>
+  </div>
+  <div>
+    <h2>Example with the first values</h2>
+    <p>The error is 0.29 degrees, and the filter claims 0.25. The truth is inside its band 91% of the time.</p>
+    <table class="vals"><caption>Values and their ranges</caption><thead><tr><th scope="col">Value</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th><th scope="col">Range</th></tr></thead><tbody><tr><th scope="row">Record</th><td>Carried by hand</td><td class="now" data-is="rec" hidden></td><td>Carried by hand, With taps</td></tr><tr><th scope="row">Angle from</th><td>Kalman filter</td><td class="now" data-is="use" hidden></td><td>Kalman filter, Gyro alone, Accelerometer alone</td></tr><tr><th scope="row">Noise of the accelerometer, degrees</th><td>4</td><td class="now" data-is="r" hidden></td><td>0.08, 0.3, 1, 2, 4, 10, 30</td></tr><tr><th scope="row">Noise of the gyro in 1 s, degrees</th><td>0.05</td><td class="now" data-is="q" hidden></td><td>0.006, 0.02, 0.05, 0.2, 0.5, 1</td></tr><tr><th scope="row">Offset of the gyro as a state</th><td>yes</td><td class="now" data-is="off" hidden></td><td>yes, no</td></tr><tr><th scope="row">Leave out readings beyond</th><td>no limit</td><td class="now" data-is="gate" hidden></td><td>no limit, 5 σ, 3 σ, 2 σ</td></tr><tr><th scope="row">Accelerometer off, s</th><td>0</td><td class="now" data-is="gap" hidden></td><td>0 to 80</td></tr><tr><th scope="row">Time, s</th><td>12.5</td><td class="now" data-is="t" hidden></td><td>0 to 140</td></tr></tbody></table>
+    <table class="vals"><caption>Results</caption><thead><tr><th scope="col">Result</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th></tr></thead><tbody id="pg_out"><tr data-name="Error, RMS value"><th scope="row">Error, RMS value</th><td>0.29°</td><td class="now" hidden></td></tr><tr data-name="Largest error"><th scope="row">Largest error</th><td>1.0°</td><td class="now" hidden></td></tr><tr data-name="The filter claims"><th scope="row">The filter claims</th><td>0.25°</td><td class="now" hidden></td></tr><tr data-name="Truth inside the band"><th scope="row">Truth inside the band</th><td>91% of the time</td><td class="now" hidden></td></tr><tr data-name="Offset found"><th scope="row">Offset found</th><td>0.51 °/s</td><td class="now" hidden></td></tr><tr data-name="Size of the innovations"><th scope="row">Size of the innovations</th><td>0.97, expected 1</td><td class="now" hidden></td></tr><tr data-name="Readings left out"><th scope="row">Readings left out</th><td>0%</td><td class="now" hidden></td></tr></tbody></table>
+  </div>
+</section>
+<section aria-labelledby="h-more">
+  <h2 id="h-more">Behind this figure</h2>
+  <ul class="plain"><li><a href="../learn/kalman-filter.html">The Kalman Filter</a><span>The section with the derivation, examples and practice problems.</span></li><li><a href="../learn/kalman-filter.html#n-reference">Key equations</a><span>The relations used here, on one page.</span></li></ul>
+</section>
+<nav class="beside" aria-label="Playgrounds before and after"><a class="was" href="two-pendulums.html"><small>Previous</small>Two Pendulums</a><a class="next" href="wake-modes.html"><small>Next</small>Wake Modes</a></nav>
+<footer class="site"><span>MAE 5020 Data-Driven Methods in Aerospace Engineering. Kursat Kara, Oklahoma State University.</span><span>Text and figures: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Code: <a href="https://github.com/kursatkara/MAE5020_Data_Driven_Methods/blob/main/LICENSE">MIT</a>. <a href="../about.html">About and citing</a> · <a href="../about.html#thanks">Acknowledgments</a> · <a href="https://github.com/kursatkara/MAE5020_Data_Driven_Methods">Source</a> · <a href="https://github.com/kursatkara/MAE5020_Data_Driven_Methods/issues/new?title=Question%3A%20">Ask or report an error</a> · <a href="https://github.com/kursatkara/MAE5020_Data_Driven_Methods/blob/main/THIRD-PARTY.md">Third-party parts</a></span></footer>
+</main>
+
+<dialog class="find" id="find" aria-label="Search"><form method="dialog"><input type="search" id="q" aria-label="Search topics, pages and playgrounds" placeholder="Search topics, pages and playgrounds" autocomplete="off" spellcheck="false"><button class="btn">Close</button></form><p class="note" id="found" role="status"></p><ol id="hits"></ol></dialog>
+<script src="../assets/look.js?v=2cacefb3"></script>
+<script src="../assets/play-which-way-is-up.js?v=3303894c"></script>
+</body>
+</html>

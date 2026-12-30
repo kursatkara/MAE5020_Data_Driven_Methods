@@ -62,6 +62,9 @@ N. Smith. Works of NASA are generally not protected by copyright in the United S
 - `src/shared/f16.js`, `notebooks/data/f16-vibration.npz`, the photograph `src/photos/fourier-and-spectra.jpg` and the two figures of the F-16 in the section on spectra: made from J. P. Noël and
   M. Schoukens, *F-16 Aircraft Benchmark Based on Ground Vibration Test Data*, 4TU.ResearchData, https://doi.org/10.4121/12954911, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   **They keep this license**, not the CC BY 4.0 of the rest. Changed: means of eight periods of the seven tests with a sum of waves, rounded, and spectra of them; the photograph cut. `tools/make-f16.py` writes both files.
+- `src/shared/attitude.js` and `notebooks/data/attitude.npz`: made from D. Laidig, M. Caruso, A. Cereatti and T. Seel, *BROAD: A Benchmark for Robust Inertial Orientation Estimation*, Data 6(7), 72, 2021,
+  https://doi.org/10.3390/data6070072, data at https://github.com/dlaidig/broad, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: 140 s of the trials 12 and 25, means of ten readings, angles in place
+  of quaternions, rounded. `tools/make-attitude.py` writes both files.
 - The blood samples in `src/shared/classics.js`: ten scores for each of 216 people, calculated from the ovarian cancer set of the FDA-NCI Clinical Proteomics Program Databank. The spectra
   themselves are not in this repository; the notebook loads them.
 - The singular values of a picture of Jupiter in `src/shared/classics.js`: from PIA04866, NASA/JPL/Space Science Institute. The notebook loads the picture.

@@ -1,0 +1,346 @@
+[
+ {
+  "title": "The charge of a battery",
+  "level": "warm-up",
+  "text": "<p>A drone counts the current that leaves its battery and expects a charge of 62%, with a standard deviation of 2%. The voltage says 70%, with a standard deviation of 6%. Give the gain, the best estimate and its standard deviation.</p>",
+  "parts": [
+   {
+    "label": "\\(K\\)",
+    "unit": "",
+    "ans": 0.1,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.25,
+      "The gain takes variances, the squares of the standard deviations."
+     ],
+     [
+      0.9,
+      "This is the weight of the forecast. The gain is the weight of the reading."
+     ]
+    ]
+   },
+   {
+    "label": "charge",
+    "unit": "%",
+    "ans": 62.8,
+    "tol": 0.0005,
+    "slips": [
+     [
+      69.2,
+      "You went most of the way to the poorer sensor."
+     ],
+     [
+      66,
+      "This is the plain mean. The forecast is three times as good as the reading."
+     ]
+    ]
+   },
+   {
+    "label": "standard deviation",
+    "unit": "%",
+    "ans": 1.897,
+    "tol": 0.003,
+    "slips": [
+     [
+      3.6,
+      "This is the variance."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(P^-=4\\) and \\(R=36\\).",
+   "\\(P=(1-K)\\,P^-\\)."
+  ],
+  "solution": "<p>\\(K=4/(4+36)=\\mathbf{0.1}\\), \\(62+0.1\\cdot8=\\mathbf{62.8}\\%\\), \\(P=0.9\\cdot4=3.6\\), so \\(\\sqrt{3.6}=\\mathbf{1.897}\\%\\).</p><p>One reading of the voltage hardly helps. But the error of the count grows during the flight, and the error of the voltage does not. After an hour the gain is no longer small.</p>"
+ },
+ {
+  "title": "The fuel in a tank",
+  "level": "core",
+  "text": "<p>The fuel flow is known, and each minute the model adds the variance \\(Q=1\\) kg². A float in the sloshing tank gives a reading each minute with \\(R=6\\) kg². Give the variance before a reading in the long run, the gain, and the weight that a reading still has three minutes later.</p>",
+  "parts": [
+   {
+    "label": "\\(P^-\\)",
+    "unit": "kg²",
+    "ans": 3,
+    "tol": 0.002,
+    "slips": [
+     [
+      2,
+      "This is the variance after the reading."
+     ],
+     [
+      1,
+      "This is only what one step adds. Solve the quadratic equation."
+     ]
+    ]
+   },
+   {
+    "label": "\\(K\\)",
+    "unit": "",
+    "ans": 0.3333,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.5,
+      "Divide by the sum of both variances, not by R alone."
+     ]
+    ]
+   },
+   {
+    "label": "weight",
+    "unit": "",
+    "ans": 0.0988,
+    "tol": 0.004,
+    "slips": [
+     [
+      0.2963,
+      "This is what three corrections leave of an old value. The reading came in with the weight K."
+     ],
+     [
+      0.1481,
+      "This is the weight two minutes later."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\((P^-)^2-Q\\,P^--Q\\,R=0\\).",
+   "\\(K(1-K)^3\\)."
+  ],
+  "solution": "<p>\\(P^-=\\frac12(1+\\sqrt{1+24})=\\mathbf3\\) kg², \\(K=3/9=\\mathbf{1/3}\\), and \\(P=2\\) kg². The weight is \\(\\frac13\\cdot\\left(\\frac23\\right)^3=\\mathbf{0.0988}\\).</p><p>The standard deviation is \\(\\sqrt2=1.41\\) kg, against \\(\\sqrt6=2.45\\) kg for a single reading. Three times as much noise in the model and in the float would give the same gain.</p>"
+ },
+ {
+  "title": "The zero of a pressure sensor",
+  "level": "core",
+  "text": "<p>The zero of a pressure sensor does not change during a test, so \\(Q=0\\). Before the test it is known with a standard deviation of 2 Pa. Each reading without wind has a standard deviation of 6 Pa. How many readings bring the standard deviation down to 1 Pa? What is the gain at the last of them? How many readings are needed for 0.5 Pa?</p>",
+  "parts": [
+   {
+    "label": "for 1 Pa",
+    "unit": "",
+    "ans": 27,
+    "tol": 0.002,
+    "slips": [
+     [
+      36,
+      "This is so without any knowledge at the start."
+     ],
+     [
+      9,
+      "Then the variance is 2 Pa², not 1."
+     ]
+    ]
+   },
+   {
+    "label": "gain",
+    "unit": "",
+    "ans": 0.02778,
+    "tol": 0.004,
+    "slips": [
+     [
+      0.027027,
+      "This is the gain of the reading after it."
+     ],
+     [
+      0.03704,
+      "This is one over the number of readings. The start counts like nine readings."
+     ]
+    ]
+   },
+   {
+    "label": "for 0.5 Pa",
+    "unit": "",
+    "ans": 135,
+    "tol": 0.002,
+    "slips": [
+     [
+      63,
+      "Half the standard deviation is a quarter of the variance."
+     ],
+     [
+      108,
+      "This is the number of additional readings."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "Precisions add: \\(\\frac1P=\\frac1{P_0}+\\frac nR\\).",
+   "After the reading \\(P=K\\,R\\)."
+  ],
+  "solution": "<p>\\(1=\\frac14+\\frac n{36}\\) gives \\(n=\\mathbf{27}\\). From \\(P=(1-K)P^-=K\\,R\\) follows \\(K=1/36=\\mathbf{0.0278}\\). For \\(P=0.25\\): \\(4=\\frac14+\\frac n{36}\\), \\(n=\\mathbf{135}\\).</p><p>The old knowledge is worth nine readings, \\(R/P_0\\). The gain goes to zero. If the zero does drift, this filter will not notice it.</p>"
+ },
+ {
+  "title": "A gyro with an offset",
+  "level": "core",
+  "text": "<p>State: angle and offset, \\(\\mathbf P=\\mathrm{diag}(1,1)\\), \\(\\mathbf Q=\\mathbf 0\\), \\(R=2\\), \\(\\Delta t=1\\) s, units of degrees and seconds. The first reading of the angle is 2° above the forecast. Give the variance \\(S\\) of the innovation, the change of the offset, and the variance of the offset after the reading.</p>",
+  "parts": [
+   {
+    "label": "\\(S\\)",
+    "unit": "(°)²",
+    "ans": 4,
+    "tol": 0.002,
+    "slips": [
+     [
+      3,
+      "The unknown offset adds to the variance of the angle during the step."
+     ],
+     [
+      2,
+      "Add the variance of the forecast and the variance of the sensor."
+     ]
+    ]
+   },
+   {
+    "label": "change of \\(b\\)",
+    "unit": "°/s",
+    "ans": -0.5,
+    "tol": 0.003,
+    "slips": [
+     [
+      0.5,
+      "The gyro showed too little, so its offset is negative. Look at the sign of the covariance."
+     ],
+     [
+      -0.25,
+      "This is the gain. Multiply it by the innovation."
+     ]
+    ]
+   },
+   {
+    "label": "variance of \\(b\\)",
+    "unit": "(°/s)²",
+    "ans": 0.75,
+    "tol": 0.003,
+    "slips": [
+     [
+      1.25,
+      "A reading cannot make the offset less certain."
+     ],
+     [
+      1,
+      "The angle and the offset go together, so this reading says something about the offset too."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\mathbf P^-=\\begin{bmatrix}1&-1\\\\0&1\\end{bmatrix}\\begin{bmatrix}1&0\\\\-1&1\\end{bmatrix}\\).",
+   "\\(K_2=P^-_{12}/S\\), and \\(P_{22}=P^-_{22}-K_2P^-_{12}\\)."
+  ],
+  "solution": "<p>\\(\\mathbf P^-=\\begin{bmatrix}2&-1\\\\-1&1\\end{bmatrix}\\), \\(S=2+2=\\mathbf4\\), \\(\\mathbf K=\\begin{bmatrix}0.5\\\\-0.25\\end{bmatrix}\\). The offset changes by \\(-0.25\\cdot2=\\mathbf{-0.5}\\) °/s, its variance becomes \\(1-0.25\\cdot1=\\mathbf{0.75}\\).</p><p>The angle goes up by 1°. If there were no covariance, the offset would stay unknown forever. The covariance arises in the forecast, by the entry \\(-\\Delta t\\) of \\(\\mathbf E\\).</p>"
+ },
+ {
+  "title": "Surprised too often",
+  "level": "core",
+  "text": "<p>A filter tracks a satellite with \\(P^-=2\\) m² and an assumed \\(R=2\\) m². Its last innovations are 3, −5, 4, −6 and 2 m. Give the ratio of their mean square to the expected value, the \\(R\\) that fits if \\(P^-\\) is right, and the gain with this \\(R\\).</p>",
+  "parts": [
+   {
+    "label": "ratio",
+    "unit": "",
+    "ans": 4.5,
+    "tol": 0.003,
+    "slips": [
+     [
+      9,
+      "The filter expects the variance of the forecast plus that of the sensor."
+     ],
+     [
+      2.121,
+      "This is the root of it."
+     ]
+    ]
+   },
+   {
+    "label": "\\(R\\)",
+    "unit": "m²",
+    "ans": 16,
+    "tol": 0.003,
+    "slips": [
+     [
+      18,
+      "This is the whole variance S. The forecast has a part in it."
+     ]
+    ]
+   },
+   {
+    "label": "gain",
+    "unit": "",
+    "ans": 0.1111,
+    "tol": 0.004,
+    "slips": [
+     [
+      0.125,
+      "Divide by the sum of both variances."
+     ],
+     [
+      0.5,
+      "This is the gain with the old R."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(9+25+16+36+4=90\\).",
+   "\\(S=P^-+R\\)."
+  ],
+  "solution": "<p>\\(90/5=18\\) and \\(S=4\\), ratio <b>4.5</b>. \\(R=18-2=\\mathbf{16}\\) m² and \\(K=2/18=\\mathbf{0.111}\\).</p><p>With the old gain of 0.5 the filter followed every jump of the sensor. In the running filter a smaller gain also changes \\(P^-\\), so repeat the check with the new value. And five innovations are few: for an honest filter such a mean still scatters by about 60%.</p>"
+ },
+ {
+  "title": "The satellites are gone",
+  "level": "challenge",
+  "text": "<p>An aircraft loses the satellite signal. At this moment its position is known within 1 m, its speed within 0.1 m/s, and its accelerometer has an unknown constant offset with a standard deviation of 0.02 m/s², all independent. Give the error of the position after 60 s from the offset alone, the total standard deviation, and the largest offset with which the total stays within 10 m.</p>",
+  "parts": [
+   {
+    "label": "from the offset",
+    "unit": "m",
+    "ans": 36,
+    "tol": 0.003,
+    "slips": [
+     [
+      72,
+      "The way under a constant acceleration has the factor one half."
+     ],
+     [
+      1.2,
+      "This is the error of the speed, in m/s."
+     ]
+    ]
+   },
+   {
+    "label": "total",
+    "unit": "m",
+    "ans": 36.51,
+    "tol": 0.002,
+    "slips": [
+     [
+      43,
+      "Independent errors add as squares."
+     ],
+     [
+      36.01,
+      "The error of the speed is missing."
+     ]
+    ]
+   },
+   {
+    "label": "largest offset",
+    "unit": "m/s²",
+    "ans": 0.00441,
+    "tol": 0.006,
+    "slips": [
+     [
+      0.005556,
+      "Position and speed use up a part of the 10 m."
+     ]
+    ]
+   }
+  ],
+  "hints": [
+   "\\(\\frac12\\,b\\,t^2\\).",
+   "\\(\\sigma^2=1^2+(0.1\\,t)^2+(\\frac12\\sigma_b\\,t^2)^2\\)."
+  ],
+  "solution": "<p>\\(\\frac12\\cdot0.02\\cdot3600=\\mathbf{36}\\) m. Total: \\(\\sqrt{1+36+1296}=\\mathbf{36.51}\\) m. For 10 m: \\(\\sqrt{100-1-36}=7.94\\) m may come from the offset, so \\(\\sigma_b=7.94/1800=\\mathbf{0.00441}\\) m/s².</p><p>That is 0.45 thousandths of \\(g\\). While the satellites are there, the filter must learn the offset this well. It is the same trick as with the gyro. This growth is what \\(\\mathbf E\\mathbf P\\mathbf E^{\\mathsf T}\\) calculates without any reading.</p>"
+ }
+]

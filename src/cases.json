@@ -238,5 +238,25 @@
    "to": "two-pendulums#challenge",
    "say": "Find where the calm region ends"
   }
+ ],
+ "kalman-filter": [
+  {
+   "page": "n-found",
+   "after": "Then switch the accelerometer",
+   "to": "which-way-is-up#gap=60&off=0",
+   "say": "The gap without the offset"
+  },
+  {
+   "page": "n-check",
+   "after": "For the sensor at hand",
+   "to": "which-way-is-up#r=0.08&q=0.006",
+   "say": "The filter with the noise at rest"
+  },
+  {
+   "page": "n-tune",
+   "after": "The third check says it",
+   "to": "which-way-is-up#challenge",
+   "say": "Make a filter honest"
+  }
  ]
 }
