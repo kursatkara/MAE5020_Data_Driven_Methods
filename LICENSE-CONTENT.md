@@ -9,5 +9,7 @@ You may share and adapt them for any purpose if you give credit, link to the lic
 
 The logo of Oklahoma State University is not covered by this license, see [THIRD-PARTY.md](THIRD-PARTY.md).
 
+The data and the figures of the F-16 vibration test and its photograph are under CC BY-SA 4.0, see the same page.
+
 The code is licensed under the MIT License, see [LICENSE](LICENSE). Parts by others keep their own licenses, see
 [THIRD-PARTY.md](THIRD-PARTY.md).

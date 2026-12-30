@@ -61,5 +61,11 @@
   "Wave 2. It has 52.5 periods in the record, so without a window it gets a broad foot. Wave 1 has exactly 40 periods and stays one sharp line.",
   "In one second you cannot be sure. In four seconds the line at 40 Hz stands clearly above the noise, because the noise has sunk to half its height. Wave 2 is still doubtful.",
   "One of them is at 40 Hz, the other one at 40 too: 50 Hz is above half the rate of 45 and appears at 90 − 50 = 40 Hz. There is only one peak. Take a second record with 100 Hz or more and compare."
- ]
+ ],
+ "photo": {
+  "alt": "An F-16 stands in a hangar. A black shaker on a stand touches the underside of its right wing, and a slim dummy load hangs at the wing tip. Cables lead to a table with measuring equipment.",
+  "credit": "The test of September 2014 at the Saffraanberg base in Belgium. Photograph from the data set of J. P. Noël and M. Schoukens, <a class=\"inl\" href=\"https://doi.org/10.4121/12954911\">4TU.ResearchData</a>, <a class=\"inl\" href=\"https://creativecommons.org/licenses/by-sa/4.0/\">CC BY-SA 4.0</a>.",
+  "text": "<p>The bearing spoke by itself. A wing on the ground is silent, so we have to ask it. In a <b>ground vibration test</b> a shaker under the wing pushes with all frequencies of a band at once, here 2 to 15 Hz, each about equally strong. One sensor measures the force, others measure how the airplane moves.</p>",
+  "ask": "The force has no favorite frequency. Will the wing have one?"
+ }
 }

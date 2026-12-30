@@ -8,7 +8,7 @@
     <dl class="facts">
       <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Sine and cosine as complex numbers, projections, and the mean and its scatter.</dd></div>
-      <div><dt>Afterwards you can</dt><dd>calculate and read a spectrum, choose a sampling rate and a record length, avoid aliasing, and tell from a vibration which part of a bearing is broken.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>read a spectrum, choose a sampling rate and a record length, avoid aliasing, name the broken part of a bearing, and measure the resonances of a wing.</dd></div>
     </dl>
   </div>
   <div class="r"><div>
@@ -292,6 +292,61 @@
   {{fig:week}}
 </section>
 
+<section class="page" id="n-photo" data-title="Ask a wing">
+  <h2>Ask a wing</h2>
+  {{photo}}
+  <div class="r"><div>
+    <p>The force of the shaker is a sum of waves that all fit into 20.48 s, 8192 readings, and it is repeated nine times. After the first round the answer repeats as well. Then the end of a round meets its beginning, nothing leaks, and <b>no window</b> is needed. If you may choose the input of an experiment, choose it so.</p>
+  </div><aside>The first round is left out, because the wing is still starting to move. The other eight are averaged.</aside></div>
+  <div class="lines"><span>Where could I choose the input in my own project?</span></div>
+</section>
+
+<section class="page" id="n-wing" data-title="The answer of a wing">
+  <h2>The answer of a wing</h2>
+  <div class="r"><div>
+    <p>Divide the spectrum of the acceleration by the spectrum of the force, line by line. The result is the <b>response function</b>, which says how strongly the wing moves per newton at each frequency:</p>
+    {{eq:frf}}
+  </div><aside>\(F_k\), \(A_k\): transforms of the force and of the acceleration, both complex numbers.<br><br>On Wednesday the same function comes out of the <b>equations</b> of a system.</aside></div>
+  {{fig:wing}}
+  <div class="r"><div>
+    <p>Each hill is a way in which the airplane likes to vibrate, a <b>resonance</b>. At {{v:g.1}} Hz the wings bend, and at {{v:g.2}} Hz they twist. The twist is the strongest: {{v:g.h}} m/s² for each newton. Such frequencies are measured before a new airplane, or an old one with a new load, flies fast. If bending and twist come close to each other in flight, the air can feed the vibration. This is <b>flutter</b>.</p>
+  </div><aside>The description does not give the unit of the acceleration. Other papers on this airplane use m/s².</aside></div>
+  <h3>Example 6: how long must one shake?</h3>
+  <div class="r"><div>
+    <p class="problem">A hill at \(f_0\) with the damping ratio \(\zeta\) is about \(2\zeta f_0\) wide. For the twist \(\zeta\approx0.005\). How far apart are the lines of this test, and how long should one round be to have three lines on the hill?</p>
+    <p>Lines: \(1/20.48=\mathbf{0.049}\) <b>Hz</b> apart. Hill: \(2\cdot0.005\cdot{{v:g.2}}=\mathbf{ {{v:g.w}} }\) <b>Hz</b> wide. Three lines need \(T=3/{{v:g.w}}\approx\mathbf{ {{v:g.T}} }\) <b>s</b>, twice as long as in the test. So the height of the sharpest hill is uncertain here. The weaker the damping, the longer you must listen.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-wing" data-title="The answer of a wing">
+  <h2>Shake an F-16 and divide</h2>
+  {{eq:frf}}
+  {{fig:wing}}
+  <p class="ask">The force repeats every 20.48 s. Why is no window needed?</p>
+</section>
+
+<section class="page" id="n-loose" data-title="Shake harder">
+  <h2>Shake harder</h2>
+  <div class="r"><div>
+    <p>The test was repeated with more and more force. If the airplane is <b>linear</b>, eight times the force gives eight times the answer, and the response function stays as it is. Move the slider:</p>
+  </div></div>
+  {{fig:harder}}
+  <div class="r"><div>
+    <p>It does not stay. From the weakest to the strongest force the hill of the twist falls from {{v:g.h}} to {{v:g.h7}} m/s² per newton, and it moves from {{v:g.2}} to {{v:g.27}} Hz. And look at the right side. Above 15 Hz the shaker does nothing. But the load at the wing tip vibrates there too, with an RMS value of {{v:b.7}} m/s² at the strongest force, and hardly at all at the weakest.</p>
+    <p>These are no aliases and no leakage. They are real, and a linear system cannot make them: it changes the size and the phase of a wave, never its frequency. So something in the airplane is <b>not linear</b>. The people who made the test found it: the load hangs in a rail with a little play. A weak force does not seem to overcome the friction. Between {{v:F.3}} and {{v:F.4}} N the joint comes loose, and the vibration above 15 Hz gets {{v:b.jump}} times as strong.</p>
+  </div><aside>RMS force: {{v:F.1}} to {{v:F.7}} N. At 24.6 N the hill looks a little higher, because only one or two lines lie on it.<br><br>A joint that rattles also rubs. This takes energy out of the vibration, so the hill gets lower and wider.<br><br>In Wednesday’s words: the matrix \(\mathbf A\) of this airplane depends on how far it moves.</aside></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>Measure twice, with two sizes of the input. If the response function changes, or if new frequencies appear, the system is not linear. Then no single linear model fits all your data, and a model learned at one size must be tested at another.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-loose" data-title="Shake harder">
+  <h2>Shake harder: a loose joint shows itself</h2>
+  {{fig:harder}}
+  <p class="ask">Nothing pushes above 15 Hz. Where does the vibration there come from?</p>
+</section>
+
 <section class="page" id="n-explore" data-title="See it change">
   <h2>See it change</h2>
   {{fig:live}}
@@ -326,7 +381,7 @@
     <p>All three pictures come from the same second of the damaged bearing. On the left are 10 240 lines, and each is a guess. In the middle {{v:w.k}} blocks give a density with peaks that can be trusted to about {{v:w.s}}%. On the right the curve is smooth, but lines 80 Hz apart cannot show a distance of 236 Hz any more. There is no right answer, only a choice: <b>as many blocks as possible, as long as the lines you need stay apart.</b></p>
     <p>For a sharp line of a machine one long record is better. For turbulence, gusts and any other noise, average.</p>
   </div></div>
-  <h3>Example 6: gusts</h3>
+  <h3>Example 7: gusts</h3>
   <div class="r"><div>
     <p class="problem">Wind is measured for 10 minutes at 20 Hz. You want lines 0.02 Hz apart. How many blocks without overlap, and how large is the scatter?</p>
     <p>A block lasts \(1/0.02=50\) s, so \(K=600/50=\mathbf{12}\) and the scatter is about \(1/\sqrt{12}=\mathbf{ {{v:e6}}\%}\).</p>
@@ -366,6 +421,7 @@ f, S = scipy.signal.welch(x, fs, nperseg=2048)         # density in unit² / Hz<
     <tr><th scope="row">How strong is the wave at this frequency?</th><td>amplitude spectrum, one long record with a window</td></tr>
     <tr><th scope="row">How is the noise or the turbulence spread over the frequencies?</th><td>power spectral density, averages over blocks</td></tr>
     <tr><th scope="row">Which rhythm do short bursts have?</th><td>spectrum of the envelope</td></tr>
+    <tr><th scope="row">At which frequencies does a structure answer strongly?</th><td>response function: shake it, and divide the spectrum of the answer by that of the force</td></tr>
     <tr><th scope="row">When does a frequency appear, and does it move?</th><td>spectra of short blocks one after another, a spectrogram</td></tr>
     <tr><th scope="row">Does it grow or decay, and where in the flow?</th><td>dynamic mode decomposition, next week</td></tr></tbody></table>
 </section>
@@ -377,7 +433,7 @@ f, S = scipy.signal.welch(x, fs, nperseg=2048)         # density in unit² / Hz<
     {{tex:aliasshort}}
     {{tex:parsevalshort}}
   </div><div>
-    <ul><li>A spectrum is a projection on waves.</li><li>Longer records separate, faster sampling reaches higher.</li><li>Filter before you sample. An alias cannot be removed later.</li><li>Use a window when the periods do not fit.</li><li>Compare with a healthy record, and calculate the frequencies that you expect.</li></ul>
+    <ul><li>A spectrum is a projection on waves.</li><li>Longer records separate, faster sampling reaches higher.</li><li>Filter before you sample. An alias cannot be removed later.</li><li>Use a window when the periods do not fit.</li><li>Compare with a healthy record, and calculate the frequencies that you expect.</li><li>Output divided by input shows the resonances. New frequencies show that a system is not linear.</li></ul>
     <p class="ask">Wednesday: where do such frequencies come from? The state of a system, and what an input does to it.</p>
   </div></div>
 </section>
@@ -415,16 +471,17 @@ f, S = scipy.signal.welch(x, fs, nperseg=2048)         # density in unit² / Hz<
   <table class="sym"><tr><td>\(x_n\), \(N\)</td><td>readings and their number</td><td>\(X_k\), \(a_k\)</td><td>transform, amplitude with \(k\) periods</td></tr>
     <tr><td>\(f_s\), \(T\)</td><td>sampling rate, length of the record</td><td>\(\Delta f\)</td><td>distance of two lines</td></tr>
     <tr><td>\(w_n\)</td><td>window</td><td>\(S(f)\)</td><td>power spectral density</td></tr>
+    <tr><td>\(H\)</td><td>response function</td><td>\(f_0\), \(\zeta\)</td><td>resonance frequency, damping ratio</td></tr>
     <tr><td>\(f_r\), \(z\)</td><td>revolutions per second, number of rollers</td><td>\(K\), \(M\)</td><td>number of blocks, readings in a block</td></tr></table>
   <h3>Go further</h3>
   <ul class="refs">
-    <li><b>Playground:</b> <a href="../playgrounds/find-the-broken-part.html">Find the Broken Part</a>: the two measured records, a filter, an envelope and a spectrum, and the rhythms of all parts.</li>
-    <li><b>Colab notebook:</b> <a href="{{notebook}}">Fourier analysis and spectra</a>, from four readings by hand to the envelope of the bearing, with homework 10.</li>
+    <li><b>Playground:</b> <a href="../playgrounds/find-the-broken-part.html">Find the Broken Part</a>: two measured records, a filter, an envelope and a spectrum.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">Fourier analysis and spectra</a>, from four readings by hand to the bearing and the F-16, with homework 10.</li>
     <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022, Sections 2.1 and 2.2.</li>
-    <li>J. W. Cooley and J. W. Tukey, “An algorithm for the machine calculation of complex Fourier series,” <i>Mathematics of Computation</i> 19, 1965. <a class="inl" href="https://doi.org/10.1090/S0025-5718-1965-0178586-1">doi:10.1090/S0025-5718-1965-0178586-1</a></li>
+    <li>J. W. Cooley and J. W. Tukey, “An algorithm for the machine calculation of complex Fourier series,” <i>Mathematics of Computation</i> 19, 1965. <a class="inl" href="https://doi.org/10.1090/S0025-5718-1965-0178586-1">On the site of the journal</a></li>
     <li>P. D. Welch, “The use of fast Fourier transform for the estimation of power spectra,” <i>IEEE Transactions on Audio and Electroacoustics</i> 15, 1967. <a class="inl" href="https://doi.org/10.1109/TAU.1967.1161901">doi:10.1109/TAU.1967.1161901</a></li>
     <li>R. B. Randall and J. Antoni, “Rolling element bearing diagnostics: A tutorial,” <i>Mechanical Systems and Signal Processing</i> 25, 2011. <a class="inl" href="https://doi.org/10.1016/j.ymssp.2010.07.017">doi:10.1016/j.ymssp.2010.07.017</a></li>
     <li>H. Qiu, J. Lee, J. Lin and G. Yu, “Wavelet filter-based weak signature detection method and its application on rolling element bearing prognostics,” <i>Journal of Sound and Vibration</i> 289, 2006, with the test of the bearings. <a class="inl" href="https://doi.org/10.1016/j.jsv.2005.03.007">doi:10.1016/j.jsv.2005.03.007</a></li>
-    <li>Data: IMS, University of Cincinnati, <a class="inl" href="https://catalog.data.gov/dataset/ims-bearings">NASA Prognostics Center of Excellence</a>.</li>
+    <li>Data: bearings, IMS, University of Cincinnati, <a class="inl" href="https://catalog.data.gov/dataset/ims-bearings">NASA</a>. F-16, J. P. Noël and M. Schoukens, <a class="inl" href="https://doi.org/10.4121/12954911">4TU.ResearchData</a>, <a class="inl" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. The two figures with the F-16 have the same license.</li>
   </ul>
 </section>

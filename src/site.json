@@ -299,14 +299,15 @@
     {
      "slug": "fourier-and-spectra",
      "title": "Fourier Analysis and Spectra",
-     "summary": "What repeats in a signal and how fast: sampling, aliasing, windows and noise, and a spectrum that names the broken part of a bearing.",
-     "description": "Fourier analysis for engineering data: the discrete Fourier transform by hand, sampling rate and record length, aliasing, leakage and windows, amplitude and power spectral density, Parseval, Welch averages, and the envelope spectrum of a bearing on its way to failure. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
+     "summary": "What repeats in a signal and how fast: sampling, aliasing, windows and noise, a spectrum that names the broken part of a bearing, and the resonances of an F-16.",
+     "description": "Fourier analysis for engineering data: the discrete Fourier transform by hand, sampling rate and record length, aliasing, leakage and windows, amplitude and power spectral density, Parseval, Welch averages, the envelope spectrum of a bearing on its way to failure, and the response function of an F-16 in a ground vibration test. Notes and slides to write on, live figures, practice problems, a playground and a Colab notebook.",
      "playground": "find-the-broken-part",
      "notebook": "notebooks/fourier-and-spectra.ipynb",
      "scripts": [
       "numerics.js",
       "spectra.js",
-      "vibration.js"
+      "vibration.js",
+      "f16.js"
      ]
     },
     {

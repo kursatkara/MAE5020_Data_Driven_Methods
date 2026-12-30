@@ -58,6 +58,8 @@
   ["Why do I need a window before an FFT?","learn/fourier-and-spectra#n-leak"],
   ["How do I find out which part of a bearing is damaged?","learn/fourier-and-spectra#n-bearing"],
   ["What is the envelope spectrum?","learn/fourier-and-spectra#n-envelope"],
+  ["How do I measure the resonances of a wing?","learn/fourier-and-spectra#n-wing"],
+  ["How can I see that a structure is not linear?","learn/fourier-and-spectra#n-loose"],
   ["How many blocks do I need for the Welch method?","learn/fourier-and-spectra#n-welch"],
   ["What is the state of a system?","learn/state-space-and-stability#n-state"],
   ["Why does my simulation with the Euler method blow up?","learn/state-space-and-stability#n-euler"],

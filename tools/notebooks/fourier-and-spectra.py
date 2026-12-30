@@ -12,11 +12,12 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 5. A line in the noise, and Parseval
 6. A bearing: the vibration
 7. The spectrum of the envelope
-8. Extension: averages over blocks
-9. Exercises
-10. **Homework 10**
+8. An F-16: the response function of a wing
+9. Extension: averages over blocks
+10. Exercises
+11. **Homework 10**
 
-Data: IMS bearing tests, Center for Intelligent Maintenance Systems, University of Cincinnati, [NASA Prognostics Center of Excellence](https://catalog.data.gov/dataset/ims-bearings). Three records of one second, in mV.
+Data: IMS bearing tests, Center for Intelligent Maintenance Systems, University of Cincinnati, [NASA Prognostics Center of Excellence](https://catalog.data.gov/dataset/ims-bearings). Three records of one second, in mV. F-16: J. P. Noël and M. Schoukens, [4TU.ResearchData](https://doi.org/10.4121/12954911), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), means of eight periods, rounded. The figures of part 8 have the same license.
 """)
 md(r"""
 ## 0. Setup
@@ -158,7 +159,49 @@ for lo, hi in ((3000, 6000), (4000, 5000), (2000, 9000), (500, 1500)): f, A = sp
 md(r"""
 The envelope says **236 Hz: the outer race**. When the test was over, the outer race of this bearing was broken. The last band shows that the choice matters: where nothing rings, there is no rhythm.
 
-## 8. Extension: averages over blocks
+## 8. An F-16: the response function of a wing
+
+A shaker under the right wing pushes with a sum of waves from 2 to 15 Hz. The sum repeats after 8192 readings at 400 Hz, so all its waves fit into one round, and no window is needed. The file holds one round (the mean of eight) for seven sizes of the force.
+
+$$H(f_k)=\frac{A_k}{F_k}$$
+""")
+code(r'''
+f16 = np.load(find("f16-vibration.npz")); rate = float(f16["fs"]); force = f16["force"] * float(f16["force_unit"])              # 7 tests x 8192 readings, N
+wing, tip = (f16[k] * float(f16["acceleration_unit"]) for k in ("wing", "payload"))                                        # m/s^2, wing beside the mount, load at the wing tip
+N = force.shape[1]; f = np.fft.rfftfreq(N, 1 / rate); F, A, B = (2 / N * np.fft.rfft(x) for x in (force, wing, tip))           # no window, all waves fit
+band = (f >= 2) & (f <= 15); H = A[:, band] / F[:, band]; g = f[band]; size = np.sqrt(np.mean(force**2, axis=1))
+fig, ax = plt.subplots(1, 2, figsize=(13, 4))
+for l, c in ((0, GRAY), (3, BLUE), (6, ORANGE)): ax[0].semilogy(g, abs(H[l]), color=c, lw=1.3, label=f"{size[l]:.0f} N"); ax[1].semilogy(f[1:1230], abs(B[l, 1:1230]), color=c, lw=0.6)
+ax[0].set(xlabel="frequency, Hz", ylabel="|H|, m/s² per N"); ax[0].legend(title="RMS force"); ax[1].axvline(15, color=RED, ls=":"); ax[1].set(xlabel="frequency, Hz", ylabel="load at the wing tip, m/s²"); plt.show()
+out = f > 15.3; twist = (g > 7) & (g < 7.6)
+for l in range(7): k = np.flatnonzero(twist)[abs(H[l, twist]).argmax()]; print(f"{size[l]:5.1f} N: hill at {g[k]:.2f} Hz, {abs(H[l, k]):.3f} m/s² per N;  above 15 Hz: force {np.sqrt((abs(F[l, out])**2).sum() / 2):.2f} N, load {np.sqrt((abs(B[l, out])**2).sum() / 2):.3f} m/s²")
+''')
+md(r"""
+With more force the hill gets lower and moves, and the load vibrates at frequencies where nothing pushes. A linear system can do neither. The load hangs in a rail with a little play.
+
+**How sharp is the hill?** Close to one resonance the response function is
+
+$$H(f)\approx\frac{-c\,f^2}{f_0^2-f^2+2i\zeta f_0f}+a+ib$$
+
+with the damping ratio $\zeta$. A fit to the lines near the twist gives a better answer than the highest line, because the hill is hardly wider than the distance of the lines.
+""")
+code(r'''
+from scipy.optimize import least_squares
+
+def near(p, h, q, parts=False):
+    "Difference between the lines h at the frequencies q and the best curve with f0 and zeta. c, a and b follow from linear least squares."
+    M = np.stack([-q**2 / (p[0]**2 - q**2 + 2j * p[1] * p[0] * q), np.ones(len(q)), 1j * np.ones(len(q))], axis=1); R = np.vstack([M.real, M.imag]); y = np.r_[h.real, h.imag]
+    c = np.linalg.lstsq(R, y, rcond=None)[0]; return (R @ c - y, M, c) if parts else R @ c - y
+
+here = (g > 7) & (g < 7.7)
+for l in (0, 1, 2, 6):
+    fit = least_squares(near, [7.25, 0.005], args=(H[l, here], g[here])); r = near(fit.x, H[l, here], g[here], True)[0]
+    print(f"{size[l]:5.1f} N: f0 = {fit.x[0]:.2f} Hz, damping ratio {100 * fit.x[1]:.1f}%, width {2 * fit.x[0] * fit.x[1]:.3f} Hz, lines {g[1] - g[0]:.3f} Hz apart, misfit {np.linalg.norm(r) / np.linalg.norm(H[l, here]):.0%}")
+''')
+md(r"""
+The misfit of more than 10% says that the numbers are rough. Even the weakest test is not perfectly linear, and only one or two lines lie on the hill.
+
+## 9. Extension: averages over blocks
 
 $$\hat S(f_k)=\frac1K\sum_{j=1}^KS_j(f_k),\qquad\frac{\text{scatter}}S\approx\frac1{\sqrt K}$$
 """)
@@ -170,15 +213,16 @@ for M, c in ((20480, GRAY), (2048, ORANGE), (256, BLUE)): f, S = signal.welch(la
 plt.xlabel("frequency, kHz"); plt.ylabel("density, V²/Hz"); plt.ylim(1e-10, 1e-3); plt.legend(); plt.show()
 ''')
 md(r"""
-## 9. Exercises
+## 10. Exercises
 
 1. In part 1, take $x=(5,1,-1,-1)$ by hand first. Then check. Why does the wave with two periods not get the factor 2?
 2. In part 2, how short can the record be before the two waves become one peak? Try it with and without the window.
 3. In part 3, keep every fifth reading. Where do the three lines go now? A true line stays, an alias moves.
 4. In part 7, try all bands that are 1000 Hz wide from 0 to 10 kHz. In which ones is the outer race the highest line? Compare with the raw spectrum of both days.
-5. *Extension.* The kurtosis (mean fourth power over the squared mean square) is 3 for noise and larger for single strokes. Calculate it for the filtered vibration in every band. Does it find the band by itself?
+5. In part 8, compare the seven tests between 2 and 4 Hz, where the airplane moves as a whole. Does the response function change there as much as at the twist? Why?
+6. *Extension.* The kurtosis (mean fourth power over the squared mean square) is 3 for noise and larger for single strokes. Calculate it for the filtered vibration in every band. Does it find the band by itself?
 
-## 10. Homework 10
+## 11. Homework 10
 
 A short one, because progress report 1 is due on Wednesday, March 24.
 
