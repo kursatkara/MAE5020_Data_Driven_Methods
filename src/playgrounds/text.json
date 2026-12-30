@@ -102,5 +102,9 @@
  "two-pendulums": {
   "missing": "Friction, the weight of the rods and the play of the joints. With friction every real pendulum comes to rest, and before that it leaves the wild region for the calm one.",
   "compared": "The paths are compared with an integrator of eighth order with a small error limit, up to the time at which the errors of both have grown too much. The energy is checked at every step."
+ },
+ "which-way-is-up": {
+  "missing": "The other two angles. The rate about the roll axis is found with all three gyros, but the filter itself follows one angle only. A full attitude filter turns in three dimensions and needs a compass or satellites for the heading.",
+  "compared": "The filter is calculated again with whole matrices in another form, and the truth is measured: eight cameras followed markers on the sensor."
  }
 }

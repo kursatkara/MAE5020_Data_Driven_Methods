@@ -111,5 +111,11 @@
   "Eigenvalues of a small matrix": "eigenvalues-and-eigenvectors#n-find",
   "growth and frequency": "eigenvalues-and-eigenvectors#n-time",
   "the Taylor series": "start/derivatives-and-gradients"
+ },
+ "kalman-filter": {
+  "Variance": "averages-and-noise#n-mean",
+  "the normal distribution": "bayesian-estimation#n-combine",
+  "a system in state space": "state-space-and-stability#n-state",
+  "one step of it": "state-space-and-stability#n-step"
  }
 }

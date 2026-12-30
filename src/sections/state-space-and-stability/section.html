@@ -289,7 +289,7 @@
     <p>The same holds in the 747. Add the altitude as a fifth state, with \(\dot h=235.9\,\theta-w\). From speed, pitch rate and pitch angle the rank is 4 of 5. No filter and no neural network can find the altitude from these sensors. An altimeter can.</p>
   </div><aside>Ask this question before you train a network that shall find hidden values: does the measurement contain them?</aside></div>
   <div class="r"><div>
-    <p>The rank says yes or no. In practice the singular values of \(\mathcal O\) say more: a very small one means that this direction can be seen only with a very good sensor. Next week the <b>Kalman filter</b> takes the noise into account.</p>
+    <p>The rank says yes or no. In practice the singular values of \(\mathcal O\) say more: a very small one means that this direction can be seen only with a very good sensor. Next week the <a class="inl" href="kalman-filter.html">Kalman filter</a> takes the noise into account.</p>
   </div></div>
   <div class="lines"><span>What in my own project is measured, and what is hidden?</span></div>
 </section>
@@ -397,7 +397,7 @@ sol = solve_ivp(f, (0, 10), x0, rtol=1e-9, atol=1e-9)      # not linear</pre>
     {{tex:feedshort}}
   </div><div>
     <ul><li>State: all numbers that decide what comes next.</li><li>The matrix decides how, the input decides where.</li><li>A blow-up can come from the step and not from the system.</li><li>Feedback moves the eigenvalues. Delay moves them back.</li><li>Chaos: a better start buys only a little time.</li></ul>
-    <p class="ask">Monday: the state is hidden and the sensor is noisy. The Kalman filter.</p>
+    <p class="ask">Next week: the matrix from data alone (DMD), and a state that is hidden behind noise (the Kalman filter).</p>
   </div></div>
 </section>
 

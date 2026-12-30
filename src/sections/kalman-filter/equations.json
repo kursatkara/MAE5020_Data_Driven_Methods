@@ -1,0 +1,18 @@
+{
+ "fuse": "K=\\frac{P^-}{P^-+R},\\qquad x=x^-+K\\,(y-x^-),\\qquad P=(1-K)\\,P^-",
+ "loss": "P(K)=(1-K)^2\\,P^-+K^2R,\\qquad\\frac{dP}{dK}=0\\;\\Rightarrow\\;K=\\frac{P^-}{P^-+R}",
+ "ahead": "x_k^-=x_{k-1}+u_k,\\qquad P_k^-=P_{k-1}+Q",
+ "steady": "P^-=\\frac{Q+\\sqrt{Q^2+4QR}}2,\\qquad K=\\frac{P^-}{P^-+R}",
+ "model": "\\mathbf x_k=\\mathbf E\\,\\mathbf x_{k-1}+\\mathbf F\\,\\mathbf u_k+\\mathbf w_k,\\qquad\\mathbf y_k=\\mathbf C\\,\\mathbf x_k+\\mathbf v_k",
+ "predict": "\\hat{\\mathbf x}_k^-=\\mathbf E\\,\\hat{\\mathbf x}_{k-1}+\\mathbf F\\,\\mathbf u_k,\\qquad\\mathbf P_k^-=\\mathbf E\\,\\mathbf P_{k-1}\\mathbf E^{\\mathsf T}+\\mathbf Q",
+ "gain": "\\mathbf K_k=\\mathbf P_k^-\\mathbf C^{\\mathsf T}\\left(\\mathbf C\\,\\mathbf P_k^-\\mathbf C^{\\mathsf T}+\\mathbf R\\right)^{-1}",
+ "correct": "\\hat{\\mathbf x}_k=\\hat{\\mathbf x}_k^-+\\mathbf K_k\\,(\\mathbf y_k-\\mathbf C\\,\\hat{\\mathbf x}_k^-),\\qquad\\mathbf P_k=(\\mathbf I-\\mathbf K_k\\mathbf C)\\,\\mathbf P_k^-",
+ "attitude": "\\begin{bmatrix}\\theta\\\\b\\end{bmatrix}_k=\\begin{bmatrix}1&-\\Delta t\\\\0&1\\end{bmatrix}\\begin{bmatrix}\\theta\\\\b\\end{bmatrix}_{k-1}+\\begin{bmatrix}\\Delta t\\\\0\\end{bmatrix}g_k,\\qquad y_k=\\begin{bmatrix}1&0\\end{bmatrix}\\begin{bmatrix}\\theta\\\\b\\end{bmatrix}_k",
+ "surprise": "\\mathbf d_k=\\mathbf y_k-\\mathbf C\\,\\hat{\\mathbf x}_k^-,\\qquad\\mathbf S_k=\\mathbf C\\,\\mathbf P_k^-\\mathbf C^{\\mathsf T}+\\mathbf R",
+ "back": "\\hat{\\mathbf x}_k^{\\,s}=\\hat{\\mathbf x}_k+\\mathbf J_k\\,(\\hat{\\mathbf x}_{k+1}^{\\,s}-\\hat{\\mathbf x}_{k+1}^-),\\qquad\\mathbf J_k=\\mathbf P_k\\mathbf E^{\\mathsf T}(\\mathbf P_{k+1}^-)^{-1}",
+ "extended": "\\hat{\\mathbf x}_k^-=\\mathbf f(\\hat{\\mathbf x}_{k-1},\\mathbf u_k),\\qquad\\mathbf E_k=\\frac{\\partial\\mathbf f}{\\partial\\mathbf x}\\Big|_{\\hat{\\mathbf x}_{k-1}},\\qquad\\mathbf C_k=\\frac{\\partial\\mathbf h}{\\partial\\mathbf x}\\Big|_{\\hat{\\mathbf x}_k^-}",
+ "fuseshort": "x=x^-+\\frac{P^-}{P^-+R}\\,(y-x^-)",
+ "predictshort": "\\hat{\\mathbf x}^-=\\mathbf E\\hat{\\mathbf x}+\\mathbf F\\mathbf u,\\quad\\mathbf P^-=\\mathbf E\\mathbf P\\mathbf E^{\\mathsf T}+\\mathbf Q",
+ "gainshort": "\\mathbf K=\\mathbf P^-\\mathbf C^{\\mathsf T}\\mathbf S^{-1},\\quad\\mathbf S=\\mathbf C\\mathbf P^-\\mathbf C^{\\mathsf T}+\\mathbf R",
+ "correctshort": "\\hat{\\mathbf x}=\\hat{\\mathbf x}^-+\\mathbf K\\mathbf d,\\quad\\mathbf P=(\\mathbf I-\\mathbf K\\mathbf C)\\mathbf P^-"
+}

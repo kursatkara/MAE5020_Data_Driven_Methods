@@ -13,6 +13,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 6. From raw fields to frequencies
 7. Extension: fit the exponentials with PyTorch
 8. Exercises
+9. **Homework 11**
 """)
 md(r"""
 ## 0. Setup and data
@@ -333,4 +334,53 @@ X_unknown, t_unknown, x_unknown, dt_unknown = unknown["X"], unknown["t"], unknow
 print(X_unknown.shape, "points and times, time step", dt_unknown)
 
 # Your work
+""")
+md(r"""
+## 9. Homework 11
+
+DMD is given in this notebook. The work is to use it on noisy data, and to know which of its numbers you can believe.
+
+### Core tasks (about 2.5 hours)
+
+1. **By hand (25 minutes).** `my_snapshots(SEED)` gives you three snapshots of two sensors and their time step. Find the matrix $\mathbf A$ with $\boldsymbol x_2=\mathbf A\boldsymbol x_1$ and $\boldsymbol x_3=\mathbf A\boldsymbol x_2$, its eigenvalues, the growth rate, and the frequency in Hz. Will the signal grow or decay, and by which factor in one period? Hand in a photo. Then check it with `dmd`.
+2. **The whole field.** `my_wake(SEED)` gives you a wake with noise: 90 snapshots of the velocity without its mean, in m/s, with times in s. The flow is periodic, but do not use this yet. Draw one snapshot. Take the first 60 snapshots, plot their singular values, and choose the rank. Say why. Then list the frequencies and growth rates that DMD finds. The cylinder has a diameter of 0.05 m and $St=0.1645$: how fast is the wind?
+3. **Four probes.** Now use only the four points in `probes`, both velocity components, so eight numbers in each snapshot. Find the frequency and the growth rate of the shedding with rank 2 by all three methods: `dmd`, `total_dmd` and `forward_backward`. Put the six results, field and probes, into one table, with the growth rate in units of *per period*. By which factor does the wave change in one period according to each of them?
+4. **Forecast.** Fit the amplitudes to the first 60 snapshots of the probes (`forecast` does it) and forecast the last 30, with `dmd` and with one other method. Plot one probe. Compare the RMS errors with two simple rivals: always zero, and a copy of the last period before snapshot 60. The last 30 snapshots contain noise too, so no method reaches zero. If a forecast is poor, look at the plot: is it the size or the phase?
+5. **Report.** Six sentences: what is the growth rate of this flow, and how do you know? Why is the plain method wrong with four probes and nearly right with the whole field, although the noise is the same? What would you do with data for which nobody can tell you the truth?
+
+Hint for task 5: read the page on noise in the notes again, and compare the singular values of the probes with those of the noise alone.
+
+### Extensions (choose one)
+
+- **A.** DMD of data from your own project, with a rival that is as simple as possible. If your data have no time, say why DMD does not fit and which method does.
+- **B.** A Kalman filter for the probes. Take $\mathbf E$ from the better DMD of task 3, one probe as the only sensor, and estimate the other seven numbers. Choose $\mathbf Q$ and $\mathbf R$ by the innovations of the first 60 snapshots, and test on the last 30. The function `kalman` is in the notebook on the Kalman filter.
+- **C.** How sure is the frequency? Repeat task 3 with 200 random draws of 59 pairs, taken with replacement. Is the truth inside the scatter? Which error does the scatter not show?
+
+**Checks before you submit:** the photo is readable; frequencies in Hz; the rank and the reason for it are given; the last 30 snapshots were not used for any choice; the errors stand beside those of the two rivals; the notebook runs from top to bottom.
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
+""")
+code(r'''
+SEED = 1                                                # your number
+def my_snapshots(seed):
+    "Three snapshots of two sensors, one in each column, and the time step in s."
+    g = np.random.default_rng(111_000 + seed)
+    while True:
+        A, a = g.integers(-3, 4, (2, 2)), g.integers(-3, 4, 2); d, s = round(np.linalg.det(A)), np.trace(A); S = np.c_[a, A @ a, A @ A @ a]
+        if s**2 < 4 * d and d > 1 and s and abs(round(np.linalg.det(S[:, :2]))) in (1, 2) and abs(S).max() < 20: return S, float(g.choice([0.05, 0.1, 0.2]))
+
+def my_wake(seed):
+    "Times in s, velocity without its mean in m/s with the shape (time, y, x, component), and the indices (y, x) of four probes."
+    g = np.random.default_rng(110_000 + seed); U = g.uniform(0.4, 0.9); s = np.arange(90) * g.uniform(0.42, 0.58); noise = g.uniform(0.15, 0.25)
+    q = fluctuation(s + g.uniform(0, 6)); q = U * (q + noise * g.normal(size=q.shape))
+    return s * 0.05 / U, q, list(zip(g.integers(8, 25, 4).tolist(), np.sort(g.choice(np.arange(24, 80), 4, replace=False)).tolist()))
+
+S, dt = my_snapshots(SEED); print("snapshots in the columns:\n", S, "\ntime step", dt, "s")
+t, q, probes = my_wake(SEED); print("field:", q.shape, " time step %.4f s" % (t[1] - t[0]), " probes at x/D, y/D:", [(round(float(x[j]), 1), round(float(y[i]), 1)) for i, j in probes])
+''')
+code(r"""
+# Task 1
+""")
+code(r"""
+# Task 2
 """)

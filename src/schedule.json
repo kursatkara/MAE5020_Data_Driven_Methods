@@ -348,16 +348,23 @@
     ]
    ],
    "sections": [
-    "dynamic-mode-decomposition"
+    "dynamic-mode-decomposition",
+    "kalman-filter"
    ],
-   "soon": "the Kalman filter. Until then: the last pages of <a class=\"inl\" href=\"learn/flow-from-sensors.html\">Flow Fields from a Few Sensors</a>",
-   "homework": "DMD of the cylinder wake with added noise",
+   "homework": "DMD of a wake with noise, once from the whole field and once from four probes: which growth rate can you believe?",
    "project": "First full run of the method",
    "paper": "Brunton et al. 2016, Discovering governing equations from data",
    "paper_url": "https://doi.org/10.1073/pnas.1517384113",
    "read": "In the free copy: Sections 1, 3.1 and 4.2, about 7 pages, before the class on April 5.",
    "paper_free": "https://arxiv.org/abs/1509.03580",
-   "book": "7.2 and 8.5"
+   "book": "7.2 and 8.5",
+   "tasks": [
+    [
+     "tasks",
+     "dynamic-mode-decomposition"
+    ]
+   ],
+   "order": "Dynamic Mode Decomposition, up to the page on noise, before and after Monday. The Kalman Filter, up to one step for a whole state, before Wednesday. The filter for the motion sensor is practiced in class with its notebook. Homework 11 is about DMD only, because this is also the week of the first full run of your project."
   },
   {
    "week": 12,

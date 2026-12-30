@@ -195,7 +195,7 @@
   <p class="eyebrow">Extension</p>
   <h2>One sensor and time</h2>
   <div class="r"><div>
-    <p>One sensor cannot tell two modes apart at one instant. But the coefficients follow a rule, \(\boldsymbol a_k=\mathbf A\boldsymbol a_{k-1}\), which dynamic mode decomposition can find. Then old readings help. The <b>Kalman filter</b> keeps an estimate \(\boldsymbol a\) and its covariance \(\mathbf P\), and repeats two steps. First it predicts:</p>
+    <p>One sensor cannot tell two modes apart at one instant. But the coefficients follow a rule, \(\boldsymbol a_k=\mathbf A\boldsymbol a_{k-1}\), which dynamic mode decomposition can find. Then old readings help. The <a class="inl" href="kalman-filter.html">Kalman filter</a> keeps an estimate \(\boldsymbol a\) and its covariance \(\mathbf P\), and repeats two steps. First it predicts:</p>
     {{eq:predict}}
     <p>\(\mathbf Q\) says how much the rule can be wrong in one step. Then it corrects with the new reading, by the formula of the last page with \(\mathbf P^-\) in place of \(\boldsymbol\Lambda\):</p>
     {{eq:gain}}

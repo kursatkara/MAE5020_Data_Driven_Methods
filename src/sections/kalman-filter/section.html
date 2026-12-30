@@ -1,0 +1,424 @@
+<!-- One source for the notes and the slides. Class 20 of the course (Wednesday, March 31, 2027). Pages with the eyebrow "Extension" are not needed for the core. -->
+
+<!-- ===================================================== the idea ===================================================== -->
+<section class="page" id="n-idea" data-title="The idea">
+  <div class="first">
+    <p class="eyebrow">Signals and motion</p>
+    <h1>The Kalman Filter</h1>
+    <dl class="facts">
+      <div><dt>Level</dt><dd>{{level}}</dd></div>
+      <div><dt>Before you start</dt><dd>Variance, the normal distribution, a system in state space, and one step of it.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>combine a forecast with a reading, run a Kalman filter by hand and on the computer, find a hidden offset, and check if the filter is honest.</dd></div>
+    </dl>
+  </div>
+  <div class="r"><div>
+    <h2>The idea</h2>
+    <p>Which way is up? In a cloud, a drone has two sensors to find out. The <b>gyro</b> measures how fast it rolls, and adding up gives the angle. The <b>accelerometer</b> feels gravity, and so the angle itself. Here somebody carries such a sensor through a room:</p>
+  </div><aside>Measured by Laidig and others, 2021, record 12. Eight cameras gave the true angle.</aside></div>
+  {{fig:up}}
+  <div class="r"><div>
+    <p>The gyro is smooth, but after 140 s it is wrong by {{v:dead}}°. The accelerometer never drifts, but it also feels each push of the hand and is wrong by up to {{v:acc.max}}°. The <b>Kalman filter</b> uses both and errs by {{v:rms}}°.</p>
+    <p>The rule behind it is short: forecast, look, and correct by as much as the reading deserves.</p>
+  </div></div>
+</section>
+
+<section class="slide title" id="s-title" data-title="The Kalman filter">
+  <p class="eyebrow">MAE 5020, class 20</p>
+  <h2>The Kalman Filter</h2>
+  <p class="big">Two poor sensors and a model make one good answer</p>
+  {{fig:up}}
+</section>
+
+<section class="page" id="n-questions" data-title="Before you read">
+  <h2>Before you read: what do you expect?</h2>
+  <p class="intro">Choose an answer to each question, even if you are not sure. The reply says what to look for in the section.</p>
+  {{questions}}
+</section>
+
+<!-- ===================================================== two opinions ===================================================== -->
+<section class="page" id="n-two" data-title="A forecast and a reading">
+  <h2>A forecast and a reading</h2>
+  <div class="r"><div>
+    <p>We have a <b>forecast</b> \(x^-\) with the variance \(P^-\), and a <b>reading</b> \(y\) with the variance \(R\). Their errors are independent. Move from the forecast toward the reading by a part \(K\) of the way, the <b>gain</b>:</p>
+    {{eq:fuse}}
+  </div><aside>The minus sign means “before the reading”.<br><br>\(y-x^-\) is the <b>innovation</b>: what the reading says that we did not know.</aside></div>
+  {{fig:fuse}}
+  <h3>Where does the gain come from?</h3>
+  <div class="r"><div>
+    <p>The error of \((1-K)\,x^-+K\,y\) is the same mix of the two errors. Independent variances add with the squares of their weights:</p>
+    {{eq:loss}}
+    <p>So the Kalman gain is a <b>least squares</b> result. It is also what Bayes' rule gives for two normal distributions, where the precisions add: \(1/P=1/P^-+1/R\).</p>
+  </div><aside>\(-2(1-K)P^-+2KR=0\). Put the solution into \(P(K)\) and \((1-K)P^-\) is left.</aside></div>
+  <h3>Example 1: two altitudes</h3>
+  <div class="r"><div>
+    <p class="problem">The model says 1000 m with a standard deviation of 3 m. The altimeter says 1006 m with 4 m. What is the best estimate, and how good is it?</p>
+    <p>\(K=9/(9+16)=\mathbf{0.36}\). \(x=1000+0.36\cdot6=\mathbf{1002.16}\) <b>m</b>. \(P=0.64\cdot9=5.76\) m², a standard deviation of <b>2.4 m</b>.</p>
+  </div><aside>Better than the better of the two. A poor sensor still helps.</aside></div>
+</section>
+
+<section class="slide" id="s-two" data-title="A forecast and a reading">
+  <h2>A forecast and a reading</h2>
+  {{eq:fuse}}
+  {{fig:fuse}}
+</section>
+<section class="slide" id="s-example1" data-title="Example 1">
+  <h2>Example 1: two altitudes</h2>
+  <p class="problem">Model: 1000 m, standard deviation 3 m. Altimeter: 1006 m, 4 m. Best estimate? Its standard deviation?</p>
+  <div class="space"><span>First the gain</span></div>
+</section>
+
+<!-- ===================================================== the cycle ===================================================== -->
+<section class="page" id="n-cycle" data-title="Forecast, look, correct">
+  <h2>Forecast, look, correct</h2>
+  <div class="r"><div>
+    <p>Now time goes on. In each step the model moves the estimate by a known change \(u_k\). The model is not perfect, so each step adds the variance \(Q\):</p>
+    {{eq:ahead}}
+    <p>Then comes a reading, and the correction of the last page. Its result is the start of the next step. Nothing older is stored. The estimate and its variance hold all that the past has to say.</p>
+  </div><aside>\(Q\): how much the model can be wrong in one step.<br>\(R\): how much the sensor can be wrong in one reading.</aside></div>
+  <h3>Example 2: a climb</h3>
+  <div class="r"><div>
+    <p class="problem">An airplane climbs with 5 m/s. Start: 100 m with the variance 7 m². \(Q=1\) and \(R=2\) m², one reading per second: 108 m, then 111 m. Follow two steps.</p>
+    <p><b>1 s.</b> Forecast: 105 m, \(P^-=7+1=8\). \(K=8/10=0.8\). \(x=105+0.8\cdot3=\mathbf{107.4}\) <b>m</b>, \(P=0.2\cdot8=1.6\) m².</p>
+    <p><b>2 s.</b> Forecast: 112.4 m, \(P^-=2.6\). \(K=2.6/4.6={{v:c.K2}}\). \(x=112.4-{{v:c.K2}}\cdot1.4=\mathbf{ {{v:c.x2}} }\) <b>m</b>, \(P={{v:c.P2}}\) m².</p>
+  </div><aside>The first reading moves the estimate by 80% of the innovation, the second by 57%. The filter knows more and listens less.</aside></div>
+  {{fig:saw}}
+  <div class="r"><div>
+    <p>The forecast costs knowledge, the reading brings it back. One thing is easy to miss: <b>the readings themselves do not appear in \(P\)</b>. It can be calculated before the flight. \(P\) is what the filter expects of itself, and nobody has checked it yet.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-cycle" data-title="Forecast, look, correct">
+  <h2>Forecast, look, correct</h2>
+  {{eq:ahead}}
+  {{fig:saw}}
+  <p class="ask">Which of the numbers \(x\), \(K\), \(P\) can you calculate before the flight?</p>
+</section>
+<section class="slide" id="s-example2" data-title="Example 2">
+  <h2>Example 2: a climb</h2>
+  <p class="problem">Climb 5 m/s. Start 100 m, \(P=7\). \(Q=1\), \(R=2\) m². Readings after 1 and 2 s: 108 m and 111 m. Follow two steps.</p>
+  <div class="space"><span>\(x^-\), \(P^-\), \(K\), \(x\), \(P\)</span></div>
+</section>
+
+<!-- ===================================================== the long run ===================================================== -->
+<section class="page" id="n-steady" data-title="How much of the past?">
+  <h2>How much of the past?</h2>
+  <div class="r"><div>
+    <p>After some steps the saw repeats itself. The reading then takes away just what the forecast adds, \(K\,P^-=Q\). With \(K=P^-/(P^-+R)\) this is a quadratic equation:</p>
+    {{eq:steady}}
+  </div></div>
+  {{fig:gain}}
+  <div class="r"><div>
+    <p>Multiply \(Q\) and \(R\) by the same number and the gain stays as it was. <b>Only their ratio decides</b> how much the filter listens. And the estimate is a weighted mean of all readings: the newest has the weight \(K\), one that is \(j\) steps old \(K(1-K)^j\).</p>
+  </div><aside>The size of \(Q\) and \(R\) still matters for \(P\), so for what the filter claims.</aside></div>
+  <h3>Example 3: the long run of the climb</h3>
+  <div class="r"><div>
+    <p class="problem">Find the gain and the variances in the long run for \(Q=1\) and \(R=2\) m². What if somebody sets \(Q=0\)?</p>
+    <p>\(P^-=\frac12(1+\sqrt{1+8})=\mathbf2\) m², \(K=2/4=\mathbf{0.5}\) and \(P=\mathbf1\) <b>m²</b>. The older a reading, the less it counts: 0.5, 0.25, 0.125 and so on.</p>
+    <p>With \(Q=0\) nothing is ever added. From a start without knowledge \(K=1,\frac12,\frac13,\dots\), and the filter is the plain mean of all readings. For a constant this is best. For an airplane that meets a gust it is a disaster: after an hour it hardly listens at all.</p>
+  </div></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>\(Q\) is not only for noise. It is the price for every effect that the model leaves out. A model that claims to be perfect makes a filter that is deaf.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-steady" data-title="How much of the past?">
+  <h2>How much of the past?</h2>
+  {{eq:steady}}
+  {{fig:gain}}
+</section>
+<section class="slide" id="s-example3" data-title="Example 3">
+  <h2>Example 3: the long run</h2>
+  <p class="problem">\(Q=1\), \(R=2\) m². Gain and variances in the long run? What does the filter become for \(Q=0\)?</p>
+  <div class="space"><span>\(K\,P^-=Q\)</span></div>
+</section>
+
+<!-- ===================================================== matrices ===================================================== -->
+<section class="page" id="n-matrix" data-title="The same with a whole state">
+  <h2>The same with a whole state</h2>
+  <div class="r"><div>
+    <p>For the state of last week every number becomes a vector or a matrix:</p>
+    {{eq:model}}
+    <p>\(\mathbf w\) and \(\mathbf v\) are noise with the covariances \(\mathbf Q\) and \(\mathbf R\), independent from step to step. The <b>forecast</b> is</p>
+    {{eq:predict}}
+    <p>then the <b>gain</b> and the <b>correction</b>:</p>
+    {{eq:gain}}
+    {{eq:correct}}
+  </div><aside>\(\mathbf P\): covariance matrix of the error of \(\hat{\mathbf x}\), its variances on the diagonal.<br><br>\(\mathbf E\mathbf P\mathbf E^{\mathsf T}\): the error \(\mathbf e\) becomes \(\mathbf E\mathbf e\), and the mean of \(\mathbf E\mathbf e\mathbf e^{\mathsf T}\mathbf E^{\mathsf T}\) follows.<br><br>\(\mathbf C\) says what the sensors see of the state.</aside></div>
+  <div class="r"><div>
+    <p>These four lines are the whole filter. If the model is linear and right, and both noises are white with these covariances, no other linear rule has a smaller mean squared error. If the noises are also normal, no rule at all has.</p>
+    <p>The term \(\mathbf P^-\mathbf C^{\mathsf T}\) holds the best part. It is the covariance of the <b>whole state</b> with the measured quantity. A state that nobody measures is corrected too, if its error goes together with the error of one that is measured.</p>
+  </div><aside>Kalman published it in 1960. At NASA Ames, Schmidt and his group saw its use for the navigation to the Moon, and a form of it flew with Apollo.</aside></div>
+  <div class="lines"><span>State, input, sensors, and what \(\mathbf Q\) stands for in my own project</span></div>
+</section>
+
+<section class="slide" id="s-matrix" data-title="The same with a whole state">
+  <h2>The same with a whole state</h2>
+  <p>Forecast</p>
+  {{eq:predict}}
+  <p>Look and correct</p>
+  {{eq:gain}}
+  {{eq:correct}}
+</section>
+
+<!-- ===================================================== the offset ===================================================== -->
+<section class="page" id="n-bias" data-title="Find what nobody measures">
+  <h2>Find what nobody measures</h2>
+  <div class="r"><div>
+    <p>Why does the gyro drift? It shows a small rate even at rest, its <b>offset</b> \(b\). Nobody measures it. So we make it a second state that stays as it is. The true rate is \(g-b\), and the gyro \(g\) is the input:</p>
+    {{eq:attitude}}
+  </div><aside>\(g\) in °/s, \(y\): angle from the accelerometer.<br><br>Rank of \(\begin{bmatrix}\mathbf C\\\mathbf C\mathbf E\end{bmatrix}\) is 2: the offset can be found.</aside></div>
+  <h3>Example 4: one step</h3>
+  <div class="r"><div>
+    <p class="problem">Estimate: angle 0°, offset 0 °/s, with the variances 4 and 1 and no covariance. \(\Delta t=1\) s, \(\mathbf Q=\mathrm{diag}(1,0)\), \(R=6\). The gyro shows 0, the accelerometer 4°. What does the filter do?</p>
+    <p>The forecast stays at 0. Its covariance is \(\mathbf P^-=\begin{bmatrix}4+1+1&-1\\-1&1\end{bmatrix}\): a positive offset pushes the true angle below the forecast. \(S=6+6=12\) and \(\mathbf K=\begin{bmatrix}6/12\\-1/12\end{bmatrix}\).</p>
+    <p>With the innovation 4° the angle becomes <b>2°</b>, and the offset <b>−0.33 °/s</b>. The gyro showed 0 while the angle grew, so it must show too little.</p>
+  </div></div>
+  {{fig:ellipse}}
+</section>
+
+<section class="page" id="n-found" data-title="The offset of a real gyro">
+  <h2>The offset of a real gyro</h2>
+  <div class="r"><div>
+    <p>Now the sensor in the hand, with {{v:hz}} readings per second. The filter starts with the offset 0, uncertain by 1 °/s:</p>
+  </div></div>
+  {{fig:offset}}
+  <div class="r"><div>
+    <p>It finds {{v:b}} °/s. The cameras say 0.51. The filter without this state has the same sensors and the same noise, and errs by {{v:nob}}°. It believes in a rate that is always wrong and cannot find out.</p>
+    <p>Then switch the accelerometer <b>off</b> for a minute, as in a long turn. With the offset the angle errs by {{v:gap.y}}° at most, without it by {{v:gap.n}}°. The filter has learned the fault of its gyro and goes on alone.</p>
+  </div><aside>In a coordinated turn an accelerometer shows wings level. It cannot tell a turn from gravity. This has killed pilots who trusted what they felt.</aside></div>
+  <div class="key">
+    <h3>To remember</h3>
+    <p>If a sensor or a model has a constant fault, make the fault a state. Check first by the rank that the sensors can see it.</p>
+  </div>
+</section>
+
+<section class="slide" id="s-bias" data-title="Find what nobody measures">
+  <h2>Find what nobody measures</h2>
+  {{eq:attitude}}
+  {{fig:ellipse}}
+</section>
+<section class="slide" id="s-example4" data-title="Example 4">
+  <h2>Example 4: one step</h2>
+  <p class="problem">\(\hat{\mathbf x}=\mathbf 0\), \(\mathbf P=\mathrm{diag}(4,1)\), \(\mathbf Q=\mathrm{diag}(1,0)\), \(R=6\), \(\Delta t=1\) s. The gyro shows 0, the accelerometer 4°. New angle and offset?</p>
+  <div class="space"><span>\(\mathbf P^-\), \(S\), \(\mathbf K\)</span></div>
+</section>
+<section class="slide" id="s-found" data-title="The offset of a real gyro">
+  <h2>The offset of a real gyro</h2>
+  {{fig:offset}}
+</section>
+
+<!-- ===================================================== honest ===================================================== -->
+<section class="page" id="n-check" data-title="Is the filter honest?">
+  <h2>Is the filter honest?</h2>
+  <div class="r"><div>
+    <p>What are the right \(Q\) and \(R\)? The first idea is to lay the sensor on a table. There the angle from the accelerometer scatters by only {{v:rest}}°, and the gyro by 0.006° after one second. Put this into the filter:</p>
+  </div></div>
+  {{fig:honest}}
+  <div class="r"><div>
+    <p>With the noise at rest the filter claims {{v:lab.claim}}° and errs by {{v:lab.rms}}°. Only {{v:lab.in}}% of the time is the truth inside its band of two standard deviations. In the hand the accelerometer also feels pushes. A sideways push of 1 m/s² looks like a roll of \(\arctan(1/9.81)={{v:push}}\)°. <b>\(R\) must hold all that the sensor shows and the model does not explain.</b></p>
+    <p>Here cameras tell. In flight nobody does, but one thing is always there, the innovation and the variance that the filter expects for it:</p>
+    {{eq:surprise}}
+  </div><aside>For an honest filter:<br><br><b>Size:</b> the mean of \(d^2/S\) is 1.<br><b>Mean:</b> \(d\) is zero on average.<br><b>White:</b> one innovation says nothing about the next.</aside></div>
+  <h3>Example 5: too large surprises</h3>
+  <div class="r"><div>
+    <p class="problem">A filter with \(P^-=1\) and \(R=3\) has the innovations 5, −3, 4, −6, 2, −4, 5, −3. Is it honest? Which \(R\) would fit?</p>
+    <p>The mean of \(d^2\) is \(140/8=17.5\), expected is \(S=4\). The ratio is <b>4.4</b> and not 1. If \(P^-\) is right, \(R=17.5-1=\mathbf{16.5}\).</p>
+    <p>For the sensor at hand the innovations with the noise at rest are {{v:lab.size}} times too large. This shows without any camera.</p>
+  </div></div>
+</section>
+
+<section class="page" id="n-tune" data-title="Choose the noise">
+  <h2>Choose the noise</h2>
+  <div class="r"><div>
+    <p>With an accelerometer noise of 4° the innovations have the right size, {{v:good.size}}. The error is {{v:rms}}°, the claim {{v:good.claim}}°, and the truth is inside the band {{v:good.in}}% of the time. That is close to the 95% that we want, but not equal. Why?</p>
+    <p>The third check says it. The correlation of an innovation with the next is {{v:good.corr}}. A push of the hand lasts for many readings, but the filter takes each reading as new evidence. This is the same mistake as counting correlated samples as independent ones. A cautious user takes a larger \(R\): with 10° the error stays the same, and the band holds it all the time.</p>
+  </div><aside>To model it properly, the push becomes a state of its own that dies out with a time constant. Try it in exercise 6 of the notebook.</aside></div>
+  <table class="words"><thead><tr><th scope="col">Noise of the accelerometer</th><th scope="col">Error</th><th scope="col">Claim</th><th scope="col">Inside</th><th scope="col">Innovations, expected 1</th></tr></thead><tbody>
+    {{v:rows}}</tbody></table>
+  <div class="r"><div>
+    <h3>A recipe</h3>
+    <ol>
+      <li>Take \(R\) from the scatter of the sensor <b>in use</b>, not at rest.</li>
+      <li>Set \(Q\) from what the model leaves out in one step. Too small is worse than too large.</li>
+      <li>Look at the innovations: size, mean, and whether they are white. Change \(R\) if the size is wrong, \(Q\) or the model if they are not white.</li>
+      <li>Choose on one record, and <b>test on another one</b>. \(Q\) and \(R\) are parameters that you fit, like all others.</li>
+    </ol>
+  </div><aside>Gyro noise 0.05° after one second in all rows.<br><br>The mean size can be right by chance while both \(Q\) and \(R\) are wrong. So look at all three checks.</aside></div>
+  <div class="lines"><span>How will I check the claim of my own model?</span></div>
+</section>
+
+<section class="slide" id="s-check" data-title="Is the filter honest?">
+  <h2>Is the filter honest?</h2>
+  {{fig:honest}}
+  {{eq:surprise}}
+</section>
+<section class="slide" id="s-example5" data-title="Example 5">
+  <h2>Example 5: too large surprises</h2>
+  <p class="problem">\(P^-=1\), \(R=3\). Innovations 5, −3, 4, −6, 2, −4, 5, −3. Is the filter honest? Which \(R\) would fit?</p>
+  <div class="space"><span>Mean of \(d^2\), and \(S\)</span></div>
+</section>
+
+<section class="page" id="n-explore" data-title="See it change">
+  <h2>See it change</h2>
+  {{fig:live}}
+  <div class="r"><div>
+    <h3>Try this</h3>
+    <ol>
+      <li>Move the noise of the accelerometer down to 0.1°. What happens to the error, and what to the claim?</li>
+      <li>Move it up to 32°. What gets better, what worse?</li>
+      <li>Set it back to 4° and take the offset away. Can another noise of the gyro save this filter?</li>
+      <li>Switch the accelerometer off for 60 s, with the offset and without.</li>
+      <li>With the offset and without a gap, find the two values with the smallest error. Is this filter honest?</li>
+    </ol>
+  </div><aside>The measured record of the first page. Orange: the truth is in the band most of the time. Red: it is not.<br><br>The scale changes by itself.</aside></div>
+  <div class="lines"><span>What I found</span></div>
+</section>
+<section class="slide" id="s-live" data-title="Live: tune the filter">
+  <h2>Live: tune the filter</h2>
+  {{fig:live}}
+</section>
+
+<!-- ===================================================== extensions ===================================================== -->
+<section class="page" id="n-back" data-title="Extension: use the future too">
+  <p class="eyebrow">Extension</p>
+  <h2>Use the future too</h2>
+  <div class="r"><div>
+    <p>In flight only the past is known. After the test the whole record is. A second run from the end to the start brings back what later readings say about earlier times, the <b>smoother</b> of Rauch, Tung and Striebel:</p>
+    {{eq:back}}
+  </div><aside>\(^s\): with the whole record. At the last step it is the filter itself. If the later estimate moved away from its forecast, a part \(\mathbf J\) of this move is passed back.</aside></div>
+  {{fig:back}}
+  <div class="r"><div>
+    <p>The accelerometer was off for a minute. The filter only knew the readings before the gap, and its error went up to {{v:gap.y}}°. On the way back both ends hold the angle, and the largest error in the gap is {{v:sm.gap}}°. On the full record the error falls from {{v:rms}}° to {{v:sm}}°.</p>
+    <p>Use the smoother for flight tests, for tracks from a video, and to make <b>training data</b>. Never use smoothed values as inputs of a model that must forecast or work in real time. They have seen the future, and this is a leak.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-back" data-title="Extension: use the future too">
+  <p class="eyebrow">Extension</p>
+  <h2>Use the future too</h2>
+  {{fig:back}}
+  <p class="ask">Why must a real-time model never be trained on smoothed inputs?</p>
+</section>
+
+<section class="page" id="n-others" data-title="Extension: when it is not linear">
+  <p class="eyebrow">Extension</p>
+  <h2>When it is not linear</h2>
+  <div class="r"><div>
+    <p>Orbits, large angles and flows are not linear. The first way out is the Taylor series, as for equilibria. Forecast with the full model and use its Jacobians for the covariances. This is the <b>extended</b> Kalman filter:</p>
+    {{eq:extended}}
+    <p>It works if the error stays so small that the tangent is good over the whole ellipse. If not, the filter can lose the truth and stay sure of itself.</p>
+  </div><aside>\(\mathbf f\): step of the model.<br>\(\mathbf h\): what the sensors show, \(\mathbf y=\mathbf h(\mathbf x)+\mathbf v\).</aside></div>
+  <table class="words"><thead><tr><th scope="col">Filter</th><th scope="col">How it carries the uncertainty</th><th scope="col">Use it for</th></tr></thead><tbody>
+    <tr><th scope="row">Kalman</th><td>covariance matrix, exact</td><td>linear models, up to some thousand states</td></tr>
+    <tr><th scope="row">Extended</th><td>covariance with Jacobians</td><td>navigation, orbits, attitude</td></tr>
+    <tr><th scope="row">Unscented</th><td>a few chosen points through the full model</td><td>no Jacobian at hand, stronger curvature</td></tr>
+    <tr><th scope="row"><a class="inl" href="data-assimilation.html#n-ensemble">Ensemble</a></th><td>a set of random members</td><td>weather, flows, millions of states</td></tr>
+    <tr><th scope="row">Particle</th><td>many weighted samples</td><td>few states, several possible answers</td></tr>
+    <tr><th scope="row">Learned</th><td>a network gives the gain or the noise</td><td>noise that nobody can describe, much data</td></tr></tbody></table>
+  <div class="r"><div>
+    <h3>Where the matrices come from</h3>
+    <p>Physics gives \(\mathbf E\) for the gyro. If nobody knows the equations, data can give it. <a class="inl" href="dynamic-mode-decomposition.html">Dynamic mode decomposition</a> finds the matrix of one step from pictures of a flow, and with it the filter follows a whole wake <a class="inl" href="flow-from-sensors.html#n-filter">from one sensor</a>.</p>
+    <p>A recurrent network has the same shape as the filter: a hidden state, a step, and a correction by each new reading. There the matrices are learned and no variance comes with the answer. Before you train one, let it compete with a Kalman filter.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-others" data-title="Extension: when it is not linear">
+  <p class="eyebrow">Extension</p>
+  <h2>When it is not linear</h2>
+  {{eq:extended}}
+  <ul><li><b>Extended:</b> tangents. <b>Unscented:</b> a few points.</li><li><b>Ensemble:</b> members, for millions of states.</li><li><b>Particle:</b> many samples, for several answers.</li><li><b>Learned:</b> a network finds the gain.</li></ul>
+</section>
+
+<!-- ===================================================== computer ===================================================== -->
+<section class="page" id="n-library" data-title="On the computer">
+  <h2>On the computer</h2>
+  <pre class="code">def kalman(y, u, E, F, C, Q, R, x, P):
+    X, V, D, SS = [], [], [], []
+    for yk, uk in zip(y, u):
+        x, P = E @ x + F @ uk, E @ P @ E.T + Q          # forecast
+        d, S = yk - C @ x, C @ P @ C.T + R              # innovation
+        if np.all(np.isfinite(d)):                      # is there a reading?
+            K = np.linalg.solve(S, C @ P).T             # gain
+            x = x + K @ d
+            I = np.eye(len(x)) - K @ C
+            P = I @ P @ I.T + K @ R @ K.T               # stays symmetric
+        X.append(x); V.append(P); D.append(d); SS.append(S)
+    return map(np.array, (X, V, D, SS))
+
+x, P, d, S = kalman(y, u, E, F, C, Q, R, x0, P0)
+z = d[:, 0] / np.sqrt(S[:, 0, 0])                       # expected size: 1
+print(np.sqrt(np.mean(z**2)), np.corrcoef(z[1:], z[:-1])[0, 1])
+
+P_minus = scipy.linalg.solve_discrete_are(E.T, C.T, Q, R)     # the long run</pre>
+  <div class="r"><div>
+    <ul>
+      <li><b>Standard deviation or variance?</b> \(\mathbf Q\) and \(\mathbf R\) hold variances. The most common mistake is a forgotten square.</li>
+      <li><b>Another step, another \(\mathbf Q\).</b> If the error grows like a random walk, \(\mathbf Q\) is proportional to \(\Delta t\). A filter that was tuned at 100 Hz is wrong at 10 Hz if \(\mathbf Q\) stays.</li>
+      <li><b>Missing readings</b> need no special care. Leave out the correction, and \(\mathbf P\) grows by itself.</li>
+      <li><b>Wild readings.</b> A reading many standard deviations away can be left out. Count how many: if there are many, the model is wrong and not the sensor.</li>
+      <li><b>Start.</b> If you know nothing, start with a large \(\mathbf P\), not with a wrong state and a small one.</li>
+    </ul>
+  </div><aside>The long form of \(\mathbf P\) is called Joseph form. Rounding cannot make it lose its symmetry as easily as \((\mathbf I-\mathbf K\mathbf C)\mathbf P^-\).<br><br><code>filterpy</code> has all these filters ready, but write the short one yourself once.</aside></div>
+</section>
+
+<!-- ===================================================== summary ===================================================== -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <h2>Summary</h2>
+  <div class="c2 w"><div>
+    {{tex:fuseshort}}
+    {{tex:predictshort}}
+    {{tex:gainshort}}
+    {{tex:correctshort}}
+  </div><div>
+    <ul><li>Forecast, look, correct by the gain.</li><li>The ratio of \(\mathbf Q\) and \(\mathbf R\) sets the gain.</li><li>Make a constant fault a state.</li><li>\(\mathbf P\) is a claim. The innovations test it.</li><li>The noise in use is not the noise at rest.</li></ul>
+    <p class="ask">Next week: networks that look at pictures.</p>
+  </div></div>
+</section>
+
+<section class="slide" id="s-board" data-title="Empty slide">
+  <div class="space all"><span>Work space</span></div>
+</section>
+
+<!-- ===================================================== practice ===================================================== -->
+<section class="page" id="n-practice1" data-title="Practice: one number">
+  <h2>Practice</h2>
+  <p class="intro">Work on the page, then enter your answer. Each problem has hints and a full solution.</p>
+  {{prob:1}}
+  {{prob:2}}
+</section>
+<section class="page" id="n-practice2" data-title="Practice: the long run and the offset">
+  {{prob:3}}
+  {{prob:4}}
+</section>
+<section class="page" id="n-practice3" data-title="Practice: honest filters">
+  {{prob:5}}
+  {{prob:6}}
+</section>
+
+<!-- ===================================================== reference ===================================================== -->
+<section class="page" id="n-reference" data-title="Key equations and further reading">
+  <h2>Key equations</h2>
+  <div class="keyeq">
+    <div><h3>One number</h3>{{tex:fuseshort}}</div>
+    <div><h3>Forecast</h3>{{tex:predictshort}}</div>
+    <div><h3>Gain</h3>{{tex:gainshort}}</div>
+    <div><h3>Correction</h3>{{tex:correctshort}}</div>
+  </div>
+  <h3>Symbols</h3>
+  <table class="sym"><tr><td>\(\hat{\mathbf x}^-\), \(\hat{\mathbf x}\)</td><td>estimate before and after the reading</td><td>\(\mathbf P^-\), \(\mathbf P\)</td><td>covariances of their errors</td></tr>
+    <tr><td>\(\mathbf E\), \(\mathbf F\)</td><td>matrices of one step \(\Delta t\)</td><td>\(\mathbf C\)</td><td>what the sensors see</td></tr>
+    <tr><td>\(\mathbf Q\), \(\mathbf R\)</td><td>covariances of model and sensor noise</td><td>\(\mathbf K\)</td><td>Kalman gain</td></tr>
+    <tr><td>\(\mathbf d\), \(\mathbf S\)</td><td>innovation and its covariance</td><td>\(\theta\), \(b\), \(g\)</td><td>roll angle, offset, gyro reading</td></tr></table>
+  <h3>Go further</h3>
+  <ul class="refs">
+    <li><b>Playground:</b> <a href="../playgrounds/which-way-is-up.html">Which Way Is Up?</a> Tune the filter on two measured records and make it honest.</li>
+    <li><b>Colab notebook:</b> <a href="{{notebook}}">The Kalman filter</a>, from one number to the angle of the measured sensor, with the checks and the smoother.</li>
+    <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022, Section 8.5.</li>
+    <li>R. R. Labbe, <i>Kalman and Bayesian Filters in Python</i>, a free <a class="inl" href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python">book of notebooks</a>.</li>
+    <li>R. E. Kalman, “A new approach to linear filtering and prediction problems,” <i>Journal of Basic Engineering</i> 82, 1960. <a class="inl" href="https://doi.org/10.1115/1.3662552">doi:10.1115/1.3662552</a></li>
+    <li>H. E. Rauch, F. Tung and C. T. Striebel, “Maximum likelihood estimates of linear dynamic systems,” <i>AIAA Journal</i> 3, 1965. <a class="inl" href="https://doi.org/10.2514/3.3166">doi:10.2514/3.3166</a></li>
+    <li>L. A. McGee and S. F. Schmidt, “Discovery of the Kalman filter as a practical tool for aerospace and industry,” NASA TM-86847, 1985. <a class="inl" href="https://ntrs.nasa.gov/citations/19860003843">On the NASA server</a></li>
+    <li>D. Laidig, M. Caruso, A. Cereatti and T. Seel, “BROAD: A benchmark for robust inertial orientation estimation,” <i>Data</i> 6, 2021. <a class="inl" href="https://doi.org/10.3390/data6070072">doi:10.3390/data6070072</a>. The sensor of this section, CC BY 4.0.</li>
+  </ul>
+</section>
