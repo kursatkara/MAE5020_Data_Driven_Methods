@@ -13,6 +13,9 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 6. Extension: two levels of data
 7. Extension: two dimensions
 8. Exercises
+9. **Homework 9**
+
+Data of the homework: T. Brooks, D. Pope and M. Marcolini, *Airfoil self-noise*, NASA, from the [UCI Machine Learning Repository](https://doi.org/10.24432/C5VW2C), CC BY 4.0.
 """)
 md(r"""
 ## 0. Setup and data
@@ -274,3 +277,80 @@ md(r"""
 **5. Extension.** Give the cheap source gaps: use only every third point of it. Then both levels are Gaussian processes. Build the covariance matrix of all data together and fit it.
 """)
 code("# Your work")
+md(r"""
+## 9. Homework 9: honest error bars, and the sealed tests
+
+**Due Friday, March 12, 5:00 PM.** About two hours.
+
+Since week 1 you have worked with the airfoil noise, and 21 of its 106 tests were sealed. Today you open them, **once**. Before that you build a Gaussian process, check what its error bars promise, and repair them where needed.
+
+Your laboratory measured only 44 of the 64 training tests. `my_tests(SEED)` says which. All models learn from these 44. The 21 tuning tests are for all choices.
+
+### Core tasks
+
+1. **By hand (25 minutes).** `my_two(SEED)` gives you two readings, a length, a size, a noise, and a place $x$. Calculate the $2\times2$ matrix $\mathbf K$ with the noise on its diagonal, its inverse, the weights $\mathbf K^{-1}\boldsymbol k$, the estimate $m(x)$ with $m_0=0$, and the two standard deviations: of the curve, and of a new reading. Hand in a photo. Then check it with `gp` of section 1.
+2. **A Gaussian process (35 minutes).** Fit `fit_gp` to your 44 tests. Give the five lengths in the units of the inputs, and the noise in dB. Then test it twice: on single rows of your 44 tests that you held out, and on the tuning tests. For both, give the RMSE and the share of rows within two standard deviations. Which of the two tests answers the question of a customer who has a new airfoil?
+3. **Check the promise, and repair it (20 minutes).** On the tuning tests, look at two shares: rows within one and within two standard deviations. Normal errors would give 68% and 95%. If yours are smaller, choose **one** remedy and set its number there: multiply all standard deviations by a factor, or add a standard deviation $b$ that a whole test has in common, $\sqrt{v+b^2}$. Can one number repair both shares? If yours already fit: how sure can you be from 21 tests? In how many of them do most rows lie on the same side of the estimate?
+4. **Open the seal (30 minutes).** First write a table with at least four models: the mean, the polynomial of week 3, one model of your choice from weeks 6 to 8 (network or forest), and your Gaussian process. All learn from your 44 tests only. Give the tuning error of each, and **your forecast** of the sealed error and of the order. Then call `open_sealed` once, with all models together, and add its numbers.
+5. **Report (10 minutes).** At most six sentences: did your order hold? Is the difference between the two best models larger than its standard error? Do the error bars hold what they promise on the sealed tests? Which model, with which bar, do you give to the customer?
+
+After this, the sealed tests are used up. Whoever changes a model now and tests it on them again has made them tuning data.
+
+### Extensions (choose one)
+
+- **A. A better covariance.** Rows of the same test share an error. Add $b^2$ to $\mathbf K$ wherever two rows belong to the same test, and find $b$ with the likelihood (section 2). A new test then has the variance $v+b^2+\sigma^2$. Do the bars still need a repair?
+- **B. All levels.** Compare the promised and the observed share for ten levels from 10% to 95%, in one figure with the diagonal, before and after your repair, on the tuning tests.
+- **C. How many tests?** Fit with 11, 22, 33 and 44 of your tests, three draws each, and draw the tuning error over the number of tests, for the Gaussian process and for the polynomial. Is it worth measuring 20 more?
+- **D.** A Gaussian process for a table of your own project, with whole groups held out. If there are more than 2000 rows, say how you reduced them.
+
+**Checks before you submit:** the photo is readable; no row of a tuning or sealed test was used in a fit or in a scale; `open_sealed` ran once, after the forecast; each error stands beside that of the mean; units on every axis; the notebook runs from top to bottom.
+
+**How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
+""")
+code(r'''
+import os, urllib.request
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+SEED = 1                                                # your number
+
+def find(name, url="https://raw.githubusercontent.com/kursatkara/MAE5020_Data_Driven_Methods/main/notebooks/data/"):
+    "Path of a data file: beside the notebook, or downloaded once."
+    for place in ("data/", "notebooks/data/", ""):
+        if os.path.exists(place + name): return place + name
+    return urllib.request.urlretrieve(url + name, name)[0]
+
+D = np.loadtxt(find("airfoil_self_noise.dat")); f, angle, chord, speed, thick, level = D.T
+XN = np.c_[np.log10(f), angle, chord, speed, np.log10(thick)]                       # log Hz, degrees, m, m/s, log m
+test = np.unique(D[:, 1:5], axis=0, return_inverse=True)[1].ravel()                 # rows of one test stay together
+part = np.loadtxt(find("airfoil_noise_split.csv"), str, delimiter=",", skiprows=1)[test, -1]; tune = part == "tuning"
+
+def my_two(seed):
+    "Two readings and a place, by hand"
+    g = np.random.default_rng(90_000 + seed); a = int(g.integers(0, 3)); return {"x": [a, a + int(g.integers(2, 4))], "y": [int(v) for v in g.integers(-8, 9, 2)], "length": 2, "size": 5, "noise": 1, "at": a + 1}
+
+def my_tests(seed):
+    "The rows of your 44 training tests"
+    g = np.random.default_rng(91_000 + seed); return np.isin(test, g.choice(np.unique(test[part == "training"]), 44, replace=False))
+
+opened = 0
+def open_sealed(models):
+    "models: {name: function of the inputs that gives the level, or level and standard deviation}. Opens the 21 sealed tests."
+    global opened; opened += 1; s = part == "sealed"; ids = np.unique(test[s]); print(f"opened {opened} time{'s' * (opened > 1)}" + (": these are no sealed tests any more" if opened > 1 else ""))
+    for name, model in models.items():
+        out = model(XN[s]); m, sd = out if isinstance(out, tuple) else (out, None); e = np.broadcast_to(m, s.sum()) - level[s]; q = np.array([np.mean(e[test[s] == i]**2) for i in ids]); n = np.array([np.sum(test[s] == i) for i in ids])
+        total = np.sum(q * n) / n.sum(); error = np.sqrt(np.sum((n * (q - total))**2)) / n.sum() / (2 * np.sqrt(total))              # standard error over whole tests
+        print(f"{name:24} RMSE {np.sqrt(total):4.1f} ± {error:.1f} dB" + ("" if sd is None else f"   within 1 sd {np.mean(np.abs(e) < sd):4.0%}, within 2 sd {np.mean(np.abs(e) < 2 * sd):4.0%}"))
+
+mine = my_tests(SEED); print("by hand:", my_two(SEED)); print(f"{mine.sum()} rows from {len(set(test[mine]))} tests for training, {tune.sum()} rows from {len(set(test[tune]))} tests for tuning")
+
+# two models as a start; the others are yours
+average = level[mine].mean(); cubic = make_pipeline(StandardScaler(), PolynomialFeatures(3), StandardScaler(), Ridge(1.0)).fit(XN[mine], level[mine])
+models = {"mean": lambda X: np.full(len(X), average), "polynomial, degree 3": cubic.predict}
+for name, model in models.items(): print(f"{name:24} tuning error {np.sqrt(np.mean((model(XN[tune]) - level[tune])**2)):.1f} dB")
+# open_sealed(models)                                  # only at the end of task 4, once, with all your models
+''')
+code(r"""
+# Task 1
+""")

@@ -287,12 +287,19 @@
    "sections": [
     "gaussian-processes"
    ],
-   "homework": "A Gaussian process on airfoil noise with a check of its error bars; then open the sealed test once and score all models",
+   "homework": "A Gaussian process on airfoil noise with a check of its error bars; then open the sealed tests once and score all your models",
    "project": "First run of the method",
    "paper": "Jones et al. 1998, Efficient global optimization",
    "paper_url": "https://doi.org/10.1023/A:1008306431147",
    "read": "Sections 1, 2, 4.1 and 4.2, pages 455 to 466 and 469 to 476.",
-   "paper_free": "https://www.stat.ubc.ca/~will/docs/JonSchWel1998_global_optimization.pdf"
+   "paper_free": "https://www.stat.ubc.ca/~will/docs/JonSchWel1998_global_optimization.pdf",
+   "tasks": [
+    [
+     "tasks",
+     "gaussian-processes"
+    ]
+   ],
+   "order": "Gaussian Processes, up to several inputs and unknown noise, before Monday, and the page on the check of the band after class. The homework compares models of weeks 3 to 8, so have their notebooks ready."
   },
   {
    "week": 0,
@@ -387,7 +394,14 @@
    "homework": "Short: SINDy on a pendulum, with a check of units and energy",
    "project": "Compare with the baseline on held-out groups",
    "note": "Friday, April 9 is the withdrawal deadline.",
-   "book": "7.3"
+   "book": "7.3",
+   "tasks": [
+    [
+     "tasks",
+     "governing-equations"
+    ]
+   ],
+   "order": "Discovering Governing Equations, up to the trouble with derivatives, before Monday, and the page on the wake after class. Homework 12 is short, so that Wednesday’s clinic and the project have time."
   },
   {
    "week": 13,
