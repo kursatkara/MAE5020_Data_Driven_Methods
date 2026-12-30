@@ -13,17 +13,17 @@
   </div>
   <div class="r"><div>
     <h2>The idea</h2>
-    <p>Which way is up? In a cloud, a drone has two sensors to find out. The <b>gyro</b> measures how fast it rolls, and adding up gives the angle. The <b>accelerometer</b> feels gravity, and so the angle itself. Here somebody carries such a sensor through a room:</p>
+    <p>Which way is up? In a cloud, a drone has two sensors to find out. The <b>gyro</b> measures how fast it rolls, and adding up its readings gives the angle. The <b>accelerometer</b> feels gravity, and so the angle itself. Here somebody carries such a sensor through a room:</p>
   </div><aside>Measured by Laidig and others, 2021, record 12. Eight cameras gave the true angle.</aside></div>
   {{fig:up}}
   <div class="r"><div>
-    <p>The gyro is smooth, but after 140 s it is wrong by {{v:dead}}°. The accelerometer never drifts, but it also feels each push of the hand and is wrong by up to {{v:acc.max}}°. The <b>Kalman filter</b> uses both and errs by {{v:rms}}°.</p>
+    <p>The gyro is smooth, but after 140 s it is wrong by {{v:dead}}°. The accelerometer never drifts, but it also feels each push of the hand and is wrong by up to {{v:acc.max}}°. The <b>Kalman filter</b> uses both and has an RMS error of {{v:rms}}°.</p>
     <p>The rule behind it is short: forecast, look, and correct by as much as the reading deserves.</p>
   </div></div>
 </section>
 
 <section class="slide title" id="s-title" data-title="The Kalman filter">
-  <p class="eyebrow">MAE 5020, class 20</p>
+  <p class="eyebrow">MAE 5020, class 21</p>
   <h2>The Kalman Filter</h2>
   <p class="big">Two poor sensors and a model make one good answer</p>
   {{fig:up}}
@@ -167,6 +167,7 @@
   <div class="r"><div>
     <p>Why does the gyro drift? It shows a small rate even at rest, its <b>offset</b> \(b\). Nobody measures it. So we make it a second state that stays as it is. The true rate is \(g-b\), and the gyro \(g\) is the input:</p>
     {{eq:attitude}}
+    <p>A real offset drifts slowly, for example with the temperature. So it gets a small noise of its own, \(\mathbf Q=\mathrm{diag}(q^2,w^2)\,\Delta t\), here with \(q=0.05\)° and \(w=0.0005\) °/s after one second. With \(w=0\) the filter would in the end ignore a change of the offset.</p>
   </div><aside>\(g\) in °/s, \(y\): angle from the accelerometer.<br><br>Rank of \(\begin{bmatrix}\mathbf C\\\mathbf C\mathbf E\end{bmatrix}\) is 2: the offset can be found.</aside></div>
   <h3>Example 4: one step</h3>
   <div class="r"><div>
@@ -184,8 +185,8 @@
   </div></div>
   {{fig:offset}}
   <div class="r"><div>
-    <p>It finds {{v:b}} °/s. The cameras say 0.51. The filter without this state has the same sensors and the same noise, and errs by {{v:nob}}°. It believes in a rate that is always wrong and cannot find out.</p>
-    <p>Then switch the accelerometer <b>off</b> for a minute, as in a long turn. With the offset the angle errs by {{v:gap.y}}° at most, without it by {{v:gap.n}}°. The filter has learned the fault of its gyro and goes on alone.</p>
+    <p>It finds {{v:b}} °/s. The cameras say 0.51. The filter without this state has the same sensors and the same noise, and an RMS error of {{v:nob}}°. It believes in a rate that is always wrong and cannot find out.</p>
+    <p>Then switch the accelerometer <b>off</b> for a minute, as in a long turn. With the offset the error of the angle is {{v:gap.y}}° at most, without it by {{v:gap.n}}°. The filter has learned the fault of its gyro and goes on alone.</p>
   </div><aside>In a coordinated turn an accelerometer shows wings level. It cannot tell a turn from gravity. This has killed pilots who trusted what they felt.</aside></div>
   <div class="key">
     <h3>To remember</h3>
@@ -216,35 +217,35 @@
   </div></div>
   {{fig:honest}}
   <div class="r"><div>
-    <p>With the noise at rest the filter claims {{v:lab.claim}}° and errs by {{v:lab.rms}}°. Only {{v:lab.in}}% of the time is the truth inside its band of two standard deviations. In the hand the accelerometer also feels pushes. A sideways push of 1 m/s² looks like a roll of \(\arctan(1/9.81)={{v:push}}\)°. <b>\(R\) must hold all that the sensor shows and the model does not explain.</b></p>
+    <p>With the noise at rest the filter claims {{v:lab.claim}}° and has an RMS error of {{v:lab.rms}}°. Only {{v:lab.in}}% of the time is the truth inside its band of two standard deviations. In the hand the accelerometer also feels pushes. A sideways push of 1 m/s² looks like a roll of \(\arctan(1/9.81)={{v:push}}\)°. <b>\(R\) must hold all that the sensor shows and the model does not explain.</b></p>
     <p>Here cameras tell. In flight nobody does, but one thing is always there, the innovation and the variance that the filter expects for it:</p>
     {{eq:surprise}}
-  </div><aside>For an honest filter:<br><br><b>Size:</b> the mean of \(d^2/S\) is 1.<br><b>Mean:</b> \(d\) is zero on average.<br><b>White:</b> one innovation says nothing about the next.</aside></div>
-  <h3>Example 5: too large surprises</h3>
+  </div><aside>For an honest filter:<br><br><b>Size:</b> the mean of \(d^2/S\) is 1.<br><b>Mean:</b> \(d\) is zero on average.<br><b>White:</b> one innovation does not help to predict the next.<br><br>\(d^2/S\) is called <b>NIS</b>, normalized innovation squared. The mean of \(n\) independent values scatters by \(\sqrt{2/n}\) around 1.</aside></div>
+  <h3>Example 5: surprises that are too large</h3>
   <div class="r"><div>
     <p class="problem">A filter with \(P^-=1\) and \(R=3\) has the innovations 5, −3, 4, −6, 2, −4, 5, −3. Is it honest? Which \(R\) would fit?</p>
-    <p>The mean of \(d^2\) is \(140/8=17.5\), expected is \(S=4\). The ratio is <b>4.4</b> and not 1. If \(P^-\) is right, \(R=17.5-1=\mathbf{16.5}\).</p>
-    <p>For the sensor at hand the innovations with the noise at rest are {{v:lab.size}} times too large. This shows without any camera.</p>
+    <p>The mean of \(d^2\) is \(140/8=17.5\), expected is \(S=4\). The ratio is <b>4.4</b> and not 1, far outside of the scatter \(\sqrt{2/8}=0.5\) of eight values. If \(P^-\) is right, \(R=17.5-1=\mathbf{16.5}\).</p>
+    <p>For the sensor at hand the innovations with the noise at rest are {{v:lab.size}} times too large on average (the root of the mean of \(d^2/S\)). This shows without any camera.</p>
   </div></div>
 </section>
 
 <section class="page" id="n-tune" data-title="Choose the noise">
   <h2>Choose the noise</h2>
   <div class="r"><div>
-    <p>With an accelerometer noise of 4° the innovations have the right size, {{v:good.size}}. The error is {{v:rms}}°, the claim {{v:good.claim}}°, and the truth is inside the band {{v:good.in}}% of the time. That is close to the 95% that we want, but not equal. Why?</p>
+    <p>With an accelerometer noise of 4° the innovations have the right size, \(\sqrt{\text{mean of }d^2/S}={{v:good.size}}\). The error is {{v:rms}}°, the claim {{v:good.claim}}°, and the truth is inside the band {{v:good.in}}% of the time. That is close to the 95% that we want, but not equal. Why?</p>
     <p>The third check says it. The correlation of an innovation with the next is {{v:good.corr}}. A push of the hand lasts for many readings, but the filter takes each reading as new evidence. This is the same mistake as counting correlated samples as independent ones. A cautious user takes a larger \(R\): with 10° the error stays the same, and the band holds it all the time.</p>
   </div><aside>To model it properly, the push becomes a state of its own that dies out with a time constant. Try it in exercise 6 of the notebook.</aside></div>
-  <table class="words"><thead><tr><th scope="col">Noise of the accelerometer</th><th scope="col">Error</th><th scope="col">Claim</th><th scope="col">Inside</th><th scope="col">Innovations, expected 1</th></tr></thead><tbody>
+  <table class="words"><thead><tr><th scope="col">Noise of the accelerometer</th><th scope="col">Error</th><th scope="col">Claim</th><th scope="col">Inside</th><th scope="col">\(\sqrt{\text{mean of }d^2/S}\), expected 1</th></tr></thead><tbody>
     {{v:rows}}</tbody></table>
   <div class="r"><div>
     <h3>A recipe</h3>
     <ol>
       <li>Take \(R\) from the scatter of the sensor <b>in use</b>, not at rest.</li>
       <li>Set \(Q\) from what the model leaves out in one step. Too small is worse than too large.</li>
-      <li>Look at the innovations: size, mean, and whether they are white. Change \(R\) if the size is wrong, \(Q\) or the model if they are not white.</li>
+      <li>Look at the innovations. <b>First: are they white?</b> The ratio \(Q/R\) decides this. If neighbors have the same sign, the filter follows too slowly: raise \(Q/R\). If they alternate, it follows too fast: lower \(Q/R\). If no ratio helps, the model is wrong: add a state. <b>Then the size:</b> if they are white but the mean of \(d^2/S\) is not 1, multiply \(Q\) <b>and</b> \(R\) by this mean.</li>
       <li>Choose on one record, and <b>test on another one</b>. \(Q\) and \(R\) are parameters that you fit, like all others.</li>
     </ol>
-  </div><aside>Gyro noise 0.05° after one second in all rows.<br><br>The mean size can be right by chance while both \(Q\) and \(R\) are wrong. So look at all three checks.</aside></div>
+  </div><aside>Gyro noise 0.05° after one second in all rows.<br><br>The mean size can be right by chance while both \(Q\) and \(R\) are wrong. So look at all three checks.<br><br>Our sensor is the case in which no ratio helps. Its pushes last for many readings, so a larger \(R\) only makes the claim more careful.</aside></div>
   <div class="lines"><span>How will I check the claim of my own model?</span></div>
 </section>
 
@@ -254,7 +255,7 @@
   {{eq:surprise}}
 </section>
 <section class="slide" id="s-example5" data-title="Example 5">
-  <h2>Example 5: too large surprises</h2>
+  <h2>Example 5: surprises that are too large</h2>
   <p class="problem">\(P^-=1\), \(R=3\). Innovations 5, −3, 4, −6, 2, −4, 5, −3. Is the filter honest? Which \(R\) would fit?</p>
   <div class="space"><span>Mean of \(d^2\), and \(S\)</span></div>
 </section>
@@ -372,7 +373,7 @@ P_minus = scipy.linalg.solve_discrete_are(E.T, C.T, Q, R)     # the long run</pr
     {{tex:correctshort}}
   </div><div>
     <ul><li>Forecast, look, correct by the gain.</li><li>The ratio of \(\mathbf Q\) and \(\mathbf R\) sets the gain.</li><li>Make a constant fault a state.</li><li>\(\mathbf P\) is a claim. The innovations test it.</li><li>The noise in use is not the noise at rest.</li></ul>
-    <p class="ask">Next week: networks that look at pictures.</p>
+    <p class="ask">Next week: the equation itself, found from data (SINDy).</p>
   </div></div>
 </section>
 

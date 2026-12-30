@@ -342,8 +342,8 @@ DMD is given in this notebook. The work is to use it on noisy data, and to know 
 
 ### Core tasks (about 2.5 hours)
 
-1. **By hand (25 minutes).** `my_snapshots(SEED)` gives you three snapshots of two sensors and their time step. Find the matrix $\mathbf A$ with $\boldsymbol x_2=\mathbf A\boldsymbol x_1$ and $\boldsymbol x_3=\mathbf A\boldsymbol x_2$, its eigenvalues, the growth rate, and the frequency in Hz. Will the signal grow or decay, and by which factor in one period? Hand in a photo. Then check it with `dmd`.
-2. **The whole field.** `my_wake(SEED)` gives you a wake with noise: 90 snapshots of the velocity without its mean, in m/s, with times in s. The flow is periodic, but do not use this yet. Draw one snapshot. Take the first 60 snapshots, plot their singular values, and choose the rank. Say why. Then list the frequencies and growth rates that DMD finds. The cylinder has a diameter of 0.05 m and $St=0.1645$: how fast is the wind?
+1. **By hand (25 minutes).** `my_snapshots(SEED)` gives you three snapshots of two sensors and their time step. Find the matrix $\mathbf A$ with $\boldsymbol x_2=\mathbf A\boldsymbol x_1$ and $\boldsymbol x_3=\mathbf A\boldsymbol x_2$, its eigenvalues, the growth rate, and the frequency in Hz. Does the signal grow or decay, and by which factor in one period? Hand in a photo. Then check it with `dmd`.
+2. **The whole field.** `my_wake(SEED)` gives you a wake with noise: 90 snapshots of the velocity without its mean, in m/s, with times in s. The flow is periodic, but do not use this yet. Draw one snapshot. Take the first 60 snapshots, plot their singular values, and choose the rank. Say why. Then list the frequencies and growth rates that DMD finds. The cylinder has a diameter of 0.05 m and $St=0.1675$: how fast is the wind?
 3. **Four probes.** Now use only the four points in `probes`, both velocity components, so eight numbers in each snapshot. Find the frequency and the growth rate of the shedding with rank 2 by all three methods: `dmd`, `total_dmd` and `forward_backward`. Put the six results, field and probes, into one table, with the growth rate in units of *per period*. By which factor does the wave change in one period according to each of them?
 4. **Forecast.** Fit the amplitudes to the first 60 snapshots of the probes (`forecast` does it) and forecast the last 30, with `dmd` and with one other method. Plot one probe. Compare the RMS errors with two simple rivals: always zero, and a copy of the last period before snapshot 60. The last 30 snapshots contain noise too, so no method reaches zero. If a forecast is poor, look at the plot: is it the size or the phase?
 5. **Report.** Six sentences: what is the growth rate of this flow, and how do you know? Why is the plain method wrong with four probes and nearly right with the whole field, although the noise is the same? What would you do with data for which nobody can tell you the truth?
@@ -367,7 +367,9 @@ def my_snapshots(seed):
     g = np.random.default_rng(111_000 + seed)
     while True:
         A, a = g.integers(-3, 4, (2, 2)), g.integers(-3, 4, 2); d, s = round(np.linalg.det(A)), np.trace(A); S = np.c_[a, A @ a, A @ A @ a]
-        if s**2 < 4 * d and d > 1 and s and abs(round(np.linalg.det(S[:, :2]))) in (1, 2) and abs(S).max() < 20: return S, float(g.choice([0.05, 0.1, 0.2]))
+        if s**2 < 4 * d and d > 1 and s and abs(round(np.linalg.det(S[:, :2]))) in (1, 2) and abs(S).max() < 20:
+            q = int(g.choice([1, 2, 3])); size, angle = np.sqrt(d) / q, np.arccos(s / 2 / np.sqrt(d))       # the matrix A / q
+            if size != 1 and 0.05 < size**(2 * np.pi / angle) < 20: return S * [q**2, q, 1], float(g.choice([0.05, 0.1, 0.2]))
 
 def my_wake(seed):
     "Times in s, velocity without its mean in m/s with the shape (time, y, x, component), and the indices (y, x) of four probes."

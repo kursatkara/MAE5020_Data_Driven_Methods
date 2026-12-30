@@ -50,7 +50,7 @@
     "text": "<p>In a shear layer \\(\\overline{u'^2}=9\\), \\(\\overline{v'^2}=4\\) and \\(\\overline{u'v'}=-3\\) m²/s². Find the largest principal variance and the angle of its axis to the \\(x\\) direction, between \\(-90^\\circ\\) and \\(90^\\circ\\).</p>",
     "parts": [
       {
-        "label": "\\(\\mu_1\\)",
+        "label": "\\(\\lambda_1\\)",
         "unit": "m²/s²",
         "ans": 10.405,
         "tol": 0.005, "slips": [[3.2257, "This is a standard deviation. The variance is asked."]]
@@ -66,7 +66,7 @@
       "The mean of the two variances is 6.5, half of their difference 2.5.",
       "\\(\\tan2\\theta=2(-3)/(9-4)\\)"
     ],
-    "solution": "<div class=\"eq\">\\[ \\mu_{1,2}=6.5\\pm\\sqrt{2.5^2+3^2}=6.5\\pm{{v:p3.h}} \\]</div><p>\\(\\mu_1=\\mathbf{{{v:p3.1}}}\\) and \\(\\mu_2={{v:p3.2}}\\) m²/s². The first component carries {{v:p3.p}}% of the variance. The angle is \\(\\theta=\\tfrac12\\arctan(-1.2)=\\mathbf{{{v:p3.t}}^\\circ}\\). The other solution of the tangent, \\(90^\\circ\\) away, belongs to \\(\\mu_2\\).</p>"
+    "solution": "<div class=\"eq\">\\[ \\lambda_{1,2}=6.5\\pm\\sqrt{2.5^2+3^2}=6.5\\pm{{v:p3.h}} \\]</div><p>\\(\\lambda_1=\\mathbf{{{v:p3.1}}}\\) and \\(\\lambda_2={{v:p3.2}}\\) m²/s². The first component carries {{v:p3.p}}% of the variance. The angle is \\(\\theta=\\tfrac12\\arctan(-1.2)=\\mathbf{{{v:p3.t}}^\\circ}\\). The other solution of the tangent, \\(90^\\circ\\) away, belongs to \\(\\lambda_2\\).</p>"
   },
   {
     "title": "Storage", "level": "warm-up",

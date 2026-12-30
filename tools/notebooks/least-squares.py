@@ -380,13 +380,13 @@ md(r"""
 ### Core tasks (about 3 hours)
 
 1. **Calibration.** `stand(SEED)` gives you ten loads and signals of your own thrust stand. Derive both coefficients on paper. Code them without `lstsq`, then check with `lstsq` and with $\mathbf A^{\mathsf T}\boldsymbol r=\boldsymbol 0$. Give both coefficients with their units, the RMSE with its unit, and a plot of the residuals. Which thrust belongs to a signal of 0.45 mV?
-2. **Airfoil noise.** Choose at most ten terms for a linear least-squares model of the level, and say why you chose them. Use the dimensionless groups of week 1 if you like. Compare RMSE and MAE with the mean of all, once with random rows held out and once with whole tests held out. Explain the difference in two sentences.
+2. **Airfoil noise.** Choose at most ten terms for a linear least-squares model of the level, and say why you chose them. Use the dimensionless groups of week 1 if you like. Compare RMSE and MAE with the mean of all, once with random rows held out and once with whole tests held out. Then do the same with a polynomial of degree 4 in the five inputs. Why does the small model hardly care which rows are held out, and the large one a lot?
 3. **Three parts.** Divide the 85 open tests with your own `SEED` into 60% training, 20% tuning and 20% sealed. Choose the penalty $\lambda$ for a polynomial of degree 3 on the tuning part. Open the sealed part once. Report the result like the notes: error, uncertainty, number of tests, baseline.
-4. **Find the leak.** The function `too_good` below reports a small error. It has **three** leaks. Name them, repair them one at a time, and give the error after each repair. One of them changes nothing here. Which one, and why is it still a bad habit?
+4. **Find the leak.** The function `too_good` below reports a small error. It has **three** leaks. Name them, repair them one at a time, and give after each repair the mean error over 20 values of `seed`, because one draw scatters more than a repair changes. One of them changes nothing here. Which one, and why is it still a bad habit?
 
 ### Extensions (choose one)
 
-- **A.** Lasso: use `sklearn.linear_model.Lasso` on the polynomial of degree 3. Choose the penalty on the tuning part. How many of the 55 terms remain, and do they make sense? This belongs to the paper of this week.
+- **A.** Lasso: use `sklearn.linear_model.Lasso` on the polynomial of degree 3. Choose the penalty on the tuning part. How many of the 55 terms remain, and do they make sense? The paper of week 4 is about this method.
 - **B.** Repeat task 3 for 20 seeds. How much do the chosen penalty and the sealed error scatter? What does this say about one sealed result?
 - **C.** Give each load in task 1 a random error of 0.3 N and fit 5,000 times. Is the mean sensitivity right? Compare with the factor $1/(1+\sigma_x^2/s_x^2)$ of the notes.
 - **D.** Your project: what is a group in your data? Which of the six leaks of the notes threatens you most, and how will you close it?

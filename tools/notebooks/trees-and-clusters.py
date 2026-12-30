@@ -290,11 +290,16 @@ flights = np.vstack([cloud(2300, 80), cloud(2500, 210), cloud(9500, 225)]); trut
 for name, V in (("m and m/s", flights), ("km and m/s", flights / [1000, 1]), ("each column scaled", StandardScaler().fit_transform(flights))):
     g = KMeans(3, n_init=20, random_state=0).fit_predict(V); print(f"{name:19s} rows of each true cloud in the three groups:", [np.bincount(g[truth == k], minlength=3).tolist() for k in range(3)])
 
-flat = rng.uniform(0, 1, (180, 2)); Z = StandardScaler().fit_transform(flights); mix = np.c_[rng.permutation(Z[:, 0]), rng.permutation(Z[:, 1])]
-for name, V in (("three clouds", Z), ("no groups at all", flat), ("the clouds, columns mixed", mix)): print(f"{name:27s} silhouette {silhouette_score(V, KMeans(3, n_init=20, random_state=0).fit_predict(V)):.2f}")
+flat = rng.uniform(0, 1, (180, 2)); Z = StandardScaler().fit_transform(flights); score3 = lambda V: silhouette_score(V, KMeans(3, n_init=20, random_state=0).fit_predict(V))
+print(f"three clouds {score3(Z):.2f},   no groups at all {score3(flat):.2f}")
+empty = [score3(rng.uniform(Z.min(axis=0), Z.max(axis=0), Z.shape)) for _ in range(20)]                                      # the same size and the same ranges, but no groups
+print(f"20 data sets without groups, in the ranges of the clouds: {np.mean(empty):.2f}, the largest {max(empty):.2f}")
+square = StandardScaler().fit_transform(np.vstack([rng.normal(m, 0.05, (45, 2)) for m in ((0, 0), (0, 1), (1, 0), (1, 1))]))      # four sharp clouds
+mixed = np.c_[rng.permutation(square[:, 0]), rng.permutation(square[:, 1])]; four = lambda V: silhouette_score(V, KMeans(4, n_init=20, random_state=0).fit_predict(V))
+print(f"four sharp clouds {four(square):.2f},   the same with its columns mixed one by one {four(mixed):.2f}")
 ''')
 md(r"""
-Another unit gives other groups, so the scaling is part of your answer. And the last line is a trap: the columns were mixed separately, so the true groups are gone, but the silhouette is still not small, because each column alone falls into two parts. Always compare with such a mixed copy.
+Another unit gives other groups, so the scaling is part of your answer. Before you name groups, compare with data of the same size and the same ranges that have none. The last line is a trap: a copy whose columns are mixed one by one is **not** free of groups. Each column alone still falls into two parts, so the four clouds come back, and they are as sharp as before.
 
 ## 12. Four bearings without a clock
 """)
@@ -342,8 +347,8 @@ A short one, because the final proposal is due on Wednesday, March 3.
 ### Core tasks (about 1.5 hours)
 
 1. **By hand (25 minutes).** `my_flights(SEED)` gives you ten flights with a temperature and an answer. Find the best first question with the Gini impurity: write down the impurity before, and after at least three limits. `my_points(SEED)` gives six readings and two first centers. Take the steps of k-means until nothing changes, with $J$ in each round. If two questions are equally good, or two centers equally near, say so and take the lower one. Hand in a photo. Then check both with the programs above.
-2. **A new size.** `my_chord(SEED)` gives you one of the six chords. Hold out **all** open tests with this chord and train with the others: a line, a forest with the five columns, and a forest with both Strouhal numbers. For the best one also give the error with `GroupKFold` over whole tests among the training chords. Make one table with all errors in dB, and always the mean beside them. Is your chord inside or outside of the others?
-3. **Report.** Four sentences: which error would you tell a colleague who wants the noise of a blade with another chord, and why not the other one? Did the dimensionless columns help, and what did you expect?
+2. **A new size.** `my_chord(SEED)` gives you one of the six chords. Hold out **all** open tests with this chord and train with the others: a line, a forest with the five columns, and a forest with both Strouhal numbers. For the best one also give the error with `GroupKFold` over whole tests among the training chords. Make one table with all errors in dB, and always the mean beside them. Is your chord inside or outside of the others? A chord can be outside while the thickness and the frequency are still inside, so check the range of each column.
+3. **Report.** Four sentences: which error would you tell a colleague who wants the noise of a blade with another chord, and why not the other one? Did the dimensionless columns help, and what did you expect? One chord is one trial: do not conclude from it that forests are safe outside of the data.
 
 The sealed tests stay closed. We open them next week.
 
@@ -351,7 +356,7 @@ The sealed tests stay closed. We open them next week.
 
 - **A.** All six chords, one after another. Draw the error against the chord for the three models. Where does a forest fail, and does the cubic polynomial fail in the same places?
 - **B.** Error bars from a forest: use the scatter between the trees (`m.estimators_`) as an uncertainty. For how many tuning rows does the measured level lie within two of these scatters? And for your held-out chord? Keep the result for next week.
-- **C.** k-means on your own project data, or on the snapshots of a flow. Reasons for the scales and for the number of groups, several starts, and a comparison with a copy whose columns are mixed.
+- **C.** k-means on your own project data, or on the snapshots of a flow. Reasons for the scales and for the number of groups, several starts, and a comparison with 20 data sets without groups, as in part 11.
 
 **Checks before you submit:** the photo is readable; all rows of your chord are out of the training, also out of the scales; whole tests in `GroupKFold`; the simple models stand in the same table; units on every axis; the notebook runs from top to bottom.
 

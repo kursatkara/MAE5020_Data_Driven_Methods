@@ -49,7 +49,7 @@
  },
  {
   "title": "A photograph through three layers",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A schlieren photograph has 64 × 64 pixels. Layer 1 has filters of 5 × 5 with \\(s=2\\) and \\(p=2\\). Then comes pooling of 2 × 2. Layer 2 has 24 filters of 3 × 3 with \\(s=1\\) and \\(p=0\\). How large are the maps after each step, along one side? How many numbers go into a dense layer after them?</p>",
   "parts": [
    {
@@ -109,7 +109,7 @@
  },
  {
   "title": "Velocity and pressure as channels",
-  "level": "core",
+  "level": "standard",
   "text": "<p>The input is a flow field on 64 × 64 points with three channels, \\(u\\), \\(v\\) and \\(P\\). Layer 1 has 16 filters of 3 × 3, layer 2 has 32 filters of 3 × 3. How many weights has each of them, with \\(b\\)? How many has one dense layer with 16 units on the same input?</p>",
   "parts": [
    {
@@ -169,7 +169,7 @@
  },
  {
   "title": "Large enough to see a vortex",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A vortex is 40 cells wide. One value of the last map should know all of it. All layers are 3 × 3 with stride 1. How many layers are needed without pooling? Now put a pooling of 2 × 2 between every two layers. What is the receptive field after four layers, and how many layers are needed?</p>",
   "parts": [
    {
@@ -225,7 +225,7 @@
  },
  {
   "title": "The same filter on another grid",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A filter for \\(\\partial u/\\partial y\\) was learned from clean data with a spacing of 2 mm. It is the central difference. Now somebody uses it on a grid of 1 mm, in a shear flow with \\(\\partial u/\\partial y=500\\) 1/s. How large is its weight above the point? What does it say there? And how large is the noise in this value, if each velocity has independent noise with \\(\\sigma=0.02\\) m/s?</p>",
   "parts": [
    {

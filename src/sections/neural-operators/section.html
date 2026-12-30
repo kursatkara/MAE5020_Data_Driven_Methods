@@ -51,7 +51,7 @@
     <h3>Why waves? A case with an exact answer</h3>
     <p>Without the term \(u\,\partial u/\partial x\), only diffusion is left. Every wave then shrinks by its own factor:</p>
     {{eq:heat}}
-    <p>This <b>is</b> a Fourier layer, with \(\mathbf R_k\) equal to the factor, \(\mathbf W=0\) and no \(\sigma\). For a linear equation with constant coefficients on a periodic length, one layer can be exact, if the input has no waves above \(K\).</p>
+    <p>This <b>is</b> a Fourier layer, with \(\mathbf R_k\) equal to the factor, \(\mathbf W=0\) and no \(\sigma\). For a linear equation with constant coefficients on a periodic length, one layer can be exact, if the input has only waves with \(k\lt K\).</p>
     <h3>Example 1: how many waves?</h3>
     <p class="problem">For \(\nu=0.005\) and \(T=0.25\), by which factor do the waves \(k=1\), 4 and 10 shrink?</p>
     <div class="eq">\[ e^{-0.005\,(2\pi)^2\,0.25}={{v:h.1}},\qquad k=4:\;{{v:h.4}},\qquad k=10:\;{{v:h.10}} \]</div>
@@ -130,7 +130,7 @@
 <section class="page" id="n-cost" data-title="Is it faster?">
   <h2>Is it faster?</h2>
   <div class="r"><div>
-    <p>Operators are often called a thousand times faster than a solver. A fair comparison is made at equal accuracy and with an efficient method. The simple solver has central differences on 128 points and 32 steps of a Runge–Kutta method.</p>
+    <p>Operators are often called a thousand times faster than a solver. A fair comparison is made at equal accuracy and with an efficient method. A slow rival is the most common way to look fast (McGreivy and Hakim 2024, the paper of week 15). The simple solver has central differences on 128 points and 32 steps of a Runge–Kutta method.</p>
     <table><tr><th></th><th>Operator</th><th>Simple solver</th></tr>
       <tr><td>Error</td><td>{{v:t.n32}}%</td><td>{{v:c.fd}}%</td></tr>
       <tr><td>Multiplications, about</td><td>\({{v:c.no}}\)</td><td>\({{v:c.fdo}}\)</td></tr>
@@ -205,11 +205,13 @@
   <div class="r"><div>
     <p>A car or an aircraft has no periodic length and no even grid. Many current networks for such shapes are <b>transformers</b>. Their main part is <b>attention</b>. Every point \(i\) asks all points \(j\), and takes a weighted mean of what they hold:</p>
     {{eq:attention}}
-    <p>The query \(\boldsymbol q_i\), the key \(\boldsymbol k_j\) and the value \(\boldsymbol v_j\) are learned linear functions of the data at the points. Compare this with a Fourier layer: both are sums over all points. There the weights depend only on the distance between two points. Here they <b>depend on the data</b>, and the points can lie anywhere.</p>
+    <p>The query \(\boldsymbol q_i\), the key \(\boldsymbol k_j\) and the value \(\boldsymbol v_j\) are learned linear functions of the data at the points. Compare this with a Fourier layer: both are sums over all points. There the weights depend only on the <b>shift</b> from one point to the other, its distance and its direction. Here they <b>depend on the data</b>, and the points can lie anywhere.</p>
     <h3>The price</h3>
     <p>For \(N\) points, attention needs \(N^2\) scores. For a surface with \(10^5\) points these are \(10^{10}\) in each layer. One remedy gathers the points into a small number of learned groups. In the Transolver (Wu et al. 2024) these are slices of points with a similar state, such as all points in a wake. The attention acts between the slices, and the cost grows only in proportion to \(N\).</p>
     <h3>What the comparisons show</h3>
-    <p>The study CarBench (Elrefaie et al. 2025) trained 11 networks on RANS solutions of about 8000 cars and compared the predicted surface pressure. The best transformers had a relative error of 0.14 to 0.16, the Fourier operator 0.30. Trained on two classes of cars and tested on the third, the error of a transformer was between 0.17 and 0.50. The authors list what their study does not show: it gives no errors of drag and lift, and each network was trained only once.</p>
+    <p>The study CarBench (Elrefaie et al.) trained 11 networks on RANS solutions of about 8000 cars and compared the predicted surface pressure. The best transformers had a relative error of 0.14 to 0.16, the Fourier operator 0.30. But the Fourier operator had to work on a coarse box of \(32^3\) cells, so a part of its error belongs to the grid and not to the method. Trained on two classes of cars and tested on the third, the error of a transformer was between 0.17 and 0.50. The authors list what their study does not show: it gives no errors of drag and lift, and the networks of the study were trained only once.</p>
+    <h3>One model for many equations?</h3>
+    <p>The newest models are large, trained in advance on many equations, and then adapted to a new one with little data. Walrus (McCabe et al. 2025) learned from 19 different scenarios. Ask of such a model what you ask of every operator. How long is the forecast, when each step starts from the last one? And what does a standard solver cost at the same error?</p>
   </div><aside>\(d\): number of components of \(\boldsymbol q\) and \(\boldsymbol k\).<br><br>The weights \(a_{ij}\) are positive, and their sum over \(j\) is 1.<br><br>Attention does not know where the points are. Their coordinates have to be part of the data.<br><br>For irregular shapes there are also Fourier operators that map the shape to a regular box.<br><br>State of the literature: December 2026. This field changes fast.</aside></div>
   <div class="key">
     <h3>To remember</h3>
@@ -220,7 +222,7 @@
 <section class="slide" id="s-attention" data-title="Attention and transformers">
   <h2>Attention: a mean with learned weights</h2>
   {{eq:attention}}
-  <div class="c2"><div><h3>Fourier layer</h3><ul><li>Weights depend on the distance</li><li>Regular grid, low cost</li></ul></div><div><h3>Attention</h3><ul><li>Weights depend on the data</li><li>Points anywhere, \(N^2\) scores</li></ul></div></div>
+  <div class="c2"><div><h3>Fourier layer</h3><ul><li>Weights depend on the shift \(x-x'\)</li><li>Regular grid, low cost</li></ul></div><div><h3>Attention</h3><ul><li>Weights depend on the data</li><li>Points anywhere, \(N^2\) scores</li></ul></div></div>
   <p class="ask">Why must the coordinates be part of the data here?</p>
 </section>
 
@@ -273,7 +275,10 @@
     <li>L. Lu, P. Jin, G. Pang, Z. Zhang and G. E. Karniadakis, “Learning nonlinear operators via DeepONet based on the universal approximation theorem of operators,” <i>Nature Machine Intelligence</i> 3, 2021.</li>
     <li>H. Wu, H. Luo, H. Wang, J. Wang and M. Long, “Transolver: A fast transformer solver for PDEs on general geometries,” <i>ICML</i>, 2024.</li>
     <li>M. Sakarvadia et al., “The false promise of zero-shot super-resolution in machine-learned operators,” arXiv:2510.06646, 2025.</li>
-    <li>M. Elrefaie, D. Shu, M. Klenk and F. Ahmed, “CarBench: A comprehensive benchmark for neural surrogates on high-fidelity 3D car aerodynamics,” arXiv:2512.07847, 2025.</li>
+    <li>M. Elrefaie, D. Shu, M. Klenk and F. Ahmed, “CarBench: A comprehensive benchmark for neural surrogates on high-fidelity 3D car aerodynamics,” <i>Communications Engineering</i>, 2026, <a href="https://doi.org/10.1038/s44172-026-00805-2">doi:10.1038/s44172-026-00805-2</a>.</li>
+    <li>M. McCabe et al., “Walrus: A cross-domain foundation model for continuum dynamics,” arXiv:2511.15684, 2025.</li>
+    <li>T. Chen and H. Chen, “Universal approximation to nonlinear operators by neural networks with arbitrary activation functions and its application to dynamical systems,” <i>IEEE Transactions on Neural Networks</i> 6, 1995, <a href="https://doi.org/10.1109/72.392253">doi:10.1109/72.392253</a>.</li>
+    <li>N. McGreivy and A. Hakim, “Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations,” <i>Nature Machine Intelligence</i> 6, 2024, <a href="https://doi.org/10.1038/s42256-024-00897-5">doi:10.1038/s42256-024-00897-5</a>.</li>
     <li>An example for entry vehicles: B. Tiwari et al., “Data-efficient neural operator surrogates for nonlinear pitch dynamics of blunt-body re-entry vehicles,” <i>Aerospace Science and Technology</i> 177, 112360, 2026, <a href="https://doi.org/10.1016/j.ast.2026.112360">doi:10.1016/j.ast.2026.112360</a>.</li>
   </ul>
 </section>

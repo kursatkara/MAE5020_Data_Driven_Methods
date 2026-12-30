@@ -109,8 +109,9 @@
       <tr><td>\(\ln y^+\), \(y/h\)</td><td>known law</td><td>{{v:n.both3}}%</td><td>{{v:n.both4}}%</td></tr>
       <tr><td><b>mixing length</b></td><td>no network</td><td>{{v:n.mix}}%</td><td>{{v:n.mix}}%</td></tr></table>
     <p><b>The inputs matter most.</b> Without them the known law does not help: at 5200 the network has to continue its dependence on \(Re_\tau\) beyond the data. With them the law makes the error about three times smaller.</p>
+    <p>To compare the viscosity itself with the truth is an <b>a priori</b> test. To solve the channel with it and compare the velocity, as in this table, is an <b>a posteriori</b> test. The second one counts, and a report gives both.</p>
     <p><b>The simple model is hard to beat.</b> Its error is between 1.7% and 2.4% at all Reynolds numbers of the figure (dashed line). Trained up to 590, no network is better at 5200 in the median. Trained up to 2000, two are.</p>
-  </div><aside><p>Median error of the velocity at \(Re_\tau=5200\) over 20 random starts.</p><p>The mixing length has three constants, 0.41, 26 and 0.09. They come from measurements too, but from a few numbers and not from whole profiles. The section uses it again for field inversion.</p></aside></div>
+  </div><aside><p>Median error of the velocity at \(Re_\tau=5200\) over 20 random starts.</p><p>The mixing length has three constants, 0.41, 26 and 0.09. They come from measurements too, but from a few numbers and not from whole profiles. The truth here is a formula in \(y^+\) and \(y/h\). Real data scatter, so a real test is harder. The section uses it again for field inversion.</p></aside></div>
   <div class="key">
     <h3>To remember</h3>
     <p>Always compare a learned model with the simple one that it is meant to replace, on data that neither of them has seen.</p>
@@ -149,8 +150,8 @@
   <div class="r"><div>
     <p>The error of the velocity falls from {{v:i.base}} to {{v:i.rms}} wall units. And \(\beta\) is not only a fit: we can compute it from the stress of the simulation, which the inversion never saw, and both agree up to \(y^+\approx120\). Near the center the slope of \(U\) goes to zero, and the velocity hardly depends on \(\beta\). There a weaker prior gives {{v:w.160}} in place of {{v:b.160}}. The data <b>cannot decide</b>.</p>
     <h3>Does the correction travel?</h3>
-    <p>We use the same \(\beta(y/h)\) at higher Reynolds numbers. The simple model alone has an error of {{v:t.b1000}}% at \(Re_\tau=1000\), and with the correction {{v:t.o1000}}%. What helped at 180 <b>does harm</b> elsewhere. A factor found for one flow is a diagnosis, not yet a model. The next step would be to find \(\beta\) for many flows, and to learn it from local, dimensionless inputs.</p>
-  </div><aside>Errors against the reference of Cess, which itself is uncertain by one or two percent.<br><br>For a real RANS solver the gradient of \(J\) comes from an adjoint solution: see the section on differentiable solvers.</aside></div>
+    <p>We use the same \(\beta(y/h)\) at higher Reynolds numbers. The simple model alone has an error of {{v:t.b1000}}% at \(Re_\tau=1000\), and with the correction {{v:t.o1000}}%. What helped at 180 <b>does harm</b> elsewhere. Moved as \(\beta(y^+)\), in the variable of the page before, the error is {{v:t.w1000}}% at 1000 and {{v:t.w5200}}% at 5200, where the simple model has {{v:t.b5200}}%. That is less harm, and still no gain. A factor found for one flow is a diagnosis, not yet a model. The next step would be to find \(\beta\) for many flows, and to learn it from local, dimensionless inputs.</p>
+  </div><aside>Errors against the reference of Cess, which itself is uncertain by one or two percent. \(\beta\) was fitted to a simulation, and the two differ a little already at 180.<br><br>For a real RANS solver the gradient of \(J\) comes from an adjoint solution: see the section on differentiable solvers.</aside></div>
 </section>
 
 <section class="slide" id="s-inversion" data-title="A correction from velocities">
@@ -194,7 +195,7 @@
       <li>For the NACA 0012 near stall, the flow was predicted to separate anywhere from \(x/c=0.26\) to not at all. With the standard Spalart–Allmaras model it separated at about \(x/c=0.62\).</li>
       <li>Many published models cannot be used by others, because code or details are missing.</li>
     </ul>
-    <p>Much has been published since. We have not found an independent test of the same kind that shows a learned RANS model to be better <b>in general</b> than the standard ones.</p>
+    <p>Much has been published since. We have not found an independent test of the same kind that shows a learned RANS model to be better <b>in general</b> than the standard ones. In 2026 a common benchmark was opened, with periodic hills, a square duct and the NASA hump (McConkey et al.). Look there first.</p>
     <h3>A test plan for a learned closure</h3>
     <ol>
       <li><b>No harm.</b> Channel and flat plate, at Reynolds numbers far above the training.</li>
@@ -263,6 +264,7 @@
     <li><b>Playground:</b> <a href="../playgrounds/train-the-closure.html">Train the Closure</a>: choose inputs and data, then solve the channel at any Reynolds number.</li>
     <li><b>Colab notebook:</b> <a href="{{notebook}}">Learned closures in PyTorch</a>, with both forms of the closure, the two kinds of inputs, and the field inversion.</li>
     <li>K. Duraisamy, G. Iaccarino and H. Xiao, “Turbulence modeling in the age of data,” <i>Annual Review of Fluid Mechanics</i> 51, 2019.</li>
+    <li>R. McConkey et al., “The closure challenge,” arXiv:2603.28884, 2026.</li>
     <li>J. Wu, H. Xiao, R. Sun and Q. Wang, “Reynolds-averaged Navier–Stokes equations with explicit data-driven Reynolds stress closure can be ill-conditioned,” <i>Journal of Fluid Mechanics</i> 869, 2019.</li>
     <li>E. J. Parish and K. Duraisamy, “A paradigm for data-driven predictive modeling using field inversion and machine learning,” <i>Journal of Computational Physics</i> 305, 2016.</li>
     <li>J. Ling, A. Kurzawski and J. Templeton, “Reynolds averaged turbulence modelling using deep neural networks with embedded invariance,” <i>Journal of Fluid Mechanics</i> 807, 2016.</li>

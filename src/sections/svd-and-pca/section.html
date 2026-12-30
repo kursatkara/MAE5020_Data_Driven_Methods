@@ -7,7 +7,7 @@
     <h1>Patterns in Data: SVD and PCA</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>{{level}}</dd></div>
-      <div><dt>Before you start</dt><dd>Matrix multiplication. Eigenvalues are repeated here.</dd></div>
+      <div><dt>Before you start</dt><dd>Eigenvalues of symmetric matrices, from the last class.</dd></div>
       <div><dt>Afterwards you can</dt><dd>split a table of data into patterns ordered by their importance, keep the few that matter, and say how large the error is.</dd></div>
     </dl>
   </div>
@@ -41,13 +41,13 @@
 <section class="page" id="n-svd" data-title="The decomposition">
   <h2>The decomposition</h2>
   <div class="r"><div>
-    <p><b>Eigenvectors, repeated.</b> A square matrix \(\mathbf C\) turns most vectors. The ones that it only stretches are its eigenvectors: \(\mathbf C\boldsymbol v=\mu\boldsymbol v\). For a symmetric matrix they are perpendicular to each other and the eigenvalues \(\mu\) are real.</p>
-    <p>A table of data is not square. It maps a vector \(\boldsymbol v\) of \(n\) weights to a vector \(\mathbf X\boldsymbol v\) of \(m\) values. We now need two sets of perpendicular unit vectors, one on each side:</p>
+    <p>A table of data is not square, so it has no eigenvectors. It maps a vector \(\boldsymbol v\) of \(n\) weights to a vector \(\mathbf X\boldsymbol v\) of \(m\) values. <b>Which unit vector does it stretch most?</b> The squared length is \(\lVert\mathbf X\boldsymbol v\rVert^2=\boldsymbol v^{\mathsf T}(\mathbf X^{\mathsf T}\mathbf X)\boldsymbol v\), and \(\mathbf X^{\mathsf T}\mathbf X\) is symmetric. So, as in the last class, the answer is its first eigenvector \(\boldsymbol v_1\), and the stretch is \(\sigma_1=\sqrt{\lambda_1}\). The other eigenvectors follow, all perpendicular.</p>
+    <p>Call the image of each one \(\sigma_j\boldsymbol u_j\). The images are perpendicular too, because \((\mathbf X\boldsymbol v_i)^{\mathsf T}\mathbf X\boldsymbol v_j=\lambda_j\boldsymbol v_i^{\mathsf T}\boldsymbol v_j=0\). This gives two sets of unit vectors, one on each side:</p>
     {{eq:pair}}
     <p>All of them together give the <b>singular value decomposition</b> of the \(m\times n\) matrix \(\mathbf X\), with \(k=\min(m,n)\):</p>
     {{eq:svd}}
     <p>Every matrix has one. \(\mathbf U\) and \(\mathbf V\) have perpendicular columns of length one, and \(\boldsymbol\Sigma\) is diagonal with \(\sigma_1\ge\sigma_2\ge\dots\ge0\). The number of nonzero \(\sigma_j\) is the <b>rank</b>.</p>
-  </div><aside>For pressures: \(\boldsymbol u_j\) is a pattern along the surface, \(\boldsymbol v_j\) says how much of it each angle of attack contains, and \(\sigma_j\) is its size.</aside></div>
+  </div><aside>For pressures: \(\boldsymbol u_j\) is a pattern along the surface, \(\boldsymbol v_j\) says how much of it each angle of attack contains, and \(\sigma_j\) is its size.<br><br><b>Not the same as eigenvalues.</b> \(\begin{pmatrix}4&amp;0\\3&amp;5\end{pmatrix}\) has the eigenvalues 5 and 4, but \(\sigma=6.32\) and \(3.16\). For a symmetric matrix \(\sigma_j=\lvert\lambda_j\rvert\).</aside></div>
   <h3>How to find it</h3>
   <div class="r"><div>
     <p>Insert one equation of {{ref:pair}} into the other. Both sets are eigenvectors of symmetric matrices, and the eigenvalues are \(\sigma_j^2\):</p>
@@ -197,7 +197,7 @@
   <div class="r"><div>
     <p>Often we want to know how data <b>vary</b>, not how large they are. So we first subtract the mean of each row. With \(\mathbf X'=\mathbf X-\bar{\boldsymbol x}\boldsymbol 1^{\mathsf T}\), where \(\boldsymbol 1\) is a vector of ones, the matrix of variances and covariances and its eigenvectors are</p>
     {{eq:cov}}
-    <p><b>Principal component analysis</b> (PCA) is the SVD of the data without their mean: here \(\mathbf X'=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\). The direction \(\boldsymbol u_1\) has the largest variance of all directions, \(\boldsymbol u_2\) the largest of all that are perpendicular to it, and so on. The coordinates of the data in these directions are the <b>scores</b>:</p>
+    <p><b>Principal component analysis</b> (PCA) is the SVD of the data without their mean: here \(\mathbf X'=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\). The variance along a unit vector \(\boldsymbol n\) is \(\boldsymbol n^{\mathsf T}\mathbf C\boldsymbol n\), so by the page on <a class="inl" href="eigenvalues-and-eigenvectors.html#n-symmetric">symmetric matrices</a> the direction \(\boldsymbol u_1\) has the largest variance of all, \(\boldsymbol u_2\) the largest of all that are perpendicular to it, and so on. The coordinates of the data in these directions are the <b>scores</b>:</p>
     {{eq:scores}}
     <p>For the airfoil, the mean takes over the constant pattern. Two components remain, with {{v:c1}}% and {{v:c2}}% of the variance.</p>
   </div><aside>If the rows have different units, such as pressure and temperature, the result depends on the units. Divide each row by its standard deviation, or by a physical scale, and say which.</aside></div>
@@ -205,7 +205,7 @@
   <p class="problem">A probe in a boundary layer gives \(\overline{u'^2}=4\), \(\overline{v'^2}=1\) and \(\overline{u'v'}=-1.2\) m²/s². Find the principal axes.</p>
   {{eq:axes}}
   <div class="pair">{{fig:cloud}}<div>
-    <p>\(2.5\pm{{v:e2.h}}\), so \(\mu_1=\mathbf{{{v:e2.1}}}\) and \(\mu_2=\mathbf{{{v:e2.2}}}\) m²/s². The first component has {{v:e2.p}}% of the variance.</p>
+    <p>\(2.5\pm{{v:e2.h}}\), so \(\lambda_1=\mathbf{{{v:e2.1}}}\) and \(\lambda_2=\mathbf{{{v:e2.2}}}\) m²/s². The first component has {{v:e2.p}}% of the variance.</p>
     {{eq:angle}}
     <p>\(\tan2\theta=-2.4/3\), so \(\theta=\mathbf{{{v:e2.t}}^\circ}\): fast fluid moves toward the wall, slow fluid away from it.</p>
   </div></div>
@@ -314,7 +314,7 @@
     <p>A system \(\mathbf A\boldsymbol c\approx\boldsymbol y\) with more equations than unknowns has in general no exact solution. We take the \(\boldsymbol c\) with the smallest error \(\|\mathbf A\boldsymbol c-\boldsymbol y\|_2\). This is <b>least squares</b>, the subject of week 3. With \(\mathbf A=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) the solution can be read off term by term:</p>
     {{eq:pinv}}
     <p>The data are projected on \(\boldsymbol u_j\), divided by \(\sigma_j\), and turned into coefficients along \(\boldsymbol v_j\). A small \(\sigma_j\) amplifies every error in \(\boldsymbol y\). This is why the condition number \(\kappa=\sigma_1/\sigma_n\) matters. If some \(\sigma_j\) is zero, leave its term out. The result is the shortest of all solutions, and the matrix that produces it is the <b>pseudoinverse</b>.</p>
-  </div><aside>Ridge regression, in the section on least squares, multiplies each term by \(\sigma_j^2/(\sigma_j^2+\lambda)\). Leaving out small \(\sigma_j\) is the same idea with a sharp limit.</aside></div>
+  </div><aside>Ridge regression, in the section on least squares, multiplies each term by \(\sigma_j^2/(\sigma_j^2+\lambda)\), where \(\lambda\) is the price and not an eigenvalue. Leaving out small \(\sigma_j\) is the same idea with a sharp limit.</aside></div>
   <div class="key"><b>To remember.</b>
     <ol><li>The SVD writes a matrix as \(\sum\sigma_j\boldsymbol u_j\boldsymbol v_j^{\mathsf T}\), the largest pattern first.</li><li>The first \(r\) terms are the best approximation of rank \(r\), and the error is \(\sqrt{\sum_{j&gt;r}\sigma_j^2}\).</li><li>PCA is the SVD after the mean has been subtracted. The variances are \(\sigma_j^2/(n-1)\).</li><li>The patterns are directions of large variance. They need not be separate physical mechanisms.</li></ol></div>
   <h3>What the patterns are not</h3>
@@ -461,7 +461,7 @@
   <h3>Symbols</h3>
   <table class="sym"><tr><td>\(\mathbf X\), \(\mathbf X'\)</td><td>matrix of the data, the same without the mean of each row</td><td>\(m\), \(n\)</td><td>number of rows (points) and columns (cases)</td></tr>
     <tr><td>\(\sigma_j\), \(\boldsymbol u_j\), \(\boldsymbol v_j\)</td><td>singular value, left and right singular vector</td><td>\(r\), \(E_r\)</td><td>rank kept, its share of the squares</td></tr>
-    <tr><td>\(\mathbf C\), \(\mu_j\)</td><td>covariance matrix, its eigenvalues</td><td>\(\tau\), \(s\)</td><td>threshold, standard deviation of the noise</td></tr></table>
+    <tr><td>\(\mathbf C\), \(\lambda_j\)</td><td>covariance matrix, its eigenvalues</td><td>\(\tau\), \(s\)</td><td>threshold, standard deviation of the noise</td></tr></table>
   <h3>Go further</h3>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/pressure-modes.html">rebuild airfoil pressures from a few modes</a>.</li>

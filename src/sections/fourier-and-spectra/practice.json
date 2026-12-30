@@ -53,18 +53,22 @@
  },
  {
   "title": "Two modes of a wing",
-  "level": "core",
-  "text": "<p>A wing has a bending mode at 4.1 Hz and a torsion mode at 4.5 Hz. You want to see both as separate peaks, with a Hann window and two lines between the peaks, and also vibrations up to 40 Hz. Give the shortest record, the lowest sampling rate in theory, and the number of readings.</p>",
+  "level": "standard",
+  "text": "<p>A wing has a bending mode at 4.1 Hz and a torsion mode at 4.5 Hz. You want to see both as separate peaks, with a Hann window and the peaks three line spacings apart, and also vibrations up to 40 Hz. Give the shortest record, the lowest sampling rate in theory, and the number of readings.</p>",
   "parts": [
    {
     "label": "\\(T\\)",
     "unit": "s",
-    "ans": 5,
+    "ans": 7.5,
     "tol": 0.003,
     "slips": [
      [
       2.5,
-      "This puts only one line between the peaks. With the window you need two."
+      "This is one spacing. With the window the two peaks are then one hill."
+     ],
+     [
+      5,
+      "This is two spacings. With some phases the two peaks still melt together."
      ],
      [
       0.8,
@@ -87,7 +91,7 @@
    {
     "label": "\\(N\\)",
     "unit": "",
-    "ans": 400,
+    "ans": 600,
     "tol": 0.003,
     "slips": [
      [
@@ -98,14 +102,14 @@
    }
   ],
   "hints": [
-   "\\(2\\,\\Delta f=0.4\\) Hz and \\(\\Delta f=1/T\\).",
+   "\\(3\\,\\Delta f=0.4\\) Hz and \\(\\Delta f=1/T\\).",
    "The highest frequency is half the sampling rate."
   ],
-  "solution": "<p>\\(\\Delta f=0.2\\) Hz, so \\(T=\\mathbf5\\) s. \\(f_s\\gt2\\cdot40=\\mathbf{80}\\) Hz and \\(N=80\\cdot5=\\mathbf{400}\\).</p><p>In practice sample at 100 to 200 Hz behind a filter at 40 Hz, because no filter cuts off sharply. If the modes are lightly damped, ask also how long they ring: a record is of no use after the vibration has died out.</p>"
+  "solution": "<p>\\(\\Delta f=0.4/3=0.133\\) Hz, so \\(T=\\mathbf{7.5}\\) s. \\(f_s\\gt2\\cdot40=\\mathbf{80}\\) Hz and \\(N=80\\cdot7.5=\\mathbf{600}\\).</p><p>In practice sample at 100 to 200 Hz behind a filter at 40 Hz, because no filter cuts off sharply. At two spacings, 5 s, it depends on the phases whether one or two peaks appear. If the modes are lightly damped, ask also how long they ring: a record is of no use after the vibration has died out.</p>"
  },
  {
   "title": "A propeller in a film",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A propeller with three equal blades makes 2400 revolutions per minute. How often in a second does a blade pass the same place? Which frequency does a film with 50 pictures a second show, and which one with 35 pictures a second?</p>",
   "parts": [
    {
@@ -161,7 +165,7 @@
  },
  {
   "title": "Gusts and a noisy sensor",
-  "level": "core",
+  "level": "standard",
   "text": "<p>Between 0 and 0.5 Hz gusts have the density \\(S=4\\) (m/s)²/Hz, and nothing above. The sensor adds white noise of 0.01 (m/s)²/Hz up to 10 Hz. Give the RMS value of the gusts, of the noise, and of the noise behind a sharp filter at 0.5 Hz.</p>",
   "parts": [
    {
@@ -213,7 +217,7 @@
  },
  {
   "title": "Another bearing",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A ball bearing of an electric motor has 9 balls of 7.94 mm on a circle of 39.04 mm, contact angle 0. The shaft makes 1797 revolutions per minute. Give the frequencies of the outer and of the inner race. The spectrum of its envelope has a line at the frequency of the inner race and a smaller one on each side of it. How far away do you expect them?</p>",
   "parts": [
    {

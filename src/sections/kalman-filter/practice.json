@@ -57,7 +57,7 @@
  },
  {
   "title": "The fuel in a tank",
-  "level": "core",
+  "level": "standard",
   "text": "<p>The fuel flow is known, and each minute the model adds the variance \\(Q=1\\) kg². A float in the sloshing tank gives a reading each minute with \\(R=6\\) kg². Give the variance before a reading in the long run, the gain, and the weight that a reading still has three minutes later.</p>",
   "parts": [
    {
@@ -113,7 +113,7 @@
  },
  {
   "title": "The zero of a pressure sensor",
-  "level": "core",
+  "level": "standard",
   "text": "<p>The zero of a pressure sensor does not change during a test, so \\(Q=0\\). Before the test it is known with a standard deviation of 2 Pa. Each reading without wind has a standard deviation of 6 Pa. How many readings bring the standard deviation down to 1 Pa? What is the gain at the last of them? How many readings are needed for 0.5 Pa?</p>",
   "parts": [
    {
@@ -173,7 +173,7 @@
  },
  {
   "title": "A gyro with an offset",
-  "level": "core",
+  "level": "standard",
   "text": "<p>State: angle and offset, \\(\\mathbf P=\\mathrm{diag}(1,1)\\), \\(\\mathbf Q=\\mathbf 0\\), \\(R=2\\), \\(\\Delta t=1\\) s, units of degrees and seconds. The first reading of the angle is 2° above the forecast. Give the variance \\(S\\) of the innovation, the change of the offset, and the variance of the offset after the reading.</p>",
   "parts": [
    {
@@ -233,7 +233,7 @@
  },
  {
   "title": "Surprised too often",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A filter tracks a satellite with \\(P^-=2\\) m² and an assumed \\(R=2\\) m². Its last innovations are 3, −5, 4, −6 and 2 m. Give the ratio of their mean square to the expected value, the \\(R\\) that fits if \\(P^-\\) is right, and the gain with this \\(R\\).</p>",
   "parts": [
    {

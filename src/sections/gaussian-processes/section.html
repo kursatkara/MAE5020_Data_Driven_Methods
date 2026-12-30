@@ -163,10 +163,10 @@
     <tr><th scope="row">the 21 tuning tests of week 1</th><td>{{v:n.h}}</td><td><b>{{v:n.te}}</b></td><td><b>{{v:n.tin}}%</b></td></tr></tbody></table>
   {{fig:spectra}}
   <div class="r"><div>
-    <p>With single rows the process fills gaps in spectra that it knows, and both promises seem to hold. With whole tests the error is twice as large, and too many rows are outside. The mean of the training rows alone misses these tests by {{v:n.base}} dB.</p>
-    <p><b>Why is the band too narrow?</b> Look at the right spectrum. At low frequencies three levels in a row lie above the band, and from 1000 Hz on most lie below it. The errors of one test belong together, while \(\sigma\) stands for noise that is new in each row. And the lengths are treated as known.</p>
-    <p><b>What to do.</b> Report the error and the share inside the band for whole groups. Compare another covariance on the tuning tests. Or widen the band: here the errors are {{v:n.wide}} times as large as the process says. If you find this factor on the tuning tests, check it on others.</p>
-  </div><aside>Red: measurements outside the band.<br><br>If you forget \(\sigma^2\) and take \(m\pm2\sqrt v\), only {{v:n.tcurve}}% are inside. That band is for the curve, not for a measurement.<br><br>The sealed tests of week 1 are not used here. You open them in the homework.</aside></div>
+    <p>With single rows the process fills gaps in spectra that it knows, and both promises seem to hold. With whole tests the error is twice as large, and too many rows are outside. (The mean alone: {{v:n.base}} dB.)</p>
+    <p><b>Why is the band too narrow?</b> Look at the right spectrum. At low frequencies three levels in a row lie above the band, and from 1000 Hz on most lie below it. The errors of one test belong together, while \(\sigma\) stands for noise that is new in each row. </p>
+    <p><b>What to do.</b> Report the error and the share inside the band for whole groups. First suspect the covariance: the squared exponential is very smooth, and measured spectra are not. With the Matérn covariance for \(\nu=3/2\), \(k=s^2(1+\sqrt3\,r)\,e^{-\sqrt3\,r}\) with the scaled distance \(r\), \(\ln p\) of the training rows rises by {{v:n.mp}}, the error falls to {{v:n.mte}} dB, and {{v:n.min}}% are inside. Then widen the band: here the errors are {{v:n.wide}} times as large as the process says. Check this factor on other tests.</p>
+  </div><aside>Red: measurements outside the band.<br><br>If you forget \(\sigma^2\) and take \(m\pm2\sqrt v\), only {{v:n.tcurve}}% are inside. That band is for the curve, not for a measurement.<br><br>The sealed tests are not used here. You open them in the homework.</aside></div>
 </section>
 
 <section class="slide" id="s-groups" data-title="Is the band honest?">

@@ -7,7 +7,7 @@
     <h1>Eigenvalues and Eigenvectors</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>{{level}}</dd></div>
-      <div><dt>Before you start</dt><dd>Matrix multiplication, and complex numbers for the pages on time.</dd></div>
+      <div><dt>Before you start</dt><dd>Matrix multiplication, inverse and determinant, and complex numbers for the pages on time.</dd></div>
       <div><dt>Afterwards you can</dt><dd>find eigenvalues by hand and by computer, say why symmetric matrices are the easy ones, and read growth, decay and frequency from a matrix.</dd></div>
     </dl>
   </div>
@@ -40,7 +40,7 @@
 <section class="page" id="n-find" data-title="Find them by hand">
   <h2>Find them by hand</h2>
   <div class="r"><div>
-    <p>Write the definition as \((\mathbf A-\lambda\mathbf I)\boldsymbol v=\boldsymbol 0\). This matrix sends a vector that is not zero to zero. So it has no inverse, and its determinant is zero:</p>
+    <p>Write the definition as \((\mathbf A-\lambda\mathbf I)\boldsymbol v=\boldsymbol 0\). This matrix sends a vector that is not zero to zero. So it has no inverse, and its determinant is zero, \(ad-bc=0\) for two rows:</p>
     {{eq:det}}
     <p>For \(n\) rows this is a polynomial of degree \(n\) in \(\lambda\). It has \(n\) roots if we count double ones twice and allow complex ones. For \(\mathbf A=\begin{pmatrix}a&amp;b\\c&amp;d\end{pmatrix}\) it is \(\lambda^2-(a+d)\lambda+(ad-bc)=0\), and</p>
     {{eq:two}}
@@ -78,7 +78,7 @@
   <div class="r"><div>
     <p>Suppose that \(\mathbf A\) takes the state of a system to its next state. After \(k\) steps the state is \(\mathbf A^k\boldsymbol x\). Write \(\boldsymbol x\) as a sum of eigenvectors, \(\boldsymbol x=c_1\boldsymbol v_1+c_2\boldsymbol v_2+\dots\) Each part is only multiplied by its own factor, every time:</p>
     {{eq:power}}
-    <p>The part with the largest \(\lvert\lambda\rvert\) wins, whatever the start. If this factor is below 1, everything dies out. If it is above 1, the state grows.</p>
+    <p>If one \(\lvert\lambda\rvert\) is larger than all others, its part wins for almost every start. Only a start with \(c_1=0\) misses it. A complex pair shares the first place, and the state keeps turning. If this factor is below 1, everything dies out. If it is above 1, the state grows.</p>
   </div><aside>With the eigenvectors as the columns of \(\mathbf V\) and the eigenvalues on the diagonal of \(\boldsymbol\Lambda\), all this is one equation, \(\mathbf A=\mathbf V\boldsymbol\Lambda\mathbf V^{-1}\), and \(\mathbf A^k=\mathbf V\boldsymbol\Lambda^k\mathbf V^{-1}\).</aside></div>
   {{fig:repeat}}
   <h3>Example 2: five steps at once</h3>
@@ -87,7 +87,7 @@
     <p>We need \(2c_1+c_2=0\) and \(c_1-c_2=1\). This gives \(c_1=\tfrac13\) and \(c_2=-\tfrac23\), so</p>
     <div class="eq">\[ \mathbf A^5\boldsymbol x=\tfrac13\,2.5^5\,(2,1)-\tfrac23\,(1,-1)=\mathbf{({{v:e2.x}},\;{{v:e2.y}})} \]</div>
     <p>The ratio of the two entries is {{v:e2.r}}, already close to the \(\tfrac12\) of \(\boldsymbol v_1\). The rest shrinks by \(\lambda_2/\lambda_1=0.4\) in each step.</p>
-    <p>This is also how a computer finds \(\boldsymbol v_1\) of a very large matrix: multiply, divide by the length, repeat. The method is called <b>power iteration</b>. It is slow when \(\lvert\lambda_2/\lambda_1\rvert\) is close to 1.</p>
+    <p>This is also how a computer finds \(\boldsymbol v_1\) of a very large matrix: multiply, divide by the length, repeat. The method is called <b>power iteration</b>. It is slow when \(\lvert\lambda_2/\lambda_1\rvert\) is close to 1, and does not settle when it is 1.</p>
   </div><aside><b>When it fails.</b> \(\begin{pmatrix}1&amp;1\\0&amp;1\end{pmatrix}\) has \(\lambda=1\) twice, but only one direction, \((1,0)\). Then the eigenvectors cannot describe every \(\boldsymbol x\). Such a matrix is <b>defective</b>. If all \(\lambda\) are different, this cannot happen.</aside></div>
 </section>
 
@@ -234,7 +234,7 @@
     <p>A Boeing 747 cruises at Mach 0.8 and 40,000 ft. Small changes of its forward speed \(u\) and vertical speed \(w\) in m/s, pitch rate \(q\) in rad/s and pitch angle \(\theta\) in rad follow</p>
     {{eq:jet}}
     <p>Four numbers change at once, and the matrix does not show what will happen. Its eigenvalues do. They are \({{v:j.sg}}\pm{{v:j.sw}}\,i\) and \({{v:j.lg}}\pm{{v:j.lw}}\,i\) per second:</p>
-  </div><aside>Numbers rounded, after the course 16.61 of MIT. The controls do not move. \(\theta\) enters \(\dot u\) through gravity, \(-9.81\), and \(q\) enters \(\dot w\) through the flight speed, 235.9 m/s.</aside></div>
+  </div><aside>Numbers rounded, from MIT course 16.61. The controls do not move. \(\theta\) enters \(\dot u\) through gravity, \(-9.81\), and \(q\) enters \(\dot w\) through the flight speed, 235.9 m/s.</aside></div>
   <table class="words"><thead><tr><th scope="col">Mode</th><th scope="col">Period</th><th scope="col">Half of it is gone after</th><th scope="col">Speed, for 1° of pitch</th><th scope="col">Angle of attack, for 1° of pitch</th></tr></thead><tbody>
     <tr><td><b>Short period</b></td><td>{{v:j.sT}} s</td><td>{{v:j.sh}} s</td><td>{{v:j.su}} m/s</td><td>{{v:j.sa}}°</td></tr>
     <tr><td><b>Phugoid</b></td><td>{{v:j.lT}} s</td><td>{{v:j.lh}} s</td><td>{{v:j.lu}} m/s</td><td>{{v:j.la}}°</td></tr></tbody></table>
@@ -275,7 +275,7 @@ print(lam, np.allclose(Q.T @ Q, np.eye(2)))</pre>
       <li><b>Equal eigenvalues.</b> Then only the plane is fixed, not the two directions in it.</li>
     </ul>
     <h3>How large?</h3>
-    <p>All eigenvalues of an \(n\times n\) matrix take about \(n^3\) operations: about a second for two thousand rows, but years for a million, and the matrix would need 8 TB of memory. For large matrices ask only for the few that you need. <code>scipy.sparse.linalg.eigsh(C, k=6)</code> needs only products \(\mathbf C\boldsymbol x\), like the power iteration.</p>
+    <p>All eigenvalues of an \(n\times n\) matrix take about \(n^3\) operations: a few seconds for two thousand rows, but years for a million, and the matrix would need 8 TB of memory. For large matrices ask only for the few that you need. <code>scipy.sparse.linalg.eigsh(C, k=6)</code> needs only products \(\mathbf C\boldsymbol x\), like the power iteration.</p>
   </div><aside>For symmetric matrices <code>eigh</code> is faster, gives real numbers and exactly perpendicular vectors up to rounding. For a covariance matrix always use it, or the SVD of the data.<br><br><code>V * lam</code> multiplies column \(j\) by \(\lambda_j\).</aside></div>
   <div class="lines"><span>Notes</span></div>
 </section>
@@ -320,14 +320,14 @@ print(lam, np.allclose(Q.T @ Q, np.eye(2)))</pre>
     {{eq:lift}}
     <p>The matrix is \(\begin{pmatrix}-1/Re&amp;1\\0&amp;-2/Re\end{pmatrix}\). Its eigenvalues are \(-1/Re\) and \(-2/Re\), both negative. Start with \(u=0\) and \(v=1\). The solution is</p>
     <div class="eq">\[ u=Re\left(e^{-t/Re}-e^{-2t/Re}\right),\qquad v=e^{-2t/Re} \]</div>
-    <p>The streak grows to \(Re/4\) at the time \(Re\ln2\). For \(Re=40\) this is \({{v:l.u}}\), at the time {{v:l.t}}, although every mode decays from the first moment on.</p>
-  </div><aside>The model follows Trefethen et al. (1993). The energy grows like \(Re^2\). This is one way in which pipe and channel flows become turbulent although their linear theory says “stable”.</aside></div>
+    <p>The streak grows to \(Re/4\) at the time \(Re\ln2\). For \(Re=40\) this is \({{v:l.u}}\), at the time {{v:l.t}}, although every mode decays.</p>
+  </div><aside>The model follows Trefethen et al. (1993). The energy grows like \(Re^2\). Pipe and channel flows can become turbulent in this way.</aside></div>
   {{fig:lift}}
   <div class="r"><div>
     <p><b>The reason is the angle.</b> The two eigenvectors are only {{v:l.a}}° apart. The start is a difference of two long and nearly equal vectors. One of them fades faster, and what is left is long. With perpendicular eigenvectors the size can only fall.</p>
     <p>The same angle makes eigenvalues <b>sensitive</b>. If the entries of a symmetric matrix are wrong by a matrix of the norm \(\varepsilon\), no eigenvalue moves by more than \(\varepsilon\). If the eigenvectors are nearly parallel, it can be much more: up to \(\kappa(\mathbf V)\,\varepsilon\), with the condition number \(\kappa(\mathbf V)={{v:l.k}}\) here.</p>
-    <p><b>So report more than eigenvalues</b> when a matrix is not symmetric: the condition number of \(\mathbf V\), or the largest possible growth \(\max_t\lVert e^{\mathbf At}\rVert\).</p>
-  </div><aside>The two limits are known as the theorems of Weyl and of Bauer and Fike.<br><br>A matrix with perpendicular eigenvectors, real or complex, is called <b>normal</b>. Symmetric matrices and turns are normal.</aside></div>
+    <p><b>So report more than eigenvalues</b> when a matrix is not symmetric: \(\kappa(\mathbf V)\), or the largest growth \(\max_t\lVert e^{\mathbf At}\rVert\). <b>First scale the state</b> so that all entries have one unit. The eigenvalues do not depend on it, but the angle, \(\kappa\) and the growth do.</p>
+  </div><aside>For the Boeing 747, \(\kappa(\mathbf V)\) is 283 in the units of the table and 2.3 if \(q\) and \(\theta\) are multiplied by the flight speed.<br><br>The limits are the theorems of Weyl and of Bauer and Fike.<br><br>A matrix with perpendicular eigenvectors, real or complex, is called <b>normal</b>. Symmetric matrices and turns are normal.</aside></div>
 </section>
 
 <section class="slide" id="s-transient" data-title="Extension: stable, and still growing first">

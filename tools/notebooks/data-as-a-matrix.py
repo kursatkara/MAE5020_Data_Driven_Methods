@@ -224,7 +224,7 @@ Hand in this notebook with your answers in new cells. It must run from top to bo
 
 **Core**
 
-1. **Data table.** Make a table with name, unit, meaning, smallest and largest value of each column. What does the data page not tell you? (Two columns were not measured directly. Which ones?)
+1. **Data table.** Make a table with name, unit, meaning, smallest and largest value of each column. What does the data page not tell you? (Which columns were measured, which were set by the operator, and which were calculated or corrected afterwards?)
 2. **Tests.** For how many tests does the table have at each speed? Check that your numbers add up to 106. Which angles were used for each chord? What follows for a model that should work for all chords at 15 degrees?
 3. **A trap.** Compute the mean level of all rows, and then the mean of the 106 means of the tests. Why do they differ? Which one would you report?
 

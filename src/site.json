@@ -604,7 +604,7 @@
    "short": "MAE 5020",
    "summary": "The sections of the course in the order of the weeks.",
    "description": "The sections of MAE 5020 Data-Driven Methods in Aerospace Engineering in the order of the weeks: matrices, regression, POD, DMD, SINDy, neural networks, PINNs and surrogate models.",
-   "before": "<b>What you need:</b> calculus and the will to program. The <a class=\"inl\" href=\"../start/starting-check.html\">starting check</a> shows which of three modules to take first: <a class=\"inl\" href=\"../start/python-primer.html\">Python</a>, <a class=\"inl\" href=\"../start/matrices-and-oscillations.html\">matrices</a> or <a class=\"inl\" href=\"../start/averages-and-scatter.html\">statistics</a>.",
+   "before": "<b>What you need:</b> calculus and the will to program. The <a class=\"inl\" href=\"../start/starting-check.html\">starting check</a> shows which of four modules to take first: <a class=\"inl\" href=\"../start/python-primer.html\">Python</a>, <a class=\"inl\" href=\"../start/averages-and-scatter.html\">statistics</a>, <a class=\"inl\" href=\"../start/derivatives-and-gradients.html\">calculus</a> or <a class=\"inl\" href=\"../start/matrices-and-oscillations.html\">matrices</a>.",
    "further": []
   }
  ],
@@ -1050,10 +1050,16 @@
   }
  ],
  "start": [],
- "own": [
-  "data-as-a-matrix",
-  "dimensionless-groups",
-  "averages-and-noise",
-  "least-squares"
+ "flows": [
+  "proper-orthogonal-decomposition",
+  "dynamic-mode-decomposition",
+  "governing-equations",
+  "autoencoders",
+  "gaussian-processes",
+  "neural-operators",
+  "surrogate-models",
+  "flow-from-sensors",
+  "differentiable-solvers",
+  "learned-closures"
  ]
 }

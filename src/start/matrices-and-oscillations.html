@@ -8,7 +8,7 @@
     <h2>What a matrix does</h2>
     <p>A matrix takes a vector and gives another one. Each entry of the result is a row of the matrix times the vector:</p>
     {{eq:times}}
-    <p>In aerodynamics the vectors are long. One can hold the velocities at all points of a flow, or the strengths of all panels of an airfoil. The matrix is then a rule: from the panel strengths to the velocities at the wall, or from the flow now to the flow a moment later.</p>
+    <p>In aerodynamics the vectors are long. One can hold the velocities at all points of a flow, or the strengths of all panels of an airfoil. The matrix is then a rule, such as from the flow now to the flow a moment later.</p>
   </div><aside>\((\mathbf A\boldsymbol x)_i=\sum_ja_{ij}x_j\). The order matters: \(\mathbf A\mathbf B\) is in general not \(\mathbf B\mathbf A\).<br><br>\(\boldsymbol x^{\mathsf T}\) is the vector written as a row. \(\boldsymbol y^{\mathsf T}\boldsymbol x\) is the dot product.</aside></div>
   <div class="r"><div>
     <h2>Linear systems</h2>
@@ -16,7 +16,8 @@
     {{eq:system}}
     <p>With the matrix above and \(\boldsymbol b=(4,5)\), the equations \(2x_1+x_2=4\) and \(x_1+2x_2=5\) give \(\boldsymbol x=(1,2)\). A panel method does the same with a hundred unknowns: which strengths let no air through the wall?</p>
     <p>A square system has exactly one solution if no row is a combination of the others. If the rows are <i>almost</i> dependent, small errors in \(\boldsymbol b\) can become large errors in \(\boldsymbol x\). The system is then <b>ill-conditioned</b>.</p>
-  </div><aside>A person eliminates one unknown after the other. A computer does the same, in an order that keeps rounding errors small.</aside></div>
+    <p><b>Inverse and determinant.</b> The inverse undoes the matrix: \(\mathbf A^{-1}\mathbf A=\mathbf I\). For two rows \(a,b\) and \(c,d\) the <b>determinant</b> is \(ad-bc\), above \(2\cdot2-1\cdot1=3\). If it is zero, there is no inverse.</p>
+  </div><aside>A computer eliminates one unknown after the other, as you do.<br><br>\(\mathbf I\), the identity, changes nothing. The size of the determinant is the area of the image of the unit square. If it is zero, the plane is pressed onto a line, and some vector that is not zero goes to zero.</aside></div>
   <h2>Eigenvectors keep their direction</h2>
   <div class="r"><div>
     <p>Most vectors are turned by a matrix. A few are only stretched. These are the <b>eigenvectors</b>, and the factor is the <b>eigenvalue</b> \(\lambda\):</p>
@@ -59,7 +60,7 @@
     {{eq:svd}}
     <p>The \(\boldsymbol v_j\) are orthogonal directions on the circle, and the \(\boldsymbol u_j\) are the orthogonal axes of the ellipse. Each term is one pattern. The matrix on the right has \(\sigma_1={{v:m.s1}}\) and \(\sigma_2={{v:m.s2}}\). Their squares add up to {{v:m.sq}}, like the squares of all entries. The first pattern alone holds {{v:m.share}}% of it.</p>
     <p>Let each column be one snapshot of a wake. The \(\boldsymbol u_j\) are then its strongest patterns. This is proper orthogonal decomposition (POD).</p>
-    <div class="key"><b>To remember.</b> Eigenvectors belong to a rule that is used again and again. Singular vectors belong to a table of data, or to a rule that is used once.</div>
+    <div class="key"><b>To remember.</b> Eigenvectors belong to a square matrix: a rule that is used again and again, or a symmetric table such as a covariance. Singular vectors belong to any table of data, or to a rule that is used once.</div>
   </div><aside>The ratio \(\sigma_1/\sigma_{\min}\) is the <b>condition number</b> of a square matrix, {{v:m.kappa}} here. It says by how much relative errors can grow in a linear system.</aside></div>
 </section>
 

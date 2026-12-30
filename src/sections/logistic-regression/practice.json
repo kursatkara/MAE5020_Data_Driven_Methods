@@ -49,7 +49,7 @@
  },
  {
   "title": "One step of the training",
-  "level": "core",
+  "level": "standard",
   "text": "<p>Three cases: \\(x=-1\\) with \\(y=0\\), \\(x=0\\) with \\(y=1\\), \\(x=2\\) with \\(y=1\\). Start with \\(w=b=0\\) and take one step of gradient descent with \\(\\eta=1\\). Give the new \\(w\\), the new \\(b\\), and the probability for \\(x=2\\) after it.</p>",
   "parts": [
    {
@@ -91,7 +91,7 @@
  },
  {
   "title": "An inspection of panels",
-  "level": "core",
+  "level": "standard",
   "text": "<p>1000 composite panels are inspected with ultrasound, and 20 of them have a hidden damage. The method rings for 67 panels, and 18 of these are really damaged. Give the recall, the precision and the accuracy in percent. Which accuracy has a person who calls every panel sound?</p>",
   "parts": [
    {
@@ -145,7 +145,7 @@
  },
  {
   "title": "When to open the engine",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A missed crack costs 200 000 $ on average, an unnecessary inspection 4000 $. Give the threshold on the probability. For an engine with \\(p=0.05\\), give the average cost if it is not opened. At which price of an inspection would this engine be exactly at the threshold?</p>",
   "parts": [
    {
@@ -193,7 +193,7 @@
  },
  {
   "title": "The AUC by counting",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A model gives three hours with a fault the values 0.9, 0.6 and 0.35, and five healthy hours the values 0.7, 0.4, 0.3, 0.2 and 0.1. Count the pairs in which the fault has the higher value, and give the AUC. Then give the recall and the false alarm rate for the threshold 0.5.</p>",
   "parts": [
    {
@@ -235,7 +235,7 @@
  },
  {
   "title": "Three classes",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A network gives \\(\\boldsymbol z=(1,\\,3,\\,0.5)\\) for three states of an engine. The first state is the true one. Give its probability, the loss, and the derivative of the loss with respect to \\(z_1\\).</p>",
   "parts": [
    {

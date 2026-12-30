@@ -31,7 +31,7 @@
     },
     {
      "text": "A standard method such as finite differences.",
-     "reply": "It solves one linear system. The network needs thousands of steps of training.",
+     "reply": "It solves one linear system. The network solves a new one in each of its many training steps.",
      "right": true
     }
    ]

@@ -98,8 +98,8 @@
     <p><b>This is the gradient of least squares.</b> Only the prediction is another one. There is no formula for the minimum, since \(p\) depends on the unknowns in a curved way. We go downhill.</p>
     <p>The second derivatives are</p>
     {{eq:hess}}
-    <p>All weights \(p_i(1-p_i)\) are positive, so the surface curves upward in every direction. There is <b>one valley</b>. The start does not matter. With so few unknowns, Newton’s method is best: it solves a weighted least-squares problem in each step and needs {{v:o.steps}} steps for the 23 flights.</p>
-  </div><aside>\(\mathbf X\) has a column of ones for \(b\). \(\boldsymbol\beta\) holds \(b\) and all \(w\). \(\mathbf S\) is diagonal.<br><br>With the squared error the factor \(p(1-p)\) stays in the gradient. Where the model is surely wrong it is nearly zero, and the training stands still. The figure on the page before shows it.</aside></div>
+    <p>All weights \(p_i(1-p_i)\) are positive, so the surface curves upward in every direction. There is <b>one valley</b>, and the answer does not depend on the start. With so few unknowns, Newton’s method is best: it solves a weighted least-squares problem in each step and needs {{v:o.steps}} steps for the 23 flights. But it can jump too far. From a bad start all \(p_i(1-p_i)\) become nearly zero, and the matrix can no longer be inverted. So start at zero, and halve every step that raises \(J\).</p>
+  </div><aside>\(\mathbf X\) has a column of ones for \(b\). \(\boldsymbol\beta\) holds \(b\) and all \(w\). \(\mathbf S\) is diagonal. “Upward in every direction” needs independent columns in \(\mathbf X\).<br><br>With the squared error the factor \(p(1-p)\) stays in the gradient. Where the model is surely wrong it is nearly zero, and the training stands still. The figure on the page before shows it.</aside></div>
   <div class="key"><b>A case without a minimum.</b> If a line separates all yes from all no, the loss falls forever and \(\boldsymbol w\) grows without limit. A small price on \(\boldsymbol w\) cures this. It happens often with few rows and many columns.</div>
   <div class="lines"><span>Check \(p'=p\,(1-p)\)</span></div>
 </section>
@@ -131,7 +131,7 @@
   </div></div>
   {{fig:band}}
   <div class="r"><div>
-    <p>At 31 °F the band goes from {{v:o.lo31}} to 1. So the data do not prove a certain damage. They say that it was at least as likely as not, in a place where nobody had any experience. For a launch this is a reason to stop.</p>
+    <p>At 31 °F the band goes from {{v:o.lo31}} to 1. So the data do not prove a certain damage. They say that damage was about as likely as not, or more likely, in a place where nobody had any experience. For a launch this is a reason to stop.</p>
     <p>Two lessons for your own work: draw the band and not only the curve, and mark where the data end. A number with four digits outside the data is not knowledge.</p>
   </div><aside>The band is \(z\pm1.96\,s\), sent through the logistic function. \(s\) follows from the inverse of the second derivatives. Even this band believes that the line continues to 31 °F. A detailed study from 1989, listed at the end, also uses the number of damaged rings and the pressure of the leak test.</aside></div>
   <div class="lines"><span>Where do my own data end?</span></div>
@@ -288,7 +288,7 @@ print(roc_auc_score(y_test, p), log_loss(y_test, p))</pre>
     <p>In PyTorch this is a network without a hidden layer. With hidden layers the same loss gives a curved limit between the classes:</p>
   </div><aside>Rows of the matrix are the truth in scikit-learn. Other programs swap rows and columns. Always look at the sums.</aside></div>
 <pre class="code">net  = nn.Linear(2, 1)                             # the output is z, not p
-loss = nn.BCEWithLogitsLoss()                      # takes z, not p
+loss = nn.BCEWithLogitsLoss()                      # takes z, not p; y as float32 with the shape (n, 1)
 ...
 p = torch.sigmoid(net(X_test))                     # only for the prediction</pre>
   <div class="r"><div>

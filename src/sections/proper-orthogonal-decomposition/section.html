@@ -43,7 +43,7 @@
     {{eq:inner}}
     <p>On a grid, \(\mathbf W\) is diagonal and holds the size of each cell. With it, \(\tfrac12\langle\boldsymbol u',\boldsymbol u'\rangle\) is the kinetic energy of the fluctuation per unit density. We look for the field \(\boldsymbol\phi\) on which the flow has, on average, the largest projection:</p>
     {{eq:max}}
-    <p>The bar is the mean over time. Let the <b>columns</b> of \(\mathbf X\) be \(M\) snapshots of \(\boldsymbol u'\), so each <b>row</b> is one velocity component at one point. A Lagrange multiplier \(\lambda\) for the condition turns the search into an eigenvalue problem:</p>
+    <p>The bar is the mean over time. Let the <b>columns</b> of \(\mathbf X\) be \(M\) snapshots of \(\boldsymbol u'\), so each <b>row</b> is one velocity component at one point. As in PCA, the largest value belongs to an eigenvector, now with the weights:</p>
     {{eq:space}}
     <p>The matrix \(\mathbf X\mathbf X^{\mathsf T}/M\) holds the correlations between all pairs of points, the Reynolds stresses among them. The modes come out perpendicular in the product above, and the coefficients follow by projection:</p>
     {{eq:coef}}
@@ -51,7 +51,7 @@
     {{eq:energy}}
   </div><aside>The weights matter. Without \(\mathbf W\), a region with a fine grid counts more only because it has more points.<br><br>For compressible flow, a product with velocity and speed of sound is common. The choice belongs in every report of POD results.</aside></div>
   <h3>The link to the SVD</h3>
-  <p>\(\mathbf W^{1/2}\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) gives everything at once: \(\boldsymbol\phi_j=\mathbf W^{-1/2}\boldsymbol u_j\) and \(\lambda_j=\sigma_j^2/M\). By the Eckart–Young theorem no other \(r\) modes keep more energy.</p>
+  <p>\(\mathbf W^{1/2}\mathbf X=\mathbf U\boldsymbol\Sigma\mathbf V^{\mathsf T}\) gives everything at once: \(\boldsymbol\phi_j=\mathbf W^{-1/2}\boldsymbol u_j\) and \(\lambda_j=\sigma_j^2/M\). By the Eckart–Young theorem no other \(r\) modes keep more energy. PCA divides by \(M-1\), to estimate the variance of a population. POD divides by \(M\), so that the sum of all \(\lambda_j\) is exactly the mean energy of these snapshots. Modes, coefficients and shares are the same.</p>
 </section>
 
 <section class="slide" id="s-snap" data-title="Fields as columns">
@@ -96,7 +96,7 @@
   <div class="key"><p><b>How the wake was computed.</b> Our own two-dimensional simulation, not a measurement. The data hold only the mean and six harmonics of the shedding frequency. So they are exactly periodic, and no more than 12 modes carry energy. What was left out is 0.2% of the fluctuation.</p><table class="sym">
     <tr><td>Domain</td><td>\(42D\times40D\), uniform flow, Mach number 0.14</td><td>Grid</td><td>32 cells for \(D\), data every \(D/8\)</td></tr>
     <tr><td>Start, record</td><td>not recorded</td><td>Second grid</td><td>20 cells for \(D\): first harmonic changes by 3%</td></tr>
-    <tr><td>Standard error</td><td>none, the flow is periodic</td><td>Measurement</td><td>not compared here</td></tr>
+    <tr><td>Standard error</td><td>none, the flow is periodic</td><td>Measurement</td><td>\(St=0.168\), and 0.164 from the fit to experiments by Williamson (1989)</td></tr>
     <tr><td>Method</td><td>lattice Boltzmann, 9 velocities</td><td>Code</td><td><code>wake.c</code>, in the repository <code>slide-writer</code></td></tr></table></div>
 </section>
 
@@ -223,7 +223,7 @@ assert np.allclose(X.mean(axis=1), 0, atol=1e-6)
 assert np.allclose((phi[:, :6] * w[:, None]).T @ phi[:, :6], np.eye(6), atol=1e-8)
 assert np.isclose(lam.sum(), np.mean(np.sum(w[:, None] * X**2, axis=0)))</pre>
   <div class="key"><b>How many modes, with a single record?</b>
-    <ol><li>Compute the modes <b>without</b> every fourth snapshot.</li>
+    <ol><li>Compute the mean and the modes <b>without</b> every fourth snapshot.</li>
       <li>For each snapshot left out, find its coefficients from a random half of the points, by least squares.</li>
       <li>Predict the <b>other half</b> of the points, for \(r=1,2,3,\dots\) Keep the smallest \(r\) whose error is within 1% of the best.</li></ol>
     <p>In the notebook this is done for a wake with 5% noise. The rule “keep 99%” keeps 37 modes. This test keeps 6, the three pairs that belong to the flow.</p></div>
@@ -381,6 +381,7 @@ assert np.isclose(lam.sum(), np.mean(np.sum(w[:, None] * X**2, axis=0)))</pre>
   <ul class="refs">
     <li><b>Playground:</b> <a href="../playgrounds/wake-modes.html">the modes of a cylinder wake, with noise and too few snapshots</a>.</li>
     <li><b>Colab notebook:</b> <a href="{{notebook}}">POD in Python</a>, with the wake data, a Galerkin model and spectral POD.</li>
+    <li>C. H. K. Williamson, “Oblique and parallel modes of vortex shedding in the wake of a circular cylinder at low Reynolds numbers,” <i>Journal of Fluid Mechanics</i> 206, 1989. <a class="inl" href="https://doi.org/10.1017/S0022112089002429">doi:10.1017/S0022112089002429</a></li>
     <li>G. Berkooz, P. Holmes and J. L. Lumley, “The proper orthogonal decomposition in the analysis of turbulent flows,” <i>Annual Review of Fluid Mechanics</i> 25, 1993.</li>
     <li>L. Sirovich, “Turbulence and the dynamics of coherent structures, Part I: Coherent structures,” <i>Quarterly of Applied Mathematics</i> 45, 1987.</li>
     <li>K. Taira et al., “Modal analysis of fluid flows: An overview,” <i>AIAA Journal</i> 55, 2017.</li>

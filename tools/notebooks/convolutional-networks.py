@@ -316,7 +316,7 @@ A camera measures the velocity in a square of 32 × 32 points. Somewhere in it t
 1. *(10 min)* Show one field of each class with `quiver`. Then a baseline without a network: take the vorticity with a filter of your choice, find its largest and its smallest value in each field, and choose a threshold on the training fields. What share of wrong answers does it have for test vortices on the left, and on the right?
 2. *(10 min)* For the network `starter`: count the weights of each layer and its receptive field **by hand**, and compare with `describe(starter(), 32, 2)`. Is your vortex, about four core radii wide, smaller than what one value of the last maps sees?
 3. *(20 min)* Train `flat` and `starter` on the same fields. Give a table: weights, and wrong answers in training, for the test on the left, and for the test on the right. Which of the two fails on the right, and why?
-4. *(20 min)* Change **one** thing, in the network or in the training, so that it also works on the right. You must not use fields with a vortex on the right that the function made for you. Show the new row of the table, and say which property you used.
+4. *(20 min)* Change **one** thing, in the network or in the training, so that it also works on the right. You must not use fields with a vortex on the right that the function made for you. If you move pictures, plot five of them first: is the vortex still in each picture, and is its label still true? Show the new row of the table, and say which property you used.
 5. *(15 min)* Your network now goes to a colleague whose camera has points twice as close together. In at most five sentences: what goes wrong, what would you tell them, and when would you rather take the baseline of task 1?
 
 **Extensions (choose one)**

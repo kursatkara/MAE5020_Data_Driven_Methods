@@ -7,7 +7,7 @@
     <h1>Dynamic Mode Decomposition</h1>
     <dl class="facts">
       <div><dt>Level</dt><dd>{{level}}</dd></div>
-      <div><dt>Before you start</dt><dd>Least squares, the SVD, eigenvalues, and complex numbers.</dd></div>
+      <div><dt>Before you start</dt><dd>Least squares, the SVD, eigenvalues, complex numbers, and one step of a system in state space.</dd></div>
       <div><dt>Afterwards you can</dt><dd>find frequencies, growth rates and their modes in a series of snapshots, forecast with them, and say when the result is wrong.</dd></div>
     </dl>
   </div>
@@ -52,6 +52,10 @@
     <p>The size of \(\lambda_j\) gives the growth rate, its angle the frequency:</p>
     {{eq:rates}}
   </div><aside>For real data, complex eigenvalues come in pairs \(\lambda\) and \(\lambda^*\) with modes \(\boldsymbol\phi\) and \(\boldsymbol\phi^*\). Together they give a real oscillation. The amplitudes \(b_j\) are fitted to the snapshots.</aside></div>
+  <div class="key">
+    <h3>The same idea as in State Space, other letters</h3>
+    <p>There one step was \(\mathbf E=e^{\mathbf A\Delta t}\). DMD finds this matrix from data and calls it \(\mathbf A\). Its eigenvalue \(\lambda_j\) is the factor of one step, there \(e^{\lambda\Delta t}\), and \(\omega_j\) is the rate, there \(\lambda\). So “stable” was \(\mathrm{Re}\,\lambda\lt0\), and here it is \(\lvert\lambda_j\rvert\lt1\).</p>
+  </div>
   <h3>Example 1: two numbers, three snapshots</h3>
   <div class="r"><div>
     <p class="problem">\(\boldsymbol x_0=(1,0)\), \(\boldsymbol x_1=(1,1)\), \(\boldsymbol x_2=(0,2)\), \(\Delta t=0.1\) s. Find the growth rate and the frequency.</p>
@@ -103,6 +107,8 @@
       <tr><td>3</td><td>{{v:f3}}</td><td>{{v:g3}}</td></tr></table>
     <p>The flow has \(St={{v:St}}\). Pairs 2 and 3 are its harmonics.</p>
   </div></div>
+  <h3>Which rank?</h3>
+  <p>(1) Plot the singular values and keep those above the flat floor of the noise. (2) Real oscillations come in pairs, plus one value for the mean. (3) Fit the first two thirds of the record, forecast the last third for several \(r\), and take the smallest \(r\) after which the error stops falling. (4) An eigenvalue that jumps when \(r\) or the record changes a little is noise. See also <a class="inl" href="svd-and-pca.html#n-many">How many modes?</a></p>
   <h3>Should the mean be subtracted?</h3>
   <p>With the mean in the data, DMD returns it as a mode with \(\lambda=1\), which is good. Subtracting the mean of the \(m+1\) snapshots themselves can do harm: the last snapshot is then minus the sum of the others. If nothing is truncated and the first \(m\) snapshots are independent, all eigenvalues lie on the unit circle at multiples of \(360^\circ/(m+1)\), <b>whatever the data</b>. DMD has become a discrete Fourier transform, and real growth or decay is lost (Chen et al., 2012). A truncated rank avoids this. Here the mean of the flow is known from the simulation and not from the 25 snapshots.</p>
 </section>

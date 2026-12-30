@@ -23,7 +23,7 @@
 </section>
 
 <section class="slide title" id="s-title" data-title="Fourier analysis and spectra">
-  <p class="eyebrow">MAE 5020, class 17</p>
+  <p class="eyebrow">MAE 5020, class 18</p>
   <h2>Fourier Analysis and Spectra</h2>
   <p class="big">What repeats in a signal, and how fast</p>
   {{fig:two}}
@@ -102,7 +102,7 @@
   <h3>Example 2: plan a measurement</h3>
   <div class="r"><div>
     <p class="problem">A shaft turns \(33.33\) times a second. Its seventh multiple, \(233.3\) Hz, has to be told apart from a bearing frequency of \(236.4\) Hz. The highest frequency of interest is 6 kHz. Choose \(T\) and \(f_s\).</p>
-    <p>The distance is \(3.1\) Hz. Two peaks need about two lines between them when the window of the next pages is used, \(2/T\lt3.1\) Hz, so \(T\gt\mathbf{ {{v:e2.T}} }\) <b>s</b>. The rate must be above \(2\cdot6=12\) kHz. In practice take more, 15 kHz or higher, to leave room for a filter. With \(T=1\) s and \(f_s=20\,480\) Hz the bearing test satisfies both.</p>
+    <p>The distance is \(3.1\) Hz. With the window of the next pages two equal peaks are safely apart when they are at least <b>three spacings</b> apart, \(3/T\lt3.1\) Hz. At two spacings it depends on their phases whether you see two peaks or one. So \(T\gt\mathbf{ {{v:e2.T}} }\) <b>s</b>. The rate must be above \(2\cdot6=12\) kHz. In practice take more, 15 kHz or higher, to leave room for a filter. With \(T=1\) s and \(f_s=20\,480\) Hz the bearing test just satisfies both.</p>
   </div><aside><b>Check the clock.</b> The description of this data set says one second, 20 480 readings, and 20 kHz. All three cannot be true. With 20 000 Hz the line of the damage would be at {{v:clock}} Hz, where no part of the bearing has a frequency. With 20 480 Hz it is at {{v:line}} Hz, and the calculated value is {{v:o}}.</aside></div>
 </section>
 
@@ -190,18 +190,19 @@
   <h2>A line in the noise</h2>
   {{fig:noise}}
   <div class="r"><div>
-    <p>The left signal is a wave with the amplitude 0.2 in noise with \(\sigma=1\). No eye can see the wave. The spectrum of a longer record can. The wave puts all its strength into one line, however long we measure. The noise is spread over all lines, and a longer record has more of them. So the noise sinks like \(1/\sqrt N\), and the line stays.</p>
+    <p>The left signal is a wave with the amplitude 0.2 in noise with \(\sigma=1\). No eye can see the wave. The wave puts all its strength into one line, however long we measure. The noise is spread over all lines, and a longer record has more of them. So the noise sinks like \(1/\sqrt N\).</p>
   </div><aside>The mean amplitude of a noise line is about \(\sigma\sqrt{\pi/N}\) without a window: {{v:n1}} for half a second and {{v:n2}} for 8 s here.</aside></div>
   <h3>Amplitude or density?</h3>
   <div class="r"><div>
     <p>For noise the height of a line therefore says little. What stays the same is the strength per hertz, the <b>power spectral density</b> \(S\). Its area is the mean square of the signal, the rule of <b>Parseval</b>:</p>
     {{eq:parseval}}
     {{eq:psd}}
-  </div><aside>The units tell you which one a plot shows: V for an amplitude, V²/Hz for a density.<br><br>The mean is taken out before, and \(S\) counts both halves of the \(X_k\), hence the 2.</aside></div>
+  </div><aside>The units tell you which one a plot shows: V for an amplitude, V²/Hz for a density.<br><br>The mean is taken out before, and \(S\) counts both halves of the \(X_k\), hence the 2.<br><br>An amplitude is divided by \(\sum w_n\), a density by \(\sum w_n^2\). Without a window this is \(N\).</aside></div>
   <h3>Example 4: how loud is the noise?</h3>
   <div class="r"><div>
     <p class="problem">A sensor has white noise with \(S=2\cdot10^{-6}\) V²/Hz up to 5 kHz. How large is its RMS value? How large is it behind a filter at 50 Hz?</p>
-    <p>\(\sqrt{2\cdot10^{-6}\cdot5000}=\mathbf{0.1}\) <b>V</b>, and \(\sqrt{2\cdot10^{-6}\cdot50}=\mathbf{0.01}\) <b>V</b>. A slow signal can be measured well with a noisy sensor, if the fast noise is filtered out.</p>
+    <p>\(\sqrt{2\cdot10^{-6}\cdot5000}=\mathbf{0.1}\) <b>V</b>, and \(\sqrt{2\cdot10^{-6}\cdot50}=\mathbf{0.01}\) <b>V</b>. So filter out the fast noise before you measure a slow signal.</p>
+    <p><b>Never read a density from one record.</b> Each line scatters by about 100%. Cut the record into blocks and take the mean: <a class="inl" href="#n-welch">Averages over blocks</a>.</p>
   </div><aside>Use amplitudes for lines, such as machines and wakes. Use the density for turbulence, gusts and noise.</aside></div>
 </section>
 
@@ -229,11 +230,12 @@
     <p class="problem">\(z=16\), \(d=0.331\) in, \(D=2.815\) in, \(\alpha=15.17^\circ\), 2000 revolutions per minute.</p>
     <div class="eq">\[ f_\text{outer}=8\cdot33.33\cdot(1-0.1135)=\mathbf{ {{v:o}} }\ \mathbf{Hz} \]</div>
   </div></div>
-  <table class="words"><thead><tr><th scope="col">Part</th><th scope="col">shaft</th><th scope="col">cage</th><th scope="col">roller</th><th scope="col">outer race</th><th scope="col">inner race</th></tr></thead><tbody>
-    <tr><th scope="row">Frequency</th><td>{{v:sh}} Hz</td><td>{{v:cg}} Hz</td><td>{{v:ro}} Hz</td><td><b>{{v:o}} Hz</b></td><td>{{v:in}} Hz</td></tr></tbody></table>
+  <table class="words"><thead><tr><th scope="col">Part</th><th scope="col">shaft</th><th scope="col">cage</th><th scope="col">roller turns</th><th scope="col">pit on a roller</th><th scope="col">outer race</th><th scope="col">inner race</th></tr></thead><tbody>
+    <tr><th scope="row">Frequency</th><td>{{v:sh}} Hz</td><td>{{v:cg}} Hz</td><td>{{v:ro}} Hz</td><td>{{v:pit}} Hz</td><td><b>{{v:o}} Hz</b></td><td>{{v:in}} Hz</td></tr></tbody></table>
   <div class="r"><div>
+    <p>The cage turns with \(\tfrac12f_r(1-\tfrac dD\cos\alpha)\), a roller about itself with \(\tfrac{D}{2d}f_r(1-(\tfrac dD\cos\alpha)^2)\). A pit on it hits both races in each turn.</p>
     <p>Now look at the first figure again. There is <b>no</b> line at 236 Hz. The high lines are at 4475, 4490, 4711 and 4726 Hz. But look at their distances: \(4711-4475=236\) and \(4726-4490=236\).</p>
-    <p>Each hit is like the stroke on a bell. The bell rings with its own frequency, here about 4500 Hz, and the strokes come 236 times a second. The spectrum shows the note of the bell. The damage is in the rhythm of the strokes:</p>
+    <p>Each hit is like the stroke on a bell. The bell rings at about 4500 Hz, and the strokes come 236 times a second. The spectrum shows the note of the bell. The damage is in the rhythm of the strokes:</p>
   </div></div>
   {{fig:ring}}
 </section>
@@ -264,7 +266,7 @@
   <div class="r"><div>
     <p>The line is at <b>{{v:line}} Hz</b>, with multiples at twice and three times the frequency. The calculated value for the outer race is {{v:o}} Hz. The other parts show nothing. When the bearing was taken apart after the test, the <b>outer race</b> was broken.</p>
     <p>The mean size of the vibration could not tell this. Neither could PCA in week 5 nor k-means in week 8. One formula from mechanics and one spectrum can.</p>
-  </div><aside>The difference of {{v:slip}}% is normal: a little slip, and a speed that is not exactly 2000 revolutions per minute.</aside></div>
+  </div><aside>The difference of {{v:slip}}% is normal: a little slip, and a speed that is not exactly 2000 revolutions per minute.<br><br>When the rollers slip, the cage turns more slowly. Then the outer race is hit less often than calculated and the inner race more often. Together the two rates are always \(z\,f_r\).</aside></div>
   <div class="lines"><span>Which rhythm would I look for in my own data?</span></div>
 </section>
 
@@ -279,7 +281,7 @@
   {{fig:week}}
   <div class="r"><div>
     <p>Did the spectrum know it <b>earlier</b>? We use the rule of week 5: an alarm when six records in a row lie above everything seen in the first 500. For the line at 236 Hz, divided by the middle height of its neighbors, the alarm comes at record {{v:al}}, after {{v:al.d}} days. For the plain size of the vibration it comes at record {{v:al.r}}, <b>the same one</b>.</p>
-    <p>So here the spectrum does not win time. It gives the <b>reason</b>: which part is broken, and that it is no loose screw. Then a mechanic knows what to order.</p>
+    <p>So here the spectrum does not win time. It gives the <b>reason</b>: which part is broken, and that it is not a loose screw. Then a mechanic knows what to order.</p>
   </div><aside>Between days 5 and 7 the line falls and rises again. The edges of a fresh pit are rolled smooth, and then the damage spreads. So a lower line is no sign of repair.</aside></div>
   <h3>A line that means nothing</h3>
   <div class="r"><div>
@@ -309,13 +311,13 @@
   </div><aside>\(F_k\), \(A_k\): transforms of the force and of the acceleration, both complex numbers.<br><br>On Wednesday the same function comes out of the <b>equations</b> of a system.</aside></div>
   {{fig:wing}}
   <div class="r"><div>
-    <p>Each hill is a way in which the airplane likes to vibrate, a <b>resonance</b>. At {{v:g.1}} Hz the wings bend, and at {{v:g.2}} Hz they twist. The twist is the strongest: {{v:g.h}} m/s² for each newton. Such frequencies are measured before a new airplane, or an old one with a new load, flies fast. If bending and twist come close to each other in flight, the air can feed the vibration. This is <b>flutter</b>.</p>
+    <p>Each hill is a way in which the airplane likes to vibrate, a <b>resonance</b>. Below 5 Hz the whole airplane rocks on its support. At {{v:g.1}} Hz the wings bend, and at {{v:g.2}} Hz they twist. The twist is the strongest: {{v:g.h}} m/s² for each newton. Such frequencies are measured before a new airplane flies fast. If bending and twist come close to each other in flight, the air can feed the vibration. This is <b>flutter</b>.</p>
   </div><aside>The description does not give the unit of the acceleration. Other papers on this airplane use m/s².</aside></div>
   <h3>Example 6: how long must one shake?</h3>
   <div class="r"><div>
-    <p class="problem">A hill at \(f_0\) with the damping ratio \(\zeta\) is about \(2\zeta f_0\) wide. For the twist \(\zeta\approx0.005\). How far apart are the lines of this test, and how long should one round be to have three lines on the hill?</p>
-    <p>Lines: \(1/20.48=\mathbf{0.049}\) <b>Hz</b> apart. Hill: \(2\cdot0.005\cdot{{v:g.2}}=\mathbf{ {{v:g.w}} }\) <b>Hz</b> wide. Three lines need \(T=3/{{v:g.w}}\approx\mathbf{ {{v:g.T}} }\) <b>s</b>, twice as long as in the test. So the height of the sharpest hill is uncertain here. The weaker the damping, the longer you must listen.</p>
-  </div></div>
+    <p class="problem">A hill at \(f_0\) with the damping ratio \(\zeta\) is about \(2\zeta f_0\) wide, measured at \(1/\sqrt2=71\%\) of its height. For the twist \(\zeta\approx0.005\). How far apart are the lines of this test, and how long should one round be to have three lines on the hill?</p>
+    <p>Lines: \(1/20.48=\mathbf{0.049}\) <b>Hz</b> apart. Hill: \(2\cdot0.005\cdot{{v:g.2}}=\mathbf{ {{v:g.w}} }\) <b>Hz</b> wide. Three lines need \(T=3/{{v:g.w}}\approx\mathbf{ {{v:g.T}} }\) <b>s</b>, twice as long as in the test. The weaker the damping, the longer you must listen.</p>
+  </div><aside>With enough lines, \(\zeta\) is the width divided by \(2f_0\).</aside></div>
 </section>
 
 <section class="slide" id="s-wing" data-title="The answer of a wing">
@@ -402,12 +404,13 @@ w = np.hanning(N + 1)[:-1]                             # Hann window
 X = np.fft.rfft(w * x)                                 # only k = 0 ... N/2
 f = np.fft.rfftfreq(N, d=1 / fs)                       # the axis in Hz
 a = 2 * np.abs(X) / w.sum()                            # amplitudes, unit of x
+S = 2 * np.abs(X)**2 / (fs * (w**2).sum())             # density of one record, unit² / Hz
 
 F = np.fft.fftfreq(N, d=1 / fs); Z = np.fft.fft(x)     # envelope of a band
 Z[(F &lt; lo) | (F &gt; hi)] = 0
 env = np.abs(np.fft.ifft(2 * Z))
 
-f, S = scipy.signal.welch(x, fs, nperseg=2048)         # density in unit² / Hz</pre>
+f, S = scipy.signal.welch(x, fs, nperseg=2048)         # density, mean over blocks</pre>
   <div class="r"><div>
     <ul>
       <li><b>The axis.</b> Without <code>d</code> the frequencies come in periods per reading, not in Hz.</li>

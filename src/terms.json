@@ -315,7 +315,8 @@
    "validation set",
    "test set",
    "held-out data",
-   "hyperparameter"
+   "hyperparameter",
+   "train test split"
   ],
   "says": "Three sets of whole groups: to fit, to choose a model, and to report one final error.",
   "at": "least-squares#n-tune"
@@ -481,7 +482,9 @@
    "torch",
    "tensorflow",
    "keras",
-   "deep learning"
+   "deep learning",
+   "no module named torch",
+   "install torch"
   ],
   "says": "The library for networks in this course. A complete training program is on this page.",
   "at": "training-in-pytorch#n-workflow"
@@ -1099,7 +1102,8 @@
    "k means",
    "lloyd's algorithm",
    "centroid",
-   "k-means++"
+   "k-means++",
+   "k means clustering"
   ],
   "says": "Each row goes to the nearest of k centers, each center moves to the mean of its rows, again and again. The result depends on the start and on the scales.",
   "at": "trees-and-clusters#n-groups"
@@ -1206,7 +1210,9 @@
    "state vector",
    "state-space model",
    "input matrix",
-   "system matrix"
+   "system matrix",
+   "natural frequency",
+   "damping ratio"
   ],
   "says": "First-order equations for all numbers that decide how a motion goes on, with an input from outside and an output that is measured.",
   "at": "state-space-and-stability#n-state"
@@ -1467,5 +1473,41 @@
   ],
   "says": "70 000 handwritten digits of 28 × 28 pixels, the classic test for networks that read pictures.",
   "at": "convolutional-networks#n-digits"
+ },
+ {
+  "term": "Hessian",
+  "also": [
+   "matrix of second derivatives",
+   "curvature matrix"
+  ],
+  "says": "The matrix of all second derivatives of a function. Its eigenvalues are the curvatures, and they limit the learning rate.",
+  "at": "gradient-descent#n-rate"
+ },
+ {
+  "term": "Controllability",
+  "also": [
+   "controllable",
+   "can feedback move every eigenvalue"
+  ],
+  "says": "Whether the input of a system reaches every motion. Only then can feedback place all eigenvalues.",
+  "at": "state-space-and-stability#n-feedback"
+ },
+ {
+  "term": "Credible interval",
+  "also": [
+   "Bayesian interval",
+   "95% interval"
+  ],
+  "says": "A range that holds the unknown with a given probability, for the model, the prior and the data.",
+  "at": "bayesian-estimation#n-result"
+ },
+ {
+  "term": "Double descent",
+  "also": [
+   "overparameterized",
+   "too many weights"
+  ],
+  "says": "The test error of very large models can fall again beyond the size that fits all training data exactly.",
+  "at": "training-in-pytorch#n-size"
  }
 ]

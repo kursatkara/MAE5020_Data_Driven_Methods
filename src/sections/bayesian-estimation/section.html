@@ -192,7 +192,8 @@
       <tr><td>amplitude \(A\), degrees</td><td>{{v:c0.m}}</td><td>{{v:c0.s}}</td><td>{{v:c0.lo}} to {{v:c0.hi}}</td><td>10</td></tr>
       <tr><td>frequency \(f\), Hz</td><td>{{v:c1.m}}</td><td>{{v:c1.s}}</td><td>{{v:c1.lo}} to {{v:c1.hi}}</td><td>2</td></tr>
       <tr><td>damping \(\zeta\), percent</td><td>{{v:c2.m}}</td><td>{{v:c2.s}}</td><td>{{v:c2.lo}} to {{v:c2.hi}}</td><td>3</td></tr></table>
-  </div><aside>\(\tau\) is the correlation time of the walk, in steps.</aside></div>
+    <p>Such an interval is a <b>credible interval</b>: given the model, the prior and these data, the damping lies in it with the probability 95%. The confidence interval of week 3 makes another promise: of many repeated tests, 95% of the intervals hold the true value. </p>
+  </div><aside>With much data and a weak prior the credible and the confidence interval are nearly equal.<br><br>\(\tau\) is the correlation time of the walk, in steps.</aside></div>
   {{fig:joint}}
   <div class="r"><div>
     <p>The frequency is known to 0.1%, the damping only to 7%. Amplitude and damping are tied together, with a correlation of {{v:c.r}}: a larger start with a faster decay fits almost as well. With \(A\) known, the uncertainty of \(\zeta\) was {{v:c.alone}}%. Now it is {{v:c2.s}}%. <b>An unknown that we ignore makes the others look too certain.</b></p>
@@ -264,7 +265,7 @@
   {{fig:wrong}}
   <div class="r"><div>
     <p>The linear model gives \(\zeta={{v:w.z}}\pm{{v:w.s}}\%\): stable, and with a tiny uncertainty. The truth is that the model never comes to rest. It keeps swinging at \(2\sqrt{-\zeta_0/\zeta_2}=4^\circ\).</p>
-    <p><b>First check: \(\chi^2\).</b> For a right model it is about \(n\pm\sqrt{2n}\), here \(120\pm15\). The linear model has {{v:w.chi}}.</p>
+    <p><b>First check: \(\chi^2\).</b> For a right model with \(k\) fitted unknowns it is about \((n-k)\pm\sqrt{2(n-k)}\), here \(117\pm15\). The linear model has {{v:w.chi}}.</p>
     <p><b>Second check: another model.</b> An extra unknown always lowers \(\chi^2\). It must do so by more than chance. A simple measure for \(k\) unknowns is</p>
     {{eq:bic}}
     <p>The lower value wins. The extra unknown costs \(\ln120={{v:w.ln}}\) and gains about 97. The second model finds \(\zeta_0={{v:w.z0}}\pm{{v:w.s0}}\%\), unstable at small angles, and a final amplitude of {{v:w.A}}°.</p>

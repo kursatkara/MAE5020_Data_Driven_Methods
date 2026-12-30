@@ -88,7 +88,7 @@ md(r"""
 
 $$\mathbf H=\frac1m\,\mathbf X^{\mathsf T}\mathbf S\,\mathbf X,\quad S_{ii}=p_i(1-p_i),\qquad\boldsymbol\beta\leftarrow\boldsymbol\beta-\mathbf H^{-1}\nabla J$$
 
-Every step is a weighted least-squares problem. There is one valley, so the start does not matter much.
+Every step is a weighted least-squares problem. There is one valley, so the answer does not depend on the start. But Newton's method can jump too far: from $b=0$, $w=0.05$ per °F the matrix can no longer be inverted after one step. So start at zero.
 """)
 code(r'''
 def newton(X, y, steps=25, price=0.0):

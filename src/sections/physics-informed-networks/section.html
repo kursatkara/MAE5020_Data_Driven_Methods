@@ -57,7 +57,7 @@
     <div class="eq">\[ \hat u'=1+a(1-2x),\qquad\hat u''=-2a,\qquad r(x)=1+a(1-2x)+2\varepsilon a \]</div>
     <p>At \(x=0.5\) this is \(1+2\varepsilon a=0\). It gives \(a=-1/(2\varepsilon)=-1\) and</p>
     <div class="eq">\[ \hat u(0.5)=0.5-0.25=0.25,\qquad u(0.5)=\frac1{e+1}={{v:h.ex}} \]</div>
-    <p>One coefficient and one point bring us to within 7% of the solution. Now make the layer thinner: for \(\varepsilon=0.05\) the same steps give \(a=-10\) and \(\hat u(0.5)=-2\), while the solution is almost 0. The residual at the point is still exactly zero.</p>
+    <p>One coefficient and one point bring us to about 7% of the solution. Now make the layer thinner: for \(\varepsilon=0.05\) the same steps give \(a=-10\) and \(\hat u(0.5)=-2\), while the solution is almost 0. The residual at the point is still exactly zero.</p>
   </div><aside>The exact solution is<br>\(\dfrac{e^{(x-1)/\varepsilon}-e^{-1/\varepsilon}}{1-e^{-1/\varepsilon}}\)<br><br>A trial function that satisfies the boundary conditions by its form is called a <b>hard constraint</b>. Networks can be built in the same way: \(\hat u=x+x(1-x)\,N(x)\). Then \(\lambda\) is not needed.</aside></div>
   <div class="key">
     <h3>To remember</h3>
@@ -105,7 +105,7 @@
       <tr><td>Unknowns</td><td>\(25\)</td><td>\({{v:c.N}}\)</td></tr>
       <tr><td>Error</td><td>\({{v:c.err}}\)</td><td>\({{v:c.err}}\)</td></tr>
       <tr><td>Operations, about</td><td>\({{v:c.pinn}}\)</td><td>\({{v:c.fd}}\)</td></tr></table>
-    <p>The network describes the solution with few numbers, but finding them takes about {{v:c.r}} times as many operations. The differences lead to a <b>linear</b> system with three entries per row. The network turns a linear problem into a nonlinear one.</p>
+    <p>The network describes the solution with few numbers, but finding them takes about {{v:c.r}} times as many operations. The differences lead to a <b>linear</b> system with three entries per row. The network turns a linear problem into a nonlinear one. And differences are not even the best rival: collocation with Chebyshev polynomials reaches this error with 15 points.</p>
     <p>This is not only true for our small example. Grossmann et al. (2024) compared PINNs with the finite element method for the Poisson, Allen–Cahn and Schrödinger equations. For equal or better accuracy the finite elements were faster in all cases, if the training is counted. Only the evaluation of a trained network was sometimes faster.</p>
   </div><aside>We count multiplications: \(8\) per interval for the differences. For the network, \(100\) steps, each with a system of \(25\) equations made from \(33\) residuals.<br><br>With 30 intervals the differences have the error {{v:c.fd30}}, enough for many purposes.</aside></div>
   <div class="key">
@@ -140,7 +140,7 @@
       <tr><td>Fit of the formula</td><td>the solution</td><td>4</td><td>\({{v:t.direct}}\pm{{v:t.directs}}\)</td></tr>
       <tr><td>Fit with time integration</td><td>the equation</td><td>4</td><td>\({{v:t.shoot}}\pm{{v:t.shoots}}\)</td></tr></table>
     <p>All three are equally good. The network is <b>not better</b>. The last row works for nonlinear damping too, with four unknowns in place of {{v:t.nn}}. Networks become interesting when the unknown is a whole field.</p>
-  </div><aside><a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/damping-from-flight-data.html">Damping from Flight Data</a> in Open Aerodynamics treats the same question with real difficulties. Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
+  </div><aside><a class="inl" href="https://kursatkara.github.io/open-aerodynamics/learn/damping-from-flight-data.html">Damping from Flight Data</a> in Open Aerodynamics treats the same question with real difficulties.<br><br>±: scatter over the eight sets of noise. All methods see the same sets, so their common offset from 0.040 is chance.<br><br> Romeo et al. (2024) use an extended PINN for the motion of blunt bodies.</aside></div>
 </section>
 
 <section class="slide" id="s-inverse" data-title="When something is unknown">
@@ -176,11 +176,12 @@
   <p class="eyebrow">Extension</p>
   <h2>Weights and conditioning</h2>
   <div class="r"><div>
-    <p>The loss adds things with different units: a residual and an error of a boundary value. The weight \(\lambda\) decides which one the training takes seriously.</p>
+    <p>The loss adds a residual and an error of a boundary value. The weight \(\lambda\) decides which one the training takes seriously.</p>
   </div></div>
   {{fig:weight}}
   <div class="r"><div>
-    <p>With \(\lambda=10^{-4}\) the constant \(\hat u=\tfrac12\) has a loss of only \(\lambda/2\), and the training stays there: the error is {{v:w.lo}}. With a very large \(\lambda\) only the boundary values are learned in the available steps, and the error is {{v:w.hi}}. Between them lie four powers of ten with good results. In a flow problem with five or six terms in the loss, this window can be much smaller, and nobody knows it in advance. Wang, Yu and Perdikaris (2022) study this imbalance, and adapt the weights during the training.</p>
+    <p>With \(\lambda=10^{-4}\) the constant \(\hat u=\tfrac12\) has a loss of only \(\lambda/2\), and the training stays there: the error is {{v:w.lo}}. With a very large \(\lambda\) only the boundary values are learned in the available steps, and the error is {{v:w.hi}}. Between them lie four powers of ten with good results. With five or six terms in the loss this window can be much smaller, and nobody knows it in advance. Wang, Yu and Perdikaris (2022) adapt the weights during the training.</p>
+    <p><b>What helps.</b> (1) Build the boundary values into the form of the network, as in Example 1. Then \(\lambda\) is gone. (2) After Adam use a method with second derivatives, a quasi-Newton or Gauss–Newton method (Rathore et al. 2024, Kiyani et al. 2025). (3) Add points where the residual is large.</p>
     <h3>The square of a hard problem</h3>
     <p>A sum of squared residuals has a second difficulty. If the equation were discretized as \(\mathbf A\boldsymbol u=\boldsymbol f\), minimizing the squares would mean</p>
     {{eq:square}}
@@ -276,6 +277,8 @@
     <li>A. S. Krishnapriyan, A. Gholami, S. Zhe, R. M. Kirby and M. W. Mahoney, “Characterizing possible failure modes in physics-informed neural networks,” <i>NeurIPS</i>, 2021.</li>
     <li>S. Wang, X. Yu and P. Perdikaris, “When and why PINNs fail to train: A neural tangent kernel perspective,” <i>Journal of Computational Physics</i> 449, 2022.</li>
     <li>T. G. Grossmann, U. J. Komorowska, J. Latz and C.-B. Schönlieb, “Can physics-informed neural networks beat the finite element method?” <i>IMA Journal of Applied Mathematics</i> 89, 2024.</li>
+    <li>P. Rathore, W. Lei, Z. Frangella, L. Lu and M. Udell, “Challenges in training PINNs: A loss landscape perspective,” <i>ICML</i>, 2024. <a href="https://proceedings.mlr.press/v235/rathore24a.html">Free copy</a></li>
+    <li>E. Kiyani et al., “Optimizing the optimizer for physics-informed neural networks and Kolmogorov–Arnold networks,” arXiv:2501.16371, 2025.</li>
     <li>S. A. S. Romeo, F. Oz, A. Kassem, K. Kara and O. San, “An augmented physics informed neural network approach for blunt-body dynamics,” <i>Physics of Fluids</i> 36, 017140, 2024.</li>
   </ul>
 </section>
