@@ -41,7 +41,7 @@
     <p>One step of the training has five parts. Each is one line:</p>
   </div></div>
   <table class="words"><thead><tr><th scope="col">Line</th><th scope="col">Mathematics</th><th scope="col">What happens</th></tr></thead><tbody>
-    <tr><th scope="row"><code>opt.zero_grad()</code></th><td>\(\boldsymbol g=\boldsymbol 0\)</td><td>The derivatives of the last step are deleted.</td></tr>
+    <tr><th scope="row"><code>opt.zero_grad()</code></th><td>\(\boldsymbol g=\boldsymbol 0\)</td><td>The derivatives of the last step are deleted. PyTorch then shows <code>None</code>.</td></tr>
     <tr><th scope="row"><code>pred = net(xb)</code></th><td>\(\hat{\boldsymbol y}=N(\boldsymbol x;\boldsymbol p)\)</td><td>Forward. The operations are recorded.</td></tr>
     <tr><th scope="row"><code>J = loss(pred, yb)</code></th><td>\(J=\frac1B\sum(\hat y_i-y_i)^2\)</td><td>One number for the batch.</td></tr>
     <tr><th scope="row"><code>J.backward()</code></th><td>\(\boldsymbol g\leftarrow\boldsymbol g+\nabla J\)</td><td>Back through the record. The result is <b>added</b> to <code>.grad</code> of each weight.</td></tr>
@@ -109,12 +109,13 @@ with torch.no_grad():                 # do not record the step itself
   </div><aside>Full dots: training. Open dots: test. One hidden layer of tanh units, 4000 steps of Adam with \(\eta=0.02\) on all twelve points.</aside></div>
   {{fig:cap}}
   <div class="r"><div>
-    <p>One unit <b>underfits</b>: it is one S-shaped bend and cannot turn back up. Fifty units <b>overfit</b>: they pass through the noise of the training points. Their training error of {{v:c.h50a}} is far below the noise of 0.15, and this is a warning, not a success. The error on new points cannot be below the noise.</p>
+    <p>One unit <b>underfits</b>: it is one S-shaped bend and cannot turn back up. Fifty units <b>overfit</b>: they pass through the noise of the training points. Their training error of {{v:c.h50a}} is far below the noise of 0.15, and this is a warning, not a success. Averaged over many new points, the error cannot be below the noise. With only twelve test points an error of 0.14 is luck.</p>
     <h3>Example 3: count before you train</h3>
     <p class="problem">How many weights have a 1–50–1 network and a 5–32–32–1 network?</p>
     {{eq:count}}
     <p>The first has 151 weights for 12 points. The second has 1281 for the 893 training rows of the airfoil noise. The number of weights alone does not decide. It says that <b>something else must hold the network back</b>: stopping early, a price on the weights, or more data.</p>
-  </div><aside>A parabola fitted by least squares has three coefficients. It gives {{v:c.qa}} on the training points and {{v:c.qb}} on the test points, as good as the best network here. If you know the form of the answer, use it.</aside></div>
+    <p><b>This is one draw of the noise.</b> In 30 other draws the middle test error after 4000 steps is {{v:m.5}} for 5 units and {{v:m.50}} for 50. But with a small price on the weights 50 units have {{v:m.50p}}, better than 5 without it. So today one does not search for the smallest network. One takes a network that is large enough, and <b>holds it back</b>.</p>
+  </div><aside>A parabola fitted by least squares has three coefficients. It gives {{v:c.qa}} on the training points and {{v:c.qb}} on the test points, as good as the best network here. If you know the form of the answer, use it.<br><br>Far beyond the size that fits all data exactly, the test error can even fall again. This is called <b>double descent</b> (Belkin et al., 2019).</aside></div>
 </section>
 
 <section class="slide" id="s-size" data-title="Three sizes">
@@ -133,7 +134,7 @@ with torch.no_grad():                 # do not record the step itself
   <div class="r"><div>
     <p>First it learns the parabola, then the noise. <b>Early stopping</b> keeps the weights with the smallest error on points that do not enter the gradient, and ends the training when this error has not improved for some time, the <b>patience</b>.</p>
     <p>These points have now chosen something. So they are <b>tuning</b> points, and their error is a little too good. For the number in your report you need a third group.</p>
-  </div><aside>In this figure the test points play the role of tuning points. With only twelve of them the best step is itself a matter of luck.</aside></div>
+  </div><aside>The twelve open dots now choose the step, so from here on they are <b>tuning</b> points. A final error needs a third, sealed group. With only twelve points the best step is itself a matter of luck.</aside></div>
   <h3>Read the two errors</h3>
   <table class="words"><thead><tr><th scope="col">Training error</th><th scope="col">Tuning error</th><th scope="col">Meaning</th><th scope="col">Try first</th></tr></thead><tbody>
     <tr><td>high</td><td>high</td><td>the network does not learn</td><td>check the scales, one batch of 10 rows must be fitted exactly, then change the step size</td></tr>
@@ -158,9 +159,9 @@ with torch.no_grad():                 # do not record the step itself
   {{fig:signal}}
   <h3>Example 4: ten layers with the default of PyTorch</h3>
   <div class="r"><div>
-    <p class="problem"><code>nn.Linear</code> draws its weights evenly between \(-1/\sqrt n\) and \(1/\sqrt n\). How large is the signal after ten layers of tanh units?</p>
-    <p>An even distribution on \([-c,c]\) has the variance \(c^2/3\), so \(\sigma_w^2=1/(3n)\) and \(\gamma=1/\sqrt3={{v:g.def}}\). Small signals pass tanh unchanged: \(\gamma^{10}=\mathbf{ {{v:g.ten}} }\). The figure shows {{v:g.sim}}, because the first layers are not small. With two hidden layers it is only \(\gamma^2=0.33\). This is why nobody notices it in small networks.</p>
-  </div></div>
+    <p class="problem"><code>nn.Linear</code> draws its weights uniformly between \(-1/\sqrt n\) and \(1/\sqrt n\). How large is the signal after ten layers of tanh units?</p>
+    <p>A uniform distribution on \([-c,c]\) has the variance \(c^2/3\), so \(\sigma_w^2=1/(3n)\) and \(\gamma=1/\sqrt3={{v:g.def}}\). Small signals pass tanh unchanged: \(\gamma^{10}=\mathbf{ {{v:g.ten}} }\). The figure shows {{v:g.sim}}, because the first layers are not small. With two hidden layers it is only \(\gamma^2=0.33\). This is why nobody notices it in small networks.</p>
+  </div><aside>For tanh PyTorch suggests the gain 5/3 and not 1. It makes up for the flat ends of tanh, <code>nn.init.calculate_gain('tanh')</code>.</aside></div>
 </section>
 
 <section class="slide" id="s-start" data-title="Where the weights start">
@@ -200,12 +201,12 @@ with torch.no_grad():                 # do not record the step itself
     <p><b>2. A price on the weights.</b> As in ridge regression, large weights cost something:</p>
     {{eq:price}}
     <p>Each step first shrinks the weights a little. This is why it is called <b>weight decay</b>. Only weights that the data ask for again and again stay large.</p>
-  </div><aside><code>Adam(…, weight_decay=λ)</code> adds \(\lambda\boldsymbol p\) to the gradient, so \(\lambda=2\alpha\). <code>AdamW</code> shrinks the weights directly, apart from Adam’s scaling. Its \(\lambda\) has another effect, so say which one you used.</aside></div>
+  </div><aside><code>Adam(…, weight_decay=λ)</code> adds \(\lambda\boldsymbol p\) to the gradient, so \(\lambda=2\alpha\). <code>AdamW</code> shrinks the weights directly, apart from Adam’s scaling. Its \(\lambda\) has another effect, so say which one you used. In PyTorch <code>AdamW</code> has the price 0.01 unless you change it, and <code>Adam</code> has none.</aside></div>
   {{fig:decay}}
   <div class="r"><div>
     <p>A small price brings the test error from {{v:c.h50b}} to {{v:d.best}}. A price above \(10^{-2}\) flattens the network until it predicts the mean.</p>
     <p><b>3. Dropout.</b> In every training step each unit is switched off with the probability \(q\), and the others are multiplied by \(1/(1-q)\). The mean stays the same, and no unit can rely on a single other one. For predictions all units are on. PyTorch must be told which case it is: <code>net.train()</code> or <code>net.eval()</code>.</p>
-  </div><aside>Dropout helps large networks with many data. For the small regression problems of this course, try 1 and 2 first.</aside></div>
+  </div><aside>Dropout helps large networks with a lot of data. For the small regression problems of this course, try 1 and 2 first.</aside></div>
 </section>
 
 <section class="slide" id="s-price" data-title="A price on the weights">
@@ -224,6 +225,7 @@ with torch.no_grad():                 # do not record the step itself
     <tr><th scope="row">Batch</th><td>A small random part of the training rows. One step uses the gradient of one batch. It is noisy but cheap.</td><td>64 rows</td></tr>
     <tr><th scope="row">Epoch</th><td>One pass through all training rows. 893 rows in batches of 64 are 14 steps.</td><td>until the tuning error stops falling</td></tr>
     <tr><th scope="row">Adam</th><td>Gradient descent that adapts the step for each weight, from the recent gradients.</td><td>step size \(10^{-3}\)</td></tr>
+    <tr><th scope="row">Schedule</th><td>A learning rate that falls during the training, as on the page on the noise floor.</td><td>constant, then <code>CosineAnnealingLR</code></td></tr>
     <tr><th scope="row">Tuning error</th><td>The error on tests that do not enter the gradient. We use it to choose the network and the time to stop.</td><td>whole tests, about 20%</td></tr>
     <tr><th scope="row">Early stopping</th><td>Keep the weights with the smallest tuning error, and stop when it has not improved for some time.</td><td>100 epochs</td></tr>
     <tr><th scope="row">Weight decay</th><td>A price for large weights, as in ridge regression.</td><td>none, then \(10^{-4}\)</td></tr>
@@ -294,7 +296,7 @@ print(epoch, "tuning error", round(best**0.5 * sy, 2), "dB")</pre>
       <tr><td>the most similar training row</td><td>–</td><td>4.1 dB</td></tr>
       <tr><td><b>cubic, ridge</b></td><td>56</td><td><b>2.4 dB</b></td></tr>
       <tr><td><b>this network</b>, five seeds</td><td>1281</td><td><b>1.8 to 2.0 dB</b></td></tr></table>
-    <p>The real rival is the cubic, and it needs one second. The network is better by about 0.5 dB, and even this is a little too good: the tuning tests told it when to stop. The cubic never saw them. With other tests held out, five groups of the training tests in turn, the cubic has 3.1 dB. So a difference of 0.5 dB on 21 tests is not yet a proof. The notebook makes this table.</p>
+    <p>The real rival is the cubic, and it needs one second. The network is better by about 0.5 dB, and even this is a little too good: the tuning tests told it when to stop. The cubic never saw them. With other tests held out, five groups of the training tests in turn, the cubic has 3.1 dB. If the network is stopped on yet other tests in the same five groups, it is better than the cubic by only about a quarter of a decibel, and in four of the five groups. So a difference of 0.5 dB on 21 tests is not yet a proof. The notebook makes this table.</p>
   </div><aside><b>3</b> Two hidden layers with 32 units: 1281 weights for 893 rows. Only 64 tests are independent.<br><br><b>4</b> <code>state_dict</code> holds the weights. Without <code>deepcopy</code> the kept copy would go on changing.</aside></div>
 </section>
 
@@ -484,5 +486,6 @@ for epoch in range(500):
     <li>N. Srivastava et al., “Dropout: A simple way to prevent neural networks from overfitting,” <i>Journal of Machine Learning Research</i> 15, 2014. <a class="inl" href="https://jmlr.org/papers/v15/srivastava14a.html">Free copy</a></li>
     <li>I. Loshchilov and F. Hutter, “Decoupled weight decay regularization,” <i>International Conference on Learning Representations</i>, 2019. <a class="inl" href="https://arxiv.org/abs/1711.05101">arXiv:1711.05101</a></li>
     <li>K. He, X. Zhang, S. Ren and J. Sun, “Deep residual learning for image recognition,” <i>Conference on Computer Vision and Pattern Recognition</i>, 2016. <a class="inl" href="https://arxiv.org/abs/1512.03385">arXiv:1512.03385</a></li>
+    <li>M. Belkin, D. Hsu, S. Ma and S. Mandal, “Reconciling modern machine-learning practice and the classical bias–variance trade-off,” <i>Proceedings of the National Academy of Sciences</i> 116, 2019. <a class="inl" href="https://doi.org/10.1073/pnas.1903070116">doi:10.1073/pnas.1903070116</a></li>
   </ul>
 </section>

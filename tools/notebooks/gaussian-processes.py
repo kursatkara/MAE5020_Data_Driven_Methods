@@ -292,7 +292,7 @@ Your laboratory measured only 44 of the 64 training tests. `my_tests(SEED)` says
 2. **A Gaussian process (35 minutes).** Fit `fit_gp` to your 44 tests. Give the five lengths in the units of the inputs, and the noise in dB. Then test it twice: on single rows of your 44 tests that you held out, and on the tuning tests. For both, give the RMSE and the share of rows within two standard deviations. Which of the two tests answers the question of a customer who has a new airfoil?
 3. **Check the promise, and repair it (20 minutes).** On the tuning tests, look at two shares: rows within one and within two standard deviations. Normal errors would give 68% and 95%. If yours are smaller, choose **one** remedy and set its number there: multiply all standard deviations by a factor, or add a standard deviation $b$ that a whole test has in common, $\sqrt{v+b^2}$. Can one number repair both shares? If yours already fit: how sure can you be from 21 tests? In how many of them do most rows lie on the same side of the estimate?
 4. **Open the seal (30 minutes).** First write a table with at least four models: the mean, the polynomial of week 3, one model of your choice from weeks 6 to 8 (network or forest), and your Gaussian process. All learn from your 44 tests only. Give the tuning error of each, and **your forecast** of the sealed error and of the order. Then call `open_sealed` once, with all models together, and add its numbers.
-5. **Report (10 minutes).** At most six sentences: did your order hold? Is the difference between the two best models larger than its standard error? Do the error bars hold what they promise on the sealed tests? Which model, with which bar, do you give to the customer?
+5. **Report (10 minutes).** At most six sentences: did your order hold? Is the difference between the two best models larger than its standard error? Use the last line of `open_sealed`: both models meet the same tests, so the scatter of their difference is not the sum of the two single ones. Do the error bars hold what they promise on the sealed tests? Which model, with which bar, do you give to the customer?
 
 After this, the sealed tests are used up. Whoever changes a model now and tests it on them again has made them tuning data.
 
@@ -337,11 +337,14 @@ def my_tests(seed):
 opened = 0
 def open_sealed(models):
     "models: {name: function of the inputs that gives the level, or level and standard deviation}. Opens the 21 sealed tests."
-    global opened; opened += 1; s = part == "sealed"; ids = np.unique(test[s]); print(f"opened {opened} time{'s' * (opened > 1)}" + (": these are no sealed tests any more" if opened > 1 else ""))
+    global opened; opened += 1; s = part == "sealed"; ids = np.unique(test[s]); print(f"opened {opened} time{'s' * (opened > 1)}" + (": these are no sealed tests any more" if opened > 1 else "")); squares = {}
     for name, model in models.items():
-        out = model(XN[s]); m, sd = out if isinstance(out, tuple) else (out, None); e = np.broadcast_to(m, s.sum()) - level[s]; q = np.array([np.mean(e[test[s] == i]**2) for i in ids]); n = np.array([np.sum(test[s] == i) for i in ids])
+        out = model(XN[s]); m, sd = out if isinstance(out, tuple) else (out, None); e = np.broadcast_to(m, s.sum()) - level[s]; q = np.array([np.mean(e[test[s] == i]**2) for i in ids]); n = np.array([np.sum(test[s] == i) for i in ids]); squares[name] = q
         total = np.sum(q * n) / n.sum(); error = np.sqrt(np.sum((n * (q - total))**2)) / n.sum() / (2 * np.sqrt(total))              # standard error over whole tests
         print(f"{name:24} RMSE {np.sqrt(total):4.1f} ± {error:.1f} dB" + ("" if sd is None else f"   within 1 sd {np.mean(np.abs(e) < sd):4.0%}, within 2 sd {np.mean(np.abs(e) < 2 * sd):4.0%}"))
+    rmse = lambda name, w: np.sqrt(np.sum(w * n * squares[name]) / np.sum(w * n)); one = np.ones(len(ids)); order = sorted(squares, key=lambda name: rmse(name, one)); g = np.random.default_rng(0)
+    if len(order) > 1:                                   # both models meet the same tests, so compare them test by test: draw 2000 times 21 tests with replacement
+        draws = [rmse(order[1], w) - rmse(order[0], w) for w in g.multinomial(len(ids), one / len(ids), 2000)]; print(f"{order[1]} minus {order[0]}: {rmse(order[1], one) - rmse(order[0], one):.1f} ± {np.std(draws):.1f} dB")
 
 mine = my_tests(SEED); print("by hand:", my_two(SEED)); print(f"{mine.sum()} rows from {len(set(test[mine]))} tests for training, {tune.sum()} rows from {len(set(test[tune]))} tests for tuning")
 

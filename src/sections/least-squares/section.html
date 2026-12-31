@@ -267,7 +267,7 @@ print(c, A.T @ r)                               # the second must be zero</code>
 <section class="page" id="n-qr" data-title="On the computer">
   <h2>On the computer: do not form \(\boldsymbol{\mathbf A^{\mathsf T}\mathbf A}\)</h2>
   <div class="r"><div>
-    <p>The normal equations are right, but they lose accuracy. How much a solution suffers from rounding is measured by the <b>condition number</b>, the ratio of the largest to the smallest singular value. Forming \(\mathbf A^{\mathsf T}\mathbf A\) squares it:</p>
+    <p>The normal equations are right, but they lose accuracy. How much a solution suffers from rounding is measured by the <b>condition number</b>: the largest factor by which \(\mathbf A\) stretches a unit vector, divided by the smallest. Next week these factors get the name singular values. Forming \(\mathbf A^{\mathsf T}\mathbf A\) squares it:</p>
     {{eq:kappa}}
     <p>With numbers of 16 digits, about \(\log_{10}\kappa\) of them are lost. For the drag polar of the first page and a polynomial of degree 7, the matrix with powers of \(c_l\) has \(\kappa={{v:k7}}\), and its square is \({{v:k7s}}\times10^7\). Higher degrees soon leave nothing.</p>
     <p>A <b>QR factorization</b> avoids the square. \(\mathbf Q\) has perpendicular columns of length one, and \(\mathbf R\) is upper triangular:</p>
@@ -422,13 +422,14 @@ print(c, A.T @ r)                               # the second must be zero</code>
   <div class="r"><div>
     <p>An overfitted polynomial has large coefficients of both signs that nearly cancel at the points and not between them. <b>Ridge regression</b>, or Tikhonov regularization, adds a price for their size:</p>
     {{eq:ridge}}
-    <p>In the directions of the singular vectors of \(\mathbf A\), the ordinary solution is multiplied by \(\sigma_j^2/(\sigma_j^2+\lambda)\). Directions that the data determine well, with \(\sigma_j^2\gg\lambda\), hardly change. The others are damped. The result is biased toward zero, but its variance is smaller.</p>
-  </div><aside>The figure uses \(z\), which is \(c_l\) mapped to \(-1\dots1\), and does not penalize \(c_0\).</aside></div>
+    <p><b>The constant \(c_0\) has no price.</b> So \(\mathbf D\) is the identity matrix with a zero in its first place. With \(\mathbf I\) in its place, the fit is pulled toward zero as a whole, and the slope of Example 2 even grows, from 0.109 to 0.128 mV/N at \(\lambda=2\).</p>
+    <p>Coefficients that the data determine well hardly change. The result is biased, but its variance is smaller.</p>
+  </div><aside>The figure uses \(z\), which is \(c_l\) mapped to \(-1\dots1\).<br><br>Or subtract the mean from \(\boldsymbol y\) and from each column, and leave out the ones.<br><br><b>After week 4:</b> along the singular vectors of centered data, the ordinary solution is multiplied by \(\sigma_j^2/(\sigma_j^2+\lambda)\).</aside></div>
   {{fig:ridge}}
   <div class="r"><div>
     <p>Without a penalty the leave-one-out error of degree 7 is {{v:l7}} counts, and without \(c_0\) the coefficients have the size \(\sqrt{c_1^2+\dots+c_7^2}={{v:rg.size0}}\). At \(\log_{10}\lambda={{v:rg.l}}\) the error falls to {{v:rg.loo}} counts and the size to {{v:rg.size}}. The parabola has {{v:l2}}.</p>
-    <p>So there are two ways to limit a model: few terms, or many terms with a price. The second way is used for neural networks, where it is called weight decay. A penalty \(\lambda\sum|c_j|\) in place of the squares sets some coefficients exactly to zero and selects terms (LASSO).</p>
-  </div><aside>The error at the chosen \(\lambda\) is slightly too optimistic, because the same points were used for the choice. For an honest number, keep some data aside.</aside></div>
+    <p>So limit a model with few terms, or with a price on many. In neural networks this price is called weight decay. A penalty \(\lambda\sum|c_j|\) in place of the squares sets some coefficients exactly to zero and selects terms (LASSO).</p>
+  </div><aside>The error at the chosen \(\lambda\) is slightly too optimistic, because the same points were used for the choice.</aside></div>
 </section>
 
 <section class="slide" id="s-ridge" data-title="Ridge regression">
@@ -541,8 +542,8 @@ print(c, A.T @ r)                               # the second must be zero</code>
   <h2>Summary</h2>
   <div class="c2"><div>
     {{eq:normal}}
-    <div class="eq">\[ \left(\mathbf A^{\mathsf T}\mathbf A+\lambda\mathbf I\right)\hat{\boldsymbol c}=\mathbf A^{\mathsf T}\boldsymbol y \]</div>
-    <p class="ask">Before Monday: homework 3, and the six questions about one data set for your project. What is a group in your data?</p>
+    <div class="eq">\[ \left(\mathbf A^{\mathsf T}\mathbf A+\lambda\mathbf D\right)\hat{\boldsymbol c}=\mathbf A^{\mathsf T}\boldsymbol y \]</div>
+    <p class="ask">By Friday, 5:00 PM: homework 3. Before Monday: the six questions about one data set for your project. What is a group in your data?</p>
   </div><div>
     <ul><li>An error needs a unit, a baseline and a test set.</li><li>The residual is perpendicular to the columns of \(\mathbf A\).</li><li>Small residuals do not prove a good model.</li><li>Hold out whole groups. Choose on tuning data, open the seal once.</li><li>An error that is too good is a reason to look for a leak.</li></ul>
   </div></div>
@@ -585,7 +586,7 @@ print(c, A.T @ r)                               # the second must be zero</code>
     <li><b>Colab notebook:</b> <a href="{{notebook}}">least squares in Python</a>, from the calibration to sealed tests, with homework 3.</li>
     <li>G. Strang, <i>Introduction to Linear Algebra</i>, Wellesley-Cambridge Press. Projections and least squares.</li>
     <li>S. L. Brunton and J. N. Kutz, <i>Data-Driven Science and Engineering</i>, 2nd ed., Cambridge University Press, 2022. Regression and model selection.</li>
-    <li>R. Tibshirani, “Regression shrinkage and selection via the lasso,” <i>Journal of the Royal Statistical Society B</i> 58, 1996. The paper of this week.</li>
+    <li>R. Tibshirani, “Regression shrinkage and selection via the lasso,” <i>Journal of the Royal Statistical Society B</i> 58, 1996. The paper of week 4.</li>
     <li>S. Kapoor and A. Narayanan, “Leakage and the reproducibility crisis in machine-learning-based science,” <i>Patterns</i> 4, 2023.</li>
     <li>T. Hastie, R. Tibshirani and J. Friedman, <i>The Elements of Statistical Learning</i>, 2nd ed., Springer, 2009. Ridge, LASSO and cross-validation.</li>
     <li>A. E. Hoerl and R. W. Kennard, “Ridge regression: biased estimation for nonorthogonal problems,” <i>Technometrics</i> 12, 1970.</li>

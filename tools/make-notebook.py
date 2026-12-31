@@ -5,7 +5,7 @@ that fails stops here.
     pip install nbformat nbclient ipykernel numpy scipy sympy pandas matplotlib
     python3 tools/make-notebook.py [section ...]      without a name: all of them
 """
-import importlib.metadata as im
+import re, importlib.metadata as im
 import pathlib
 import sys
 
@@ -38,6 +38,9 @@ def make(source):
         c.metadata.pop("execution", None)
     out = ROOT / "notebooks" / (source.stem + ".ipynb")
     out.parent.mkdir(exist_ok=True)
+    for cell in nb.cells:                               # a warning names the file it comes from: leave out the folder of this computer
+        for o in cell.get("outputs", []):
+            if "text" in o: o["text"] = re.sub(r"/\S*/site-packages/", "", o["text"])
     nbformat.write(nb, out)
     print("written and run:", out.relative_to(ROOT), len(nb.cells), "cells")
 

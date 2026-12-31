@@ -7,12 +7,13 @@
   <h2>How a week works</h2>
   <div class="r"><div>
     <ol>
-      <li><b>Before Monday:</b> look at the week in the <a class="inl" href="../index.html#schedule">schedule</a>. If a module of the basics is listed and your starting check points to it, do it first.</li>
-      <li><b>After each class:</b> read the core pages of the section, and solve the warm-up and standard problems. They check your answers and explain usual mistakes.</li>
-      <li><b>Run the notebook</b> from top to bottom. Then do the core tasks of the homework at its end.</li>
+      <li><b>Before each class:</b> read the pages that the <a class="inl" href="../index.html#schedule">schedule</a> names for this day under “In this order”. If a module of the basics is listed and your starting check points to it, do it first.</li>
+      <li><b>After each class:</b> read the other core pages of the section, and solve the warm-up and standard problems. They check your answers and explain usual mistakes.</li>
+      <li><b>Run the notebook</b> from top to bottom. In Colab you do not need the line with <code>pip install</code> at its top. Then do the core tasks of the homework at its end.</li>
       <li><b>Read the paper</b>, if there is one, only the pages that the schedule names, and answer the five questions below in half a page.</li>
       <li><b>Take one step in your <a class="inl" href="project.html">project</a>.</b> The schedule names it.</li>
     </ol>
+    <p><b>To keep the week near 8 hours:</b> in weeks 1 to 3 a module of the basics takes the place of the homework and the paper, if your starting check sends you to it. Tell the instructor which one you do. Each depth task takes the place of one paper.</p>
     <p>Stuck for 30 minutes? Write down what you tried, and ask in office hours, by email or in the next clinic. This is part of the course and not a sign that you do not belong in it.</p>
   </div><aside><b>Core</b> pages and tasks are for everyone and give full marks. <b>Extension</b> pages and tasks are for those who want more. The box above each section lists both.</aside></div>
   <h3>Five questions for each paper</h3>
@@ -21,21 +22,29 @@
 
 <section class="page" id="n-outcomes" data-title="What you will be able to do">
   <h2>What you will be able to do</h2>
-  <p>After the course you can do six things. Each one is practiced in the weeks beside it and graded in the last column.</p>
+  <p>After the course you can do seven things. Each one is practiced in the weeks beside it and graded in the last column.</p>
   <table class="words"><thead><tr><th scope="col">You can</th><th scope="col">Weeks</th><th scope="col">Graded in</th></tr></thead><tbody>
     <tr><td><b>Prepare data.</b> Turn a source into a matrix with units, dimensionless groups, rows that belong together, and a list of its gaps</td><td>1, 2</td><td>homework 1 and 2, proposal, check 1</td></tr>
     <tr><td><b>Fit and test.</b> Fit a model, say how sure it is, and compare it with a baseline on whole groups that it has not seen</td><td>2, 3, 7, 8</td><td>homework 3, 7 and 8, check 1, report</td></tr>
     <tr><td><b>Find patterns.</b> Derive and compute the SVD, PCA and POD, and defend the number of patterns that you keep</td><td>4, 5</td><td>homework 4 and 5, check 1</td></tr>
     <tr><td><b>Train networks.</b> Derive the gradient, write the training with tuning data, and say when a simpler model is as good</td><td>6, 7, 13, 14</td><td>homework 6, 7, 13 and 14, check 2</td></tr>
     <tr><td><b>Give honest error bars.</b> Compute a prediction with its uncertainty and check whether the band holds</td><td>2, 8, 9, 15</td><td>homework 2 and 9, check 2, report</td></tr>
-    <tr><td><b>Learn from time series.</b> Find frequencies, states and equations in measured records, and test the forecast</td><td>10, 11, 12</td><td>homework 10, 11 and 12</td></tr></tbody></table>
+    <tr><td><b>Learn from time series.</b> Find frequencies, states and equations in measured records, and test the forecast</td><td>10, 11, 12</td><td>homework 10, 11 and 12</td></tr>
+    <tr><td><b>Judge a paper.</b> Say what it claims, on which data and against which baseline, and where it would fail</td><td>2 to 15</td><td>papers, discussion in week 15, report</td></tr></tbody></table>
   <div class="r"><div>
     <p>The project joins them: you choose a method for a question from aerospace engineering, defend the choice, and state where it holds and what it costs.</p>
+  </div></div>
+</section>
+
+<section class="page" id="n-checks" data-title="What you need, and what the checks cover">
+  <h2>What you need, and what the checks cover</h2>
+  <div class="r"><div>
     <h3>What you need before the course</h3>
     <p>Calculus with derivatives of several variables, vectors and matrices as in a first course on linear algebra, and the will to program. You do not need machine learning, statistics beyond an average, or aerodynamics. The <a class="inl" href="starting-check.html">starting check</a> takes about 30 minutes and names the modules to repeat.</p>
     <h3>What the two short checks cover</h3>
-    <p><b>February 10,</b> weeks 1 to 4: shapes and units of a data matrix, counting groups, mean and standard error, a line by least squares, a fair split, an SVD of a \(2\times2\) matrix. <b>March 10,</b> weeks 5 to 8: energy of POD modes, one step of gradient descent and the limit of its rate, one derivative by the chain rule, measures of error, Bayes’ rule. Work with the warm-up and standard problems of these sections.</p>
-  </div><aside>Sections still in preparation will be on the site before their class. A check asks only for what was taught.</aside></div>
+    <p>Work with the warm-up and standard problems of these sections. A check asks only for what is listed here.</p>
+    {{checks}}
+  </div></div>
 </section>
 
 <section class="page" id="n-homework" data-title="Homework, and what good work looks like">
@@ -47,7 +56,7 @@
       <li><b>Units everywhere:</b> in names of columns, on axes, behind results.</li>
       <li><b>Each result has a sentence</b> that says what it means.</li>
       <li><b>One result is tested</b> against a case that you know.</li>
-      <li><b>“How I used AI”</b> stands at the end.</li>
+      <li><b>“How I used AI”</b> stands at the end, and after it one line with the hours that this homework took.</li>
     </ul>
     <h3>An example</h3>
     <p>Task: <i>How many tests have a chord of 2.5 cm?</i></p>
@@ -93,16 +102,24 @@
     <tr><td>SVD and PCA</td><td><b>case</b>, a <b>column</b></td><td>\(n\)</td><td>\(m\)</td></tr>
     <tr><td>Proper Orthogonal Decomposition</td><td><b>snapshot</b>, a column</td><td>\(M\)</td><td>\(N\)</td></tr>
     <tr><td>Dynamic Mode Decomposition</td><td>snapshot, a column</td><td>\(m+1\)</td><td>\(n\)</td></tr>
-    <tr><td>Autoencoders</td><td>snapshot</td><td>\(m\)</td><td>\(n\)</td></tr></tbody></table>
+    <tr><td>Autoencoders</td><td>snapshot</td><td>\(m\)</td><td>\(n\)</td></tr>
+    <tr><td>Averages, Fourier Analysis</td><td><b>reading</b> of one record</td><td>\(N\)</td><td>1</td></tr></tbody></table>
   <p>A snapshot matrix is the transpose of a table. In code, print the shape before you use a formula.</p>
-  <h3>Letters with more than one meaning</h3>
+</section>
+
+<section class="page" id="n-letters" data-title="Letters with more than one meaning">
+  <h2>Letters with more than one meaning</h2>
   <table class="words"><thead><tr><th scope="col">Letter</th><th scope="col">Meaning in each section</th></tr></thead><tbody>
-    <tr><td>\(\lambda\)</td><td>strength of a penalty (Least Squares) · mean square of a coefficient (POD) · eigenvalue of the rule in time (DMD) · threshold (Governing Equations) · second derivative of the loss (Neural Networks) · weight of a part of the loss (Physics-Informed Networks) · weight of the prior (Closures) · bold \(\boldsymbol\lambda\): adjoint solution</td></tr>
+    <tr><td>\(\lambda\)</td><td>eigenvalue (Eigenvalues, Gradient Descent; of the rates in State Space) · strength of a penalty (Least Squares) · mean square of a coefficient (POD) · eigenvalue of <b>one step</b> (DMD) · threshold (Governing Equations) · second derivative of the loss (Neural Networks) · weight of a part of the loss (Physics-Informed Networks) · weight of the prior (Closures) · bold \(\boldsymbol\lambda\): adjoint solution</td></tr>
     <tr><td>\(s\)</td><td>standard deviation estimated from data (Data as a Matrix, Averages, Least Squares) · standard deviation of the noise (SVD) · size of the functions (Gaussian Processes) · stress (Closures) · bold \(\boldsymbol s\): snapshot</td></tr>
     <tr><td>\(\sigma\)</td><td>true standard deviation of an error (Averages, Bayes, Gaussian Processes) · with an index, \(\sigma_j\): singular value (SVD) · nonlinear function of a neuron (Neural Operators)</td></tr>
     <tr><td>\(m\)</td><td>number of samples · number of points (SVD) · mean of a distribution (Bayes, Gaussian Processes) · number of members (Digital Twins) · camber (Surrogates)</td></tr>
-    <tr><td>\(\mathbf C\)</td><td>covariance matrix of data (Averages, SVD) · covariance after the data (Bayes) · choice of the sensors (Flow Fields from a Few Sensors)</td></tr>
+    <tr><td>\(\mathbf C\)</td><td>covariance matrix of data (Averages, SVD) · covariance after the data (Bayes) · what the sensors read (State Space, Kalman Filter, Flow Fields from a Few Sensors)</td></tr>
     <tr><td>\(r\)</td><td>rank (Groups, SVD) · correlation coefficient (Averages) · residual (Least Squares, Physics-Informed Networks)</td></tr>
-    <tr><td>\(\mathbf A\)</td><td>dimension matrix (Groups) · matrix of the model (Least Squares) · rule from one snapshot to the next (DMD)</td></tr></tbody></table>
+    <tr><td>\(\mathbf A\)</td><td>dimension matrix (Groups) · matrix of the model (Least Squares) · any square matrix (Eigenvalues) · <b>rates</b> in \(\dot{\boldsymbol x}=\mathbf A\boldsymbol x+\mathbf B\boldsymbol u\) (State Space) · <b>one step</b>, from one snapshot to the next (DMD)</td></tr>
+    <tr><td>\(\mathbf E\)</td><td>one step of a system, \(e^{\mathbf A\Delta t}\) (State Space, Kalman Filter). DMD calls the same matrix \(\mathbf A\)</td></tr>
+    <tr><td>\(\mathbf K\), \(K\)</td><td>covariance of the data (Gaussian Processes) · gain of a controller (State Space) · gain of the filter (Kalman Filter) · weights of a filter (Convolutional Networks) · number of blocks (Fourier)</td></tr>
+    <tr><td>\(\mathbf Q\), \(\mathbf R\)</td><td>\(\mathbf Q\): eigenvectors of a symmetric matrix (Eigenvalues) · noise of the model (Kalman Filter). \(\mathbf R\): a turn (Eigenvalues) · noise of the sensors (Kalman Filter)</td></tr>
+    <tr><td>\(p\)</td><td>number of unknowns (Least Squares) · probability (Logistic Regression, Trees) · rows added around a picture (Convolutional Networks)</td></tr></tbody></table>
   <p class="note">Everywhere: bold capitals are matrices, bold small letters are vectors, a hat is a prediction, a bar is a mean. The page “Key equations” of each section has its complete list.</p>
 </section>

@@ -23,7 +23,7 @@
 </section>
 
 <section class="slide title" id="s-title" data-title="State space and stability">
-  <p class="eyebrow">MAE 5020, class 18</p>
+  <p class="eyebrow">MAE 5020, class 19</p>
   <h2>State Space and Stability</h2>
   <p class="big">What an input does, and what a small error does</p>
   {{fig:pull}}
@@ -104,7 +104,7 @@
   <div class="r"><div>
     <p>Data come in steps, and so does a computer that steers. If the input is constant during a step \(\Delta t\), the linear system can be solved exactly:</p>
     {{eq:hold}}
-    <p>\(e^{\mathbf A\Delta t}\) is the <b>matrix exponential</b>. It has the eigenvectors of \(\mathbf A\) and the eigenvalues \(e^{\lambda\Delta t}\). A decay, \(\mathrm{Re}\,\lambda\lt0\), becomes a factor with a size below 1. Both matrices come from one call:</p>
+    <p>\(e^{\mathbf A\Delta t}\) is the <b>matrix exponential</b>. It takes the state to the time \(\Delta t\) later, as \(e^{a\Delta t}\) does for one number. It has the eigenvectors of \(\mathbf A\) and the eigenvalues \(e^{\lambda\Delta t}\). A decay, \(\mathrm{Re}\,\lambda\lt0\), becomes a factor with a size below 1. Both matrices come from one call:</p>
     {{eq:block}}
   </div><aside>\(e^{\mathbf M}=\mathbf I+\mathbf M+\frac12\mathbf M^2+\dots\) It is <b>not</b> the exponential of each entry.<br><br>Dynamic mode decomposition finds a matrix like \(\mathbf E\) from data alone.</aside></div>
   <h3>Example 2: roll rate by hand</h3>
@@ -213,7 +213,8 @@
   {{fig:balance}}
   <div class="r"><div>
     <p>On the left feedback works, if it is strong enough. On the right the same gains are used, but the computer looks only from time to time and holds its push in between. With 0.6 s it pushes against an error of the past, and the pendulum falls. The limit follows from the exact step: the largest eigenvalue of \(\mathbf E-\mathbf F\mathbf K\) reaches the size 1 at \(\Delta t={{v:f.lim}}\) s.</p>
-    <p><b>Delay turns good feedback into bad feedback.</b> A learned controller needs time to calculate too, and this time belongs into its test.</p>
+    <p><b>Can feedback move every eigenvalue?</b> Only if the input reaches every motion. The test is \(\mathrm{rank}\,[\mathbf B\;\;\mathbf A\mathbf B\;\cdots\;\mathbf A^{n-1}\mathbf B]=n\), and the system is then <b>controllable</b>. The elevator of the 747 reaches both of its motions, rank 4 of 4. It cannot roll the airplane, whatever the gains are.</p>
+    <p><b>Delay turns good feedback into bad feedback.</b> A learned controller needs time to calculate too, and this time must be part of its test.</p>
   </div></div>
 </section>
 
@@ -281,13 +282,13 @@
   <div class="r"><div>
     <p>Feedback needs the state. We measure only \(\mathbf y=\mathbf C\mathbf x\). Can the rest be found from the way \(\mathbf y\) changes? The derivatives of the measurement are \(\mathbf C\mathbf x\), \(\mathbf C\mathbf A\mathbf x\), \(\mathbf C\mathbf A^2\mathbf x\) and so on. If they fix \(\mathbf x\), the system is <b>observable</b>:</p>
     {{eq:observe}}
-  </div><aside>Shown without input. A known input can be subtracted.<br><br>Higher powers than \(n-1\) add nothing, because \(\mathbf A\) satisfies its own characteristic equation.</aside></div>
+  </div><aside>Shown without input. A known input can be subtracted.<br><br>Higher powers than \(n-1\) add nothing, because \(\mathbf A\) satisfies its own characteristic equation.<br><br>This is the mirror image of the test for feedback: there the input must reach every motion, here every motion must reach the sensor.</aside></div>
   <h3>Example 7: a gyro, and an altimeter that is missing</h3>
   <div class="r"><div>
     <p class="problem">The model on the pivot has a gyro that measures only the rate \(q\). Can the angle be found? What if the model has no restoring moment, \(\ddot\theta=-0.4\,\dot\theta\)?</p>
     <p>\(\mathbf C=[0\;\;1]\) and \(\mathbf C\mathbf A=[-4\;\;-0.4]\). The rows are independent, rank 2, so <b>yes</b>: the angle shows in the way the rate changes. Without the moment \(\mathbf C\mathbf A=[0\;\;-0.4]\), rank 1, <b>no</b>. Two motions with different angles give the same record forever.</p>
     <p>The same holds in the 747. Add the altitude as a fifth state, with \(\dot h=235.9\,\theta-w\). From speed, pitch rate and pitch angle the rank is 4 of 5. No filter and no neural network can find the altitude from these sensors. An altimeter can.</p>
-  </div><aside>Ask this question before you train a network that shall find hidden values: does the measurement contain them?</aside></div>
+  </div><aside>Ask this question before you train a network that is supposed to find hidden values: does the measurement contain them?</aside></div>
   <div class="r"><div>
     <p>The rank says yes or no. In practice the singular values of \(\mathcal O\) say more: a very small one means that this direction can be seen only with a very good sensor. Next week the <a class="inl" href="kalman-filter.html">Kalman filter</a> takes the noise into account.</p>
   </div></div>

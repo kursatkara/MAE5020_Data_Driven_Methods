@@ -156,7 +156,7 @@
 <section class="page" id="n-wake" data-title="Two numbers for a wake">
   <h2>Two numbers for a wake</h2>
   <div class="r"><div>
-    <p>Back to the cylinder. We take 220 snapshots from the first weak oscillation to regular shedding. The even ones are for training, the odd ones for the test. POD of the training snapshots gives 12 coefficients for each, and these are the input \(\boldsymbol x\) of a network with \(h=16\).</p>
+    <p>Back to the cylinder. We take 220 snapshots from the first weak oscillation to regular shedding. The even ones are for training, the odd ones for the test. This asks only for interpolation. A harder test, on later times, follows below. POD of the training snapshots gives 12 coefficients for each, and these are the input \(\boldsymbol x\) of a network with \(h=16\).</p>
   </div><aside>\(Re=100\), \(tU/D\) from 50 to 159.5, both velocity components on 2673 points. The error includes all that the 12 modes miss.</aside></div>
   {{fig:wake}}
   <div class="r"><div>
@@ -166,7 +166,7 @@
       <tr><td>\(3\)</td><td>{{v:w.p3}}%</td><td>{{v:w.t3}}%</td><td>{{v:w.e3}}%</td></tr>
       <tr><td>\(10\)</td><td>{{v:w.p10}}%</td><td>–</td><td>–</td></tr></table>
     <p><b>Two codes do the work of about ten modes.</b> The right plot shows why: the flow is a point that spirals from the center out to a ring. The radius is the strength of the shedding, the angle its phase. POD also needs modes for the second harmonic and for the changing mean flow, but these follow from radius and angle. The network has learned this dependence.</p>
-    <p><b>One code fails.</b> The network lays a single curve through all training snapshots. It hits them with {{v:w.t1}}%, but the snapshots between them lie off the curve: {{v:w.lo}} to {{v:w.hi}}% in five trainings. Without test data we would have been proud of it.</p>
+    <p><b>One code fails.</b> The network lays a single curve through all training snapshots. It hits them with {{v:w.t1}}%, but the snapshots between them lie off the curve: {{v:w.lo}} to {{v:w.hi}}% in five trainings. </p>
     <p><b>Nothing is free.</b> The decoder still needs the 12 modes, and 252 weights besides.</p>
   </div><aside>Autoencoder: medians of five trainings. The network drawn here and on the first page has {{v:w.bt}}% in training and {{v:w.best}}% in the test. <br><br>In the regular wake the error is {{v:w.rt}}% for training and {{v:w.re}}% for test snapshots. A period lasts six time units, so training snapshots one unit apart show only six phases.<br><br>With images of the flow as input, convolutional layers replace the POD step (Murata, Fukami and Fukagata 2020).</aside></div>
 </section>

@@ -108,14 +108,14 @@
   </div></div>
   {{fig:islands}}
   <div class="r"><div>
-    <p>Two of the four flights at 70 °F had distress, so the tree believes in a danger between 69.5 and 71 °F. This is luck, not physics. To test it, leave out one flight, grow the tree with the other 22, and predict the one that was left out. The mean squared error over all 23 flights is {{v:l.one}} with one question and {{v:l.all}} with the full tree. A constant probability has {{v:l.mean}}.</p>
+    <p>Two of the four flights at 70 °F had distress, so the tree believes in a danger between 69.5 and 71 °F. This is luck, not physics. To test it, leave out one flight, grow the tree with the other 22, and predict the one that was left out. The mean squared error over all 23 flights is {{v:l.one}} with one question and {{v:l.all}} with the full tree. A constant has {{v:l.mean}}.</p>
     <p><b>Brakes for a tree:</b> a largest number of questions in a row (<code>max_depth</code>), a smallest number of rows in a leaf (<code>min_samples_leaf</code>), or a price for each leaf (<code>ccp_alpha</code>).</p>
   </div><aside>Logistic regression has {{v:l.logit}} in the same test. With 23 flights the difference to one question means nothing.</aside></div>
   <h3>The airfoil noise has little noise</h3>
   {{fig:leaves}}
   <div class="r"><div>
-    <p>Here the full tree with {{v:a.leaves}} leaves for {{v:a.rows}} rows does little harm. But it does not get better than {{v:a.tree}} dB either. The cubic polynomial of week 3 has 2.4 dB.</p>
-  </div><aside>Training: 64 tests. Tuning: 21 others. The sealed tests stay closed until next week.</aside></div>
+    <p>Here the full tree with {{v:a.leaves}} leaves for {{v:a.rows}} rows does little harm. But it does not get better than {{v:a.tree}} dB either. A cubic polynomial with ridge, as in week 3, has 2.4 dB on these tuning tests.</p>
+  </div><aside>Week 3 had its own division of the tests, so its numbers differ a little.<br><br>Training: 64 tests. Tuning: 21 others. The sealed tests stay closed until next week.</aside></div>
 </section>
 
 <section class="slide" id="s-deep" data-title="How many questions?">
@@ -240,7 +240,8 @@
     <tr><th scope="row">55.5 m/s</th><td>inside</td><td>{{v:u.f3}} dB</td><td>{{v:u.c3}} dB</td><td>{{v:u.l3}} dB</td></tr>
     <tr><th scope="row">71.3 m/s</th><td>the fastest</td><td>{{v:u.f4}} dB</td><td><b>{{v:u.c4}} dB</b></td><td>{{v:u.l4}} dB</td></tr></tbody></table>
   <div class="r"><div>
-    <p>Outside of the data the forest is the least bad of the three. But this is because the level depends only weakly on the speed here. It fails <b>quietly</b>: the prediction looks normal, and nothing warns you. The polynomial fails loudly. In the homework you hold out a chord.</p>
+    <p>Outside of the data the forest is the least bad of the three. But this is because the level depends only weakly on the speed here. It fails <b>quietly</b>: the prediction looks normal, and nothing warns you. The polynomial fails loudly.</p>
+    <p>With the frequency the harm is clear. We train up to 5000 Hz and ask above, for {{v:f.n}} rows. The forest is wrong by {{v:f.w}} dB, and on average {{v:f.off}} dB <b>too high</b>: the level goes on falling, and the forest does not know. The line has {{v:f.l}} dB, the cubic polynomial {{v:f.c}} dB. In the homework you hold out a chord.</p>
   </div></div>
 </section>
 
@@ -300,7 +301,7 @@
   {{fig:boost}}
   <div class="r"><div>
     <p>Three questions in a row, \(\nu=0.1\). After 1000 trees the error on the tuning tests is {{v:b.e}} dB, better than the forest with the same five columns. With both Strouhal numbers it is {{v:b.s}} dB. Unlike a forest, a sum of trees <b>can</b> overfit if it grows for too long. So stop early, with tuning data.</p>
-    <p>The libraries XGBoost and LightGBM and <code>HistGradientBoostingRegressor</code> of scikit-learn work like this. For tables with up to about 10 000 rows such trees are still hard to beat. Grinsztajn and others (2022) compared them with neural networks on 45 public data sets, and trees were still the best choice.</p>
+    <p>The libraries XGBoost and LightGBM and <code>HistGradientBoostingRegressor</code> of scikit-learn work like this. In 2022 such trees were still the best choice on 45 public tables with about 10 000 rows (Grinsztajn and others). Since 2025 a transformer that was trained in advance on many tables, TabPFN, reports better results for tables up to this size (Hollmann and others). Trees stay the fast, simple model to beat. Test both on whole groups.</p>
   </div></div>
   <div class="lines"><span>Notes</span></div>
 </section>
@@ -350,7 +351,7 @@
   <div class="r"><div>
     <p>On the left no point can win anything by changing its group, and each center is the mean of its points. Still \(J\) is 16 times as large as on the right. It is a local minimum, as in week 6. Two cures belong together:</p>
     <ul>
-      <li>Start with rows that are <b>far apart</b>. The method k-means++ draws each new center with a probability that grows with the squared distance to the others.</li>
+      <li>Start with rows that are <b>far apart</b>. The method k-means++ draws each new center from the rows, with a probability proportional to the squared distance to the nearest center chosen so far.</li>
       <li>Start <b>several times</b>, for example 20 times, and keep the lowest \(J\).</li>
     </ul>
   </div><aside>For the bearings on the next pages, with four groups, some starts end at \(J/m={{v:k.hi}}\) and the best at {{v:k.lo}}.</aside></div>
@@ -386,17 +387,17 @@
 <section class="page" id="n-units" data-title="Units decide">
   <h2>Units decide</h2>
   <div class="r"><div>
-    <p>A tree does not care about units. k-means does, because it adds up squared differences of all columns. Take altitude in meters and speed in meters per second. A difference of 1000 m counts ten times as much as one of 100 m/s, only because of the units:</p>
+    <p>A tree does not care about units. k-means does, because it adds up squared differences of all columns. A difference of 1000 m in altitude counts ten times as much as one of 100 m/s in speed, only because of the units:</p>
   </div><aside>90 made-up flight states: low and slow, low and fast, high and fast.</aside></div>
   {{fig:units}}
   <div class="r"><div>
-    <p>On the left the slow and the fast flight at low altitude are mixed. So divide each column by its scatter first. Better still, use dimensionless numbers, as in week 1. Then the distance has a meaning.</p>
+    <p>On the left the slow and the fast flight at low altitude are mixed. So divide each column by its scatter first, or better, use dimensionless numbers.</p>
   </div></div>
   <h3>It always finds groups</h3>
   {{fig:odd}}
   <div class="r"><div>
-    <p>k-means divides the plane with straight lines, halfway between the centers. It expects round groups of similar size. And it <b>never says that there are none</b>. The left picture has the silhouette {{v:q.none}}, the three flight states {{v:q.fl}}. Before you give your groups names, do the same with a column-wise mixed copy of your data. If the result looks as good, there is nothing to name.</p>
-  </div></div>
+    <p>k-means expects round groups of similar size, and it <b>never says that there are none</b>. The left picture has the silhouette {{v:q.none}}, the three flight states {{v:q.fl}}. So make 20 data sets of the same size <b>without groups</b>: draw each scaled column evenly between its ends. Here they have {{v:q.box}} on average. If they are as good as your data, there is nothing to name.</p>
+  </div><aside>The gap statistic (Tibshirani and others, 2001) uses such data sets.</aside></div>
 </section>
 
 <section class="slide" id="s-units" data-title="Units decide">
@@ -548,6 +549,8 @@ km.labels_, km.cluster_centers_, km.inertia_                      # g, c, J</pre
     <li>L. Breiman, “Random forests,” <i>Machine Learning</i> 45, 2001. <a class="inl" href="https://doi.org/10.1023/A:1010933404324">doi:10.1023/A:1010933404324</a></li>
     <li>J. H. Friedman, “Greedy function approximation: A gradient boosting machine,” <i>Annals of Statistics</i> 29, 2001. <a class="inl" href="https://doi.org/10.1214/aos/1013203451">doi:10.1214/aos/1013203451</a></li>
     <li>L. Grinsztajn, E. Oyallon and G. Varoquaux, “Why do tree-based models still outperform deep learning on typical tabular data?” <i>Advances in Neural Information Processing Systems</i> 35, 2022. <a class="inl" href="https://arxiv.org/abs/2207.08815">arXiv:2207.08815</a></li>
+    <li>N. Hollmann and others, “Accurate predictions on small data with a tabular foundation model,” <i>Nature</i> 637, 319–326, 2025. <a class="inl" href="https://doi.org/10.1038/s41586-024-08328-6">doi:10.1038/s41586-024-08328-6</a></li>
+    <li>R. Tibshirani, G. Walther and T. Hastie, “Estimating the number of clusters in a data set via the gap statistic,” <i>Journal of the Royal Statistical Society B</i> 63, 411–423, 2001. <a class="inl" href="https://doi.org/10.1111/1467-9868.00293">doi:10.1111/1467-9868.00293</a></li>
     <li>S. P. Lloyd, “Least squares quantization in PCM,” <i>IEEE Transactions on Information Theory</i> 28, 1982. <a class="inl" href="https://doi.org/10.1109/TIT.1982.1056489">doi:10.1109/TIT.1982.1056489</a></li>
     <li>E. Kaiser et al., “Cluster-based reduced-order modelling of a mixing layer,” <i>Journal of Fluid Mechanics</i> 754, 2014. <a class="inl" href="https://doi.org/10.1017/jfm.2014.355">doi:10.1017/jfm.2014.355</a></li>
     <li>S. Ekin, <i>ML to GenAI</i>, chapters on decision trees, forests and k-means. <a class="inl" href="https://sabit-ekin.github.io/ml-to-genai/">Website</a></li>

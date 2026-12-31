@@ -115,7 +115,7 @@ for r in (1, 2, 4, 6):
 md(r"""
 ## 4. The weights matter
 
-We put the same flow on a grid with cells that are 20 times narrower near the cylinder, for $0\le x/D\le1.5$. Without the weights this region counts 20 times as much, and the modes belong to the grid as much as to the flow.
+We put the same flow on a grid with cells that are 20 times narrower near the cylinder, for $0\le x/D\le1.5$. Without the weights this region counts 20 times as much. In this wake each pair of modes belongs to one frequency, so the pairs hardly change. The energy does: its place moves to the fine cells, and every share, error and choice of $r$ is then a statement about the grid. Where two motions share no frequency, the modes change too, as in Example 1 of the notes.
 """)
 code(r"""
 near = (x >= 0) & (x <= 1.5)
@@ -172,12 +172,14 @@ U, s, Vt = np.linalg.svd(np.sqrt(w)[:, None] * X, full_matrices=False)
 phi, lam, a = U / np.sqrt(w)[:, None], s**2 / X.shape[1], s[:, None] * Vt
 ''')
 md(r"""
-**Checks.** They cost nothing, and each one catches a common mistake: a mean along the wrong axis, a forgotten weight, a wrong factor $M$. Then put the modes back on the grid and look at them.
+**Checks.** They cost nothing, and each one catches a common mistake: a mean along the wrong axis, a weight forgotten in one place, a wrong factor $M$, a grid without weights, a failed snapshot. Then put the modes back on the grid and look at them.
 """)
 code(r'''
 assert np.allclose(X.mean(axis=1), 0, atol=1e-6)                                   # the mean of each row is zero
 assert np.allclose((phi[:, :6] * w[:, None]).T @ phi[:, :6], np.eye(6), atol=1e-8)   # modes are perpendicular, with the weights
 assert np.isclose(lam.sum(), np.mean(np.sum(w[:, None] * X**2, axis=0)))             # the energy is complete
+assert np.isclose(w.sum(), 2 * area[good].sum())                                   # w holds the areas, once for u and once for v
+assert lam[0] < 0.9 * lam.sum(), "one mode holds nearly everything: look at the size of each snapshot"
 print("share of the energy, %:", np.round(100 * lam[:8] / lam.sum(), 1))
 
 
@@ -200,10 +202,10 @@ A second measurement would tell. We have none, but we can make a fair test from 
 It is not enough to project the snapshots that were left out on the modes. This error always falls when modes are added, because the modes then see the same values that they should predict.
 """)
 code(r'''
-def left_out(X, w, rmax=20, seed=0):
-    """Relative error at points that were not used, for 1 ... rmax modes."""
-    rng = np.random.default_rng(seed); Y = np.sqrt(w)[:, None] * X
-    test = np.arange(X.shape[1]) % 4 == 3; half = rng.random(X.shape[0]) < 0.5
+def left_out(q, w, rmax=20, seed=0):
+    """Relative error at points that were not used, for 1 ... rmax modes. The mean comes from the training snapshots only."""
+    rng = np.random.default_rng(seed); test = np.arange(q.shape[1]) % 4 == 3; half = rng.random(q.shape[0]) < 0.5
+    Y = np.sqrt(w)[:, None] * (q - q[:, ~test].mean(axis=1, keepdims=True))
     U = np.linalg.svd(Y[:, ~test], full_matrices=False)[0]; out = []
     for r in range(1, rmax + 1):
         c = np.linalg.lstsq(U[half, :r], Y[half][:, test], rcond=None)[0]
@@ -211,7 +213,7 @@ def left_out(X, w, rmax=20, seed=0):
     return np.array(out)
 
 
-e = left_out(X, w); rule = np.searchsorted(np.cumsum(lam) / lam.sum(), 0.99) + 1; best = np.flatnonzero(e < 1.01 * e.min())[0] + 1
+e = left_out(q, w); rule = np.searchsorted(np.cumsum(lam) / lam.sum(), 0.99) + 1; best = np.flatnonzero(e < 1.01 * e.min())[0] + 1
 print(f"the 99% rule keeps {rule} modes. The smallest number within 1% of the best prediction is {best}.")
 assert best == 6 and rule > 25
 fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.6))
@@ -345,10 +347,10 @@ md(r"""
 ### Core tasks (about 3 hours)
 
 1. **Look first.** Report the shapes, the units, the number of missing values and the time step. Plot one field and the size of each snapshot against time. Which snapshots do you leave out, and by which rule? Do not repair them by hand.
-2. **Prepare.** Build $\mathbf X$ and the weights $\mathbf W$. Say what a row and a column of $\mathbf X$ are, and how large the matrix $\mathbf X\mathbf X^{\mathsf T}$ would be. Your code must pass the three checks of section 5.
+2. **Prepare.** Build $\mathbf X$ and the weights $\mathbf W$. Say what a row and a column of $\mathbf X$ are, and how large the matrix $\mathbf X\mathbf X^{\mathsf T}$ would be. Your code must pass the five checks of section 5.
 3. **Modes.** Plot the first four modes and the coefficients $a_1$ to $a_4$ against time. Which modes form pairs, and what does a pair mean? Read the shedding frequency in Hz from $a_1$. With the Strouhal number 0.168 for this flow, which speed do you find?
-4. **Weights.** Repeat without $\mathbf W$. Which shares change, in which direction, and why does this grid cause it?
-5. **How many modes?** Give $r$ from the 99% rule and from the points left out. Rebuild one snapshot with both. Report $r$, the rule, the energy kept and the error, in a small table.
+4. **Weights.** Repeat without $\mathbf W$, that is with the same weight for every value. Compare the share of the pairs 1+2, 3+4 and 5+6 and of all other modes, and the share of the energy that lies at $x>4D$. Which cells count too much now? Then compare modes 1 and 2 one by one: why can they change, although their sum hardly does?
+5. **How many modes?** Give $r$ from the 99% rule and from the points left out. Report for both, in a small table: $r$, the rule, the energy kept, the error of one rebuilt snapshot against the same noisy snapshot, and the error at the points left out (`left_out`). The two errors disagree about the better $r$. Which one do you believe, and why?
 6. **Report.** Four sentences: what the flow does, how many modes describe it, how you know, and one thing that POD cannot tell from these data.
 
 ### Extensions (choose one)

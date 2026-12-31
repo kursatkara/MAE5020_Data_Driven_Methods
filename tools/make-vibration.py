@@ -38,7 +38,7 @@ const VIB = (() => {{
   const ridge = {[[round(i/144,3),r] for i,r in zip(days,R)]}.map(([day, l]) => ({{ day, a: l.map(v => v / 1e4) }}));
   const line = {[int(round(1e4*line[i])) for i in pick]}.map((v, i) => [i / 24, v / 1e4]);
   // 16 rollers of 0.331 in on a circle of 2.815 in, contact angle 15.17 degrees
-  const turn = 2000 / 60, g = 0.331 / 2.815 * Math.cos(15.17 * Math.PI / 180), parts = {{ shaft: turn, cage: turn / 2 * (1 - g), roller: turn * 2.815 / 0.331 / 2 * (1 - g * g), outer: 8 * turn * (1 - g), inner: 8 * turn * (1 + g) }};
+  const turn = 2000 / 60, g = 0.331 / 2.815 * Math.cos(15.17 * Math.PI / 180), parts = {{ shaft: turn, cage: turn / 2 * (1 - g), roller: turn * 2.815 / 0.331 / 2 * (1 - g * g), pit: turn * 2.815 / 0.331 * (1 - g * g), outer: 8 * turn * (1 - g), inner: 8 * turn * (1 + g) }};
   return {{ fs: 20480, get day0() {{ return a(); }}, get day5() {{ return b(); }}, ridge, line, parts, turn, alarm: {{ line: 532, size: 532 }} }};
 }})();
 if (typeof module !== 'undefined') module.exports = VIB;

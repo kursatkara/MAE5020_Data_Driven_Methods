@@ -90,7 +90,7 @@
   <h3>Example 2: limit and best rate</h3>
   <div class="r"><div>
     <p class="problem">For \(J=x^2+3y^2\), which rates are stable, and which one is best?</p>
-    <p>The second derivatives are 2 and 6. So \(\eta\) must stay below \(2/6={{v:e2.max}}\). The best rate makes both factors equal in size, \(1-2\eta=-(1-6\eta)\):</p>
+    <p>The second derivatives are 2 and 6. (In general they form a matrix \(\mathbf H\), the <b>Hessian</b>, and its eigenvalues take their place.) So \(\eta\) must stay below \(2/6={{v:e2.max}}\). The best rate makes both factors equal in size, \(1-2\eta=-(1-6\eta)\):</p>
     {{eq:bestrate}}
     <p>Here \(\eta_\text{best}=2/8=\mathbf{0.25}\), \(\kappa=3\), and both distances are <b>halved</b> in every step.</p>
   </div><aside>\(\kappa\), “kappa”, is the condition number. In practice nobody knows \(\lambda_\text{max}\). Try \(\eta=0.001,\,0.01,\,0.1\) and so on, and take about a third of the largest one that works.</aside></div>
@@ -117,7 +117,7 @@
   {{fig:narrow}}
   <div class="r"><div>
     <p>With \(\kappa=100\) the best factor is \(99/101\). Each step removes 2% of the distance, and it takes {{v:n.plain}} steps until \(J\) is \(10^{-4}\) of its first value. Two remedies:</p>
-    <p><b>1. Make the valley round.</b> Scale every input to mean 0 and variance 1. This costs one line of code and often helps more than any clever method. Example 1 on <a class="inl" href="neural-networks.html#n-train">neural networks</a> shows a case that falls from hundreds of steps to one.</p>
+    <p><b>1. Make the valley round.</b> Scale every input to mean 0 and variance 1. This costs one line of code and often helps more than any clever method. Example 1 on <a class="inl" href="neural-networks.html#n-train">neural networks</a> shows a case that falls from more than a thousand steps to one.</p>
     <p><b>2. Give the walk a memory.</b> The zigzag parts of the steps cancel, and the parts along the valley add up:</p>
     {{eq:mom}}
   </div><aside>This is a ball with friction that rolls down the valley. Before, it was a ball in honey. Polyak described the method in 1964.<br><br>With \(\beta=0.9\) and a constant gradient the speed grows to \(-\eta\boldsymbol g/(1-\beta)\), ten plain steps in one.</aside></div>
@@ -125,7 +125,7 @@
   <div class="r"><div>
     <p class="problem">How many steps to reduce a distance to 1%, for \(\kappa=100\)?</p>
     <p>Plain, with the best rate: \((99/101)^k=0.01\) gives \(k=4.605/0.0200=\mathbf{ {{v:e3.a}} }\). With momentum the best factor in the long run is \((\sqrt\kappa-1)/(\sqrt\kappa+1)=9/11\), so \(k=4.605/0.2007=\mathbf{ {{v:e3.b}} }\).</p>
-    <p>In real walks the saving is a little smaller, since the ball first overshoots. With the usual \(\beta=0.8\) and \(\eta=1\) the figure needs {{v:n.mom}} steps in place of {{v:n.plain}}.</p>
+    <p>This needs the best \(\beta\) and \(\eta\) for the valley, which nobody knows before. With \(\beta=0.8\) and \(\eta=1\) the distance shrinks by \(\sqrt{0.8}=0.89\) in each step, and the figure needs {{v:n.mom}} steps in place of {{v:n.plain}}. The common first choice is \(\beta=0.9\).</p>
   </div><aside>The square root is the gain: \(\kappa\) steps become \(\sqrt\kappa\). For \(\kappa=10^4\) this is a factor of 100.</aside></div>
 </section>
 
@@ -155,7 +155,7 @@
   <table class="words"><thead><tr><th scope="col">What</th><th scope="col">How you notice it</th><th scope="col">What helps</th></tr></thead><tbody>
     <tr><td><b>Several minima</b></td><td>other starts give other errors</td><td>several starts; report all of them, not only the best</td></tr>
     <tr><td><b>A flat region</b></td><td>small gradient, large error</td><td>other start, scaled inputs, other loss</td></tr>
-    <tr><td><b>A saddle</b></td><td>the error rests for a long time, then falls again</td><td>patience, momentum, the noise of mini-batches</td></tr>
+    <tr><td><b>A saddle</b></td><td>the error stays flat for a long time, then falls again</td><td>patience, momentum, the noise of mini-batches</td></tr>
     <tr><td><b>A curved valley</b></td><td>fast at first, then very slow</td><td>momentum, Adam, second derivatives</td></tr></tbody></table>
   {{fig:valley}}
   <div class="r"><div>
@@ -213,7 +213,7 @@
     <p>For these data \(\sigma^2={{v:d.s2}}\) near the minimum. With \(\eta=0.1\) the formula gives {{v:fl.one}} for single rows and {{v:fl.some}} for batches of 64. The runs in the figure end at {{v:fl.o}} and {{v:fl.s}}. The first is higher, because with single rows a step of 0.1 is not small. The second is lower, because we shuffle: in one pass every row is used exactly once, and part of the scatter cancels. The formula is for rows drawn at random each time.</p>
     <p>So there are two ways down: <b>larger batches or a smaller rate</b>. A rate that falls with time has both, long steps first and a low floor at the end:</p>
     {{eq:robbins}}
-  </div><aside><b>Where it comes from.</b> One direction with the curvature \(\lambda\): the variance \(s^2\) of the distance follows \(s^2=(1-\eta\lambda)^2s^2\) \(+\,\eta^2\sigma^2/B\). For small \(\eta\) this gives \(s^2=\eta\sigma^2/(2\lambda B)\), and the error is \(\tfrac12\lambda s^2\).<br><br>Robbins and Monro showed in 1951 that such falling rates lead to the solution.</aside></div>
+  </div><aside><b>Where it comes from.</b> One direction with the curvature \(\lambda\): the variance \(s^2\) of the distance follows \(s^2=(1-\eta\lambda)^2s^2\) \(+\,\eta^2\sigma^2/B\). For small \(\eta\) this gives \(s^2=\eta\sigma^2/(2\lambda B)\), and the error is \(\tfrac12\lambda s^2\). With momentum divide by \(1-\beta\): for \(\beta=0.9\) the floor is ten times higher at the same rate.<br><br>Robbins and Monro showed in 1951 that such falling rates lead to the solution.</aside></div>
   <div class="key"><b>To remember.</b> If the training error jitters around a constant value, divide the learning rate by 10. If it falls at once, this was the floor. If nothing changes, it is the model or the data.</div>
   <div class="r"><div>
     <p>Is the floor bad? Often not. The data have noise of their own, and the last digits of the training error mean nothing for new data. For a fit to a clean simulation or a physical equation they can matter.</p>
@@ -349,7 +349,7 @@ def train(X, y, eta=0.1, batch=64, epochs=20, beta=0.0, seed=0):
   <div class="r"><div>
     <p>Both leave the strong directions as they are and hold back the weak ones, in which the data say little and the noise is large. So <b>early stopping</b> protects from overfitting, although the loss contains no price at all. After \(k={{v:s.k}}\) steps with \(\eta=0.1\) it acts like \(\alpha\approx{{v:s.a}}\).</p>
     <p><b>More unknowns than data.</b> Then infinitely many solutions fit exactly. The gradient \(\frac2m\mathbf X^{\mathsf T}(\mathbf X\boldsymbol p-\boldsymbol y)\) is always a sum of the rows of \(\mathbf X\). A walk from zero can never leave the space of these rows, so it ends at the solution with the <b>smallest norm</b>, the one of the pseudoinverse. A method can prefer one solution without being told. For networks this is one of the reasons that are studied for why they work with more weights than data.</p>
-    <p>A start that is not zero keeps its part outside of this space for ever.</p>
+    <p>A start that is not zero keeps its part outside of this space forever.</p>
   </div><aside>The small case with more unknowns than equations is in the <a class="inl" href="least-squares.html">notebook on least squares</a>.<br><br>The curves differ most where \(\eta\lambda k\approx{{v:s.x}}\): {{v:s.d}} for descent and {{v:s.e}} for ridge regression.</aside></div>
 </section>
 
@@ -401,7 +401,7 @@ def train(X, y, eta=0.1, batch=64, epochs=20, beta=0.0, seed=0):
   </div>
   <h3>Symbols</h3>
   <table class="sym"><tr><td>\(J\), \(\boldsymbol p\), \(\boldsymbol g\)</td><td>error, unknowns, gradient</td><td>\(\eta\), \(\beta\)</td><td>learning rate, momentum</td></tr>
-    <tr><td>\(\mathbf H\), \(\lambda_j\)</td><td>second derivatives, their eigenvalues</td><td>\(\kappa\)</td><td>condition number, \(\lambda_\text{max}/\lambda_\text{min}\)</td></tr>
+    <tr><td>\(\mathbf H\), \(\lambda_j\)</td><td>matrix of second derivatives (the Hessian), its eigenvalues</td><td>\(\kappa\)</td><td>condition number, \(\lambda_\text{max}/\lambda_\text{min}\)</td></tr>
     <tr><td>\(m\), \(B\)</td><td>number of rows, rows in a batch</td><td>\(\sigma\)</td><td>scatter of the gradient of single rows</td></tr></table>
   <h3>Go further</h3>
   <ul class="refs">

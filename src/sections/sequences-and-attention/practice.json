@@ -57,7 +57,7 @@
  },
  {
   "title": "How long a memory lasts",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A memory follows \\(h_t=a\\,h_{t-1}+(1-a)\\,x_t\\) with \\(a=0.9\\). After how many steps has the weight of a reading fallen to one half? Which factor does the gradient get over 50 steps? How large must \\(a\\) be, so that this factor is 0.5?</p>",
   "parts": [
    {
@@ -113,7 +113,7 @@
  },
  {
   "title": "One question, three answers",
-  "level": "core",
+  "level": "standard",
   "text": "<p>The query is \\(\\boldsymbol q=(2,0,1,1)\\). The keys are \\((1,1,0,0)\\), \\((2,0,1,1)\\) and \\((0,3,1,1)\\), and the values 90, 30 and 60 flights. What is the largest score, with the root of \\(d\\)? What is its weight, and what is the answer?</p>",
   "parts": [
    {
@@ -173,7 +173,7 @@
  },
  {
   "title": "A larger transformer",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A vibration record has 3 channels and is cut into windows of 200 steps. One transformer block has \\(d=32\\), four heads and 64 units in its dense part. How many weights has the attention, with \\(b\\) and with the last mix of the heads? How many has the dense part? How many scores does one head calculate for one window?</p>",
   "parts": [
    {
@@ -233,7 +233,7 @@
  },
  {
   "title": "Late and early",
-  "level": "core",
+  "level": "standard",
   "text": "<p>Two models forecast three engines. Model A misses by \\(e=+20,\\ 0,\\ 0\\) flights, model B by \\(-15,\\ -15,\\ -15\\). Use the cost of the challenge, \\(e^{\\,e/10}-1\\) if too late and \\(e^{-e/13}-1\\) if too early. What is the RMS error of A? What are the costs of A and of B, added over the engines?</p>",
   "parts": [
    {

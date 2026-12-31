@@ -58,7 +58,7 @@
  "try": [
   "Near 64.8 °F and 0.23 per °F, with the loss 0.442. Around the minimum the loss is flat: with 0.15 or 0.35 it is only a little larger.",
   "The two flights at 70 °F and the one at 75 °F with distress. The curve is sure that they have none, and a sure mistake is expensive.",
-  "The curve is 0.5 everywhere, and the loss is ln 2 = 0.693. With a constant of 7/23 it would be 0.614.",
+  "The curve is 0.5 everywhere, and the loss is ln 2 = 0.693. With a constant of 7/23 it would be 0.615.",
   "As steep as you like. All flights below 65 °F had distress and all others none, so the loss falls to zero while the steepness grows without limit. This is the case without a minimum."
  ]
 }

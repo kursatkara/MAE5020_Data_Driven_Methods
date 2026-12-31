@@ -49,7 +49,7 @@
  },
  {
   "title": "One question for a number",
-  "level": "core",
+  "level": "standard",
   "text": "<p>At \\(x=1,2,3,4,5\\) the readings are 2, 4, 3, 9, 12. Give the sum of squares \\(S\\) about the mean, its fall with the limit 3.5, and the prediction of this tree with one question at \\(x=10\\).</p>",
   "parts": [
    {
@@ -101,7 +101,7 @@
  },
  {
   "title": "How many trees are enough?",
-  "level": "core",
+  "level": "standard",
   "text": "<p>Single trees have the error \\(\\sigma=2.5\\) dB, and the errors of two trees have the correlation 0.4. Give the error of a forest with 25 trees and with infinitely many. From how many trees on is the error at most 1% above this limit? Then: a sample of 5 rows is drawn with repetition from 5 rows. With which probability is the first row missing?</p>",
   "parts": [
    {
@@ -155,7 +155,7 @@
  },
  {
   "title": "Two centers and five points",
-  "level": "core",
+  "level": "standard",
   "text": "<p>Five points: \\(A(0,0)\\), \\(B(2,0)\\), \\(C(2,3)\\), \\(D(5,4)\\), \\(E(7,4)\\). Start k-means with the centers \\(A\\) and \\(B\\). Give the first coordinate of the second center after the first round, and \\(J\\) at the end. Then give \\(J\\) for the groups \\(\\{A,B,C\\}\\) and \\(\\{D,E\\}\\).</p>",
   "parts": [
    {
@@ -165,7 +165,7 @@
     "tol": 0.002,
     "slips": [
      [
-      5.6667,
+      4.6667,
       "In the first round B is a center itself, and belongs to its own group."
      ]
     ]
@@ -203,7 +203,7 @@
  },
  {
   "title": "Which flight is nearer?",
-  "level": "core",
+  "level": "standard",
   "text": "<p>Three flight states: \\(A\\) at 1000 m and 100 m/s, \\(B\\) at 1000 m and 200 m/s, \\(C\\) at 1400 m and 100 m/s. In the whole data the altitude has the scatter 4000 m and the speed 50 m/s. Give the distances of \\(B\\) and of \\(C\\) from \\(A\\) after both columns are divided by their scatter. In another analysis a row has the mean distance 0.4 to its own group and 1.0 to the nearest other group. Give its silhouette.</p>",
   "parts": [
    {

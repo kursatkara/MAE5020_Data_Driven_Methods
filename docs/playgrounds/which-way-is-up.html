@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="root" content="../">
-<meta name="build" content="9a61596ba3">
+<meta name="build" content="96728c69a9">
 <title>Which Way Is Up? Playground · MAE 5020</title>
 <link rel="canonical" href="https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/which-way-is-up.html">
 <meta name="description" content="Interactive Kalman filter on two measured records of a motion sensor: choose the noise of the accelerometer and of the gyro, estimate the offset of the gyro, leave out surprises, switch a sensor off, and compare the error with what the filter claims.">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=29420c3b">
 <link rel="stylesheet" href="../assets/playground.css?v=4d7b4f8f">
 </head>
-<body data-part="6" data-here="Playgrounds" data-search="assets/search.js?v=169a81f0" data-words="assets/search-text.js?v=15377a88">
+<body data-part="6" data-here="Playgrounds" data-search="assets/search.js?v=ad259e27" data-words="assets/search-text.js?v=f3e73514">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar">
   <a class="brand" href="../index.html" aria-label="MAE 5020, home"><img src="../assets/icon.svg" alt="" width="30" height="30"><span>MAE 5020</span></a>
@@ -99,7 +99,7 @@
     <h2>Example with the first values</h2>
     <p>The error is 0.29 degrees, and the filter claims 0.25. The truth is inside its band 91% of the time.</p>
     <table class="vals"><caption>Values and their ranges</caption><thead><tr><th scope="col">Value</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th><th scope="col">Range</th></tr></thead><tbody><tr><th scope="row">Record</th><td>Carried by hand</td><td class="now" data-is="rec" hidden></td><td>Carried by hand, With taps</td></tr><tr><th scope="row">Angle from</th><td>Kalman filter</td><td class="now" data-is="use" hidden></td><td>Kalman filter, Gyro alone, Accelerometer alone</td></tr><tr><th scope="row">Noise of the accelerometer, degrees</th><td>4</td><td class="now" data-is="r" hidden></td><td>0.08, 0.3, 1, 2, 4, 10, 30</td></tr><tr><th scope="row">Noise of the gyro in 1 s, degrees</th><td>0.05</td><td class="now" data-is="q" hidden></td><td>0.006, 0.02, 0.05, 0.2, 0.5, 1</td></tr><tr><th scope="row">Offset of the gyro as a state</th><td>yes</td><td class="now" data-is="off" hidden></td><td>yes, no</td></tr><tr><th scope="row">Leave out readings beyond</th><td>no limit</td><td class="now" data-is="gate" hidden></td><td>no limit, 5 σ, 3 σ, 2 σ</td></tr><tr><th scope="row">Accelerometer off, s</th><td>0</td><td class="now" data-is="gap" hidden></td><td>0 to 80</td></tr><tr><th scope="row">Time, s</th><td>12.5</td><td class="now" data-is="t" hidden></td><td>0 to 140</td></tr></tbody></table>
-    <table class="vals"><caption>Results</caption><thead><tr><th scope="col">Result</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th></tr></thead><tbody id="pg_out"><tr data-name="Error, RMS value"><th scope="row">Error, RMS value</th><td>0.29°</td><td class="now" hidden></td></tr><tr data-name="Largest error"><th scope="row">Largest error</th><td>1.0°</td><td class="now" hidden></td></tr><tr data-name="The filter claims"><th scope="row">The filter claims</th><td>0.25°</td><td class="now" hidden></td></tr><tr data-name="Truth inside the band"><th scope="row">Truth inside the band</th><td>91% of the time</td><td class="now" hidden></td></tr><tr data-name="Offset found"><th scope="row">Offset found</th><td>0.51 °/s</td><td class="now" hidden></td></tr><tr data-name="Size of the innovations"><th scope="row">Size of the innovations</th><td>0.97, expected 1</td><td class="now" hidden></td></tr><tr data-name="Readings left out"><th scope="row">Readings left out</th><td>0%</td><td class="now" hidden></td></tr></tbody></table>
+    <table class="vals"><caption>Results</caption><thead><tr><th scope="col">Result</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th></tr></thead><tbody id="pg_out"><tr data-name="Error, RMS value"><th scope="row">Error, RMS value</th><td>0.29°</td><td class="now" hidden></td></tr><tr data-name="Largest error"><th scope="row">Largest error</th><td>1.0°</td><td class="now" hidden></td></tr><tr data-name="The filter claims"><th scope="row">The filter claims</th><td>0.25°</td><td class="now" hidden></td></tr><tr data-name="Truth inside the band"><th scope="row">Truth inside the band</th><td>91%</td><td class="now" hidden></td></tr><tr data-name="Offset found"><th scope="row">Offset found</th><td>0.51 °/s</td><td class="now" hidden></td></tr><tr data-name="Innovations, should be 1"><th scope="row">Innovations, should be 1</th><td>0.97</td><td class="now" hidden></td></tr><tr data-name="Readings left out"><th scope="row">Readings left out</th><td>0%</td><td class="now" hidden></td></tr></tbody></table>
   </div>
 </section>
 <section aria-labelledby="h-more">
@@ -112,6 +112,6 @@
 
 <dialog class="find" id="find" aria-label="Search"><form method="dialog"><input type="search" id="q" aria-label="Search topics, pages and playgrounds" placeholder="Search topics, pages and playgrounds" autocomplete="off" spellcheck="false"><button class="btn">Close</button></form><p class="note" id="found" role="status"></p><ol id="hits"></ol></dialog>
 <script src="../assets/look.js?v=2cacefb3"></script>
-<script src="../assets/play-which-way-is-up.js?v=7ee2e2a7"></script>
+<script src="../assets/play-which-way-is-up.js?v=08d5b1de"></script>
 </body>
 </html>

@@ -49,6 +49,7 @@
     <p>We read this product from the right, and solve one system for each \(k\). Or we read it from the <b>left</b>. The first two factors do not contain \(k\). We compute them once and call the result \(\boldsymbol\lambda^{\mathsf T}\):</p>
     {{eq:adjoint}}
     <p>\(\lambda_i\) has a meaning: it is the change of \(J\) when the right side of equation \(i\) grows by one.</p>
+    <p><b>The general case.</b> Let the solver find \(\boldsymbol u\) from \(\boldsymbol R(\boldsymbol u,\boldsymbol p)=\boldsymbol 0\), nonlinear or with a matrix that changes with the shape. Then \((\partial\boldsymbol R/\partial\boldsymbol u)^{\mathsf T}\boldsymbol\lambda=(\partial J/\partial\boldsymbol u)^{\mathsf T}\) and \(dJ/d\boldsymbol p=\partial J/\partial\boldsymbol p-\boldsymbol\lambda^{\mathsf T}\,\partial\boldsymbol R/\partial\boldsymbol p\). It is still one linear system for each \(J\).</p>
     <h3>Example 1: two vortices</h3>
     <p class="problem">A thin airfoil is replaced by two vortices at \(x/c=\frac18\) and \(\frac58\). The flow is tangent to the camber line at \(x/c=\frac38\) and \(\frac78\), where its slopes are \(s_1\) and \(s_2\). How does the lift coefficient \(J=2(\gamma_1+\gamma_2)\) depend on \(\alpha\), \(s_1\) and \(s_2\)?</p>
     <p>A vortex at \(x_j\) causes the velocity \(\gamma_j/(2\pi(x_i-x_j))\). So</p>
@@ -56,7 +57,7 @@
     <p>The second system gives \(\lambda_1=\frac\pi2\) and \(\lambda_2=\frac{3\pi}2\). Then</p>
     <div class="eq">\[ \frac{dJ}{d\alpha}=\lambda_1+\lambda_2=2\pi,\qquad\frac{dJ}{ds_1}=-\frac\pi2,\qquad\frac{dJ}{ds_2}=-\frac{3\pi}2 \]</div>
     <p>The lift slope is exact. And the slope of the camber line near the <b>trailing edge</b> counts three times as much as the one in front. This is one reason why flaps are at the back.</p>
-  </div><aside>\(\gamma_j\): strength of a vortex, divided by the free-stream speed and the chord \(c\).<br><br>Lift per span is \(\rho V\Gamma\), so \(c_l=2\sum\gamma_j\).<br><br>We solved for no flow at all. The sensitivities of a linear problem do not depend on the solution.</aside></div>
+  </div><aside>\(\gamma_j\): strength of a vortex, divided by the free-stream speed and the chord \(c\).<br><br>Lift per span is \(\rho V\Gamma\), so \(c_l=2\sum\gamma_j\).<br><br>We solved for no flow at all. Here \(J\) is linear and the matrix is fixed, so the sensitivities do not depend on the solution. In general they do.</aside></div>
 </section>
 
 <section class="slide" id="s-adjoint" data-title="The adjoint">
@@ -254,7 +255,7 @@
     <li>A. Griewank and A. Walther, “Algorithm 799: revolve,” <i>ACM Transactions on Mathematical Software</i> 26, 2000.</li>
     <li>D. J. Lea, M. R. Allen and T. W. N. Haine, “Sensitivity analysis of the climate of a chaotic system,” <i>Tellus A</i> 52, 2000.</li>
     <li>P. J. Blonigan et al., “Toward a chaotic adjoint for LES,” arXiv:1702.06809, 2017.</li>
-    <li>M. Giles and S. Ulbrich, “Convergence of linearized and adjoint approximations for discontinuous solutions of conservation laws,” <i>SIAM Journal on Numerical Analysis</i> 48, 2010.</li>
+    <li>M. Giles and S. Ulbrich, “Convergence of linearized and adjoint approximations for discontinuous solutions of conservation laws,” <i>SIAM Journal on Numerical Analysis</i> 48, 2010, two parts.</li>
     <li>B. List, L.-W. Chen and N. Thuerey, “Learned turbulence modelling with differentiable fluid solvers,” <i>Journal of Fluid Mechanics</i> 949, 2022.</li>
     <li>B. List, L.-W. Chen, K. Bali and N. Thuerey, “Differentiability in unrolled training of neural physics simulators on transient dynamics,” <i>Computer Methods in Applied Mechanics and Engineering</i> 433, 2025.</li>
     <li>D. Kochkov et al., “Machine learning–accelerated computational fluid dynamics,” <i>Proceedings of the National Academy of Sciences</i> 118, 2021.</li>

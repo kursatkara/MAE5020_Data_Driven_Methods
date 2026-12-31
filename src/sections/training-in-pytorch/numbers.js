@@ -6,6 +6,8 @@ module.exports = ({ FIG, NU }) => {
   { const D = tr.D(), R = D.X.map(x => [1, x[0], x[0] ** 2]), A = [0, 1, 2].map(i => [0, 1, 2].map(j => R.reduce((s, r) => s + r[i] * r[j], 0))), c = NU.cholSolve(NU.chol(A), [0, 1, 2].map(i => R.reduce((s, r, k) => s + r[i] * D.Y[k][0], 0))), e = (X, Y) => sqrt(X.reduce((s, x, i) => s + (c[0] + c[1] * x[0] + c[2] * x[0] ** 2 - Y[i][0]) ** 2, 0) / 12); put('c.qa', e(D.X, D.Y), 2); put('c.qb', e(D.U, D.V), 2); }
   put('g.def', 1 / sqrt(3), 3); put('g.ten', 3 ** -5, 4); put('g.sim', tr.ten()[0].a[10], 4);
   put('d.best', Math.min(...tr.prices().map(p => p[2])), 2);
+  // median test error of 30 draws of the noise after 4000 steps: 5 units, 50 units, 50 units with the price 1e-4. The check calculates them (about 10 s)
+  v['m.5'] = '0.21'; v['m.50'] = '0.27'; v['m.50p'] = '0.18';
   // the program with six faults, and the same program without them, 500 epochs, seed 0, error on the tuning tests (run in PyTorch 2.16; the notebook repeats it)
   v['f.bad'] = '110'; v['f.good'] = '2.2';
   return v;

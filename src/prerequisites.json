@@ -24,12 +24,11 @@
   "the mean and its scatter": "averages-and-noise#n-mean"
  },
  "eigenvalues-and-eigenvectors": {
-  "Matrix multiplication": "start/matrices-and-oscillations",
+  "Matrix multiplication, inverse and determinant": "start/matrices-and-oscillations",
   "complex numbers": "start/matrices-and-oscillations#n-complex"
  },
  "svd-and-pca": {
-  "Matrix multiplication": "start/matrices-and-oscillations",
-  "Eigenvalues": "eigenvalues-and-eigenvectors"
+  "Eigenvalues of symmetric matrices": "eigenvalues-and-eigenvectors#n-symmetric"
  },
  "proper-orthogonal-decomposition": {
   "The SVD and principal components": "svd-and-pca"
@@ -38,7 +37,8 @@
   "Least squares": "least-squares",
   "the SVD": "svd-and-pca",
   "eigenvalues": "eigenvalues-and-eigenvectors",
-  "complex numbers": "start/matrices-and-oscillations#n-complex"
+  "complex numbers": "start/matrices-and-oscillations#n-complex",
+  "one step of a system in state space": "state-space-and-stability#n-step"
  },
  "flow-from-sensors": {
   "Least squares": "least-squares",
@@ -103,7 +103,7 @@
   "linear algebra": "start/matrices-and-oscillations"
  },
  "data-assimilation": {
-  "Flow Fields from a Few Sensors": "flow-from-sensors",
+  "The Kalman Filter": "kalman-filter",
   "Bayesian Estimation": "bayesian-estimation",
   "Mean, variance and covariance": "start/averages-and-scatter#n-products"
  },

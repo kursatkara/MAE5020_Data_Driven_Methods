@@ -6,7 +6,7 @@ module.exports = ({ near, num, shown, answers, VIB, F16 }) => {
   const env = (x, lo, hi) => { const R = new Float64Array(N), I = new Float64Array(N); for (let k = lo; k <= hi; k++) { let a = 0, b = 0; for (let i = 0, j = 0; i < N; i++, j = (j + k) % N) { a += x[i] * C[j]; b -= x[i] * S[j]; } for (let i = 0, j = 0; i < N; i++, j = (j + k) % N) { R[i] += a * C[j] - b * S[j]; I[i] += a * S[j] + b * C[j]; } } return R.map((r, i) => 2 * hypot(r, I[i]) / N); };
   // four readings by hand, and the waves that are found
   { const X = (x, k) => x.reduce((s, y, n) => [s[0] + y * cos(PI / 2 * k * n), s[1] - y * sin(PI / 2 * k * n)], [0, 0]), x = [3, 1, -1, 1]; [[4, 0], [4, 0], [0, 0], [4, 0]].forEach((q, k) => { const z = X(x, k); near(hypot(z[0] - q[0], z[1] - q[1]), 0, 1e-12, `X_${k} of example 1`); }); x.forEach((y, n) => near(1 + 2 * cos(PI * n / 2), y, 1e-12, 'example 1, back')); [5, 1, -1, -1].forEach((y, n) => near(1 + 3 * cos(PI * n / 2) + sin(PI * n / 2) + cos(PI * n), y, 1e-12, 'problem 1, back')); }
-  shown('fft', N / log2(N)); shown('e2.T', 2 / (num('o') - 700 / 3)); near(num('o') - 700 / 3, 3.1, 0.05, 'distance in example 2');
+  shown('fft', N / log2(N)); shown('pit', 2000 / 60 * 2.815 / 0.331 * (1 - (0.331 / 2.815 * Math.cos(15.17 * Math.PI / 180)) ** 2)); shown('e2.T', 3 / (num('o') - 700 / 3)); near(num('o') - 700 / 3, 3.1, 0.05, 'distance in example 2');
   // the parts: kinematics of rolling without slip, from the speeds of the touching points
   { const D = 2.815, d = 0.331 * cos(15.17 * PI / 180), w = 2000 / 60, cage = w * (D - d) / 2 / D, outer = 16 * cage, inner = 16 * (w - cage), spin = (w - cage) * (D - d) / 0.331; shown('sh', w); shown('cg', cage); shown('o', outer); shown('in', inner); shown('ro', spin); near(d / D, 0.1135, 5e-5, 'the ratio in example 5'); }
   // the lines
@@ -27,5 +27,5 @@ module.exports = ({ near, num, shown, answers, VIB, F16 }) => {
   shown('al', 533); shown('al.r', 533); shown('al.d', 532 / 144); { const l = VIB.line; near(l.filter(([t, a]) => t < 3.6 && a > 0.008).length, 0, 0, 'a sign before day 3.7'); near(l.filter(([t, a]) => t > 3.95 && a < 0.015).length, 0, 0, 'the line after day 4'); near(max(...l.map(q => q[1])), 0.3, 0.02, 'the largest value of the week'); }
   { const blocks = Math.floor((N - 2048) / 1024) + 1; shown('w.k', blocks); shown('w.s', 100 / sqrt(blocks)); near(Math.floor((N - 256) / 128) + 1, 159, 0, 'blocks on the right'); } shown('e6', 100 / sqrt(600 * 0.02));
   const f = 1797 / 60, r = 7.94 / 39.04;
-  answers([[1, sqrt(40) / 2, 5], [5, 80, 400], [120, 20, 15], [sqrt(2), sqrt(0.1), sqrt(0.005)], [4.5 * f * (1 - r), 4.5 * f * (1 + r), f], [2000, 100 / sqrt(300), 500]], 1e-3);
+  answers([[1, sqrt(40) / 2, 5], [7.5, 80, 600], [120, 20, 15], [sqrt(2), sqrt(0.1), sqrt(0.005)], [4.5 * f * (1 - r), 4.5 * f * (1 + r), f], [2000, 100 / sqrt(300), 500]], 1e-3);
 };

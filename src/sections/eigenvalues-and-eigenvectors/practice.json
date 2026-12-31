@@ -48,7 +48,7 @@
  {
   "title": "A loaded panel",
   "level": "standard",
-  "text": "<p>A panel has \\(\\sigma_x=50\\), \\(\\sigma_y=-10\\) and \\(\\tau_{xy}=40\\) MPa. Find both principal stresses and the angle between the \\(x\\) axis and the direction of the larger one, between 0 and 90°.</p>",
+  "text": "<p>A panel has \\(\\sigma_x=-10\\), \\(\\sigma_y=50\\) and \\(\\tau_{xy}=40\\) MPa. Find both principal stresses and the angle between the \\(x\\) axis and the direction of the larger one, between 0 and 90°.</p>",
   "parts": [
    {
     "label": "\\(\\lambda_1\\)",
@@ -71,11 +71,11 @@
    {
     "label": "Angle",
     "unit": "°",
-    "ans": 26.565051,
+    "ans": 63.434949,
     "tol": 0.01,
     "slips": [
      [
-      53.130102,
+      126.869898,
       "This is twice the angle: Mohr’s circle uses 2θ."
      ]
     ]
@@ -83,9 +83,9 @@
   ],
   "hints": [
    "\\(\\lambda=20\\pm\\sqrt{30^2+40^2}\\)",
-   "The first row of \\((\\mathbf S-70\\,\\mathbf I)\\boldsymbol n=\\boldsymbol 0\\) is \\(-20n_1+40n_2=0\\)."
+   "The first row of \\((\\mathbf S-70\\,\\mathbf I)\\boldsymbol n=\\boldsymbol 0\\) is \\(-80n_1+40n_2=0\\)."
   ],
-  "solution": "<p>The mean is 20 and the root is 50, so \\(\\lambda_1=\\mathbf{70}\\) and \\(\\lambda_2=\\mathbf{-30}\\) MPa. From \\(-20n_1+40n_2=0\\) follows \\(\\boldsymbol n=(2,1)/\\sqrt5\\) and the angle \\(\\arctan\\tfrac12=\\mathbf{ {{v:p2.a}} }^\\circ\\). In the direction perpendicular to it the panel is under compression, although one of the two measured normal stresses is only \\(-10\\) MPa.</p>"
+  "solution": "<p>The mean is 20 and the root is 50, so \\(\\lambda_1=\\mathbf{70}\\) and \\(\\lambda_2=\\mathbf{-30}\\) MPa. From \\(-80n_1+40n_2=0\\) follows \\(\\boldsymbol n=(1,2)/\\sqrt5\\) and the angle \\(\\arctan2=\\mathbf{ {{v:p2.a}} }^\\circ\\). In the direction perpendicular to it the panel is under compression, although one of the two measured normal stresses is only \\(-10\\) MPa.</p>"
  },
  {
   "title": "A wing that swings",
@@ -156,16 +156,16 @@
  {
   "title": "The main direction of gusts",
   "level": "challenge",
-  "text": "<p>Two components of the velocity in a gusty flow have the variances 6 and 3 m²/s² and the covariance 2 m²/s². In which direction, as an angle from the first component, are the fluctuations strongest? What is the standard deviation in this direction, and which share of the sum of both variances does it hold?</p>",
+  "text": "<p>Two components of the velocity in a gusty flow have the variances 11 and 3 m²/s² and the covariance 3 m²/s². In which direction, as an angle from the first component, are the fluctuations strongest? What is the standard deviation in this direction, and which share of the sum of both variances does it hold?</p>",
   "parts": [
    {
     "label": "Angle",
     "unit": "°",
-    "ans": 26.565051,
+    "ans": 18.434949,
     "tol": 0.01,
     "slips": [
      [
-      18.434949,
+      15.255119,
       "Take the eigenvector of the covariance matrix, not the ratio of covariance and variance."
      ]
     ]
@@ -173,11 +173,11 @@
    {
     "label": "Standard deviation",
     "unit": "m/s",
-    "ans": 2.645751,
+    "ans": 3.464102,
     "tol": 0.005,
     "slips": [
      [
-      7,
+      12,
       "This is the variance. Take its root."
      ]
     ]
@@ -185,15 +185,15 @@
    {
     "label": "Share",
     "unit": "%",
-    "ans": 77.777778,
+    "ans": 85.714286,
     "tol": 0.005
    }
   ],
   "hints": [
-   "\\(\\mathbf C=\\begin{pmatrix}6&amp;2\\\\2&amp;3\\end{pmatrix}\\), trace 9, determinant 14.",
+   "\\(\\mathbf C=\\begin{pmatrix}11&amp;3\\\\3&amp;3\\end{pmatrix}\\), trace 14, determinant 24.",
    "The variance along the unit vector \\(\\boldsymbol n\\) is \\(\\boldsymbol n^{\\mathsf T}\\mathbf C\\boldsymbol n\\)."
   ],
-  "solution": "<p>\\(\\lambda^2-9\\lambda+14=0\\) gives 7 and 2 m²/s². For 7 the first row says \\(-n_1+2n_2=0\\), so \\(\\boldsymbol n=(2,1)/\\sqrt5\\), at \\(\\mathbf{ {{v:p2.a}} }^\\circ\\). The standard deviation is \\(\\sqrt7=\\mathbf{ {{v:p5.s}} }\\) m/s, and the share \\(7/9=\\mathbf{ {{v:p5.r}} }\\,\\%\\). This is principal component analysis with two columns.</p>"
+  "solution": "<p>\\(\\lambda^2-14\\lambda+24=0\\) gives 12 and 2 m²/s². For 12 the first row says \\(-n_1+3n_2=0\\), so \\(\\boldsymbol n=(3,1)/\\sqrt{10}\\), at \\(\\mathbf{ {{v:p5.a}} }^\\circ\\). The standard deviation is \\(\\sqrt{12}=\\mathbf{ {{v:p5.s}} }\\) m/s, and the share \\(12/14=\\mathbf{ {{v:p5.r}} }\\,\\%\\). This is principal component analysis with two columns.</p>"
  },
  {
   "title": "One small error",

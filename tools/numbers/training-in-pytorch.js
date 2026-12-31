@@ -2,6 +2,7 @@
    signal from products of random numbers, the parabola by orthogonal polynomials. The two errors of the program with six faults come from PyTorch (its notebook). */
 module.exports = ({ near, num, shown, answers, FIG, TRAIN, SIGNAL }) => {
   const { sqrt, tanh, exp, log, abs, PI, min, max } = Math, tr = FIG.tr, rms = l => sqrt(l.reduce((s, x) => s + x * x, 0) / l.length);
+  { const med = l => l.sort((a, b) => a - b)[l.length >> 1]; [['m.5', 5, 0], ['m.50', 50, 0], ['m.50p', 50, 1e-4]].forEach(([k, h, decay]) => near(num(k), med(Array.from({ length: 30 }, (_, s) => TRAIN.run(TRAIN.data(s + 1), { h, decay, every: 4000 }).log[1][2])), 0.0055, `median of 30 draws, ${h} units, price ${decay}`)); }
   // examples 1 and 2: derivatives by differences, with and without the sum in .grad
   { const J = (w, b) => (3 * w + b - 2) ** 2, G = (w, b) => [(J(w + 1e-5, b) - J(w - 1e-5, b)) / 2e-5, (J(w, b + 1e-5) - J(w, b - 1e-5)) / 2e-5], go = keep => { let w = 1, b = 0, g = [0, 0]; return Array.from({ length: 60 }, () => { const d = G(w, b); g = keep ? [g[0] + d[0], g[1] + d[1]] : d; w -= 0.01 * g[0]; b -= 0.01 * g[1]; return [w, b, J(w, b)]; }); }, a = go(false), c = go(true);
     shown('e1.w', a[0][0]); shown('e1.b', a[0][1]); shown('e1.y', 3 * a[0][0] + a[0][1]); shown('e1.J', a[0][2]); shown('e2.w', a[1][0]); near(a[1][1], -0.036, 1e-6, 'b with'); shown('e2.J', a[1][2]); shown('e2.wo', c[1][0]); near(c[1][1], -0.056, 1e-6, 'b without'); shown('e2.Jo', c[1][2]);

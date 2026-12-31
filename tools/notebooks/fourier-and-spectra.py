@@ -131,9 +131,9 @@ The machine makes 2000 revolutions per minute. The bearing has 16 rollers.
 """)
 code(r'''
 def rhythms(rpm=2000, z=16, d=0.331, D=2.815, angle=15.17):
-    r, g = rpm / 60, d / D * np.cos(np.radians(angle)); return {"shaft": r, "cage": r / 2 * (1 - g), "roller": r * D / d / 2 * (1 - g**2), "outer race": z / 2 * r * (1 - g), "inner race": z / 2 * r * (1 + g)}
+    r, g = rpm / 60, d / D * np.cos(np.radians(angle)); return {"shaft": r, "cage": r / 2 * (1 - g), "roller turns": r * D / d / 2 * (1 - g**2), "pit on a roller": r * D / d * (1 - g**2), "outer race": z / 2 * r * (1 - g), "inner race": z / 2 * r * (1 + g)}
 
-for part, f0 in rhythms().items(): print(f"{part:11s} {f0:6.1f} Hz")
+for part, f0 in rhythms().items(): print(f"{part:15s} {f0:6.1f} Hz")
 fig, ax = plt.subplots(2, 1, figsize=(10, 5.5), sharex=True, sharey=True)
 for a, y, name, c in ((ax[0], first, "first day", BLUE), (ax[1], late, "after 4.9 days", ORANGE)): f, A = spectrum(y, fs); a.plot(f, 1000 * A, color=c, lw=0.8); a.set(ylabel="amplitude, mV", title=name, xlim=(0, 7000))
 ax[1].set_xlabel("frequency, Hz"); plt.show(); f, A = spectrum(late, fs)
@@ -229,7 +229,7 @@ A short one, because progress report 1 is due on Wednesday, March 24.
 ### Core tasks (about 1.5 hours)
 
 1. **By hand (25 minutes).** `my_readings(SEED)` gives you four readings and their time step. Find all $X_k$, the mean, all amplitudes and their frequencies, and write the readings as a sum of waves. `my_propeller(SEED)` gives you a propeller and a camera. At which frequency do the blades pass, and which frequency does the film show? Hand in a photo. Then check both with the programs above.
-2. **An unknown bearing.** `my_record(SEED)` gives you half a second of vibration of another bearing. It is of the same kind, with the same speed. One of its parts is damaged. Before you calculate: how far apart are your lines, and up to which frequency do they reach? Then draw the spectrum of the vibration, choose a band, and draw the spectrum of the envelope up to 800 Hz with the rhythms of all parts. Make a table of the six highest lines above 5 Hz.
+2. **An unknown bearing.** `my_record(SEED)` gives you half a second of vibration of another bearing. It is of the same kind, with the same speed. One of its parts is damaged. Before you calculate: how far apart are your lines, and up to which frequency do they reach? Then draw the spectrum of the vibration, choose a band, and draw the spectrum of the envelope up to 800 Hz with the rhythms of all parts. Make a table of the eight highest **separate** peaks above 5 Hz (at least 5 Hz apart, because one peak covers two or three lines), and write beside each the nearest calculated rhythm, or the sum or difference of two rhythms that is nearest.
 3. **Report.** Five sentences: which part is damaged, and which lines tell you so? How large is the difference to the calculated value? What could you say with more certainty if you had a record of this bearing from its first day?
 
 Hint for task 2: the highest line need not be the rhythm itself. Look at the **distances** between the lines, and read practice problem 5 of the notes again.

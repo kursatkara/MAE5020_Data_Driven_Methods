@@ -80,7 +80,7 @@
     <table><thead><tr><th scope="col">Run</th><th scope="col">Thrust \(T\), N</th><th scope="col">Voltage \(V\), V</th><th scope="col">Product of the deviations, N V</th></tr></thead><tbody>
       <tr><td>1</td><td>4.9</td><td>11.8</td><td>\((-0.2)(-0.3)=0.06\)</td></tr><tr><td>2</td><td>5.3</td><td>12.4</td><td>\((0.2)(0.3)=0.06\)</td></tr><tr><td>3</td><td>5.1</td><td>12.1</td><td>0</td></tr><tr><td>4</td><td>5.0</td><td>12.0</td><td>\((-0.1)(-0.1)=0.01\)</td></tr><tr><td>5</td><td>5.2</td><td>12.2</td><td>\((0.1)(0.1)=0.01\)</td></tr></tbody></table>
     <p>The products add up to {{v:c.sum}} N V, so the covariance is \({{v:c.sum}}/4={{v:c.cov}}\) N V. With \(s_V={{v:c.sV}}\) V the correlation is \(r=\mathbf{ {{v:c.r}} }\).</p>
-    <p>So most of the scatter is not noise. The battery was not equally full. After a correction of {{v:c.slope}} N per volt the five readings scatter by only {{v:c.left}} N instead of {{v:m.sd}} N. <b>What we call noise is often a quantity that we did not write down.</b></p>
+    <p>So most of the scatter is not noise. The battery was not equally full. After a correction of {{v:c.slope}} N per volt the five readings scatter by only {{v:c.left}} N instead of {{v:m.sd}} N. (With two fitted numbers one should divide by \(N-2\), which gives {{v:c.left2}} N. Week 3 says why.) <b>What we call noise is often a quantity that we did not write down.</b></p>
   </div><aside>We find this correction with least squares in week 3. The slope is the covariance divided by the variance of \(V\).</aside></div>
   <h3>All columns at once</h3>
   <div class="r"><div>
@@ -249,7 +249,7 @@
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
   <ul><li>Mean: where. Standard deviation: how far one reading scatters. Standard error: how sure the mean is.</li><li>Look at the covariance before you call it noise.</li><li>Averaging does not remove a bias.</li><li>Independent errors add as squares.</li><li>Count independent readings, not all readings.</li></ul>
-  <p class="ask">Before Monday: homework 2, and the first idea for your project. What is a repeated measurement in your research?</p>
+  <p class="ask">By Friday, 5:00 PM: homework 2. Before Monday: the first idea for your project. What is a repeated measurement in your research?</p>
 </section>
 
 <section class="slide" id="s-board" data-title="Empty slide">

@@ -157,7 +157,7 @@ plt.xlabel("score 1"); plt.ylabel("score 2"); plt.title("17 pressure curves as 1
 # principal axes of velocity fluctuations (example 2)
 w, Q = np.linalg.eigh(np.array([[4, -1.2], [-1.2, 1]]))
 theta = np.rad2deg(np.arctan(Q[1, 1] / Q[0, 1]))
-display(Math(rf"\mu_1={w[1]:.2f},\quad\mu_2={w[0]:.2f},\quad\theta={theta:.1f}^\circ"))
+display(Math(rf"\lambda_1={w[1]:.2f},\quad\lambda_2={w[0]:.2f},\quad\theta={theta:.1f}^\circ"))
 """)
 md(r"""
 ## 4. Noise and the best threshold
@@ -430,7 +430,7 @@ Image: NASA, J. T. Heineck and N. Smith, [ACD21-0016-003](https://images.nasa.go
 
 ### Core tasks (about 2 hours)
 
-1. **By hand.** `matrix(SEED)` gives your symmetric matrix $\mathbf C$. Find both eigenvalues from $\det(\mathbf C-\mu\mathbf I)=0$ and both eigenvectors of length one, on paper. Show that they are perpendicular. Check with `np.linalg.eigh`. In one sentence: what does $\mathbf C$ do to a vector along the first eigenvector?
+1. **By hand.** `matrix(SEED)` gives your symmetric matrix $\mathbf C$. Find both eigenvalues from $\det(\mathbf C-\lambda\mathbf I)=0$ and both eigenvectors of length one, on paper. Show that they are perpendicular. Check with `np.linalg.eigh`. In one sentence: what does $\mathbf C$ do to a vector along the first eigenvector?
 2. **From the file to a matrix.** Load the raw file with the cell below. State what a row is, what a column is, the type of the numbers, their smallest and largest value, and the memory in kB. Change them to `float` between 0 and 1. Why would a subtraction of two `uint8` images go wrong?
 3. **Compress.** Compute the SVD. Plot all $\sigma_j$ on a logarithmic axis. Show the image rebuilt with $r=5$, 20 and 60. For which $r$ is the relative error below 5%? Calculate the error twice: from the images, and from the $\sigma_j$ that you left out. How many numbers must you store, compared with the whole image?
 4. **How many terms?** `two_photos(SEED)` gives two photos of the same scene with different noise. Use only the first for the SVD. Find $r$ with the 99% rule and with the second photo. Show both rebuilt images next to each other, and report $r$, the rule and the error for each.

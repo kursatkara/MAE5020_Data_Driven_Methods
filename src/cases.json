@@ -206,7 +206,7 @@
   },
   {
    "page": "n-units",
-   "after": "k-means divides the plane",
+   "after": "k-means expects round groups",
    "to": "find-the-groups#t=No groups&n=30",
    "say": "Three groups where there are none"
   }

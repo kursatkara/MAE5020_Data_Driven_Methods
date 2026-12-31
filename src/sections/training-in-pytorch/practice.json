@@ -43,7 +43,7 @@
  },
  {
   "title": "What a network costs",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A 5–64–64–1 network is trained on 893 rows in batches of 128, for 300 epochs. Give the number of weights, the number of steps, and the memory for the weights and the two averages that Adam keeps for each weight, in kilobytes (1 kB = 1000 bytes). A float32 number has 4 bytes.</p>",
   "parts": [
    {
@@ -91,7 +91,7 @@
  },
  {
   "title": "A signal through ReLU layers",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A network has eight layers of 200 ReLU units. Its weights are random, and half of the values \\(z\\) are negative. ReLU therefore keeps half of the mean square. (a) Which scatter \\(\\sigma_w\\) of the weights keeps the size of the signal? (b) With the default of PyTorch, \\(\\sigma_w^2=1/(3n)\\), by which factor does the size (RMS) of the signal change in eight layers?</p>",
   "parts": [
    {
@@ -135,7 +135,7 @@
  },
  {
   "title": "When does the training stop?",
-  "level": "core",
+  "level": "standard",
   "text": "<p>The tuning error after epochs 1 to 12, in dB: 5.0, 3.6, 2.9, 2.5, 2.6, 2.3, 2.4, 2.2, 2.3, 2.5, 2.4, 2.6. The training stops when the best value has not improved for three epochs in a row. After which epoch does it stop, and which error have the weights that are kept? Which error would be kept if it stopped after a single epoch without progress?</p>",
   "parts": [
    {
@@ -181,7 +181,7 @@
  },
  {
   "title": "The price in numbers",
-  "level": "core",
+  "level": "standard",
   "text": "<p>\\(J=(3w-6)^2+\\alpha w^2\\). (a) Where is the minimum for \\(\\alpha=1\\)? (b) A weight that the data do not need has the gradient zero. After how many steps with \\(\\eta=0.1\\) and \\(\\alpha=0.01\\) is only half of it left?</p>",
   "parts": [
    {
@@ -229,7 +229,7 @@
  },
  {
   "title": "A network left in training mode",
-  "level": "core",
+  "level": "standard",
   "text": "<p>Dropout with \\(q=0.2\\): each unit is 0 with the probability 0.2, and otherwise multiplied by 1.25. Someone forgets <code>net.eval()</code>, so this also happens in the prediction. The last layer adds 100 units, each with the value 2 and the weight 0.1. Give the mean of the prediction, its scatter, and the scatter for \\(q=0.5\\).</p>",
   "parts": [
    {

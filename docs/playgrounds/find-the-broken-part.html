@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="root" content="../">
-<meta name="build" content="6c2d332b68">
+<meta name="build" content="59f6d343d9">
 <title>Find the Broken Part Playground · MAE 5020</title>
 <link rel="canonical" href="https://kursatkara.github.io/MAE5020_Data_Driven_Methods/playgrounds/find-the-broken-part.html">
 <meta name="description" content="Interactive vibration analysis with measured data: choose the band of the envelope, the length of the record and the sampling rate, compare the spectrum with the rhythms of shaft, cage, rollers and races, and see aliases appear.">
@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="../assets/style.css?v=29420c3b">
 <link rel="stylesheet" href="../assets/playground.css?v=4d7b4f8f">
 </head>
-<body data-part="6" data-here="Playgrounds" data-search="assets/search.js?v=169a81f0" data-words="assets/search-text.js?v=15377a88">
+<body data-part="6" data-here="Playgrounds" data-search="assets/search.js?v=ad259e27" data-words="assets/search-text.js?v=f3e73514">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar">
   <a class="brand" href="../index.html" aria-label="MAE 5020, home"><img src="../assets/icon.svg" alt="" width="30" height="30"><span>MAE 5020</span></a>
@@ -98,7 +98,7 @@
   <div>
     <h2>Example with the first values</h2>
     <p>The highest line above 5 Hz is at 51 Hz with 10.7 mV.</p>
-    <table class="vals"><caption>Values and their ranges</caption><thead><tr><th scope="col">Value</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th><th scope="col">Range</th></tr></thead><tbody><tr><th scope="row">Record</th><td>After 4.9 days</td><td class="now" data-is="rec" hidden></td><td>First day, After 4.9 days</td></tr><tr><th scope="row">Spectrum of</th><td>Vibration</td><td class="now" data-is="show" hidden></td><td>Vibration, Envelope</td></tr><tr><th scope="row">Band from, Hz</th><td>3000</td><td class="now" data-is="lo" hidden></td><td>0 to 9500</td></tr><tr><th scope="row">Band to, Hz</th><td>6000</td><td class="now" data-is="hi" hidden></td><td>500 to 10000</td></tr><tr><th scope="row">Length of the record, s</th><td>1</td><td class="now" data-is="T" hidden></td><td>0.05 to 1</td></tr><tr><th scope="row">Keep every … reading</th><td>1</td><td class="now" data-is="m" hidden></td><td>1 to 16</td></tr><tr><th scope="row">Filter before</th><td>yes</td><td class="now" data-is="flt" hidden></td><td>yes, no</td></tr><tr><th scope="row">Axis up to</th><td>800 Hz</td><td class="now" data-is="up" hidden></td><td>800 Hz, 2 kHz, 10 kHz</td></tr><tr><th scope="row">Rhythm to mark</th><td>outer race</td><td class="now" data-is="part" hidden></td><td>none, shaft, cage, roller, outer race, inner race</td></tr></tbody></table>
+    <table class="vals"><caption>Values and their ranges</caption><thead><tr><th scope="col">Value</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th><th scope="col">Range</th></tr></thead><tbody><tr><th scope="row">Record</th><td>After 4.9 days</td><td class="now" data-is="rec" hidden></td><td>First day, After 4.9 days</td></tr><tr><th scope="row">Spectrum of</th><td>Vibration</td><td class="now" data-is="show" hidden></td><td>Vibration, Envelope</td></tr><tr><th scope="row">Band from, Hz</th><td>3000</td><td class="now" data-is="lo" hidden></td><td>0 to 9500</td></tr><tr><th scope="row">Band to, Hz</th><td>6000</td><td class="now" data-is="hi" hidden></td><td>500 to 10000</td></tr><tr><th scope="row">Length of the record, s</th><td>1</td><td class="now" data-is="T" hidden></td><td>0.05 to 1</td></tr><tr><th scope="row">Keep every … reading</th><td>1</td><td class="now" data-is="m" hidden></td><td>1 to 16</td></tr><tr><th scope="row">Filter before</th><td>yes</td><td class="now" data-is="flt" hidden></td><td>yes, no</td></tr><tr><th scope="row">Axis up to</th><td>800 Hz</td><td class="now" data-is="up" hidden></td><td>800 Hz, 2 kHz, 10 kHz</td></tr><tr><th scope="row">Rhythm to mark</th><td>outer race</td><td class="now" data-is="part" hidden></td><td>none, shaft, cage, roller, outer race, inner race, pit on a roller</td></tr></tbody></table>
     <table class="vals"><caption>Results</caption><thead><tr><th scope="col">Result</th><th scope="col">First</th><th scope="col" class="now" hidden>Now</th></tr></thead><tbody id="pg_out"><tr data-name="Readings per second"><th scope="row">Readings per second</th><td>20480</td><td class="now" hidden></td></tr><tr data-name="Lines apart"><th scope="row">Lines apart</th><td>1 Hz</td><td class="now" hidden></td></tr><tr data-name="Highest line above 5 Hz"><th scope="row">Highest line above 5 Hz</th><td>51 Hz</td><td class="now" hidden></td></tr><tr data-name="Its amplitude"><th scope="row">Its amplitude</th><td>10.7 mV</td><td class="now" hidden></td></tr><tr data-name="Calculated rhythm"><th scope="row">Calculated rhythm</th><td>236.4 Hz</td><td class="now" hidden></td></tr><tr data-name="Highest line close to it"><th scope="row">Highest line close to it</th><td>2.2 mV</td><td class="now" hidden></td></tr><tr data-name="RMS value of the vibration"><th scope="row">RMS value of the vibration</th><td>113 mV</td><td class="now" hidden></td></tr></tbody></table>
   </div>
 </section>
@@ -112,6 +112,6 @@
 
 <dialog class="find" id="find" aria-label="Search"><form method="dialog"><input type="search" id="q" aria-label="Search topics, pages and playgrounds" placeholder="Search topics, pages and playgrounds" autocomplete="off" spellcheck="false"><button class="btn">Close</button></form><p class="note" id="found" role="status"></p><ol id="hits"></ol></dialog>
 <script src="../assets/look.js?v=2cacefb3"></script>
-<script src="../assets/play-find-the-broken-part.js?v=c60f9a58"></script>
+<script src="../assets/play-find-the-broken-part.js?v=13ce9e6d"></script>
 </body>
 </html>

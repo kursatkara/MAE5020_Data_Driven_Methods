@@ -53,7 +53,7 @@
  },
  {
   "title": "A jet engine is slow",
-  "level": "core",
+  "level": "standard",
   "text": "<p>The thrust \\(P\\) of an engine follows the command \\(u\\) with \\(\\dot P=(u-P)/\\tau\\), \\(\\tau=4\\) s. It runs at 10% when the pilot commands 100%. Give the factor \\(E\\) of an exact step of 1 s, the thrust after 2 s, and what two Euler steps of 1 s give.</p>",
   "parts": [
    {
@@ -109,7 +109,7 @@
  },
  {
   "title": "A step that is too long",
-  "level": "core",
+  "level": "standard",
   "text": "<p>A structure vibrates with \\(\\lambda=-0.5\\pm5i\\). Somebody simulates it by the Euler method with \\(\\Delta t=0.1\\) s. Give the longest step that would be stable, the factor by which the amplitude changes in each step of 0.1 s, and the simulated time until it is 1000 times as large.</p>",
   "parts": [
    {
@@ -166,7 +166,7 @@
  },
  {
   "title": "Wing rock",
-  "level": "core",
+  "level": "standard",
   "text": "<p>At a high angle of attack a slender delta wing starts to rock by itself. A simple model for the amplitude \\(a\\) of the roll angle in rad is \\(\\dot a=0.5\\,a-2\\,a^3\\). Find the amplitude above zero at which it stays, and the eigenvalue at \\(a=0\\) and at this amplitude.</p>",
   "parts": [
    {
@@ -214,7 +214,7 @@
  },
  {
   "title": "An unstable airplane",
-  "level": "core",
+  "level": "standard",
   "text": "<p>For an airplane that is unstable in pitch \\(\\ddot\\alpha=3\\,\\alpha-\\dot\\alpha+5\\,u\\), with the angle of attack \\(\\alpha\\) and the elevator \\(u\\). Use \\(u=-k_1\\alpha-k_2\\dot\\alpha\\). Give the smallest \\(k_1\\) for a stable airplane, and the gains for \\(\\omega_0=4\\) rad/s and the damping ratio 0.7.</p>",
   "parts": [
    {

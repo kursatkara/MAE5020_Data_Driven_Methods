@@ -69,7 +69,7 @@
   <div class="r"><div>
     <p>A finite difference on a uniform grid is a filter. Its weights are the stencil:</p>
     {{eq:curl}}
-    <p>The velocity has two components, so the picture has two <b>channels</b>, and the filter has a 3 × 3 table for each. For the vorticity only four of the 18 weights are not zero, \(\pm1/(2h)\).</p>
+    <p>The velocity has two components, so the picture has two <b>channels</b>. A channel is one number per pixel: a photo has three, red, green and blue. And the filter has a 3 × 3 table for each. For the vorticity only four of the 18 weights are not zero, \(\pm1/(2h)\).</p>
   </div><aside>\(h\): distance of the grid points. \(j\) counts them upward here.<br><br>The mean of nine neighbors, a blur, is a filter with the weights 1/9. So are the Laplacian and each stage of an explicit scheme with constant coefficients.</aside></div>
   <h3>Can data find it?</h3>
   <div class="r"><div>
@@ -200,7 +200,7 @@
   </div></div>
   <div class="key">
     <h3>To remember</h3>
-    <p>What you look for must fit into the receptive field. A vortex that is 60 pixels wide is invisible to three layers of 3 × 3, however many filters they have.</p>
+    <p>One value of a map knows only its receptive field. If the answer needs more, a later part must join the pieces: more layers, pooling, or a dense layer. Three layers of 3 × 3 alone cannot tell a vortex 60 pixels wide from a piece of a larger one.</p>
   </div>
 </section>
 
@@ -228,7 +228,7 @@
   <table class="words"><thead><tr><th scope="col">Network</th><th scope="col">Weights</th><th scope="col">Wrong, of 10 000 test images</th></tr></thead><tbody>
     {{v:rows}}</tbody></table>
   <div class="r"><div>
-    <p>With less than half of the weights, the second network makes {{v:ratio}} times fewer mistakes. That is about as good as the network of the class of 2025, which has 100 times more weights and made {{v:kk.c}} mistakes.</p>
+    <p>With less than half of the weights, the second network makes {{v:ratio}} times fewer mistakes than the first. Part of this is unfair, because 32 units are few. Give the rival its best size: with 256 units and 26 times the weights of the second network it still makes {{v:wide}} times as many mistakes. The second network is about as good as the network of the class of 2025, which has 100 times more weights and made {{v:kk.c}} mistakes.</p>
   </div><aside>Mean of five trainings, and the smallest and largest of them.</aside></div>
 </section>
 
@@ -236,8 +236,8 @@
   <h2>When there are few images</h2>
   {{fig:few}}
   <div class="r"><div>
-    <p>To reach {{v:few.goal}}% the plain network needs {{v:few.p}} images. The convolutional one needs about {{v:few.c}}. It does not have to learn anew at each place what a stroke looks like.</p>
-    <p>This is the same reason for which a model with the right units, or with a conservation law built in, needs fewer data: <b>what you build in, the data need not teach</b>. For your project, where a simulation gives a few hundred fields and not 60 000, this matters more than the last percent.</p>
+    <p>To reach {{v:few.goal}}% the plain network needs {{v:few.p}} images. The convolutional one needs about {{v:few.c}}. (The wide plain network has {{v:wide.3}}% with 3000 images, so it still needs about five times more.) It does not have to learn anew at each place what a stroke looks like.</p>
+    <p>For the same reason a model with the right units, or with a conservation law built in, needs less data: <b>what you build in, the data need not teach</b>. For your project, where a simulation gives a few hundred fields and not 60 000, this matters more than the last percent.</p>
   </div><aside>Mean of three trainings. Both networks take the same number of steps on the same images.</aside></div>
   <div class="lines"><span>What is the same everywhere in the data of my project? What is not?</span></div>
 </section>
@@ -249,7 +249,7 @@
 <section class="slide" id="s-few" data-title="When there are few images">
   <h2>When there are few images</h2>
   {{fig:few}}
-  <p class="ask">What do the two networks have at the start that the data need not teach?</p>
+  <p class="ask">What is built into the convolutional network that the data need not teach?</p>
 </section>
 
 <!-- ===================================================== move ===================================================== -->
@@ -359,7 +359,7 @@
     <h3>A recipe</h3>
     <ol>
       <li>Take a network that was trained on many similar pictures. Remove its last layer.</li>
-      <li><b>Few data:</b> keep the filters fixed. Train only a new last layer, which is logistic regression.</li>
+      <li><b>Little data:</b> keep the filters fixed. Train only a new last layer, which is logistic regression.</li>
       <li><b>More data:</b> then release all weights and go on with a small learning rate. Keep the result only if the validation error falls.</li>
       <li>Compare with a network from random weights. It is not always worse.</li>
     </ol>
@@ -415,7 +415,7 @@ for epoch in range(8):
     {{tex:sizeshort}}
     {{tex:seesshort}}
   </div><div>
-    <ul><li>A filter is a stencil that data can find.</li><li>The same weights at every place: few weights, few images.</li><li>What you look for must fit into the receptive field.</li><li>The maps move with the picture. The answer may not stay.</li><li>One spacing, dimensionless channels, whole flows held out.</li></ul>
+    <ul><li>A filter is a stencil that data can find.</li><li>The same weights at every place: few weights, few images.</li><li>One value of a map knows only its receptive field.</li><li>The maps move with the picture. The answer may not stay.</li><li>One spacing, dimensionless channels, whole flows held out.</li></ul>
     <p class="ask">Next: autoencoders, a flow in two numbers.</p>
   </div></div>
 </section>
