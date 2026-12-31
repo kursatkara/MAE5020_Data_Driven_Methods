@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="root" content="../">
-<meta name="build" content="3cd25c224f">
+<meta name="build" content="0e7b1755e6">
 <title>Your Project · MAE 5020</title>
 <link rel="canonical" href="https://kursatkara.github.io/MAE5020_Data_Driven_Methods/start/project.html">
 <meta name="description" content="Dates, the proposal on one page, ideas, and what to read early.">
@@ -23,10 +23,10 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="MAE 5020">
 <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var k=JSON.parse(localStorage.getItem("mae5020-look")||"{}");if(k.look)document.documentElement.setAttribute("data-look",k.look);if(k.lines)document.documentElement.setAttribute("data-lines",k.lines);}catch(e){}</script>
-<link rel="stylesheet" href="../assets/style.css?v=29420c3b">
+<link rel="stylesheet" href="../assets/style.css?v=b1cf11fd">
 <link rel="stylesheet" href="../assets/math.css?v=92e9394e">
 </head>
-<body class="reader begin" data-here="Project" data-search="assets/search.js?v=ad259e27" data-words="assets/search-text.js?v=f3e73514">
+<body class="reader begin" data-here="Project" data-search="assets/search.js?v=e1cd8b9e" data-words="assets/search-text.js?v=2643a236">
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar">
   <a class="brand" href="../index.html" aria-label="MAE 5020, home"><img src="../assets/icon.svg" alt="" width="30" height="30"><span>MAE 5020</span></a>
@@ -70,13 +70,13 @@
   <dl class="facts" data-b="f31978c"><div><dt>Who</dt><dd>Each student alone, if possible on a question from their own research.</dd></div><div><dt>Aim</dt><dd>Test an algorithm or an idea that is meant for large, realistic problems on a small version of one.</dd></div><div><dt>Data</dt><dd>Public, synthetic or released in writing. About 100 MB or less. Never controlled, export-restricted or proprietary data.</dd></div></dl>
   </div>
   <h2 data-b="ab7d481">The steps</h2>
-  <table class="words" data-b="ccc4b9a"><thead><tr><th scope="col">Due</th><th scope="col">Step</th><th scope="col">What you hand in</th></tr></thead><tbody>
+  <table class="words" data-b="a116eda"><thead><tr><th scope="col">Due</th><th scope="col">Step</th><th scope="col">What you hand in</th></tr></thead><tbody>
     <tr><td>Wed, Feb 3</td><th scope="row">Proposal</th><td>one page with the questions of the <a class="inl" href="#n-template">template</a>. The method is only a candidate</td></tr>
     <tr><td>Wed, Feb 17</td><th scope="row">Revision 1</th><td>answers to the comments, the data loaded and plotted in a notebook, the score of one simple baseline</td></tr>
     <tr><td>Wed, Mar 3</td><th scope="row">Final proposal</th><td>the method, the baseline to beat, the measure of error, the division of the data. For a method that is taught after week 9, also a small working example</td></tr>
     <tr><td>Wed, Mar 24</td><th scope="row">Progress report 1</th><td>the result of the improved baseline and the first run of the method, or the small example of a later method</td></tr>
-    <tr><td>Wed, Apr 14</td><th scope="row">Progress report 2</th><td>the comparison of the full method with the baseline, on whole groups that were not used for training</td></tr>
-    <tr><td>Wed, Apr 28</td><th scope="row">Check in class</th><td>failures, uncertainty and what is left. Nothing to hand in</td></tr>
+    <tr><td>Wed, Apr 14</td><th scope="row">Progress report 2</th><td>the comparison of the full method with the baseline, on whole groups that were not used for training. For a method that is taught on April 14 or later: a small working example, and the date of the full comparison</td></tr>
+    <tr><td>Wed, Apr 28</td><th scope="row">Check in class</th><td>you explain one cell of your notebook in two minutes, and we talk about failures and what is left. Nothing to hand in</td></tr>
     <tr><td>Wed, May 5</td><th scope="row">Report and talk</th><td>the <a class="inl" href="#n-report">report</a>, a notebook that makes its figures, and a recording of about 10 minutes</td></tr></tbody></table>
   <div class="r"><div>
     <p data-b="5b6dca3">The final report states the valid range, the uncertainty, the total cost including the training data, and what would change at full size: cost, memory, noise and missing physics.</p>
@@ -139,7 +139,7 @@
 <div class="sheet"><section class="page" id="n-report" aria-label="The report and the talk">
   <h2 data-b="7562447">The report and the talk</h2>
   <div class="r"><div>
-    <p data-b="e5e7d19"><b>Length:</b> about 8 pages with figures, without references. An appendix is allowed, but the report must be clear without it.</p>
+    <p data-b="595d750"><b>Length:</b> about 8 pages with figures, without references. An appendix is allowed.</p>
     <ol>
       <li data-b="e8c9ed6"><b>Question and use</b> (about 1 page). Who acts on the answer, and which error is acceptable.</li>
       <li data-b="7074a3d"><b>Data</b> (1 page). Source, permission, units, groups, gaps, and the division into training, tuning and test.</li>
@@ -150,14 +150,15 @@
     </ol>
   </div><aside>A figure or a number that the notebook does not make again does not count.</aside></div>
   <h3 data-b="75f1293">How the report is graded</h3>
-  <table class="words" data-b="4719d29"><thead><tr><th scope="col"></th><th scope="col">Strong</th><th scope="col">Sound</th><th scope="col">Not yet</th></tr></thead><tbody>
-    <tr><th scope="row">Question and data</th><td>a decision depends on the answer; gaps and dependent rows are named</td><td>clear question, data described with units</td><td>a method in search of a question</td></tr>
-    <tr><th scope="row">Fair comparison</th><td>a baseline that was improved with the same care, on the same groups</td><td>a simple baseline on the same test data; if it has settings, they were chosen with the tuning data</td><td>no baseline, or one on other data</td></tr>
-    <tr><th scope="row">Held-out test</th><td>whole groups, opened once, with uncertainty</td><td>whole groups held out</td><td>random rows of dependent data, or a test used for choices</td></tr>
+  <table class="words" data-b="0bae73b"><thead><tr><th scope="col"></th><th scope="col">Strong</th><th scope="col">Sound</th><th scope="col">Not yet</th></tr></thead><tbody>
+    <tr><th scope="row">Question and data</th><td>a decision depends on it; gaps and dependent rows are named</td><td>clear question, data described with units</td><td>a method in search of a question</td></tr>
+    <tr><th scope="row">Fair comparison</th><td>a baseline improved with the same care, on the same groups</td><td>a simple baseline on the same test data, settings from the tuning data</td><td>no baseline, or one on other data</td></tr>
+    <tr><th scope="row">Method</th><td>tested on a case with a known answer; choices explained</td><td>used correctly, settings named</td><td>an error, or a program that you cannot explain</td></tr>
+    <tr><th scope="row">Held-out test</th><td>whole groups, opened once, with uncertainty</td><td>whole groups held out</td><td>random rows, or a test used for choices</td></tr>
     <tr><th scope="row">Valid range and failures</th><td>shown with a case that fails, and explained</td><td>named</td><td>only successes</td></tr>
-    <tr><th scope="row">Notebook and writing</th><td>runs from top to bottom; each figure has one message</td><td>runs after a small repair</td><td>does not run, or results differ from the report</td></tr></tbody></table>
+    <tr><th scope="row">Notebook and writing</th><td>runs from top to bottom; each figure has one message</td><td>runs after a small repair</td><td>does not run, or differs from the report</td></tr></tbody></table>
   <h3 data-b="4943b44">The talk: four questions</h3>
-  <p data-b="0f7278a">About 10 minutes, recorded and submitted. Can a classmate from another field <b>repeat your question</b> after the first minute? Does <b>one figure</b> carry the comparison? Do you say <b>what failed</b>? Is it <b>between 8 and 12 minutes</b> long, with readable axes?</p>
+  <p data-b="15adfbd">About 10 minutes, recorded. Can a classmate <b>repeat your question</b> after the first minute? Does <b>one figure</b> carry the comparison? Do you say <b>what failed</b>? Is it <b>8 to 12 minutes</b> long, with readable axes?</p>
 <p class="pfoot"><span>Your Project · MAE 5020</span><span>5</span></p></section></div>
 </div></div>
 <p class="finish"><button type="button" class="btn" id="bDone" aria-pressed="false">Mark this section as read</button><span class="note">Kept in this browser only.</span></p>
@@ -213,7 +214,7 @@
 <input type="file" id="picFile" accept="image/*" hidden aria-label="Picture to put on the page">
 <dialog id="dlg" aria-labelledby="dlgT"><h2 id="dlgT"></h2><button type="button" class="btn x" id="dlgX" aria-label="Close">✕</button><div id="dlgB"></div></dialog>
 
-<script type="application/json" id="data">{"slug":"start-project","title":"Your Project","url":"start/project.html","near":{},"pdf":{"notes":"project-notes.pdf?v=c3ef04cc"},"map":"../assets/start-project.map.json?v=b0ec7d44","lib":"../assets/pdf-lib.min.js?v=72c052d9","tools":{"aero":"../assets/aero.js?v=10489b03","eq":"../assets/eq.js?v=ff45d659","mathjax":"../assets/mathjax.js?v=a4354ff9"}}</script>
+<script type="application/json" id="data">{"slug":"start-project","title":"Your Project","url":"start/project.html","near":{},"pdf":{"notes":"project-notes.pdf?v=ded10578"},"map":"../assets/start-project.map.json?v=87fb4601","lib":"../assets/pdf-lib.min.js?v=72c052d9","tools":{"aero":"../assets/aero.js?v=10489b03","eq":"../assets/eq.js?v=ff45d659","mathjax":"../assets/mathjax.js?v=a4354ff9"}}</script>
 
 <dialog class="find" id="find" aria-label="Search"><form method="dialog"><input type="search" id="q" aria-label="Search topics, pages and playgrounds" placeholder="Search topics, pages and playgrounds" autocomplete="off" spellcheck="false"><button class="btn">Close</button></form><p class="note" id="found" role="status"></p><ol id="hits"></ol></dialog>
 <script src="../assets/look.js?v=2cacefb3"></script>

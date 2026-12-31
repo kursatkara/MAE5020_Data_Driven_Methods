@@ -386,7 +386,7 @@ md(r"""
 
 ### Extensions (choose one)
 
-- **A.** Lasso: use `sklearn.linear_model.Lasso` on the polynomial of degree 3. Choose the penalty on the tuning part. How many of the 55 terms remain, and do they make sense? The paper of week 4 is about this method.
+- **A.** Lasso: use `sklearn.linear_model.Lasso` on the polynomial of degree 3. Choose the penalty on the tuning part. How many of the 55 terms remain, and do they make sense? The paper by Tibshirani (1996), listed at the end of the notes, is about this method; reading it is optional.
 - **B.** Repeat task 3 for 20 seeds. How much do the chosen penalty and the sealed error scatter? What does this say about one sealed result?
 - **C.** Give each load in task 1 a random error of 0.3 N and fit 5,000 times. Is the mean sensitivity right? Compare with the factor $1/(1+\sigma_x^2/s_x^2)$ of the notes.
 - **D.** Your project: what is a group in your data? Which of the six leaks of the notes threatens you most, and how will you close it?

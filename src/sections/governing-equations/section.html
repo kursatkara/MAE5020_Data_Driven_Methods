@@ -150,35 +150,33 @@
 </section>
 
 <!-- ===================================================== wake ===================================================== -->
-<section class="page" id="n-wake" data-title="How vortex shedding begins">
-  <h2>How vortex shedding begins</h2>
-  <div class="r"><div>
-    <p>A cylinder at \(Re=100\) starts from rest. At first the flow is symmetric. Then the lift begins to oscillate, grows, and saturates. Which law does its amplitude \(A\) obey? By symmetry the growth rate depends on \(A^2\):</p>
-    {{eq:landau}}
-    <p>With two terms this is the <b>Landau equation</b>. We take the {{v:w.n}} growth rates between neighboring extremes of the lift, and fit two, three and four terms:</p>
-  </div><aside>Our own simulation with a lattice Boltzmann method, not a measurement, from its start at rest. <a href="proper-orthogonal-decomposition.html#n-snapshots">How it was computed</a>. The lift coefficient saturates at the amplitude {{v:w.A}}.</aside></div>
-  {{fig:wake}}
-  <div class="r"><div>
-    <table><tr><th>Terms</th><th>\(c_0\)</th><th>Largest error of \(g\)</th><th>\(A=0.17\) reached at</th><th>Final \(A\)</th></tr>
-      <tr><td>2</td><td>{{v:w2.c}}</td><td>{{v:w2.e}}</td><td>{{v:w2.h}}</td><td>{{v:w2.A}}</td></tr>
-      <tr><td>3</td><td>{{v:w3.c}}</td><td>{{v:w3.e}}</td><td>{{v:w3.h}}</td><td>none</td></tr>
-      <tr><td>4</td><td>{{v:w4.c}}</td><td>{{v:w4.e}}</td><td>{{v:w4.h}}</td><td>{{v:w4.A}}</td></tr>
-      <tr><td>computed flow</td><td>{{v:w.g0}}</td><td>–</td><td>{{v:w.h}}</td><td>{{v:w.A}}</td></tr></table>
-    <p>The Landau equation gets the beginning and the end about right, and the way between them wrong: the growth slows down much earlier. It is exact only close to the Reynolds number where shedding begins, about 47. The extra terms describe the way at \(Re=100\), but they have no simple meaning. With three terms the amplitude does not even saturate. The extra terms replace a variable that we left out: the mean flow, which changes while the vortices grow.</p>
-  </div><aside>With the mean flow as another variable, a law with quadratic terms describes both (Noack et al. 2003). <b>A long law can mean that a variable is missing.</b></aside></div>
-</section>
 
-<section class="slide" id="s-wake" data-title="How vortex shedding begins">
-  <h2>Two terms or four?</h2>
-  {{fig:wake}}
-  {{eq:landau}}
-</section>
 
-<section class="slide" id="s-example2" data-title="Example 2">
-  <h2>Example 2: the Landau equation by hand</h2>
-  <p>The growth rate of small disturbances is 0.13, and the final amplitude 0.338. Which growth rate does the Landau equation give at \(A=0.2\)? The flow has {{v:e2.m}}.</p>
-  <div class="space tall"><span>Solution</span></div>
-  <p class="foot">Answer: \(c_1=-{{v:e2.l}}\), \(g={{v:e2.g}}\)</p>
+
+<section class="page" id="n-limits" data-title="A law is only as wide as its data">
+  <h2>A law is only as wide as its data</h2>
+  {{fig:limits}}
+  <div class="r"><div>
+    <p><b>Left: only the beginning.</b> Behind a cylinder that starts from rest, the lift begins to swing, and its amplitude \(A\) grows and saturates. A law for \(A\) with two terms, fitted to the {{v:w.en}} points with \(A\lt0.2\), describes them well. It predicts saturation at \(A={{v:w.ea}}\). The flow goes on to {{v:w.A}}.</p>
+    <p><b>Right: only the end.</b> Data from the closed loop alone, with 1% noise, give a law with {{v:c.n}} terms. On the loop \(x^2+y^2\) is almost constant, and so \(y\), \(x^2y\) and \(y^3\) are nearly dependent. The condition number of the scaled \(\boldsymbol\Theta\) is {{v:c.loop}} on the loop, and {{v:c.all}} with the approach to it. The test is a new start:</p>
+    <table><tr><th>Mean distance from the true path, 10 time units</th><th>Law from the whole record</th><th>Law from the loop</th></tr>
+      <tr><td>start on the loop</td><td>{{v:t.ra}}</td><td>{{v:t.la}}</td></tr>
+      <tr><td>new start, \(x=1.2\), \(y=0\)</td><td>{{v:t.rb}}</td><td>{{v:t.lb}}</td></tr>
+      <tr><td>new start, \(x=0\), \(y=1.5\)</td><td>{{v:t.rc}}</td><td>beyond 5 after {{v:t.lc}}</td></tr></table>
+    <p><b>Transients are the best data.</b> Start from several states, or disturb the flow.</p>
+    <h3>Before you believe a law</h3>
+    <ul>
+      <li>Is it stable? Start it at new points and integrate for a long time.</li>
+      <li>Does it change when you leave out part of the data, or change \(\lambda\) a little?</li>
+      <li>Are the units, symmetries and conservation laws right? They can be built into the fit as constraints (Loiseau and Brunton 2018).</li>
+      <li>Are the variables right? For a flow field, the amplitudes of POD modes are a first choice.</li>
+    </ul>
+  </div><aside>On the right, the library does contain the true terms. The data do not contain the information that tells them apart.<br><br>Distance: root of the mean of \((\Delta x)^2+(\Delta y)^2\).<br><br>More on the lift: the extension <a href="#n-wake">How vortex shedding begins</a>.</aside></div>
+</section>
+<section class="slide" id="s-limits" data-title="A law is only as wide as its data">
+  <h2>Fits its data, fails elsewhere</h2>
+  {{fig:limits}}
+  <p class="ask">Which experiment would you add in each case?</p>
 </section>
 
 <section class="page" id="n-explore" data-title="See it change">
@@ -227,29 +225,38 @@
 </section>
 
 <!-- ===================================================== limits ===================================================== -->
-<section class="page" id="n-limits" data-title="Extension: a law is only as wide as its data">
-  <p class="eyebrow">Extension</p>
-  <h2>A law is only as wide as its data</h2>
-  {{fig:limits}}
-  <div class="r"><div>
-    <p><b>Left: only the beginning.</b> A two-term law fitted to the {{v:w.en}} wake points with \(A\lt0.2\) describes them well. It predicts saturation at \(A={{v:w.ea}}\). The flow goes on to {{v:w.A}}.</p>
-    <p><b>Right: only the end.</b> Data from the closed loop alone, with 1% noise, give a law with {{v:c.n}} terms. It follows the loop, and fails from any other start. On the loop \(x^2+y^2\) is almost constant, and so \(y\), \(x^2y\) and \(y^3\) are nearly dependent: \(x^2y+y^3\approx\text{constant}\cdot y\). The condition number of the scaled \(\boldsymbol\Theta\) is {{v:c.loop}} on the loop, and {{v:c.all}} with the approach to it.</p>
-    <p>A flow that has settled tells us little about its law. <b>Transients are the best data.</b> Start from several states, or disturb the flow.</p>
-    <h3>Before you believe a law</h3>
-    <ul>
-      <li>Is it stable? Start it at new points and integrate for a long time. The wake law with three terms fits better than the one with two, but its growth rate never falls below {{v:w3.m}}: its amplitude grows without limit.</li>
-      <li>Does it change when you leave out part of the data, or change \(\lambda\) a little?</li>
-      <li>Are the units, symmetries and conservation laws right? They can be built into the fit as constraints (Loiseau and Brunton 2018).</li>
-      <li>Are the variables right? For a flow field, the amplitudes of POD modes are a first choice.</li>
-    </ul>
-  </div><aside>On the right, the library does contain the true terms. The data do not contain the information that tells them apart.</aside></div>
-</section>
 
-<section class="slide" id="s-limits" data-title="Extension: a law is only as wide as its data">
+
+<section class="page" id="n-wake" data-title="Extension: how vortex shedding begins">
   <p class="eyebrow">Extension</p>
-  <h2>Fits its data, fails elsewhere</h2>
-  {{fig:limits}}
-  <p class="ask">Which experiment would you add in each case?</p>
+  <h2>How vortex shedding begins</h2>
+  <div class="r"><div>
+    <p>A cylinder at \(Re=100\) starts from rest. At first the flow is symmetric. Then the lift begins to oscillate, grows, and saturates. Which law does its amplitude \(A\) obey? By symmetry the growth rate depends on \(A^2\):</p>
+    {{eq:landau}}
+    <p>With two terms this is the <b>Landau equation</b>. We take the {{v:w.n}} growth rates between neighboring extremes of the lift, and fit two, three and four terms:</p>
+  </div><aside>Our own simulation with a lattice Boltzmann method, not a measurement, from its start at rest. <a href="proper-orthogonal-decomposition.html#n-snapshots">How it was computed</a>. The lift coefficient saturates at the amplitude {{v:w.A}}.</aside></div>
+  {{fig:wake}}
+  <div class="r"><div>
+    <table><tr><th>Terms</th><th>\(c_0\)</th><th>Largest error of \(g\)</th><th>\(A=0.17\) reached at</th><th>Final \(A\)</th></tr>
+      <tr><td>2</td><td>{{v:w2.c}}</td><td>{{v:w2.e}}</td><td>{{v:w2.h}}</td><td>{{v:w2.A}}</td></tr>
+      <tr><td>3</td><td>{{v:w3.c}}</td><td>{{v:w3.e}}</td><td>{{v:w3.h}}</td><td>none</td></tr>
+      <tr><td>4</td><td>{{v:w4.c}}</td><td>{{v:w4.e}}</td><td>{{v:w4.h}}</td><td>{{v:w4.A}}</td></tr>
+      <tr><td>computed flow</td><td>{{v:w.g0}}</td><td>–</td><td>{{v:w.h}}</td><td>{{v:w.A}}</td></tr></table>
+    <p>The Landau equation gets the beginning and the end about right, and the way between them wrong: the growth slows down much earlier. It is exact only close to the Reynolds number where shedding begins, about 47. The extra terms describe the way at \(Re=100\), but they have no simple meaning. With three terms the amplitude does not even saturate: its growth rate never falls below {{v:w3.m}}. The extra terms replace a variable that we left out: the mean flow, which changes while the vortices grow.</p>
+  </div><aside>With the mean flow as another variable, a law with quadratic terms describes both (Noack et al. 2003). <b>A long law can mean that a variable is missing.</b></aside></div>
+</section>
+<section class="slide" id="s-wake" data-title="Extension: how vortex shedding begins">
+  <p class="eyebrow">Extension</p>
+  <h2>Two terms or four?</h2>
+  {{fig:wake}}
+  {{eq:landau}}
+</section>
+<section class="slide" id="s-example2" data-title="Extension: example 2">
+  <p class="eyebrow">Extension</p>
+  <h2>Example 2: the Landau equation by hand</h2>
+  <p>The growth rate of small disturbances is 0.13, and the final amplitude 0.338. Which growth rate does the Landau equation give at \(A=0.2\)? The flow has {{v:e2.m}}.</p>
+  <div class="space tall"><span>Solution</span></div>
+  <p class="foot">Answer: \(c_1=-{{v:e2.l}}\), \(g={{v:e2.g}}\)</p>
 </section>
 
 <section class="page" id="n-lorenz" data-title="Extension: the right law, a short forecast">
@@ -288,7 +295,7 @@
     {{eq:lsq}}
     {{eq:sparse}}
   </div><div>
-    <ul><li>A library makes the search linear.</li><li>Fit, cut, fit again: a short law remains.</li><li>Derivatives amplify noise. Smooth with care, or use the weak form.</li><li>A long law can mean a missing variable.</li><li>Use transients, and test the law on new data.</li></ul>
+    <ul><li>A library makes the search linear.</li><li>Fit, cut, fit again: a short law remains.</li><li>Derivatives amplify noise. Smooth with care, or use the weak form.</li><li>A long law can mean a missing variable, or data that are too alike.</li><li>Use transients, and test the law on new data.</li></ul>
   </div></div>
 </section>
 
@@ -328,7 +335,7 @@ model.print()</pre>
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: extension">
+<section class="page" id="n-practice3" data-title="Practice: an extension, and one loop">
   {{prob:5}}
   {{prob:6}}
 </section>

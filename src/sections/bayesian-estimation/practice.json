@@ -68,7 +68,7 @@
     "solution": "<div class=\"eq\">\\[ p_1=\\frac{0.95(0.02)}{0.95(0.02)+0.05(0.98)}=\\frac{0.019}{0.068}=\\mathbf{ {{v:p3.a}}} \\]</div><div class=\"eq\">\\[ p_2=\\frac{0.95\\,p_1}{0.95\\,p_1+0.05\\,(1-p_1)}=\\mathbf{ {{v:p3.b}}} \\]</div><p>One alarm is more often false than true, because stall is rare. Two alarms together are convincing.</p>"
   },
   {
-    "title": "One step of the walk", "level": "warm-up",
+    "title": "One step of the walk", "level": "warm-up", "graduate": true,
     "text": "<p>The walk is at a point with \\(\\chi^2=40\\). The prior is constant. With which probability does it accept a step to \\(\\chi^2=43\\)? Later, a walk of 10,000 steps with \\(\\tau=10\\) gives a standard deviation of \\(0.21\\) for \\(\\zeta\\) in percent. How accurate is its mean?</p>",
     "parts": [
       {

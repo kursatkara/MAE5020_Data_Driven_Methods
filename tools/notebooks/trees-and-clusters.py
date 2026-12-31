@@ -346,7 +346,7 @@ A short one, because the final proposal is due on Wednesday, March 3.
 
 ### Core tasks (about 1.5 hours)
 
-1. **By hand (25 minutes).** `my_flights(SEED)` gives you ten flights with a temperature and an answer. Find the best first question with the Gini impurity: write down the impurity before, and after at least three limits. `my_points(SEED)` gives six readings and two first centers. Take the steps of k-means until nothing changes, with $J$ in each round. If two questions are equally good, or two centers equally near, say so and take the lower one. Hand in a photo. Then check both with the programs above.
+1. **By hand (25 minutes).** `my_flights(SEED)` gives you ten flights with a temperature and an answer. Find the best first question with the Gini impurity: write down the impurity before, and after at least three limits. If two questions are equally good, say so and take the lower one. `my_balance(SEED)` gives an older estimate of a drag force with its standard deviation, and two new readings with theirs. Give the estimate and its standard deviation after the first reading and after both. Before you use the second reading: how many standard deviations is it from what you now expect, $\sqrt{v+\sigma^2}$? Hand in a photo. Then check the first part with the program above, and the second in three lines of your own.
 2. **A new size.** `my_chord(SEED)` gives you one of the six chords. Hold out **all** open tests with this chord and train with the others: a line, a forest with the five columns, and a forest with both Strouhal numbers. For the best one also give the error with `GroupKFold` over whole tests among the training chords. Make one table with all errors in dB, and always the mean beside them. Is your chord inside or outside of the others? A chord can be outside while the thickness and the frequency are still inside, so check the range of each column.
 3. **Report.** Four sentences: which error would you tell a colleague who wants the noise of a blade with another chord, and why not the other one? Did the dimensionless columns help, and what did you expect? One chord is one trial: do not conclude from it that forests are safe outside of the data.
 
@@ -371,15 +371,15 @@ def my_flights(seed):
         T = np.sort(g.choice(np.arange(50, 84), 10, replace=False)); y = (g.random(10) < 1 / (1 + np.exp(0.25 * (T - 65)))).astype(int)
         if 3 <= y.sum() <= 6 and np.any(np.diff(y) > 0): return T, y             # both answers, and no perfect question
 
-def my_points(seed):
-    "Six readings and two first centers."
-    g = np.random.default_rng(81_000 + seed); x = np.sort(np.r_[g.choice(np.arange(0, 9), 3, replace=False), g.choice(np.arange(11, 21), 3, replace=False)]); return x, x[:2]
+def my_balance(seed):
+    "Older estimate and its standard deviation, two readings and their standard deviation, all in N."
+    g = np.random.default_rng(81_000 + seed); m, s, q = int(g.integers(15, 40)), int(g.integers(2, 5)), int(g.integers(1, 4)); truth = m + s * g.normal(); return m, s, (truth + q * g.normal(size=2)).round(1), q
 
 def my_chord(seed):
     "The chord in m that you hold out."
     return np.unique(chord)[np.random.default_rng(82_000 + seed).integers(6)]
 
-print("flights:", *(a.tolist() for a in my_flights(SEED))); print("readings and first centers:", *(a.tolist() for a in my_points(SEED)))
+print("flights:", *(a.tolist() for a in my_flights(SEED))); print("balance: older estimate %d ± %d N, readings %s N, each ± %d N" % (*my_balance(SEED)[:2], my_balance(SEED)[2].tolist(), my_balance(SEED)[3]))
 c = my_chord(SEED); print(f"chord {c} m: {np.sum(open_ & (chord == c))} open rows from {len(set(test[open_ & (chord == c)]))} tests")
 ''')
 code(r"""

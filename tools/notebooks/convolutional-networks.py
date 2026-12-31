@@ -317,7 +317,8 @@ A camera measures the velocity in a square of 32 × 32 points. Somewhere in it t
 2. *(10 min)* For the network `starter`: count the weights of each layer and its receptive field **by hand**, and compare with `describe(starter(), 32, 2)`. Is your vortex, about four core radii wide, smaller than what one value of the last maps sees?
 3. *(20 min)* Train `flat` and `starter` on the same fields. Give a table: weights, and wrong answers in training, for the test on the left, and for the test on the right. Which of the two fails on the right, and why?
 4. *(20 min)* Change **one** thing, in the network or in the training, so that it also works on the right. You must not use fields with a vortex on the right that the function made for you. If you move pictures, plot five of them first: is the vortex still in each picture, and is its label still true? Show the new row of the table, and say which property you used.
-5. *(15 min)* Your network now goes to a colleague whose camera has points twice as close together. In at most five sentences: what goes wrong, what would you tell them, and when would you rather take the baseline of task 1?
+5. *(5 min)* Your network now goes to a colleague whose camera has points twice as close together. In two sentences: what goes wrong, and what would you tell them?
+6. *(10 min)* **One code, by hand.** `my_code(SEED)` gives you three snapshots of two sensors and the unit vector $\boldsymbol w$ of a linear autoencoder: the code is $z=\boldsymbol w^{\mathsf T}\boldsymbol x$, the rebuilt snapshot $z\,\boldsymbol w$. Find the three codes and the sum of all squared errors. The best linear autoencoder with one code leaves the smaller eigenvalue of $\mathbf X\mathbf X^{\mathsf T}$: how much is it here? A curved decoder with one code can hit all three points. Why is this no proof that it is better?
 
 **Extensions (choose one)**
 
@@ -326,7 +327,7 @@ A camera measures the velocity in a square of 32 × 32 points. Somewhere in it t
 - **C.** From the last maps of a network that keeps the largest value: read off **where** the vortex is. How far is it from the true place, on average?
 - **D.** Bring one field or picture of your project into the shape (images, channels, rows, columns). What is the same everywhere in it? What must a network not forget?
 
-**Checks before you submit:** the classes are about equally frequent; test fields come from another `part` than training fields; the number of weights is the same by hand and by program; the notebook runs from top to bottom.
+**Checks before you submit:** the classes are about equally frequent; test fields come from another `part` than training fields; the number of weights is the same by hand and by program; the photo of task 6 is readable; the notebook runs from top to bottom.
 
 **How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer.
 """)
@@ -343,10 +344,18 @@ def fields(n, side="left", part="training"):
         X[k, 0], X[k, 1] = a + c * (j - 16) - turn * dy, b + turn * dx
     return torch.tensor(X + noise * g.normal(size=X.shape).astype(np.float32), device=device), torch.tensor(y, device=device), core
 
+def my_code(seed):
+    "Three snapshots of two sensors, one in each column, and the unit vector w."
+    g = np.random.default_rng(131_000 + seed); w = np.array([[0.6, 0.8], [0.8, 0.6], [0.6, -0.8], [0.8, -0.6]][g.integers(4)])
+    while True:
+        S = np.rint(5 * np.outer(w, g.choice([-1, -0.6, 0.4, 0.8, 1], 3, replace=False)) + g.integers(-1, 2, (2, 3))).astype(int)
+        if len({*map(tuple, S.T)}) == 3 and np.linalg.eigvalsh(S @ S.T)[0] > 0.1 and abs(S).max() < 7 and np.linalg.norm(S - np.outer(w, w @ S)) > 0.8: return S, w
+
 flat = lambda: nn.Sequential(nn.Flatten(), nn.Linear(2 * 32 * 32, 32), nn.ReLU(), nn.Linear(32, 3))
 starter = lambda: nn.Sequential(nn.Conv2d(2, 8, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2), nn.Conv2d(8, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2), nn.Flatten(), nn.Linear(16 * 8 * 8, 3))
 
 XL, YL, core = fields(1500); print(tuple(XL.shape), "classes", torch.bincount(YL).tolist(), f" core radius {core:.1f} points")
+S, w = my_code(SEED); print("snapshots in the columns:", S.tolist(), "  w =", w.tolist())
 # example of a call: net = train(starter, XL, YL, epochs=20); print(wrong(net, XL, YL))
 ''')
 code(r"""

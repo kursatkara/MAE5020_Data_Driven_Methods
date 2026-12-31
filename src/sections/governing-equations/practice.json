@@ -91,7 +91,7 @@
     "solution": "<div class=\"eq\">\\[ \\binom63=\\mathbf{20},\\qquad\\binom93=\\mathbf{84} \\]</div><p>Each of the six equations then has 84 candidates. More candidates need richer data. Known physics, such as a symmetry or conservation of energy, removes many of them in advance.</p>"
   },
   {
-    "title": "The weak form for a straight line", "level": "challenge",
+    "title": "The weak form for a straight line", "level": "challenge", "graduate": true,
     "text": "<p>The data are \\(x=3t+1\\), and the law is \\(\\dot x=c\\). Use \\(\\varphi=(1-s^2)^3\\) with \\(s=t/w\\) and \\(w=0.5\\), for which \\(\\int\\varphi\\,dt=\\tfrac{32}{35}\\,w\\). Find \\(\\int\\varphi\\,dt\\) and \\(-\\int\\dot\\varphi\\,x\\,dt\\).</p>",
     "parts": [
       {
