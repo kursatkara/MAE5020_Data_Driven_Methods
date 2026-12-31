@@ -8,7 +8,7 @@
     <dl class="facts">
       <div><dt>Level</dt><dd>{{level}}</dd></div>
       <div><dt>Before you start</dt><dd>Least squares, the normal distribution, and the damped oscillator.</dd></div>
-      <div><dt>Afterwards you can</dt><dd>give the unknowns of a model with their probabilities, draw them with a random walk, and notice when the model is wrong.</dd></div>
+      <div><dt>Afterwards you can</dt><dd>give the unknowns of a model with their probabilities, combine an older estimate with a new reading, and notice when the model is wrong.</dd></div>
     </dl>
   </div>
   <div class="r"><div>
@@ -61,16 +61,16 @@
 <section class="page" id="n-damping" data-title="The damping of a swinging model">
   <h2>The damping of a swinging model</h2>
   <div class="r"><div>
-    <p>More often the unknown hides in a model. A capsule in a wind tunnel can turn freely in pitch. We release it and measure how it swings back. How strong is the damping?</p>
+    <p>A capsule in a wind tunnel can turn freely in pitch. We release it and measure how it swings back. How strong is the damping?</p>
     {{eq:swing}}
     <p>with \(\omega_d=\omega\sqrt{1-\zeta^2}\). Let \(A\) and \(\omega=2\pi f\) be known for the moment. An earlier estimate says \(\zeta=5\pm1\%\):</p>
-  </div><aside>The data are synthetic: \(A=10^\circ\), \(f=2\) Hz, \(\zeta=3\%\), with normal errors of \(\sigma=0.5^\circ\). So we can compare with the truth.<br><br>\(\zeta\) holds the damping of the air and the friction of the bearing.</aside></div>
+  </div><aside>The data are synthetic: \(A=10^\circ\), \(f=2\) Hz, \(\zeta=3\%\), with normal errors of \(\sigma=0.5^\circ\). So we can compare with the truth.</aside></div>
   {{fig:update}}
   <div class="r"><div>
-    <p>After 10 angles the posterior is a compromise, \({{v:b10.m}}\pm{{v:b10.s}}\%\). After 40 it is \({{v:b40.m}}\pm{{v:b40.s}}\%\), and the prior no longer matters. With \(A\) and \(f\) unknown too, the rule gives many oscillations:</p>
+    <p>After 10 angles the posterior is \({{v:b10.m}}\pm{{v:b10.s}}\%\). After 40 it is \({{v:b40.m}}\pm{{v:b40.s}}\%\), and the prior no longer matters. With \(A\) and \(f\) unknown too, the rule gives many oscillations:</p>
   </div></div>
   {{fig:test}}
-  <p>Most damping ratios lie between {{v:c2.lo}} and {{v:c2.hi}}%. <a href="#n-walk">A random walk</a> finds them.</p>
+  <p>Most damping ratios lie between {{v:c2.lo}} and {{v:c2.hi}}%. An interval that holds \(\zeta\) with the probability 95% is a <b>credible interval</b>. The extension shows <a href="#n-walk">how to draw them</a>.</p>
 </section>
 
 <section class="slide" id="s-rule" data-title="Bayes' rule">
@@ -155,56 +155,31 @@
   <p class="ask">Where should the third point be, if we want to know the slope?</p>
 </section>
 
-<!-- ===================================================== random walk ===================================================== -->
-<section class="page" id="n-walk" data-title="A random walk that finds the posterior">
-  <h2>A random walk that finds the posterior</h2>
-  <div class="r"><div>
-    <p>The oscillation is not linear in \(\boldsymbol x=(A,f,\zeta)\). A grid works for one unknown, but not for ten. The <b>Metropolis algorithm</b> draws samples from any posterior that we can evaluate up to a factor:</p>
-    <ol>
-      <li>From \(\boldsymbol x\), propose \(\boldsymbol x'=\boldsymbol x+\) a random step.</li>
-      <li>Accept it with the probability \(a\) below. Otherwise stay at \(\boldsymbol x\), and count \(\boldsymbol x\) again.</li>
-      <li>Repeat many times. The points visited are samples of the posterior.</li>
-    </ol>
-    {{eq:acc}}
-    <p>A better point is always accepted, a worse one sometimes. The unknown \(p(\boldsymbol y)\) cancels.</p>
-  </div><aside>Why it works: between any two points, the walk goes in both directions equally often if the points are visited in proportion to \(p\). So \(p\) stays as it is.</aside></div>
-  {{fig:walk}}
-  <div class="r"><div>
-    <p>We start on purpose at a bad point, \(\zeta=8\%\). After about 100 steps the walk has arrived. The first 500 are thrown away.</p>
-    <p><b>Step size.</b> Tiny steps are accepted but lead nowhere. Large ones are rejected. A good choice is a step with the shape of the posterior itself, \(2.4/\sqrt d\) times as wide for \(d\) unknowns. Here {{v:c.rate}}% are accepted.</p>
-  </div><aside>Start several walks at different places. If they do not agree, they have not run long enough.</aside></div>
-</section>
 
-<section class="slide" id="s-walk" data-title="A random walk that finds the posterior">
-  <h2>Always uphill, sometimes downhill</h2>
-  {{fig:walk}}
-  {{eq:acc}}
-</section>
 
 <!-- ===================================================== result ===================================================== -->
-<section class="page" id="n-result" data-title="Reading the samples">
-  <h2>Reading the samples</h2>
-  <div class="r"><div>
-    <p>With \(M\) samples \(\boldsymbol x^{(k)}\), the mean of any quantity \(h\) is an average:</p>
-    {{eq:mean}}
-    <p>\(s_h\) is the standard deviation of \(h\). Neighbors in the walk are alike, so \(M\) samples count as only \(M/\tau\) independent ones. Here \(\tau\approx{{v:c.tau}}\), and 19,500 samples count as about {{v:c.ess}}.</p>
-    <table><tr><th>40 angles, three unknowns</th><th>Mean</th><th>Standard dev.</th><th>95% interval</th><th>True</th></tr>
-      <tr><td>amplitude \(A\), degrees</td><td>{{v:c0.m}}</td><td>{{v:c0.s}}</td><td>{{v:c0.lo}} to {{v:c0.hi}}</td><td>10</td></tr>
-      <tr><td>frequency \(f\), Hz</td><td>{{v:c1.m}}</td><td>{{v:c1.s}}</td><td>{{v:c1.lo}} to {{v:c1.hi}}</td><td>2</td></tr>
-      <tr><td>damping \(\zeta\), percent</td><td>{{v:c2.m}}</td><td>{{v:c2.s}}</td><td>{{v:c2.lo}} to {{v:c2.hi}}</td><td>3</td></tr></table>
-    <p>Such an interval is a <b>credible interval</b>: given the model, the prior and these data, the damping lies in it with the probability 95%. The confidence interval of week 3 makes another promise: of many repeated tests, 95% of the intervals hold the true value. </p>
-  </div><aside>With much data and a weak prior the credible and the confidence interval are nearly equal.<br><br>\(\tau\) is the correlation time of the walk, in steps.</aside></div>
-  {{fig:joint}}
-  <div class="r"><div>
-    <p>The frequency is known to 0.1%, the damping only to 7%. Amplitude and damping are tied together, with a correlation of {{v:c.r}}: a larger start with a faster decay fits almost as well. With \(A\) known, the uncertainty of \(\zeta\) was {{v:c.alone}}%. Now it is {{v:c2.s}}%. <b>An unknown that we ignore makes the others look too certain.</b></p>
-    <p>Other questions need no new theory. The probability that \(\zeta\) exceeds 3% is the share of the samples that do: {{v:c.over}}%.</p>
-  </div><aside>A normal distribution at the best point, with the covariance \((\mathbf J^{\mathsf T}\mathbf J)^{-1}\sigma^2\), gives {{v:c2.p}} ± {{v:c2.e}}% for \(\zeta\). For 40 angles that is good enough, and much faster.</aside></div>
-</section>
 
-<section class="slide" id="s-result" data-title="Reading the samples">
-  <h2>Amplitude and damping are tied together</h2>
-  {{fig:joint}}
-  <p class="ask">We measure the release angle with a better instrument. What does it do to \(\zeta\)?</p>
+
+<section class="page" id="n-wrong" data-title="Very sure, and wrong">
+  <h2>Very sure, and wrong</h2>
+  <div class="r"><div>
+    <p>The posterior assumes that the model is right. Blunt capsules often have a damping that depends on the angle: they amplify small oscillations and damp large ones. The simplest such model is</p>
+    {{eq:cubic}}
+    <p>We make data with \(\zeta_0=-1\%\) and \(\zeta_2=0.0025\) per degree\(^2\), and fit both models:</p>
+  </div><aside>Kassem et al. (2025) estimate the damping of an entry capsule with six degrees of freedom in this way, from simulated motions.</aside></div>
+  {{fig:wrong}}
+  <div class="r"><div>
+    <p>The linear model gives \(\zeta={{v:w.z}}\pm{{v:w.s}}\%\): stable, and with a tiny uncertainty. The truth is that the model never comes to rest. It keeps swinging at \(2\sqrt{-\zeta_0/\zeta_2}=4^\circ\).</p>
+    <p><b>First check: \(\chi^2\).</b> For a right model with \(k\) fitted unknowns it is about \((n-k)\pm\sqrt{2(n-k)}\), here \(117\pm15\). The linear model has {{v:w.chi}}.</p>
+    <p><b>Second check: another model.</b> An extra unknown always lowers \(\chi^2\). It must do so by more than chance. A simple measure for \(k\) unknowns is</p>
+    {{eq:bic}}
+    <p>The lower value wins. The extra unknown costs \(\ln120={{v:w.ln}}\) and gains about 97. The second model finds \(\zeta_0={{v:w.z0}}\pm{{v:w.s0}}\%\), unstable at small angles, and a final amplitude of {{v:w.A}}°.</p>
+  </div><aside>\(e^{-\Delta\mathrm{BIC}/2}\) approximates the ratio of the probabilities of two models. Plot the residuals too: here they grow and shrink in turn.</aside></div>
+</section>
+<section class="slide" id="s-wrong" data-title="Very sure, and wrong">
+  <h2>\(\zeta={{v:w.z}}\pm{{v:w.s}}\%\), and never at rest</h2>
+  {{fig:wrong}}
+  {{eq:cubic}}
 </section>
 
 <section class="page" id="n-explore" data-title="See it change">
@@ -228,6 +203,57 @@
 </section>
 
 <!-- ===================================================== averaging ===================================================== -->
+<section class="page" id="n-walk" data-title="Extension: a random walk that finds the posterior">
+  <p class="eyebrow">Extension</p>
+  <h2>A random walk that finds the posterior</h2>
+  <div class="r"><div>
+    <p>The oscillation is not linear in \(\boldsymbol x=(A,f,\zeta)\). A grid works for one unknown, but not for ten. The <b>Metropolis algorithm</b> draws samples from any posterior that we can evaluate up to a factor:</p>
+    <ol>
+      <li>From \(\boldsymbol x\), propose \(\boldsymbol x'=\boldsymbol x+\) a random step.</li>
+      <li>Accept it with the probability \(a\) below. Otherwise stay at \(\boldsymbol x\), and count \(\boldsymbol x\) again.</li>
+      <li>Repeat many times. The points visited are samples of the posterior.</li>
+    </ol>
+    {{eq:acc}}
+    <p>A better point is always accepted, a worse one sometimes. The unknown \(p(\boldsymbol y)\) cancels.</p>
+  </div><aside>Why it works: between any two points, the walk goes in both directions equally often if the points are visited in proportion to \(p\). So \(p\) stays as it is.</aside></div>
+  {{fig:walk}}
+  <div class="r"><div>
+    <p>We start on purpose at a bad point, \(\zeta=8\%\). After about 100 steps the walk has arrived. The first 500 are thrown away.</p>
+    <p><b>Step size.</b> Tiny steps are accepted but lead nowhere. Large ones are rejected. A good choice is a step with the shape of the posterior itself, \(2.4/\sqrt d\) times as wide for \(d\) unknowns. Here {{v:c.rate}}% are accepted.</p>
+  </div><aside>Start several walks at different places. If they do not agree, they have not run long enough.</aside></div>
+</section>
+<section class="slide" id="s-walk" data-title="Extension: a random walk that finds the posterior">
+  <p class="eyebrow">Extension</p>
+  <h2>Always uphill, sometimes downhill</h2>
+  {{fig:walk}}
+  {{eq:acc}}
+</section>
+<section class="page" id="n-result" data-title="Extension: reading the samples">
+  <p class="eyebrow">Extension</p>
+  <h2>Reading the samples</h2>
+  <div class="r"><div>
+    <p>With \(M\) samples \(\boldsymbol x^{(k)}\), the mean of any quantity \(h\) is an average:</p>
+    {{eq:mean}}
+    <p>\(s_h\) is the standard deviation of \(h\). Neighbors in the walk are alike, so \(M\) samples count as only \(M/\tau\) independent ones. Here \(\tau\approx{{v:c.tau}}\), and 19,500 samples count as about {{v:c.ess}}.</p>
+    <table><tr><th>40 angles, three unknowns</th><th>Mean</th><th>Standard dev.</th><th>95% interval</th><th>True</th></tr>
+      <tr><td>amplitude \(A\), degrees</td><td>{{v:c0.m}}</td><td>{{v:c0.s}}</td><td>{{v:c0.lo}} to {{v:c0.hi}}</td><td>10</td></tr>
+      <tr><td>frequency \(f\), Hz</td><td>{{v:c1.m}}</td><td>{{v:c1.s}}</td><td>{{v:c1.lo}} to {{v:c1.hi}}</td><td>2</td></tr>
+      <tr><td>damping \(\zeta\), percent</td><td>{{v:c2.m}}</td><td>{{v:c2.s}}</td><td>{{v:c2.lo}} to {{v:c2.hi}}</td><td>3</td></tr></table>
+    <p>These are credible intervals. The confidence interval of week 3 makes another promise: of many repeated tests, 95% of the intervals hold the true value.</p>
+  </div><aside>With much data and a weak prior the credible and the confidence interval are nearly equal.<br><br>\(\tau\) is the correlation time of the walk, in steps.</aside></div>
+  {{fig:joint}}
+  <div class="r"><div>
+    <p>The frequency is known to 0.1%, the damping only to 7%. Amplitude and damping are tied together, with a correlation of {{v:c.r}}: a larger start with a faster decay fits almost as well. With \(A\) known, the uncertainty of \(\zeta\) was {{v:c.alone}}%. Now it is {{v:c2.s}}%. <b>An unknown that we ignore makes the others look too certain.</b></p>
+    <p>Other questions need no new theory. The probability that \(\zeta\) exceeds 3% is the share of the samples that do: {{v:c.over}}%.</p>
+  </div><aside>A normal distribution at the best point, with the covariance \((\mathbf J^{\mathsf T}\mathbf J)^{-1}\sigma^2\), gives {{v:c2.p}} ± {{v:c2.e}}% for \(\zeta\). For 40 angles that is good enough, and much faster.</aside></div>
+</section>
+<section class="slide" id="s-result" data-title="Extension: reading the samples">
+  <p class="eyebrow">Extension</p>
+  <h2>Amplitude and damping are tied together</h2>
+  {{fig:joint}}
+  <p class="ask">We measure the release angle with a better instrument. What does it do to \(\zeta\)?</p>
+</section>
+
 <section class="page" id="n-average" data-title="Extension: average over what you do not know">
   <p class="eyebrow">Extension</p>
   <h2>Average over what you do not know</h2>
@@ -254,39 +280,16 @@
 </section>
 
 <!-- ===================================================== wrong model ===================================================== -->
-<section class="page" id="n-wrong" data-title="Extension: very sure, and wrong">
-  <p class="eyebrow">Extension</p>
-  <h2>Very sure, and wrong</h2>
-  <div class="r"><div>
-    <p>The posterior assumes that the model is right. Blunt capsules often have a damping that depends on the angle: they amplify small oscillations and damp large ones. The simplest such model is</p>
-    {{eq:cubic}}
-    <p>We make data with \(\zeta_0=-1\%\) and \(\zeta_2=0.0025\) per degree\(^2\), and fit both models:</p>
-  </div><aside>Kassem et al. (2025) estimate the damping of an entry capsule with six degrees of freedom in this way, from simulated motions.</aside></div>
-  {{fig:wrong}}
-  <div class="r"><div>
-    <p>The linear model gives \(\zeta={{v:w.z}}\pm{{v:w.s}}\%\): stable, and with a tiny uncertainty. The truth is that the model never comes to rest. It keeps swinging at \(2\sqrt{-\zeta_0/\zeta_2}=4^\circ\).</p>
-    <p><b>First check: \(\chi^2\).</b> For a right model with \(k\) fitted unknowns it is about \((n-k)\pm\sqrt{2(n-k)}\), here \(117\pm15\). The linear model has {{v:w.chi}}.</p>
-    <p><b>Second check: another model.</b> An extra unknown always lowers \(\chi^2\). It must do so by more than chance. A simple measure for \(k\) unknowns is</p>
-    {{eq:bic}}
-    <p>The lower value wins. The extra unknown costs \(\ln120={{v:w.ln}}\) and gains about 97. The second model finds \(\zeta_0={{v:w.z0}}\pm{{v:w.s0}}\%\), unstable at small angles, and a final amplitude of {{v:w.A}}°.</p>
-  </div><aside>\(e^{-\Delta\mathrm{BIC}/2}\) approximates the ratio of the probabilities of two models. Plot the residuals too: here they grow and shrink in turn.</aside></div>
-</section>
 
-<section class="slide" id="s-wrong" data-title="Extension: very sure, and wrong">
-  <p class="eyebrow">Extension</p>
-  <h2>\(\zeta={{v:w.z}}\pm{{v:w.s}}\%\), and never at rest</h2>
-  {{fig:wrong}}
-  {{eq:cubic}}
-</section>
 
 <section class="slide" id="s-summary" data-title="Summary">
   <h2>Summary</h2>
   <div class="c2 w"><div>
     {{eq:bayes}}
     {{eq:comb}}
-    {{eq:acc}}
+    {{eq:like}}
   </div><div>
-    <ul><li>Prior times likelihood gives the posterior.</li><li>For normal distributions the precisions add.</li><li>A random walk works for any model.</li><li>Average over what you do not know.</li><li>Check \(\chi^2\): the posterior assumes that the model is right.</li></ul>
+    <ul><li>Prior times likelihood gives the posterior.</li><li>For normal distributions the precisions add.</li><li>The posterior assumes that the model is right. Check \(\chi^2\) and the residuals.</li><li>For any other model, samples can be drawn with a random walk.</li></ul>
   </div></div>
 </section>
 
@@ -301,11 +304,11 @@
   {{prob:1}}
   {{prob:2}}
 </section>
-<section class="page" id="n-practice2" data-title="Practice: an alarm, and a random walk">
+<section class="page" id="n-practice2" data-title="Practice: an alarm, and an extension">
   {{prob:3}}
   {{prob:4}}
 </section>
-<section class="page" id="n-practice3" data-title="Practice: extension">
+<section class="page" id="n-practice3" data-title="Practice: a damping derivative, and two models">
   {{prob:5}}
   {{prob:6}}
 </section>

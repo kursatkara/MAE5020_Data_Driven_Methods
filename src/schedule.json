@@ -116,7 +116,7 @@
   {
    "week": 4,
    "starts": "2027-02-01",
-   "title": "Eigenvalues and the SVD",
+   "title": "Eigenvalues, the SVD and principal components",
    "about": "Directions that a matrix only stretches, and any matrix as a sum of simple patterns.",
    "classes": [
     [
@@ -125,7 +125,7 @@
     ],
     [
      "2027-02-03",
-     "SVD and low-rank approximation"
+     "SVD, low-rank approximation and principal components"
     ]
    ],
    "sections": [
@@ -134,9 +134,6 @@
    ],
    "homework": "Short: one 2 × 2 eigenvalue problem by hand, and a photo of shock waves compressed by the SVD",
    "due": "Project proposal, Feb 3",
-   "paper": "Tibshirani 1996, the lasso",
-   "paper_url": "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x",
-   "read": "Sections 1 to 3, pages 267 to 275.",
    "book": "1.1 to 1.4",
    "tasks": [
     [
@@ -144,17 +141,17 @@
      "svd-and-pca"
     ]
    ],
-   "order": "Eigenvalues and Eigenvectors, with its notebook, before Wednesday. Patterns in Data up to “How many modes?”. The core tasks of homework 4; the first one is an eigenvalue problem by hand. The paper. Submit the project proposal."
+   "order": "Eigenvalues and Eigenvectors, with its notebook, before Wednesday; the pages on growth and on the Boeing 747 can wait until week 10. Patterns in Data up to “Samples in rows, or samples in columns?”. The core tasks of homework 4; the first one is an eigenvalue problem by hand. No paper this week. Submit the project proposal."
   },
   {
    "week": 5,
    "starts": "2027-02-08",
-   "title": "PCA and POD",
+   "title": "Proper orthogonal decomposition",
    "about": "The main patterns of snapshots, and how many of them to keep.",
    "classes": [
     [
      "2027-02-08",
-     "Snapshots as columns; principal components and proper orthogonal decomposition"
+     "Snapshots as columns; proper orthogonal decomposition"
     ],
     [
      "2027-02-10",
@@ -176,7 +173,7 @@
      "proper-orthogonal-decomposition"
     ]
    ],
-   "order": "Patterns in Data from “Principal components” to “Samples in rows, or samples in columns?”, before Monday. Proper Orthogonal Decomposition with its notebook, right after the class on Monday. The core tasks of homework 5. The paper. Bring your own data to the clinic on Wednesday."
+   "order": "The examples from other fields in Patterns in Data, before Monday. Proper Orthogonal Decomposition with its notebook, right after the class on Monday. The core tasks of homework 5. The paper. Bring your own data to the clinic on Wednesday."
   },
   {
    "week": 6,
@@ -228,7 +225,7 @@
     "training-in-pytorch",
     "logistic-regression"
    ],
-   "homework": "Backpropagation by hand, then a network in PyTorch for airfoil noise",
+   "homework": "Backpropagation by hand, a network in PyTorch for airfoil noise, and the threshold of an alarm by hand",
    "project": "Improve the baseline",
    "book": "5.2, 5.6 and 6.4",
    "tasks": [
@@ -237,7 +234,8 @@
      "training-in-pytorch"
     ]
    ],
-   "order": "Training Networks in PyTorch, up to the three ways to hold a network back, before Monday. Logistic Regression and Measures of Error, up to the count of the errors, before Wednesday. The core tasks of homework 7. Begin with the page by hand."
+   "order": "Training Networks in PyTorch, up to the three ways to hold a network back, before Monday. Logistic Regression and Measures of Error, up to the count of the errors, before Wednesday. The core tasks of homework 7. Begin with the page by hand.",
+   "due": "Depth task 1, Feb 26"
   },
   {
    "week": 8,
@@ -258,7 +256,7 @@
     "trees-and-clusters",
     "bayesian-estimation"
    ],
-   "homework": "Short: a first question and k-means by hand, and a forest on airfoil noise, tested on a chord that was not in the training",
+   "homework": "Short: a first question and an estimate from two readings by hand, and a forest on airfoil noise, tested on a chord that was not in the training",
    "due": "Final proposal, Mar 3",
    "book": "5.3 and 5.8",
    "tasks": [
@@ -267,7 +265,7 @@
      "trees-and-clusters"
     ]
    ],
-   "order": "Trees, Forests and Clusters, up to the test on whole groups, before Monday, and the pages on k-means after class. Bayesian Estimation, up to two normal distributions, before Wednesday. Homework 8 is short, because the final proposal is due on Wednesday."
+   "order": "Trees, Forests and Clusters, up to the test on whole groups, before Monday, and the pages on k-means after class. Bayesian Estimation, up to two normal distributions, before Wednesday, and “Very sure, and wrong” after class. Homework 8 is short, because the final proposal is due on Wednesday."
   },
   {
    "week": 9,
@@ -291,7 +289,7 @@
    "project": "First run of the method",
    "paper": "Jones et al. 1998, Efficient global optimization",
    "paper_url": "https://doi.org/10.1023/A:1008306431147",
-   "read": "Sections 1, 2, 4.1 and 4.2, pages 455 to 466 and 469 to 476.",
+   "read": "Sections 1 and 4.1, pages 455 to 458 and 469 to 473.",
    "paper_free": "https://www.stat.ubc.ca/~will/docs/JonSchWel1998_global_optimization.pdf",
    "tasks": [
     [
@@ -328,7 +326,7 @@
     "fourier-and-spectra",
     "state-space-and-stability"
    ],
-   "homework": "Short: an alias and four readings by hand, and the unknown vibration of a bearing: which part is broken?",
+   "homework": "Short: four readings and a system with two states by hand, and the unknown vibration of a bearing: which part is broken?",
    "due": "Progress report 1, Mar 24",
    "book": "2.1, 2.2 and 8.2",
    "tasks": [
@@ -337,7 +335,7 @@
      "fourier-and-spectra"
     ]
    ],
-   "order": "Fourier Analysis and Spectra, up to the wave that does not fit, before Monday, and the pages on the bearing and on the F-16 after class. State Space and Stability, up to one exact step, before Wednesday. Homework 10 is short, because progress report 1 is due on Wednesday."
+   "order": "Fourier Analysis and Spectra, up to the wave that does not fit, before Monday, and the pages on the bearing and on the F-16 after class. “Growth, decay and frequency” in Eigenvalues and Eigenvectors, and State Space and Stability up to one exact step, before Wednesday. Homework 10 is short, because progress report 1 is due on Wednesday."
   },
   {
    "week": 11,
@@ -358,12 +356,8 @@
     "dynamic-mode-decomposition",
     "kalman-filter"
    ],
-   "homework": "DMD of a wake with noise, once from the whole field and once from four probes: which growth rate can you believe?",
+   "homework": "Two steps of a Kalman filter by hand, and DMD of a wake with noise, once from the whole field and once from four probes: which growth rate can you believe?",
    "project": "First full run of the method",
-   "paper": "Brunton et al. 2016, Discovering governing equations from data",
-   "paper_url": "https://doi.org/10.1073/pnas.1517384113",
-   "read": "In the free copy: Sections 1, 3.1 and 4.2, about 7 pages, before the class on April 5.",
-   "paper_free": "https://arxiv.org/abs/1509.03580",
    "book": "7.2 and 8.5",
    "tasks": [
     [
@@ -371,7 +365,7 @@
      "dynamic-mode-decomposition"
     ]
    ],
-   "order": "Dynamic Mode Decomposition, up to the page on noise, before and after Monday. The Kalman Filter, up to one step for a whole state, before Wednesday. The filter for the motion sensor is practiced in class with its notebook. Homework 11 is about DMD only, because this is also the week of the first full run of your project."
+   "order": "Dynamic Mode Decomposition, up to the page on noise, before and after Monday. The Kalman Filter, up to one step for a whole state, before Wednesday. The filter for the motion sensor is practiced in class with its notebook. No paper this week, because it is also the week of the first full run of your project."
   },
   {
    "week": 12,
@@ -401,7 +395,12 @@
      "governing-equations"
     ]
    ],
-   "order": "Discovering Governing Equations, up to the trouble with derivatives, before Monday, and the page on the wake after class. Homework 12 is short, so that Wednesday’s clinic and the project have time."
+   "order": "Discovering Governing Equations, up to the trouble with derivatives, before Monday, and “A law is only as wide as its data” after class. The paper after Monday. Homework 12 is short, so that Wednesday’s clinic and the project have time.",
+   "due": "Depth task 2, Apr 9",
+   "paper": "Brunton et al. 2016, Discovering governing equations from data",
+   "paper_url": "https://doi.org/10.1073/pnas.1517384113",
+   "read": "In the free copy: Sections 1, 3.1 and 4.2, about 7 pages.",
+   "paper_free": "https://arxiv.org/abs/1509.03580"
   },
   {
    "week": 13,
@@ -422,7 +421,7 @@
     "convolutional-networks",
     "autoencoders"
    ],
-   "homework": "Short: find a vortex in a noisy velocity field, with a plain and with a small convolutional network from a starter notebook",
+   "homework": "Short: find a vortex in a noisy velocity field, with a plain and with a small convolutional network from a starter notebook, and an autoencoder with one code by hand",
    "due": "Progress report 2, Apr 14",
    "paper": "Vaswani et al. 2017, Attention is all you need",
    "paper_url": "https://arxiv.org/abs/1706.03762",
@@ -470,7 +469,8 @@
      "sequences-and-attention"
     ]
    ],
-   "order": "Sequences, Attention and Transformers, up to the transformer block, before Monday, and the pages on results and trust after class. Physics-Informed Networks before Wednesday. Homework 14 has an extension that needs Wednesday’s notebook."
+   "order": "Sequences, Attention and Transformers, up to the transformer block, before Monday, and the pages on results and trust after class. Physics-Informed Networks before Wednesday. Homework 14 has an extension that needs Wednesday’s notebook.",
+   "due": "Depth task 3, Apr 23"
   },
   {
    "week": 15,
@@ -484,7 +484,7 @@
     ],
     [
      "2027-04-28",
-     "Clinic 3 and wrap-up"
+     "Clinic 3: each student explains one cell of their own project in two minutes; wrap-up"
     ]
    ],
    "sections": [

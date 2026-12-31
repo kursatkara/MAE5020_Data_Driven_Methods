@@ -369,11 +369,11 @@ md(r"""
 
 ## 10. Homework 7
 
-### Core tasks (about 2.5 hours)
+### Core tasks (about 2 hours, longer if programs are new to you)
 
 1. **Backpropagation by hand.** `my_net(SEED)` gives you a 2-2-1 network with tanh in the hidden layer, one input, one target and $J=(\hat y-y)^2$. Calculate the output, $J$ and all nine derivatives on paper, four digits are enough. Hand in a photo of the page. Then check them with autograd **and** with differences. Take one step with $\eta=0.05$ and give the new $J$.
 2. **A network for the airfoil noise.** `my_groups(SEED)` divides the 85 open tests into your own training and tuning tests. Write the training program yourself. You may look at part 6, but type it, and say in a comment what each block does. First show that it fits ten rows. Then report the tuning error of five seeds, their mean and range, next to always the mean, a linear model and the cubic with ridge, all on **your** groups.
-3. **One question about the design.** Choose one: the number of units (8, 32, 128), the price on the weights (three values), or the activation (tanh, ReLU, SiLU). Write down what you expect. Then test it with three seeds for each value, and draw the results with the scatter of the seeds. Is the difference larger than this scatter?
+3. **An alarm, by hand (10 minutes).** `my_alarm(SEED)` gives you the four counts of a monitor over a year, the costs of a false alarm and of a missed fault, and the probabilities that it calculates for five new hours. Find the recall, the precision, and the cost of the year. Which threshold follows from the costs? Which of the five hours then give an alarm? Would always “no fault” have cost less in this year?
 4. **Report.** Five sentences: which model you would use for this problem and why, how many weights it has for how many independent tests, and what would change your mind.
 
 The sealed tests stay closed. We open them in week 9.
@@ -384,8 +384,9 @@ The sealed tests stay closed. We open them in week 9.
 - **B.** Three batch sizes, 16, 64 and 893, with the same number of epochs and then with the same number of steps. Which comparison is fair, and for which question?
 - **C.** Dropout with 0.1 and 0.3 between the layers of your network. Does it help with 893 rows? What does the prediction do if you forget `net.eval()`?
 - **D.** Your project: train the smallest network that makes sense beside your baseline, or explain in half a page why a network makes no sense for your data yet.
+- **E.** One question about the design. Choose one: the number of units (8, 32, 128), the price on the weights (three values), or the activation (tanh, ReLU, SiLU). Write down what you expect. Then test it with three seeds for each value, and draw the results with the scatter of the seeds. Is the difference larger than this scatter?
 
-**Checks before you submit:** the photo of task 1 is readable; whole tests are held out; the scales come from the training rows; five seeds, not the best one; the simple models stand in the same table; every axis has a unit; the notebook runs from top to bottom.
+**Checks before you submit:** the photos of tasks 1 and 3 are readable; whole tests are held out; the scales come from the training rows; five seeds, not the best one; the simple models stand in the same table; every axis has a unit; the notebook runs from top to bottom.
 
 **How I used AI:** the tool, what you asked, what you kept or changed, how you checked it. “Not used” is a valid answer. Task 1 is for your own hand: the short check on March 10 has one derivative by the chain rule.
 """)
@@ -396,13 +397,19 @@ def my_net(seed):
     g = np.random.default_rng(70_000 + seed); pick = lambda *n: g.choice([-0.8, -0.5, -0.3, 0.2, 0.4, 0.6, 0.9], n)
     return {"W1": pick(2, 2), "b1": pick(2), "w2": pick(2), "b2": pick(1)[0], "x": g.choice([-1.0, 0.5, 1.0, 1.5], 2), "y": g.choice([-1.0, 1.0])}
 
+def my_alarm(seed):
+    "Hours of a year: faults found, faults missed, false alarms, quiet healthy hours. Costs of a false alarm and of a missed fault. Probabilities of a fault in five new hours."
+    g = np.random.default_rng(71_000 + seed); faults = int(g.integers(2, 7)) * 10; found = int(g.integers(faults // 2, faults)); false = int(g.integers(20, 300)); a = int(g.integers(1, 5)); r = int(g.choice([10, 20, 40, 60, 100]))
+    t = 1 / (1 + r); k = int(g.integers(1, 4)); p = np.r_[t * g.uniform(0.2, 0.8, 4 - k), t * g.uniform(1.3, 3, k), g.uniform(0.35, 0.6)].round(4)
+    return {"found": found, "missed": faults - found, "false alarms": false, "quiet hours": 8000 - faults - false, "cost of a false alarm": a, "cost of a missed fault": a * r, "probabilities": g.permutation(p).tolist()}
+
 def my_groups(seed):
     "Rows for training and for tuning, from the 85 open tests. Rows of one test stay together."
     tests = np.unique(test[tr | tu]); tune = np.random.default_rng(70_000 + seed).permutation(tests)[:17]
     return np.isin(test, tests) & ~np.isin(test, tune), np.isin(test, tune)
 
 for name, value in my_net(SEED).items(): print(name, "=", np.round(value, 2).tolist())
-mine = my_groups(SEED); print("training rows", mine[0].sum(), " tuning rows", mine[1].sum()); assert not (mine[0] | mine[1])[part == "sealed"].any()
+print("alarm:", my_alarm(SEED)); mine = my_groups(SEED); print("training rows", mine[0].sum(), " tuning rows", mine[1].sum()); assert not (mine[0] | mine[1])[part == "sealed"].any()
 """)
 code(r"""
 # Task 1

@@ -340,9 +340,9 @@ md(r"""
 
 DMD is given in this notebook. The work is to use it on noisy data, and to know which of its numbers you can believe.
 
-### Core tasks (about 2.5 hours)
+### Core tasks (about 2 hours and 20 minutes, longer if programs are new to you)
 
-1. **By hand (25 minutes).** `my_snapshots(SEED)` gives you three snapshots of two sensors and their time step. Find the matrix $\mathbf A$ with $\boldsymbol x_2=\mathbf A\boldsymbol x_1$ and $\boldsymbol x_3=\mathbf A\boldsymbol x_2$, its eigenvalues, the growth rate, and the frequency in Hz. Does the signal grow or decay, and by which factor in one period? Hand in a photo. Then check it with `dmd`.
+1. **A Kalman filter by hand (15 minutes).** `my_climb(SEED)` gives you an altitude with its variance, the climb in each step, $Q$, $R$, and three readings. Make two full steps: forecast $x^-$ and $P^-$, gain $K$, then $x$ and $P$. For all three readings, also the third, compare the innovation $y-x^-$ with what the filter expects, $\sqrt{P^-+R}$. Is one of them suspicious? What would you do with such a reading, and what does the filter do? Hand in a photo.
 2. **The whole field.** `my_wake(SEED)` gives you a wake with noise: 90 snapshots of the velocity without its mean, in m/s, with times in s. The flow is periodic, but do not use this yet. Draw one snapshot. Take the first 60 snapshots, plot their singular values, and choose the rank. Say why. Then list the frequencies and growth rates that DMD finds. The cylinder has a diameter of 0.05 m and $St=0.1675$: how fast is the wind?
 3. **Four probes.** Now use only the four points in `probes`, both velocity components, so eight numbers in each snapshot. Find the frequency and the growth rate of the shedding with rank 2 by all three methods: `dmd`, `total_dmd` and `forward_backward`. Put the six results, field and probes, into one table, with the growth rate in units of *per period*. By which factor does the wave change in one period according to each of them?
 4. **Forecast.** Fit the amplitudes to the first 60 snapshots of the probes (`forecast` does it) and forecast the last 30, with `dmd` and with one other method. Plot one probe. Compare the RMS errors with two simple rivals: always zero, and a copy of the last period before snapshot 60. The last 30 snapshots contain noise too, so no method reaches zero. If a forecast is poor, look at the plot: is it the size or the phase?
@@ -355,6 +355,7 @@ Hint for task 5: read the page on noise in the notes again, and compare the sing
 - **A.** DMD of data from your own project, with a rival that is as simple as possible. If your data have no time, say why DMD does not fit and which method does.
 - **B.** A Kalman filter for the probes. Take $\mathbf E$ from the better DMD of task 3, one probe as the only sensor, and estimate the other seven numbers. Choose $\mathbf Q$ and $\mathbf R$ by the innovations of the first 60 snapshots, and test on the last 30. The function `kalman` is in the notebook on the Kalman filter.
 - **C.** How sure is the frequency? Repeat task 3 with 200 random draws of 59 pairs, taken with replacement. Is the truth inside the scatter? Which error does the scatter not show?
+- **D.** DMD by hand. `my_snapshots(SEED)` gives you three snapshots of two sensors and their time step. Find the matrix $\mathbf A$ with $\boldsymbol x_2=\mathbf A\boldsymbol x_1$ and $\boldsymbol x_3=\mathbf A\boldsymbol x_2$, its eigenvalues, the growth rate, and the frequency in Hz. By which factor does the signal change in one period? Then check it with `dmd`.
 
 **Checks before you submit:** the photo is readable; frequencies in Hz; the rank and the reason for it are given; the last 30 snapshots were not used for any choice; the errors stand beside those of the two rivals; the notebook runs from top to bottom.
 
@@ -362,6 +363,12 @@ Hint for task 5: read the page on noise in the notes again, and compare the sing
 """)
 code(r'''
 SEED = 1                                                # your number
+def my_climb(seed):
+    "Altitude in m and its variance, climb in m in each step, Q and R in m², three readings in m."
+    g = np.random.default_rng(112_000 + seed); x, P, u, Q, R = 100 * int(g.integers(5, 20)), int(g.integers(2, 10)), int(g.integers(3, 9)), int(g.integers(1, 5)), int(g.integers(4, 17)); y = x + P**0.5 * g.normal() + np.cumsum(u + Q**0.5 * g.normal(size=3)) + R**0.5 * g.normal(size=3)
+    if g.random() < 0.5: y[g.integers(1, 3)] += g.choice([-1, 1]) * 4.5 * (P + 3 * Q + R)**0.5
+    return {"altitude": x, "variance": P, "climb": u, "Q": Q, "R": R, "readings": y.round(0).tolist()}
+
 def my_snapshots(seed):
     "Three snapshots of two sensors, one in each column, and the time step in s."
     g = np.random.default_rng(111_000 + seed)
@@ -377,7 +384,7 @@ def my_wake(seed):
     q = fluctuation(s + g.uniform(0, 6)); q = U * (q + noise * g.normal(size=q.shape))
     return s * 0.05 / U, q, list(zip(g.integers(8, 25, 4).tolist(), np.sort(g.choice(np.arange(24, 80), 4, replace=False)).tolist()))
 
-S, dt = my_snapshots(SEED); print("snapshots in the columns:\n", S, "\ntime step", dt, "s")
+print("climb:", my_climb(SEED)); S, dt = my_snapshots(SEED); print("snapshots in the columns:\n", S, "\ntime step", dt, "s")
 t, q, probes = my_wake(SEED); print("field:", q.shape, " time step %.4f s" % (t[1] - t[0]), " probes at x/D, y/D:", [(round(float(x[j]), 1), round(float(y[i]), 1)) for i, j in probes])
 ''')
 code(r"""

@@ -8,7 +8,7 @@ Kursat Kara, Oklahoma State University. Text and figures: CC BY 4.0. Code: MIT.
 1. Sparse regression in twenty lines
 2. Noise and derivatives
 3. The weak form
-4. How vortex shedding begins: our cylinder wake
+4. Extension: how vortex shedding begins, our cylinder wake
 5. Extension: which terms are certain? An ensemble
 6. Extension: the Lorenz equations, the right law and a short forecast
 7. Exercises
@@ -176,7 +176,7 @@ for (name, v), c in zip(result.items(), [GRAY, BLUE, ORANGE]):
 plt.xlabel("noise, percent"); plt.ylabel("error of the coefficients"); plt.legend(); plt.show()
 ''')
 md(r"""
-## 4. How vortex shedding begins: our cylinder wake
+## 4. Extension: how vortex shedding begins, our cylinder wake
 
 The numbers below are the times and sizes of the extremes of the lift coefficient behind a cylinder at $Re=100$ that starts from rest, computed by us with a lattice Boltzmann method. The growth rate between two extremes is a function of the squared amplitude:
 

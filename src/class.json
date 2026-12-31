@@ -1,0 +1,619 @@
+{
+ "data-as-a-matrix": [
+  {
+   "slides": [
+    "s-map",
+    "s-course",
+    "s-table",
+    "s-groups",
+    "s-check",
+    "s-colab",
+    "s-columns",
+    "s-tools"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 3,
+    "do": "Run parts 0 to 3.",
+    "write": [
+     "How many rows has one spectrum, at least and at most?",
+     "One row of a spectrum is missing. Why is it nearly known already?",
+     "What is “one test” in your own field?"
+    ]
+   }
+  }
+ ],
+ "dimensionless-groups": [
+  {
+   "slides": [
+    "s-units",
+    "s-pi",
+    "s-live",
+    "s-meaning",
+    "s-tunnel",
+    "s-noise",
+    "s-sources",
+    "s-license"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 2,
+    "do": "Run part 2 and compare the two pictures.",
+    "write": [
+     "Why do four curves on the left become one curve on the right?",
+     "A sphere of 2 cm moves through water at 1 m/s. What is its drag? Use the curve on the right.",
+     "Which quantity would you measure first for a new fluid?"
+    ]
+   }
+  }
+ ],
+ "averages-and-noise": [
+  {
+   "slides": [
+    "s-mean",
+    "s-cov",
+    "s-table",
+    "s-noise",
+    "s-error",
+    "s-blocks"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 2,
+    "do": "Run part 2. Then write the voltage in millivolts and run it again.",
+    "write": [
+     "Which of these numbers change, and by which factor: covariance, correlation, slope?",
+     "How much of the scatter is left after the correction?",
+     "What would you write down beside each reading of your own experiment?"
+    ]
+   }
+  }
+ ],
+ "least-squares": [
+  {
+   "slides": [
+    "s-error",
+    "s-line",
+    "s-example1",
+    "s-bad",
+    "s-problem",
+    "s-normal",
+    "s-geometry",
+    "s-qr"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 1,
+    "do": "Run part 1. Then change the last reading from 0.87 to 0.97 mV and run it again.",
+    "write": [
+     "By how much do the sensitivity and the zero offset change?",
+     "Is \\(\\mathbf A^{\\mathsf T}\\boldsymbol r\\) still zero? Why?",
+     "Which reading has the greatest power over the slope?"
+    ]
+   }
+  },
+  {
+   "slides": [
+    "s-polar",
+    "s-live",
+    "s-fair",
+    "s-ridge",
+    "s-tune",
+    "s-tuning",
+    "s-leak"
+   ],
+   "work": {
+    "id": "s-work5",
+    "part": 8,
+    "do": "Run part 8. Compare the errors for single rows, whole tests and whole chords.",
+    "write": [
+     "Which of the three errors is the smallest, and why?",
+     "Which one would you tell a designer who wants a new chord?",
+     "What has to be held out together in your project?"
+    ]
+   }
+  }
+ ],
+ "eigenvalues-and-eigenvectors": [
+  {
+   "slides": [
+    "s-find",
+    "s-repeat",
+    "s-symmetric",
+    "s-example3",
+    "s-stress",
+    "s-example4",
+    "s-turns",
+    "s-computer",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 1,
+    "do": "First by hand, then with part 1: \\(\\mathbf A=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}\\), and then \\(\\begin{pmatrix}1&2\\\\2&4\\end{pmatrix}\\).",
+    "write": [
+     "Which directions stay, and what is the angle between them?",
+     "What becomes of the circle when one eigenvalue is zero?",
+     "What do both matrices have in common?"
+    ]
+   }
+  }
+ ],
+ "svd-and-pca": [
+  {
+   "slides": [
+    "s-svd",
+    "s-geometry",
+    "s-example1",
+    "s-trunc",
+    "s-live",
+    "s-many",
+    "s-pca",
+    "s-rows"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 2,
+    "do": "Run part 2: the pressures on an airfoil at many angles of attack.",
+    "write": [
+     "How many singular values stand clearly above the others?",
+     "Where do so few patterns come from? Multiply out the square in the formula for \\(C_p\\).",
+     "What would one more physical effect, such as a stall, do to this number?"
+    ]
+   }
+  }
+ ],
+ "proper-orthogonal-decomposition": [
+  {
+   "slides": [
+    "s-snap",
+    "s-definition",
+    "s-snapshots",
+    "s-example1",
+    "s-wake",
+    "s-pairs",
+    "s-live",
+    "s-limits"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 3,
+    "do": "Run parts 0 to 3.",
+    "write": [
+     "How large is the error with two and with four modes? Why does a third mode alone help little?",
+     "What changes when the snapshots are shuffled: the modes, their shares, the coefficients?",
+     "Which kind of motion would give a single mode instead of a pair?"
+    ]
+   }
+  }
+ ],
+ "gradient-descent": [
+  {
+   "slides": [
+    "s-step",
+    "s-best",
+    "s-rate",
+    "s-example2",
+    "s-narrow",
+    "s-batch",
+    "s-example4",
+    "s-floor",
+    "s-adam",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 2,
+    "do": "Run part 2. Then try \\(\\eta=0.32\\) and \\(\\eta=0.34\\).",
+    "write": [
+     "What happens on each side of the limit?",
+     "By hand: what is the limit for \\(J=x^2+10y^2\\)?",
+     "Which direction sets the limit, and which one makes you wait?"
+    ]
+   }
+  }
+ ],
+ "neural-networks": [
+  {
+   "slides": [
+    "s-idea",
+    "s-neuron",
+    "s-net",
+    "s-train",
+    "s-example1",
+    "s-example2",
+    "s-hand",
+    "s-starts",
+    "s-gap",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 2,
+    "do": "Take the first network of part 2 with \\(w=1\\) in place of 0.5. Calculate both derivatives by hand. Then change \\(w\\) in the program, in the network and in the formula.",
+    "write": [
+     "Do your page and autograd agree?",
+     "Which derivative became smaller, and what does \\(1-a^2\\) have to do with it?",
+     "What would happen for \\(w=5\\)?"
+    ]
+   }
+  }
+ ],
+ "training-in-pytorch": [
+  {
+   "slides": [
+    "s-lines",
+    "s-example1",
+    "s-forget",
+    "s-size",
+    "s-stop",
+    "s-price",
+    "s-program",
+    "s-live",
+    "s-faults"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 7,
+    "do": "Run part 7. Cover the text below the program, and find the faults.",
+    "write": [
+     "Six faults: which line, and what goes wrong?",
+     "Which of them gives no error message and still ruins the result?",
+     "Repair them one after another. Which repair helps the most?"
+    ]
+   }
+  }
+ ],
+ "logistic-regression": [
+  {
+   "slides": [
+    "s-odds",
+    "s-example1",
+    "s-loss",
+    "s-gradient",
+    "s-seven",
+    "s-gear",
+    "s-measures",
+    "s-threshold",
+    "s-curves",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 7,
+    "do": "Run parts 6 and 7. Then let a missed fault cost 10 false alarms in place of 50.",
+    "write": [
+     "Which threshold does the formula give now?",
+     "Do more or fewer faults go unnoticed?",
+     "Why does the search use the training hours and not the test hours?"
+    ]
+   }
+  }
+ ],
+ "trees-and-clusters": [
+  {
+   "slides": [
+    "s-split",
+    "s-example1",
+    "s-numbers",
+    "s-forest",
+    "s-honest",
+    "s-outside",
+    "s-groups",
+    "s-example4",
+    "s-units"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 7,
+    "do": "Run parts 5 to 7.",
+    "write": [
+     "Why does the forest say the same for 60 and for 500 m/s? Follow one row through a tree.",
+     "Which of the four speeds lie between others, and which are at the end? What does this do to the error?",
+     "How would you notice such a case in a program that runs every day?"
+    ]
+   }
+  }
+ ],
+ "bayesian-estimation": [
+  {
+   "slides": [
+    "s-rule",
+    "s-reading",
+    "s-update",
+    "s-combine",
+    "s-example1",
+    "s-wrong",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 5,
+    "do": "Run part 5: two models for the same motion.",
+    "write": [
+     "Which \\(\\chi^2\\) does a right model have for 120 readings, and which do the two models have?",
+     "What do the residuals show that the small uncertainty hides?",
+     "What would you tell the test engineer?"
+    ]
+   }
+  }
+ ],
+ "gaussian-processes": [
+  {
+   "slides": [
+    "s-process",
+    "s-formulas",
+    "s-example1",
+    "s-scale",
+    "s-many",
+    "s-groups",
+    "s-next",
+    "s-gain",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 1,
+    "do": "Run part 1: the same four runs with three length scales.",
+    "write": [
+     "Which of the three bands would you believe, and why?",
+     "Where is the band widest? Say it without a formula.",
+     "Where would you do the fifth run, if you want the best angle?"
+    ]
+   }
+  }
+ ],
+ "fourier-and-spectra": [
+  {
+   "slides": [
+    "s-sum",
+    "s-example1",
+    "s-axis",
+    "s-alias",
+    "s-example3",
+    "s-leak",
+    "s-noise",
+    "s-bearing",
+    "s-envelope"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 7,
+    "do": "Run part 7: the spectrum of the envelope with four bands.",
+    "write": [
+     "Which rhythm fits the highest line, and how far is it from the calculated value?",
+     "One band shows no rhythm. Which one, and why?",
+     "How would you choose the band for a machine that you do not know?"
+    ]
+   }
+  }
+ ],
+ "state-space-and-stability": [
+  {
+   "slides": [
+    "s-state",
+    "s-example1",
+    "s-jet",
+    "s-step",
+    "s-example2",
+    "s-euler",
+    "s-example3",
+    "s-stable",
+    "s-feedback",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 4,
+    "do": "Run part 4. Then take the longest step that the program names, and one that is a little longer.",
+    "write": [
+     "What does the Euler solution do with exactly this step?",
+     "Which eigenvalue of the 747 sets the limit?",
+     "How can you find out if a growing solution is physics or arithmetic?"
+    ]
+   }
+  }
+ ],
+ "dynamic-mode-decomposition": [
+  {
+   "slides": [
+    "s-map",
+    "s-example1",
+    "s-algorithm",
+    "s-modes",
+    "s-compare",
+    "s-sampling",
+    "s-delay",
+    "s-standing",
+    "s-noise",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 5,
+    "do": "Run part 5: a point on a circle, with more and more noise.",
+    "write": [
+     "Does plain DMD make the eigenvalue too large or too small?",
+     "What would you conclude about the flow if you believed it?",
+     "Which of the remedies stays closest to the truth?"
+    ]
+   }
+  }
+ ],
+ "kalman-filter": [
+  {
+   "slides": [
+    "s-two",
+    "s-example1",
+    "s-cycle",
+    "s-example2",
+    "s-steady",
+    "s-matrix",
+    "s-bias",
+    "s-found",
+    "s-check",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 3,
+    "do": "Run part 3. Then take a poorer sensor, \\(R=8\\) in place of 2.",
+    "write": [
+     "What is the gain in the long run, by hand and by program?",
+     "How old is a reading when its weight has fallen below one tenth of the newest?",
+     "A sudden climb begins. Which of the two filters notices it first, and what is the price?"
+    ]
+   }
+  }
+ ],
+ "governing-equations": [
+  {
+   "slides": [
+    "s-library",
+    "s-example1",
+    "s-sparse",
+    "s-scale",
+    "s-noise",
+    "s-limits",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 2,
+    "do": "Run part 2.",
+    "write": [
+     "Which width of the window is best for each noise?",
+     "Why does the error grow again when the window is too wide?",
+     "Which data would you record to test a law that you found?"
+    ]
+   }
+  }
+ ],
+ "convolutional-networks": [
+  {
+   "slides": [
+    "s-filter",
+    "s-example1",
+    "s-stencil",
+    "s-layer",
+    "s-example3",
+    "s-size",
+    "s-sees",
+    "s-digits",
+    "s-move"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 8,
+    "do": "Run parts 5, 6 and 8. The training takes a few minutes, so start it now.",
+    "write": [
+     "How far may a digit move before each network fails?",
+     "The maps move with the digit. Which layer spoils it?",
+     "Which moves would be harmless in the pictures of your field, and which would change the answer?"
+    ]
+   }
+  }
+ ],
+ "autoencoders": [
+  {
+   "slides": [
+    "s-idea",
+    "s-linear",
+    "s-example1",
+    "s-network",
+    "s-polar",
+    "s-train",
+    "s-example2",
+    "s-wake",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 3,
+    "do": "Run parts 1 to 3.",
+    "write": [
+     "Which number of codes would you take, and why?",
+     "How much do three random starts differ?",
+     "Why is the best start not chosen by the test error?"
+    ]
+   }
+  }
+ ],
+ "sequences-and-attention": [
+  {
+   "slides": [
+    "s-windows",
+    "s-baseline",
+    "s-memory",
+    "s-attention",
+    "s-example3",
+    "s-fleet",
+    "s-learned",
+    "s-block",
+    "s-results",
+    "s-trust"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 6,
+    "do": "Run parts 2, 3 and 6. No network is trained.",
+    "write": [
+     "What does attention answer for \\(\\beta=0\\), and why is it the same for every engine?",
+     "What happens for a very large \\(\\beta\\)?",
+     "What are query, key and value in a problem of your own?"
+    ]
+   }
+  }
+ ],
+ "physics-informed-networks": [
+  {
+   "slides": [
+    "s-loss",
+    "s-example1",
+    "s-miss",
+    "s-cost",
+    "s-inverse",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 3,
+    "do": "Start part 3 now, because ten trainings take some time. Answer the first question while it runs.",
+    "write": [
+     "The loss is tiny. What does it say about the places between the points?",
+     "In how many of the five runs with 31 points is the solution wrong?",
+     "Which test would find the fault without the exact solution?"
+    ]
+   }
+  }
+ ],
+ "surrogate-models": [
+  {
+   "slides": [
+    "s-pay",
+    "s-build",
+    "s-outside",
+    "s-design",
+    "s-live"
+   ],
+   "work": {
+    "id": "s-work",
+    "part": 4,
+    "do": "Run parts 1 to 4.",
+    "write": [
+     "Which promise is the least credible, and how do you know without the solver?",
+     "Which values of the best airfoil lie on the edge of the box?",
+     "In one sentence: where is this surrogate valid?"
+    ]
+   }
+  }
+ ],
+ "data-assimilation": [
+  {
+   "slides": [
+    "s-forecast",
+    "s-trust"
+   ]
+  }
+ ]
+}

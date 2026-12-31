@@ -228,7 +228,7 @@ A short one, because progress report 1 is due on Wednesday, March 24.
 
 ### Core tasks (about 1.5 hours)
 
-1. **By hand (25 minutes).** `my_readings(SEED)` gives you four readings and their time step. Find all $X_k$, the mean, all amplitudes and their frequencies, and write the readings as a sum of waves. `my_propeller(SEED)` gives you a propeller and a camera. At which frequency do the blades pass, and which frequency does the film show? Hand in a photo. Then check both with the programs above.
+1. **By hand (25 minutes).** `my_readings(SEED)` gives you four readings and their time step. Find all $X_k$, the mean, all amplitudes and their frequencies, and write the readings as a sum of waves. `my_system(SEED)` gives you the matrix of a system $\dot{\mathbf x}=\mathbf A\,\mathbf x$ from Wednesday’s class, with times in seconds. Find its eigenvalues, the time of one swing, and the factor by which the swing changes in one period. Does the system come back to rest? If yes, how long may an Euler step be? If no, is there an Euler step that makes it come back? Hand in a photo. Then check the first part with the programs above, and the second with `np.linalg.eigvals`.
 2. **An unknown bearing.** `my_record(SEED)` gives you half a second of vibration of another bearing. It is of the same kind, with the same speed. One of its parts is damaged. Before you calculate: how far apart are your lines, and up to which frequency do they reach? Then draw the spectrum of the vibration, choose a band, and draw the spectrum of the envelope up to 800 Hz with the rhythms of all parts. Make a table of the eight highest **separate** peaks above 5 Hz (at least 5 Hz apart, because one peak covers two or three lines), and write beside each the nearest calculated rhythm, or the sum or difference of two rhythms that is nearest.
 3. **Report.** Five sentences: which part is damaged, and which lines tell you so? How large is the difference to the calculated value? What could you say with more certainty if you had a record of this bearing from its first day?
 
@@ -253,18 +253,18 @@ def my_readings(seed):
         x = g.integers(-5, 6, 4)
         if x.sum() and x[0] != x[2] and x[1] != x[3] and x[0] - x[1] + x[2] - x[3]: return x, float(g.choice([0.02, 0.05, 0.1, 0.25]))
 
-def my_propeller(seed):
-    "Blades, revolutions per minute, pictures per second."
+def my_system(seed):
+    "The matrix A in 1/s. Its eigenvalues are complex."
     g = np.random.default_rng(101_000 + seed)
     while True:
-        z, rpm, cam = int(g.integers(2, 7)), int(60 * g.integers(20, 46)), int(g.choice([24, 25, 30, 50])); f = z * rpm / 60
-        if 2 < seen(f, cam) < cam / 2 - 1: return z, rpm, cam
+        A = g.integers(-6, 7, (2, 2)); s, d = np.trace(A), A[0, 0] * A[1, 1] - A[0, 1] * A[1, 0]; b2 = 4 * d - s**2
+        if s and b2 > 0 and A[0, 0] != A[1, 1] and round(b2**0.5)**2 == b2 and 0.02 < np.exp(2 * np.pi * s / b2**0.5) < 50: return A
 
 def my_record(seed):
     "Half a second of vibration of the unknown bearing, in V."
     k = int(np.random.default_rng(102_000 + seed).integers(0, 10241)); return data["unknown"][k:k + 10240] / 1000
 
-x, dt = my_readings(SEED); print("readings:", x.tolist(), " every", dt, "s"); print("propeller: %d blades, %d revolutions per minute, %d pictures per second" % my_propeller(SEED))
+x, dt = my_readings(SEED); print("readings:", x.tolist(), " every", dt, "s"); print("system: A =", my_system(SEED).tolist(), "1/s")
 print("unknown bearing:", len(my_record(SEED)), "readings at", fs, "Hz")
 ''')
 code(r"""
